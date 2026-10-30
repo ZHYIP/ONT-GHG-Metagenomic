@@ -28,3 +28,4 @@ R26	run_pipeline.sh finds bins, CheckM2 and GTDB-Tk files in real mag output	run
 R27	Taxprofiler database sheet format matches the pinned version	config/taxprofiler_databases.csv	-	-	untested
 R28	Gene calls are biologically accurate per environment	validation/	validation results	-	untested
 R29	Validation scoring applies the pre-registered criteria	validation/scripts/score_read_level.py	score table	tests/test_scripts.py::test_truth_badread_and_scoring	tested
+R30	Gene abundance is related to environment metadata against pre-registered expectations; qPCR discordance falsifies a gene	bin/ghg_env_link.py; ENV_LINK; assets/env_hypotheses.tsv	ghg/env_associations.tsv	tests/test_scripts.py::test_env_link_verdicts	tested

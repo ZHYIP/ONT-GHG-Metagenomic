@@ -30,6 +30,10 @@ outputs:
   ghg/ghg_reads_calls.tsv.gz:
     producer: GHG_READ_TABLE
     columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore]
+  ghg/env_associations.tsv:
+    producer: ENV_LINK
+    built_from: ghg_reads_per_Gb x sample environment metadata, tested against assets/env_hypotheses.tsv
+    columns: [environment, feature, variable, kind, expected_sign, n, n_sites, rho, ci_low, ci_high, p_perm, q_bh, verdict]
   ghg/mag_ghg_genes.tsv:
     producer: MAG_GHG_TABLE
     built_from: KofamScan on dereplicated MAGs; roles need GTDB-Tk

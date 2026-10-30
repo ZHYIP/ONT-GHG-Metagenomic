@@ -13,6 +13,7 @@ printf 'host,fasta\ncow,%s/host.fa\n' "$T" > hosts.csv
 for b in M-s1.1 M-s2.4; do printf '>c\nACGT\n' | gzip > bins/$b.fa.gz; done
 printf 'Name\tCompleteness\tContamination\nM-s1.1\t90\t2\nM-s2.4\t70\t3\n' > cm2.tsv
 printf '>p\nMK\n' > ghg.faa; printf 'p\tmcrA\n' > id2gene.map; touch kofam/ko_list
+printf 'sample,environment,CH4_flux\nDL_1,manure,1\nAP_1,manure,2\nCP_1,manure,3\n' > env.csv
 
 nextflow run "$ROOT/main.nf" -stub-run -c "$ROOT/conf/test.config" \
     --stage preprocess --input ss.csv --hosts hosts.csv --default_host cow --outdir "$T/results"
@@ -22,10 +23,10 @@ nextflow run "$ROOT/main.nf" -stub-run -c "$ROOT/conf/test.config" \
     --read_stats results/preprocess/read_retention.tsv \
     --ghg_fasta ghg.faa --ghg_id2gene id2gene.map \
     --bins "$T/bins/*.fa.gz" --checkm2_report cm2.tsv \
-    --kofam_profiles kofam/profiles --kofam_ko_list kofam/ko_list --outdir "$T/results"
+    --kofam_profiles kofam/profiles --kofam_ko_list kofam/ko_list --env_metadata env.csv --outdir "$T/results"
 
 for f in preprocess/read_retention.tsv pipeline_info/samplesheet.validated.csv samplesheets/mag_samplesheet.csv samplesheets/taxprofiler_samplesheet.csv \
-         ghg/ghg_reads_per_Gb.tsv ghg/ghg_reads_calls.tsv.gz \
+         ghg/ghg_reads_per_Gb.tsv ghg/ghg_reads_calls.tsv.gz ghg/env_associations.tsv \
          ghg/mag_ghg_genes.tsv; do
     [[ -e "results/$f" ]] || { echo "MISSING: $f"; exit 1; }
 done

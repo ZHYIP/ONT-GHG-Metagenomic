@@ -243,6 +243,35 @@ process GHG_READ_TABLE {
     """
 }
 
+process ENV_LINK {
+    publishDir "${params.outdir}/ghg", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 conda-forge::numpy conda-forge::pyyaml'
+
+    input:
+    path per_gb
+    path metadata
+    path hypotheses
+    path criteria
+
+    output:
+    path 'env_associations.tsv'
+
+    script:
+    """
+    ghg_env_link.py \\
+        --genes ${per_gb} \\
+        --metadata ${metadata} \\
+        --hypotheses ${hypotheses} \\
+        --criteria ${criteria} \\
+        --out env_associations.tsv
+    """
+
+    stub:
+    """
+    touch env_associations.tsv
+    """
+}
+
 process DEREPLICATE_MAGS {
     label 'high'
     publishDir "${params.outdir}/ghg/mags", mode: 'copy'
@@ -453,13 +482,15 @@ workflow {
         Stages:
           validate     check samplesheet + hosts only, write pipeline_info/samplesheet.validated.csv
           preprocess   chopper QC, per-sample host removal, read_retention.tsv, samplesheets
-          ghg          read-level CH4/N2O genes (DIAMOND); MAG-level genes and roles if --bins is set
+          ghg          read-level CH4/N2O genes (DIAMOND); MAG-level genes and roles if --bins is set;
+                       gene abundance vs environment metadata if --env_metadata is set
 
         Main parameters (defaults in nextflow.config):
           --hosts ${params.hosts}
           --default_host ${params.default_host}   --min_q ${params.min_q}   --min_len ${params.min_len}
           --ghg_evalue ${params.ghg_evalue}   --ghg_min_id ${params.ghg_min_id}   --ghg_min_scov ${params.ghg_min_scov}
           --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list
+          --env_metadata --env_hypotheses ${params.env_hypotheses}
           --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
         Docs: docs/usage.md
         """.stripIndent()
@@ -553,6 +584,16 @@ workflow {
             file(params.ghg_id2gene, checkIfExists: true),
             file(params.read_stats, checkIfExists: true)
         )
+
+        // ---- gene abundance vs environment metadata (pre-registered expectations) ----
+        if (params.env_metadata) {
+            ENV_LINK(
+                GHG_READ_TABLE.out.flatten().filter { f -> f.name == 'ghg_reads_per_Gb.tsv' },
+                file(params.env_metadata, checkIfExists: true),
+                file(params.env_hypotheses, checkIfExists: true),
+                file(params.env_criteria, checkIfExists: true)
+            )
+        }
 
         // ---- MAG-based genes, taxonomy and abundance ----
         if (params.bins) {

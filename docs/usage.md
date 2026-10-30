@@ -77,6 +77,7 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
 | `ghg/mag_abundance.tsv` | MAG relative abundance (%) per sample |
 | `ghg/mag_ghg_sample_potential.tsv` | % of the community (by MAG abundance) carrying each gene or flag, per sample |
+| `ghg/env_associations.tsv` | With `--env_metadata`: each pre-registered expectation tested per environment and pooled (Spearman, site-bootstrap CI, within-environment permutation p, BH q, verdict) |
 
 ## 6. Reading the genes across environments
 
@@ -91,6 +92,20 @@ A gene's meaning depends on who carries it. The MAG table resolves this with [as
 | nirK/nirS + norB without nosZ | Net N₂O source potential | — | — |
 
 So a high read-level mcrA count in a paddy or marine sediment is **not** evidence of methane production until the MAG table or placement shows which lineages carry it.
+
+### Linking genes to environment data
+
+Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once.
+
+Expectations are pre-registered in [assets/env_hypotheses.tsv](../assets/env_hypotheses.tsv): edit and tag that file **before** looking at results. Verdicts:
+
+| kind | verdict | meaning |
+| --- | --- | --- |
+| ecological | supported / contradicted / not_supported | DNA is potential, not activity: `not_supported` does not falsify the pipeline |
+| qpcr | concordant (ρ ≥ 0.80) / weak / pipeline_falsified (ρ < 0.60) | thresholds from `validation/acceptance_criteria.yaml` `external_evidence` |
+| both | insufficient_n (< 8 samples) / below_detection (gene seen in < 50% of samples) | not tested |
+
+Pooled rows rank and permute within each environment, so a manure-vs-soil difference cannot create an association; compare environments by their own rows. Read-level counts are per Gb of clean reads, not per gram: for absolute links (copies per g, flux per m²) add a spike-in.
 
 ## 7. Things to know
 

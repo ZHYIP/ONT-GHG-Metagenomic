@@ -111,6 +111,79 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
     assert g.loc["M4", "CuMMO_unresolved"] == 1
 
 
+# ---------------------------------------------------------------- bin/ghg_env_link.py
+
+def _env_fixture(tmp_path):
+    """3 environments x 4 sites x 3 samples (+ a 4-sample 'marine' set) with known associations."""
+    rows, genes = [], {}
+    for env in ("paddy", "wastewater", "manure", "marine"):
+        n = 4 if env == "marine" else 12
+        for i in range(n):
+            s = f"{env}_{i}"
+            mcrA = 10.0 * (i + 1)
+            nirS = 5.0 + i
+            nosZ = 40.0 - 3 * i                      # N2O_reduction_index falls with i
+            total = 100.0 * (i + 1)                  # amoA_A and amoA_B zig-zag, amoA is flat,
+            amoA_A = total if i % 2 else 1.0         # so only their merged sum rises with i
+            amoA_B = 1.0 if i % 2 else total
+            amoA = 2.0
+            genes[s] = {"mcrA": mcrA, "pmoA": 3.0, "amoA_A": amoA_A, "amoA_B": amoA_B, "amoA": amoA,
+                        "nirK": 0.0, "nirS": nirS, "nosZ": nosZ}
+            rows.append({"sample": s, "environment": env, "site": f"{env}_site{i // 3}",
+                         "CH4_flux": 2 * mcrA + 0.1 * (i % 2), "N2O_flux": 1.0 + 0.5 * i,
+                         "amoA_sum": total, "qpcr_mcrA": mcrA * 1e4, "qpcr_nirS": 1e5 / nirS,
+                         "qpcr_nirK": 1e3 + i, "qpcr_nosZ": nosZ * 10})
+    pd.DataFrame(genes).rename_axis("gene").to_csv(tmp_path / "per_Gb.tsv", sep="\t")
+    pd.DataFrame(rows).to_csv(tmp_path / "meta.csv", index=False)
+    write(tmp_path / "hyp.tsv",
+          "feature\tvariable\texpected_sign\tkind\tscope\trationale\n"
+          "mcrA\tCH4_flux\t+\tecological\tall\tx\n"
+          "mcrA\tCH4_flux\t-\tecological\tpaddy\twrong sign on purpose\n"
+          "N2O_reduction_index\tN2O_flux\t-\tecological\tall\tx\n"
+          "amoA\tamoA_sum\t+\tecological\tpaddy\talias merge\n"
+          "nirK\tN2O_flux\t+\tecological\tpaddy\tnever detected\n"
+          "mcrA\tqpcr_mcrA\t+\tqpcr\tall\tx\n"
+          "nirS\tqpcr_nirS\t+\tqpcr\tpaddy\tx\n")
+
+
+def test_env_link_verdicts(tmp_path):
+    _env_fixture(tmp_path)
+    run(BIN / "ghg_env_link.py", "--genes", "per_Gb.tsv", "--metadata", "meta.csv",
+        "--hypotheses", "hyp.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--min-samples", "8", "--n-perm", "999", "--n-boot", "200", "--seed", "1",
+        "--out", "env.tsv", cwd=tmp_path)
+    df = pd.read_csv(tmp_path / "env.tsv", sep="\t")
+    v = {(r.environment, r.feature, r.variable, r.expected_sign): r for r in df.itertuples()}
+    for env in ("paddy", "wastewater", "manure", "all"):
+        r = v[(env, "mcrA", "CH4_flux", "+")]
+        assert r.verdict == "supported" and r.rho == 1.0
+        assert v[(env, "N2O_reduction_index", "N2O_flux", "-")].verdict == "supported"
+        assert v[(env, "mcrA", "qpcr_mcrA", "+")].verdict == "concordant"
+    assert v[("all", "mcrA", "CH4_flux", "+")].n == 40          # pooled, within-environment ranks
+    assert v[("marine", "mcrA", "CH4_flux", "+")].verdict == "insufficient_n"
+    assert v[("paddy", "mcrA", "CH4_flux", "-")].verdict == "contradicted"
+    r = v[("paddy", "amoA", "amoA_sum", "+")]                  # amoA + amoA_A + amoA_B merged
+    assert r.verdict == "supported" and r.rho == 1.0
+    assert v[("paddy", "nirK", "N2O_flux", "+")].verdict == "below_detection"
+    r = v[("paddy", "nirS", "qpcr_nirS", "+")]
+    assert r.verdict == "pipeline_falsified" and r.rho == -1.0
+    assert list(df.columns) == ["environment", "feature", "variable", "kind", "expected_sign", "n",
+                                "n_sites", "rho", "ci_low", "ci_high", "p_perm", "q_bh", "verdict"]
+
+
+def test_env_link_reports_all_metadata_problems(tmp_path):
+    _env_fixture(tmp_path)
+    meta = pd.read_csv(tmp_path / "meta.csv").drop(columns=["environment"])
+    meta = meta[meta["sample"] != "paddy_0"]
+    meta.to_csv(tmp_path / "bad.csv", index=False)
+    res = subprocess.run([sys.executable, str(BIN / "ghg_env_link.py"), "--genes", "per_Gb.tsv",
+                          "--metadata", "bad.csv", "--hypotheses", "hyp.tsv",
+                          "--criteria", str(ROOT / "validation" / "acceptance_criteria.yaml"),
+                          "--out", "env.tsv"], cwd=tmp_path, capture_output=True, text=True)
+    assert res.returncode != 0
+    assert "environment" in res.stderr and "paddy_0" in res.stderr   # both problems in one report
+
+
 # ---------------------------------------------------------------- validation scripts
 
 def test_truth_badread_and_scoring(tmp_path):

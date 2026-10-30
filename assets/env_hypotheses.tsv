@@ -1,0 +1,20 @@
+# Pre-registered expectations linking read-level gene abundance to environment metadata.
+# Fix this file (git tag) before looking at results; edit freely for your study, then tag again.
+# feature: a gene label (aliases merged, e.g. amoA = amoA + amoA_A + amoA_B) or a built-in index:
+#   CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + 0.5))          methane production vs aerobic oxidation potential
+#   N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5))   N2O sink vs NO2- reduction potential
+# variable: a column in the metadata CSV
+# expected_sign: + or -
+# kind: ecological (DNA potential vs process; a null result does NOT falsify the pipeline)
+#       qpcr       (same-extract qPCR; Spearman below validation/acceptance_criteria.yaml
+#                   external_evidence.falsified_if_spearman_below falsifies the pipeline for that gene)
+# scope: all = each environment separately and pooled (pooled permutations stay within environment)
+feature	variable	expected_sign	kind	scope	rationale
+mcrA	CH4_flux	+	ecological	all	Methanogen potential should rank with CH4 emission across sites
+CH4_balance_index	CH4_flux	+	ecological	all	Production over aerobic oxidation potential
+N2O_reduction_index	N2O_flux	-	ecological	all	More N2O reductase relative to nitrite reductase -> less N2O escapes
+amoA	N2O_flux	+	ecological	all	Nitrifier-derived N2O in aerobic soils, sludge, compost
+mcrA	qpcr_mcrA	+	qpcr	all	Same-extract qPCR concordance
+nirS	qpcr_nirS	+	qpcr	all	Same-extract qPCR concordance
+nirK	qpcr_nirK	+	qpcr	all	Same-extract qPCR concordance
+nosZ	qpcr_nosZ	+	qpcr	all	Same-extract qPCR concordance (clade I + II assays summed)
