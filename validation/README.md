@@ -1,0 +1,89 @@
+# Validation of the GHG module
+
+**Claim under test:** read-level and MAG-level counts of mcrA, pmoA/amoA, nirK/nirS, norB and nosZ correctly detect and quantify these genes in R10.4.1 environmental metagenomes at 3–5 Gb per sample, and the MAG-level roles correctly separate methanogens from anaerobic methanotrophs and methanotrophs from ammonia oxidisers.
+
+Every gene is scored **per environment**: soil, sediment and manure differ in complexity and in which look-alike genes are present, so a pass in one does not carry over.
+
+The full protocol is in [PROTOCOL.md](PROTOCOL.md). This folder holds the machine-readable criteria and the scripts that score against them.
+
+## Pre-registration
+
+The criteria in [acceptance_criteria.yaml](acceptance_criteria.yaml) are fixed before any validation data are run. Git makes this verifiable:
+
+```bash
+git add validation/acceptance_criteria.yaml validation/PROTOCOL.md
+git commit -m "Pre-register validation criteria v1"
+git tag -a criteria-v1 -m "Criteria fixed before any validation run"
+git push origin criteria-v1
+```
+
+Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md). A gene that fails is reported as unsupported; it is never rescued by retuning on test data.
+
+## Truth sources
+
+| Source | Data | Tests | Folder layout |
+| --- | --- | --- | --- |
+| A. Public mock | ERR15316007 (D6331, R10.4.1) + Zymo reference genomes | mcrA sensitivity, specificity for all genes, MAG recovery | `data/d6331/` |
+| B. Simulated communities | One per environment from [communities/](communities/), Badread with your own error model, 12 × 10 Gb each | Recall, LOD, abundance error, environment-specific hard cases | `data/simulated/<env>/` |
+| C1. Public digester | PRJEB48021 R10.4.1 + published MAGs | Consistency at real complexity (methanogenic) | `data/prjeb48021/` |
+| C2. Public soil | ERR15289757, R10.4.1 agricultural soil (~400 Gb; subsample) | Detection floors and MAG yield in high complexity | `data/soil/` |
+| C3. Public activated sludge | PRJNA803959, Nanopore Q20+ | Nitrifiers, comammox, denitrifiers at real complexity | `data/sludge/` |
+| D. Own samples | Spike-in, qPCR, CH₄/N₂O flux | Absolute quantification, link to emissions | lab records |
+
+`data/` is git-ignored; record accessions and checksums, not reads.
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `scripts/download_public_data.sh <dir> [mock\|digester\|soil\|sludge\|all]` | Fetch the mock and its references, and the run lists for the digester, soil and sludge datasets from ENA |
+| `scripts/subsample_depths.sh <reads> <dir>` | Experiment 1 depth series with `rasusa` (0.5–10 Gb × 10 seeds) |
+| `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers or minimap2 PAF |
+| `scripts/score_read_level.py` | Per-gene precision, recall, F1 with bootstrap CIs; pass/fail against the criteria |
+
+## Worked example: scoring the public mock
+
+```bash
+# 1. data
+validation/scripts/download_public_data.sh validation/data mock
+
+# 2. pipeline (preprocess + ghg read level) on the mock reads, then:
+minimap2 -c -x map-ont -t 16 validation/data/d6331/<references>.fasta \
+    validation/data/d6331/ERR15316007*.fastq.gz > mock.paf
+
+# 3. truth (genes.tsv = placement-confirmed gene copies on the references)
+validation/scripts/make_read_truth.py --mode paf --input mock.paf \
+    --genes validation/data/d6331/genes.tsv --sample ERR15316007 --out mock_truth.tsv
+
+# 4. score
+validation/scripts/score_read_level.py \
+    --calls results/ghg/ghg_reads_calls.tsv.gz --truth mock_truth.tsv \
+    --criteria validation/acceptance_criteria.yaml --out mock_score.tsv
+```
+
+## Environment-specific hard cases
+
+| Environment | Template | Planted hard cases |
+| --- | --- | --- |
+| Manure | [communities/manure.tsv](communities/manure.tsv) | Host DNA; near-identical *Methanobrevibacter*; nirK vs copper oxidases |
+| Paddy soil | [communities/paddy_soil.tsv](communities/paddy_soil.tsv) | *Methanoperedens* (mcrA = CH₄ oxidation); NC10 pmoA; AOA vs methanotroph pmoA/amoA; rice host |
+| Sediment | [communities/sediment.tsv](communities/sediment.tsv) | ANME-1/2 vs methanogens; sulfate reducers (dsrAB); nosZ clade II |
+| Wastewater | [communities/wastewater.tsv](communities/wastewater.tsv) | Comammox vs AOB amoA; human host DNA; nirK/nirS-only denitrifiers |
+
+## Still to build
+
+These parts of the protocol have no script yet:
+
+- [ ] Placement-based gene annotation of reference genomes (`hmmsearch` → `hmmalign` → `epa-ng` → `gappa`), producing `genes.tsv`
+- [ ] Simulated community builder (per-genome `badread simulate` + pooling + CAMI gold standards)
+- [ ] MAG-level scorer (skani matching of MAGs to source genomes)
+- [ ] LOD fit (binomial GLM of detection on log carrier coverage) and abundance-error report
+- [ ] Ablation switches in `main.nf` (decoys off, overlap collapse off, dereplication off)
+- [ ] Read-level placement for paralogs (Experiment 5)
+- [ ] Role-accuracy scorer for the MAG table (methanogen vs ANME; methanotroph vs ammonia oxidiser)
+
+## Results
+
+| Date | Environment | Truth source | Pipeline commit | Criteria tag | Result file |
+| --- | --- | --- | --- | --- | --- |
+| — | — | — | — | — | — |

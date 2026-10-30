@@ -1,0 +1,6 @@
+host,fasta
+bos_taurus,/path/to/databases/host/bos_taurus_ARS-UCD.fna.gz
+sus_scrofa,/path/to/databases/host/sus_scrofa_Sscrofa11.1.fna.gz
+gallus_gallus,/path/to/databases/host/gallus_gallus_GRCg7b.fna.gz
+homo_sapiens,/path/to/databases/host/homo_sapiens_T2T-CHM13.fna.gz
+oryza_sativa,/path/to/databases/host/oryza_sativa_IRGSP-1.0.fna.gz

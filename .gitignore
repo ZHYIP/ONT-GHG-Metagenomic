@@ -1,0 +1,28 @@
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+runs/
+results/
+pipeline_info/
+
+# Data (record accessions and checksums instead)
+validation/data/
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.pod5
+*.bam
+*.paf
+*.dmnd
+*.mmi
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,187 @@
+"""Unit tests for the Python helpers in bin/ and validation/scripts/.
+
+Run: pytest -q tests
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = ROOT / "bin"
+VAL = ROOT / "validation" / "scripts"
+
+
+def run(script, *args, cwd):
+    subprocess.run([sys.executable, str(script), *map(str, args)], cwd=cwd, check=True)
+
+
+def write(path, text):
+    path.write_text(text)
+    return path
+
+
+# ---------------------------------------------------------------- bin/ghg_read_counts.py
+
+def test_ghg_read_counts_collapses_overlaps_and_drops_decoys(tmp_path):
+    # read1: mcrA hit with a weaker overlapping nirK hit (collapsed) + nosZ elsewhere
+    # read2: best hit is a non-target homolog -> region discarded, not counted as nirK
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "read1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"
+          "read1\tp2\t60\t480\t150\t1550\t1\t480\t1e-30\t500\t500\n"
+          "read1\tp3\t75\t600\t5000\t3200\t1\t600\t1e-60\t1000\t640\n"
+          "read2\thomolog9\t70\t300\t10\t910\t1\t300\t1e-40\t700\t320\n"
+          "read2\tp2\t55\t290\t20\t890\t1\t290\t1e-20\t300\t300\n")
+    write(tmp_path / "S2.ghg_hits.tsv", "")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tnirK\np3\tnosZ\n")
+    write(tmp_path / "stats.tsv",
+          "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t1000\t2000000000\nS2\tx\t500\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "S2.ghg_hits.tsv",
+        "--id2gene", "id2gene.map", "--read-stats", "stats.tsv",
+        "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
+
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)
+    assert counts.loc["mcrA", "S1"] == 1
+    assert counts.loc["nosZ", "S1"] == 1
+    assert "nirK" not in counts.index
+    per_gb = pd.read_csv(tmp_path / "out_per_Gb.tsv", sep="\t", index_col=0)
+    assert per_gb.loc["mcrA", "S1"] == 0.5
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t")
+    assert sorted(calls["gene"]) == ["mcrA", "non_target", "nosZ"]
+
+
+# ---------------------------------------------------------------- bin/select_mags.py
+
+def test_select_mags_filters_on_checkm2(tmp_path):
+    (tmp_path / "bins").mkdir()
+    for b in ("A.1", "B.2", "C.3"):
+        write(tmp_path / "bins" / f"{b}.fa", ">c\nACGT\n")
+    write(tmp_path / "checkm2.tsv",
+          "Name\tCompleteness\tContamination\tCompleteness_Model_Used\n"
+          "A.1\t95\t2\tx\nB.2\t40\t1\tx\nC.3\t80\t5\tx\n")
+    run(BIN / "select_mags.py", "--bins", "bins/A.1.fa", "bins/B.2.fa", "bins/C.3.fa",
+        "--checkm2", "checkm2.tsv", "--out-list", "pass.txt", "--out-info", "info.csv",
+        cwd=tmp_path)
+    assert (tmp_path / "pass.txt").read_text().split() == ["bins/A.1.fa", "bins/C.3.fa"]
+    # galah --genome-info is keyed on the name without extension
+    assert (tmp_path / "info.csv").read_text().splitlines()[1:] == ["A.1,95.0,2.0", "C.3,80.0,5.0"]
+
+
+# ---------------------------------------------------------------- bin/mag_ghg_table.py
+
+def test_mag_ghg_table_flags_and_potential(tmp_path):
+    write(tmp_path / "A.1.kofam.tsv", "g1\tK00399\ng2\ng3\tK00368\ng4\tK04561\n")
+    write(tmp_path / "C.3.kofam.tsv", "g1\tK00368\ng2\tK04561\ng3\tK00376\n")
+    write(tmp_path / "coverm.tsv",
+          "Genome\tS1.clean.fastq.gz Relative Abundance (%)\n"
+          "unmapped\t60\nA.1\t30\nC.3\t10\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "A.1.kofam.tsv", "C.3.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv",
+        "--out-prefix", "mag", cwd=tmp_path)
+    genes = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0)
+    assert genes.loc["A.1", "mcr_carrier"] == 1
+    assert "methanogen" not in genes.columns          # no taxonomy -> no guess
+    assert genes.loc["A.1", "N2O_source_no_nosZ"] == 1
+    assert genes.loc["C.3", "complete_denitrifier"] == 1
+    pot = pd.read_csv(tmp_path / "mag_ghg_sample_potential.tsv", sep="\t", index_col=0)
+    assert pot.loc["nirK", "S1"] == 40
+
+
+def test_mag_roles_separate_anme_from_methanogens(tmp_path):
+    write(tmp_path / "M1.kofam.tsv", "g1\tK00399\n")                 # mcrA
+    write(tmp_path / "M2.kofam.tsv", "g1\tK00399\n")                 # mcrA
+    write(tmp_path / "M3.kofam.tsv", "g1\tK10944\n")                 # pmoA-amoA
+    write(tmp_path / "M4.kofam.tsv", "g1\tK10944\n")                 # pmoA-amoA
+    write(tmp_path / "coverm.tsv", "Genome\tS1 Relative Abundance (%)\n"
+          "M1\t10\nM2\t5\nM3\t2\nM4\t1\n")
+    write(tmp_path / "gtdb.tsv", "user_genome\tclassification\n"
+          "M1\td__Archaea;p__Halobacteriota;g__Methanosarcina\n"
+          "M2\td__Archaea;f__Methanoperedenaceae;g__Methanoperedens\n"
+          "M3\td__Bacteria;f__Nitrosomonadaceae;g__Nitrosomonas\n"
+          "M4\td__Bacteria;f__Unknownaceae;g__X\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "M1.kofam.tsv", "M2.kofam.tsv", "M3.kofam.tsv",
+        "M4.kofam.tsv", "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv",
+        "--gtdbtk", "gtdb.tsv", "--roles", ROOT / "assets" / "lineage_roles.tsv",
+        "--out-prefix", "mag", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0)
+    assert g.loc["M1", "methanogen"] == 1 and g.loc["M1", "anaerobic_methanotroph"] == 0
+    assert g.loc["M2", "methanogen"] == 0 and g.loc["M2", "anaerobic_methanotroph"] == 1
+    assert g.loc["M3", "ammonia_oxidiser"] == 1 and g.loc["M3", "CuMMO_unresolved"] == 0
+    assert g.loc["M4", "CuMMO_unresolved"] == 1
+
+
+# ---------------------------------------------------------------- validation scripts
+
+def test_truth_badread_and_scoring(tmp_path):
+    write(tmp_path / "genes.tsv",
+          "contig\tstart\tend\tgene\nctg1\t1001\t2000\tmcrA\nctg1\t5001\t6000\tnirK\n")
+    # r1 covers all of mcrA; r2 covers 40% of nirK (not truth); r3 chimera covers nirK fully
+    write(tmp_path / "reads.fastq",
+          "@r1 ctg1,+strand,900-2100 length=1200\nA\n+\nI\n"
+          "@r2 ctg1,-strand,5600-7000 length=1400\nA\n+\nI\n"
+          "@r3 ctg9,+strand,0-500,ctg1,+strand,4900-6100 length=1700\nA\n+\nI\n"
+          "@r4 junk_seq length=300\nA\n+\nI\n")
+    run(VAL / "make_read_truth.py", "--mode", "badread", "--input", "reads.fastq",
+        "--genes", "genes.tsv", "--sample", "S1", "--out", "truth.tsv", cwd=tmp_path)
+    truth = pd.read_csv(tmp_path / "truth.tsv", sep="\t")
+    assert set(zip(truth.read_id, truth.gene)) == {("r1", "mcrA"), ("r3", "nirK")}
+
+    # calls: r1 mcrA (TP), r2 nirK (FP), r3 missed (FN)
+    write(tmp_path / "calls.tsv",
+          "sample\tread_id\tqstart\tqend\tgene\tsseqid\tpident\tbitscore\n"
+          "S1\tr1\t1\t1000\tmcrA\tp1\t90\t800\n"
+          "S1\tr2\t1\t600\tnirK\tp2\t60\t300\n")
+    run(VAL / "score_read_level.py", "--calls", "calls.tsv", "--truth", "truth.tsv",
+        "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--n-boot", "50", "--out", "score.tsv", cwd=tmp_path)
+    score = pd.read_csv(tmp_path / "score.tsv", sep="\t").set_index("gene")
+    assert score.loc["mcrA", "verdict"] == "pass"
+    assert score.loc["nirK", ["tp", "fp", "fn"]].tolist() == [0, 1, 1]
+    assert score.loc["nirK", "verdict"] == "fail"
+
+
+def test_truth_paf_primary_only(tmp_path):
+    write(tmp_path / "genes.tsv", "contig\tstart\tend\tgene\nctg1\t1001\t2000\tmcrA\n")
+    write(tmp_path / "aln.paf",
+          "rA\t3000\t0\t1200\t+\tctg1\t9000\t899\t2100\t1100\t1200\t60\ttp:A:P\n"
+          "rB\t3000\t0\t1200\t+\tctg1\t9000\t899\t2100\t1100\t1200\t60\ttp:A:S\n"
+          "rC\t3000\t0\t1200\t+\tctg1\t9000\t899\t2100\t1100\t1200\t5\ttp:A:P\n")
+    run(VAL / "make_read_truth.py", "--mode", "paf", "--input", "aln.paf",
+        "--genes", "genes.tsv", "--sample", "M", "--out", "truth.tsv", cwd=tmp_path)
+    truth = pd.read_csv(tmp_path / "truth.tsv", sep="\t")
+    assert truth["read_id"].tolist() == ["rA"]
+
+
+# ---------------------------------------------------------------- real galah (skipped if absent)
+
+def test_galah_dereplication_real(tmp_path):
+    import random
+    import shutil
+    import pytest
+    if not (shutil.which("galah") and shutil.which("skani")):
+        pytest.skip("galah/skani not on PATH")
+    rng = random.Random(1)
+    base = "".join(rng.choice("ACGT") for _ in range(200_000))
+    near = list(base)
+    for i in rng.sample(range(len(near)), 2000):          # ~99% ANI copy
+        near[i] = rng.choice("ACGT")
+    other = "".join(rng.choice("ACGT") for _ in range(200_000))
+    (tmp_path / "bins").mkdir()
+    import gzip
+    for name, seq in (("A.1", base), ("B.2", "".join(near)), ("C.3", other)):
+        with gzip.open(tmp_path / "bins" / f"{name}.fa.gz", "wt") as fh:
+            fh.write(f">{name}\n{seq}\n")
+    write(tmp_path / "checkm2.tsv", "Name\tCompleteness\tContamination\n"
+          "A.1\t95\t2\nB.2\t99\t1\nC.3\t80\t5\n")
+    run(BIN / "select_mags.py", "--bins", "bins/A.1.fa.gz", "bins/B.2.fa.gz", "bins/C.3.fa.gz",
+        "--checkm2", "checkm2.tsv", "--out-list", "pass.txt", "--out-info", "info.csv", cwd=tmp_path)
+    # same flags as DEREPLICATE_MAGS in main.nf
+    subprocess.run(["galah", "cluster", "--genome-fasta-list", "pass.txt", "--genome-info", "info.csv",
+                    "--min-completeness", "50", "--max-contamination", "10", "--ani", "95",
+                    "--precluster-method", "skani", "--cluster-method", "skani",
+                    "--output-cluster-definition", "clusters.tsv",
+                    "--output-representative-fasta-directory", "reps", "--threads", "1"],
+                   cwd=tmp_path, check=True, capture_output=True)
+    reps = sorted(p.name for p in (tmp_path / "reps").iterdir())
+    assert reps == ["B.2.fa.gz", "C.3.fa.gz"]       # A.1 merged into the more complete B.2

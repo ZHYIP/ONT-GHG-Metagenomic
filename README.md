@@ -1,0 +1,142 @@
+# ont-ghg-meta
+
+[![CI](https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta/actions/workflows/ci.yml)
+[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A524.04-23aa62)](https://www.nextflow.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Oxford Nanopore (R10.4.1) shotgun metagenomics for methane and nitrous-oxide cycling in environmental samples: soil, paddy fields, sediments, freshwater and marine water, wastewater, anaerobic digesters, compost and manure. A GHG module detects and quantifies CH₄/N₂O marker genes at read and genome level, and uses genome taxonomy to tell what a gene means in that environment (for example, mcrA in *Methanoperedens* oxidises methane rather than producing it).
+
+It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
+
+> **Status: engineering-tested, not yet biologically validated.** 16 of 29 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below.
+
+## Workflow
+
+```mermaid
+flowchart TD
+    P["Preset per environment<br/>soil · paddy · sediment · water<br/>wastewater · digester · compost · manure"] -.-> B
+    P -.-> E
+    A["Raw ONT reads<br/>R10.4.1 FASTQ"] --> B["<b>preprocess</b> (this repo)<br/>chopper QC · per-sample host removal<br/>(cattle, pig, chicken, human, rice… or none)"]
+    B --> C["Clean reads<br/>+ auto-generated samplesheets"]
+    C --> D["<b>nf-core/taxprofiler</b><br/>Kraken2 read taxonomy"]
+    C --> E["<b>nf-core/mag 5.5.0</b><br/>metaMDBG · MetaBAT2 + SemiBin2<br/>DAS Tool · CheckM2 · GTDB-Tk"]
+    C --> F["<b>ghg: read level</b> (this repo)<br/>DIAMOND --long-reads<br/>vs NCycDB + MCycDB decoy-aware"]
+    E --> G["<b>ghg: MAG level</b> (this repo)<br/>galah · Prodigal · KofamScan · CoverM<br/>lineage roles: methanogen vs ANME,<br/>methanotroph vs ammonia oxidiser"]
+    D --> H[("Taxonomic profiles")]
+    F --> I[("Gene copies per Gb<br/>per-read calls")]
+    G --> J[("MAG × gene × role table<br/>community potential")]
+```
+
+| Stage | Command | Output |
+| --- | --- | --- |
+| 0. Validate | `./run_pipeline.sh validate` | Checked samplesheet; stops on any input problem |
+| 1. Preprocess | `./run_pipeline.sh preprocess` | Clean reads, read retention by stage, samplesheets |
+| 2. Read taxonomy | `./run_pipeline.sh taxprofiler` | Kraken2 profiles, Krona |
+| 3. Assembly and MAGs | `./run_pipeline.sh mag` | Bins, CheckM2, GTDB-Tk |
+| 4. GHG genes | `./run_pipeline.sh ghg` | Copies per Gb; MAG gene table; community potential |
+
+Genes covered: mcrA/B/G, acsB, pmoA/amoA, mmoX, hao, narG, napA, nirK, nirS, norB/C, nosZ, nrfA, nifH, ureC, dsrA/B ([list](assets/ghg_kos.tsv)).
+
+## Supported environments
+
+One run covers one environment, set by a preset; hosts can still differ per sample.
+
+| Preset | Host removed by default | Note |
+| --- | --- | --- |
+| `soil`, `paddy_soil` | none (rice per sample for rhizosphere) | Few MAGs at 3–5 Gb; read-level counts carry the analysis |
+| `sediment` | none | Watch ANME (mcrA = CH₄ oxidation) and sulfate reducers |
+| `freshwater`, `marine` | none | Low biomass: sequence an extraction blank |
+| `wastewater` | human | Remove human reads before sharing data |
+| `anaerobic_digester`, `compost` | none | Set a host per sample if fed fresh manure |
+| `manure_cattle`, `manure_pig`, `manure_poultry` | cattle, pig, chicken | Host-matched SemiBin2 models where available |
+
+Details and how to add your own: [docs/usage.md](docs/usage.md#2-pick-a-preset-and-hosts).
+
+## Quick start
+
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta.git
+cd ont-ghg-meta
+# 1. set PRESET and paths at the top of run_pipeline.sh; host genomes in config/hosts.csv
+# 2. fill assets/samplesheet_example.csv  (sample,group,fastq,host)
+./run_pipeline.sh all
+```
+
+Databases, parameters and outputs: [docs/usage.md](docs/usage.md).
+
+## How it is built and tested
+
+Following [Munn & Grenier (2026)](https://www.biorxiv.org/content/10.64898/2026.09.11.751004v1), which found that agent-built pipelines look complete but break data contracts, this repository is developed **contract first and test-gated**:
+
+| Practice from the preprint | Here |
+| --- | --- |
+| Miniature dataset with expected outputs | [tests/minidata](tests/minidata): known-by-construction reads; exact counts per stage and gene copies checked with real tools |
+| Explicit stage semantics | Read stages `raw` → `qc_pass` → `host_removed`; per-Gb always on `host_removed` |
+| Formal metadata schema | [bin/validate_samplesheet.py](bin/validate_samplesheet.py), all errors at once, before any work |
+| Data-product contracts | [assets/contracts.yaml](assets/contracts.yaml), checked on real outputs |
+| Resource propagation tests | Static check of every threaded tool + run-time check of `.command.sh` |
+| `--help`, validate-only, negative tests | `--help`, `--stage validate`, [tests/negative](tests/negative) |
+| Final audit checklist | [docs/audit.tsv](docs/audit.tsv): requirement → code → output → test → status |
+| Staged plan with test gates; reusable agent skills | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), gated CI, [AGENTS.md](AGENTS.md), [.claude/skills](.claude/skills/stage-gated-feature/SKILL.md) |
+
+```bash
+pytest -q tests                                  # G0 unit
+nextflow lint main.nf nextflow.config            # G1 lint
+bash tests/negative/run_negative_tests.sh        # G2 bad input stops early
+bash tests/stub/run_stub_tests.sh                # G3 wiring of all stages
+bash tests/minidata/run_minidata_test.sh         # G4 real tools, exact expected outputs
+```
+
+## Validation status
+
+Criteria were fixed in [validation/acceptance_criteria.yaml](validation/acceptance_criteria.yaml) before any validation data were run. Status is tracked **per environment**; add a column per environment as results come in.
+
+| Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
+| --- | --- | --- | --- | --- |
+| mcrA | not yet tested | not yet tested | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
+| pmoA/amoA | not yet tested | not yet tested | pmoA vs amoA: not yet tested | not planned |
+| nirK | not yet tested | not yet tested | decoy rejection: not yet tested | not yet tested |
+| nirS | not yet tested | not yet tested | — | not yet tested |
+| norB | not yet tested | not yet tested | — | not planned |
+| nosZ | not yet tested | not yet tested | clade I vs II: not yet tested | not yet tested |
+
+```mermaid
+flowchart LR
+    P["Pre-register criteria<br/>git tag criteria-v1"] --> W["Own-lab D6331 run<br/>R10.4.1"]
+    W --> M["Badread error model"]
+    M --> S["Simulated communities per environment<br/>manure · paddy · sediment · wastewater<br/>planted hard cases"]
+    S --> T1["Tuning half<br/>thresholds frozen"]
+    T1 --> T2["Test half<br/>scored once"]
+    X["Public mock<br/>ERR15316007"] --> SC
+    Y["Public real samples<br/>digester · soil · activated sludge"] --> SC
+    T2 --> SC{"Score vs criteria"}
+    SC -->|pass| E["Own samples<br/>spike-in · qPCR · CH₄/N₂O flux"]
+    SC -->|fail| U["Gene reported<br/>as unsupported"]
+```
+
+## Repository layout
+
+```
+main.nf, nextflow.config     custom stages (preprocess, ghg)
+run_pipeline.sh              driver for all four stages
+bin/                         helper scripts used by the workflow
+assets/                      GHG KO list, lineage roles, example samplesheet
+config/                      nf-core/mag and taxprofiler settings, presets, hosts
+config/presets.csv           one row per environment (binning model, default host)
+config/hosts.csv             host key -> genome FASTA
+assets/lineage_roles.tsv     GTDB lineages that change a gene's meaning
+assets/contracts.yaml        output contracts (columns, stages, upstream inputs)
+conf/test.config             resources for CI stub runs
+docs/                        usage, development gates, audit table, publishing
+tests/                       unit, negative, stub and real mini-run tests
+AGENTS.md, CLAUDE.md         rules for coding agents working on this repo
+validation/                  pre-registered criteria, protocol, scoring scripts
+```
+
+## Citation
+
+If you use this workflow, cite it via [CITATION.cff](CITATION.cff) and cite the tools listed in [docs/usage.md](docs/usage.md#tools-to-cite).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Databases (NCycDB, MCycDB, KOfam, GTDB, Kraken2) carry their own licenses.

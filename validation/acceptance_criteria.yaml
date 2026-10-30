@@ -1,0 +1,56 @@
+# Pre-registered acceptance criteria for the GHG module.
+# Commit and tag this file (git tag criteria-v1) BEFORE running any validation data.
+# Changing it afterwards requires a new tag and a stated reason in CHANGELOG.md.
+#
+# Gene keys must match the gene labels in your id2gene map
+# (check NCycDB/MCycDB labels, e.g. archaeal vs bacterial amoA may be split).
+
+version: 1
+scope: "Criteria apply separately per environment preset; a gene can pass in one environment and fail in another."
+counting_unit: "one read covering >= 50% of a gene copy (DIAMOND --subject-cover 50)"
+
+read_level:            # recall is scored on carriers above the LOD only
+  mcrA:   {precision_min: 0.98, recall_min: 0.90}
+  pmoA:   {precision_min: 0.95, recall_min: 0.85}
+  amoA:   {precision_min: 0.95, recall_min: 0.85}
+  nirK:   {precision_min: 0.90, recall_min: 0.85}
+  nirS:   {precision_min: 0.95, recall_min: 0.90}
+  norB:   {precision_min: 0.90, recall_min: 0.85}
+  nosZ:   {precision_min: 0.95, recall_min: 0.80}   # clade I >= 0.90, clade II >= 0.80
+
+paralog_accuracy:
+  pmoA_vs_amoA_min: 0.90
+  nosZ_clade_I_vs_II_min: 0.90
+  nirK_decoy_rejection_min: 0.95      # planted non-nirK copper oxidases not called nirK
+  mcrA_held_out_lineage_recall_min: 0.50
+  mcr_role_accuracy_min: 0.95          # MAG level: methanogen vs anaerobic methanotroph (ANME)
+  cummo_role_accuracy_min: 0.90        # MAG level: methanotroph vs ammonia oxidiser (pmoA/amoA)
+
+mag_level:             # scored on MAGs >= 90% complete and <= 5% contaminated
+  mcrA: {precision_min: 0.98, recall_min: 0.90}
+  pmoA: {precision_min: 0.95, recall_min: 0.85}
+  amoA: {precision_min: 0.95, recall_min: 0.85}
+  nirK: {precision_min: 0.90, recall_min: 0.85}
+  nirS: {precision_min: 0.95, recall_min: 0.90}
+  norB: {precision_min: 0.90, recall_min: 0.85}
+  nosZ: {precision_min: 0.95, recall_min: 0.85}
+
+lod:
+  detection_probability: 0.95
+  theory: "f_min = 3 * G / D  (carrier coverage of 3x)"
+  empirical_max_ratio_to_theory: 1.5
+  assumed_mag_floor_coverage: 15        # to be measured in Experiment 1
+
+abundance:             # genes above LOD
+  median_abs_log2_error_max: 0.32       # within 25%
+  loglog_slope_range: [0.9, 1.1]
+  spearman_min: 0.95
+
+determinism:
+  read_tables_identical: true
+  mag_reciprocal_match_min: 0.95        # at >= 99.9% ANI with identical gene calls
+
+external_evidence:
+  qpcr_spearman_min: 0.80               # log10 copies per g
+  qpcr_bias_max_log10: {mcrA: 0.5, nirS: 0.5, nirK: 1.0, nosZ_I: 0.5, nosZ_II: 1.0}
+  falsified_if_spearman_below: 0.60     # or systematic bias > 1 log10 with valid qPCR

@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Compare a real mini run against expected.json, exactly.
+
+Checks: read counts per stage, host assignment, gene copies per sample,
+per-Gb normalisation against host_removed bases, decoy exclusion, and that
+configured threads reached the multi-threaded tools (via each task's .command.sh).
+"""
+import gzip
+import json
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+results, expected_json, workdir, cpus = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+exp = json.load(open(expected_json))
+res = Path(results)
+fails = []
+
+
+def check(cond, msg):
+    if not cond:
+        fails.append(msg)
+
+
+rr = pd.read_csv(res / "preprocess/read_retention.tsv", sep="\t")
+for s, e in exp.items():
+    row = rr[rr["sample"] == s].set_index("stage")
+    check(row.loc["raw", "reads"] == e["raw_reads"], f"{s} raw reads {row.loc['raw', 'reads']} != {e['raw_reads']}")
+    check(row.loc["qc_pass", "reads"] == e["qc_pass_reads"], f"{s} qc_pass reads {row.loc['qc_pass', 'reads']} != {e['qc_pass_reads']}")
+    check(row.loc["host_removed", "reads"] == e["host_removed_reads"], f"{s} host_removed reads {row.loc['host_removed', 'reads']} != {e['host_removed_reads']}")
+    check(row.loc["host_removed", "bases"] == e["host_removed_bases"], f"{s} host_removed bases {row.loc['host_removed', 'bases']} != {e['host_removed_bases']}")
+    check(set(row["host"]) == {e["host"]}, f"{s} host {set(row['host'])} != {e['host']}")
+
+counts = pd.read_csv(res / "ghg/ghg_reads_counts.tsv", sep="\t", index_col=0)
+per_gb = pd.read_csv(res / "ghg/ghg_reads_per_Gb.tsv", sep="\t", index_col=0)
+for s, e in exp.items():
+    for gene, n in e["genes"].items():
+        got = int(counts.loc[gene, s]) if gene in counts.index else 0
+        check(got == n, f"{s} {gene} copies {got} != expected {n}")
+        if n:
+            want = round(n / (e["host_removed_bases"] / 1e9), 3)
+            check(abs(per_gb.loc[gene, s] - want) < 1e-3 * max(1, want),
+                  f"{s} {gene} per_Gb {per_gb.loc[gene, s]} != {want} (host_removed denominator)")
+check("decoy" not in counts.index, "decoy appeared as a gene")
+calls = pd.read_csv(res / "ghg/ghg_reads_calls.tsv.gz", sep="\t")
+check((calls["gene"] == "non_target").sum() == 2, "expected 2 non_target (decoy) regions in S2")
+
+# thread propagation: every real command of these tools must carry the configured cpus
+patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b"}
+seen = {k: 0 for k in patterns}
+for sh in Path(workdir).rglob(".command.sh"):
+    text = sh.read_text()
+    for tool, pat in patterns.items():
+        for line in [l for l in text.splitlines() if tool in l]:
+            seen[tool] += 1
+            if tool == "minimap2 -ax" or tool == "chopper":
+                check(re.search(pat, line), f"{tool} not run with {cpus} threads: {line.strip()[:120]}")
+        if tool == "diamond blastx" and tool in text:
+            check(re.search(pat, text), f"diamond not run with {cpus} threads")
+for tool, n in seen.items():
+    check(n > 0, f"no task ran {tool}")
+
+if fails:
+    print("MINI RUN FAILED:", *fails, sep="\n  - ", file=sys.stderr)
+    sys.exit(1)
+print("Mini run matches expected outputs exactly; threads propagated", file=sys.stderr)

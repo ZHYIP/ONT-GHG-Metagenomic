@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this workflow, please cite it as below."
+title: "ont-ghg-meta: ONT long-read metagenomics with a CH4/N2O gene module for environmental samples"
+version: 0.3.0
+date-released: 2026-10-30
+license: MIT
+repository-code: "https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta"
+authors:
+  - family-names: Yip
+    given-names: Zhong Hen
+    affiliation: "Universiti Putra Malaysia"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - metagenomics
+  - Oxford Nanopore
+  - methane
+  - nitrous oxide
+  - soil
+  - sediment
+  - wastewater
+  - livestock manure
+  - Nextflow

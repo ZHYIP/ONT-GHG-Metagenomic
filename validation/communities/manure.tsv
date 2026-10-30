@@ -1,0 +1,9 @@
+role	candidate_taxa	tests
+background	Manure-typical Clostridia, Bacteroidota, Bacillota, Actinomycetota, Pseudomonadota (~40 complete genomes)	Realistic complexity; off-target hits
+methanogen	Methanobrevibacter; Methanocorpusculum; Methanosarcina; Methanothrix; Methanoculleus	mcrA recall across orders
+held_out_mcrA	Methanomassiliicoccales (removed from DIAMOND db)	Divergent methanogen detection
+near_identical_pair	Two Methanobrevibacter genomes at 95-97% ANI	Dereplication and abundance splitting
+denitrifier_nosZ_I	Pseudomonas stutzeri; Paracoccus denitrificans	nirS, norB, nosZ I recall
+truncated_denitrifier	A nirK + norB genome lacking nosZ	N2O-source flag
+mco_decoy	E. coli (CueO); Bacillus subtilis (CotA)	nirK false positives
+host	Bos taurus at 10% and 40% of bases	Host removal; host-derived false hits

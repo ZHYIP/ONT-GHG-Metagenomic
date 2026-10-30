@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""
+Combine KofamScan GHG hits, GTDB-Tk taxonomy and CoverM abundance for dereplicated MAGs.
+
+Gene presence alone can mislead across environments: mcrA in ANME lineages oxidises
+methane, and pmoA/amoA share one KEGG family. With --gtdbtk and --roles, each MAG gets
+an ecological role from its GTDB lineage (first matching pattern whose required gene is
+present), and the methane/ammonia flags use that role. Without taxonomy those flags are
+left empty rather than guessed.
+
+Outputs:
+  <prefix>_ghg_genes.tsv          MAG x gene copy counts + taxonomy + functional flags
+  <prefix>_abundance.tsv          MAG x sample relative abundance (%) + taxonomy
+  <prefix>_ghg_sample_potential.tsv
+        gene/flag x sample: summed relative abundance (%) of MAGs carrying it,
+        i.e. how much of the binned community has the genetic potential
+"""
+import argparse
+import os
+from collections import defaultdict
+
+import pandas as pd
+
+
+def load_kofam(files, ko2gene):
+    rows = []
+    for f in files:
+        mag = os.path.basename(f)[: -len(".kofam.tsv")]
+        c = defaultdict(int)
+        with open(f) as fh:
+            for line in fh:
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 2 and p[1] in ko2gene:
+                    c[ko2gene[p[1]]] += 1
+        rows.append({"mag": mag, **c})
+    return pd.DataFrame(rows).set_index("mag")
+
+
+def load_roles(path):
+    roles = pd.read_csv(path, sep="\t", comment="#")
+    return [(r.pattern, r.role, str(r.requires).split("|")) for r in roles.itertuples()]
+
+
+def assign_roles(genes, tax, roles):
+    out = pd.Series("", index=genes.index, dtype=object)
+    if tax is None or roles is None:
+        return out
+    for mag in genes.index:
+        cls = tax.get(mag)
+        if not isinstance(cls, str):
+            continue
+        for pattern, role, req in roles:
+            if pattern in cls and any(genes.at[mag, r] > 0 for r in req if r in genes.columns):
+                out[mag] = role
+                break
+    return out
+
+
+def add_flags(g, role, have_tax):
+    has = lambda col: g[col] > 0 if col in g.columns else pd.Series(False, index=g.index)
+    nir = has("nirK") | has("nirS")
+    nor = has("norB")
+    cummo = has("pmoA-amoA")
+    f = pd.DataFrame(index=g.index)
+    f["mcr_carrier"] = has("mcrA")
+    if have_tax:
+        f["methanogen"] = has("mcrA") & (role != "anaerobic_methanotroph")
+        f["anaerobic_methanotroph"] = role == "anaerobic_methanotroph"
+        f["aerobic_methanotroph"] = role == "aerobic_methanotroph"
+        f["nitrite_dependent_methanotroph"] = role == "nitrite_dependent_methanotroph"
+        f["ammonia_oxidiser"] = role.isin(["ammonia_oxidiser_AOB", "ammonia_oxidiser_AOA", "comammox"])
+        f["CuMMO_unresolved"] = cummo & (role == "")
+    f["nitrifier_hao"] = has("hao")
+    f["N2O_source_no_nosZ"] = (nir | nor) & ~has("nosZ")
+    f["complete_denitrifier"] = nir & nor & has("nosZ")
+    f["N2O_sink_nosZ"] = has("nosZ")
+    f["sulfate_reducer_dsrAB"] = has("dsrA") & has("dsrB")
+    f["urea_hydrolysis_ureC"] = has("ureC")
+    return f.astype(int)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kofam", nargs="+", required=True)
+    ap.add_argument("--kos", required=True)
+    ap.add_argument("--coverm", required=True)
+    ap.add_argument("--gtdbtk")
+    ap.add_argument("--roles", help="lineage_roles.tsv (pattern, role, requires, note)")
+    ap.add_argument("--out-prefix", default="mag")
+    a = ap.parse_args()
+
+    kos = pd.read_csv(a.kos, sep="\t", comment="#")
+    ko2gene = dict(zip(kos["KO"], kos["gene"]))
+    gene_order = list(dict.fromkeys(kos["gene"]))
+
+    genes = (load_kofam(a.kofam, ko2gene)
+             .reindex(columns=gene_order).fillna(0).astype(int).sort_index())
+    tax = None
+    if a.gtdbtk:
+        t = pd.read_csv(a.gtdbtk, sep="\t")
+        tax = t.drop_duplicates("user_genome").set_index("user_genome")["classification"]
+    roles = load_roles(a.roles) if a.roles else None
+    role = assign_roles(genes, tax, roles)
+    flags = add_flags(genes, role, tax is not None)
+
+    out = pd.concat([flags, genes], axis=1)
+    if tax is not None:
+        out.insert(0, "role", role)
+        out.insert(0, "gtdb_classification", tax.reindex(out.index))
+    out.rename_axis("mag").to_csv(f"{a.out_prefix}_ghg_genes.tsv", sep="\t")
+
+    ab = pd.read_csv(a.coverm, sep="\t").set_index("Genome")
+    ab = ab.drop(index="unmapped", errors="ignore")
+    ab.columns = [c.replace(" Relative Abundance (%)", "").replace(".clean.fastq.gz", "")
+                  for c in ab.columns]
+    ab = ab.reindex(genes.index).fillna(0)
+
+    ab_out = ab.copy()
+    if tax is not None:
+        ab_out.insert(0, "gtdb_classification", tax.reindex(ab_out.index))
+    ab_out.rename_axis("mag").to_csv(f"{a.out_prefix}_abundance.tsv", sep="\t")
+
+    carriers = pd.concat([flags, (genes > 0).astype(int)], axis=1)
+    potential = carriers.T.dot(ab).round(4)
+    potential.rename_axis("gene_or_flag").to_csv(
+        f"{a.out_prefix}_ghg_sample_potential.tsv", sep="\t")
+
+
+if __name__ == "__main__":
+    main()

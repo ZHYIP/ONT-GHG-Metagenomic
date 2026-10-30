@@ -1,0 +1,5 @@
+sample,group,fastq,host
+PADDY_bulk_wet_1,0,/data/ont/PADDY_bulk_wet_1.fastq.gz,none
+PADDY_bulk_dry_1,0,/data/ont/PADDY_bulk_dry_1.fastq.gz,none
+PADDY_rhizo_wet_1,1,/data/ont/PADDY_rhizo_wet_1.fastq.gz,oryza_sativa
+PADDY_rhizo_dry_1,1,/data/ont/PADDY_rhizo_dry_1.fastq.gz,oryza_sativa

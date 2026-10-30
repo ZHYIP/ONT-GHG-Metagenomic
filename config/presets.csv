@@ -1,0 +1,12 @@
+preset,semibin_environment,default_host,notes
+manure_cattle,global,bos_taurus,Deep litter / slurry / lagoon from cattle
+manure_pig,pig_gut,sus_scrofa,Pig slurry and lagoons
+manure_poultry,chicken_caecum,gallus_gallus,Poultry litter and manure
+compost,global,none,Set a host per sample if the feedstock is fresh manure
+soil,soil,none,Upland and agricultural soils; expect few MAGs at 3-5 Gb
+paddy_soil,soil,none,Bulk paddy soil; set host oryza_sativa per sample for rhizosphere/root samples
+sediment,global,none,Freshwater/estuarine/marine sediments and wetlands
+freshwater,global,none,Lakes rivers reservoirs ponds (filtered biomass)
+marine,ocean,none,Seawater (filtered biomass)
+wastewater,wastewater,homo_sapiens,Influent and activated sludge; remove human reads before sharing data
+anaerobic_digester,wastewater,none,Biogas digesters; set a host per sample if fed fresh manure

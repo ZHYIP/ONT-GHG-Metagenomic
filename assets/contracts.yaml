@@ -1,0 +1,44 @@
+# Data-product contracts: what each output must contain and which upstream product it is built from.
+# Checked by tests/check_contracts.py (real mini run) and the unit tests.
+outputs:
+  preprocess/read_retention.tsv:
+    producer: READ_RETENTION
+    built_from: seqkit stats at each stage
+    columns: [sample, host, stage, reads, bases, reads_frac_raw, bases_frac_raw]
+    stages: [raw, qc_pass, host_removed]
+  samplesheets/mag_samplesheet.csv:
+    producer: preprocess workflow
+    built_from: host_removed reads
+    columns: [sample, group, long_reads, long_reads_platform]
+  samplesheets/taxprofiler_samplesheet.csv:
+    producer: preprocess workflow
+    built_from: host_removed reads
+    columns: [sample, run_accession, instrument_platform, fastq_1, fastq_2, fasta]
+  ghg/ghg_reads_counts.tsv:
+    producer: GHG_READ_TABLE
+    built_from: DIAMOND hits on host_removed reads, overlap-collapsed, decoys excluded
+    columns: [gene]
+    sample_columns: true
+  ghg/ghg_reads_per_Gb.tsv:
+    producer: GHG_READ_TABLE
+    built_from: ghg_reads_counts / (host_removed bases / 1e9)
+    columns: [gene]
+    sample_columns: true
+  ghg/ghg_reads_summary.tsv:
+    producer: GHG_READ_TABLE
+    columns: [sample, clean_reads, clean_bases, clean_Gb, target_gene_copies, non_target_regions]
+  ghg/ghg_reads_calls.tsv.gz:
+    producer: GHG_READ_TABLE
+    columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore]
+  ghg/mag_ghg_genes.tsv:
+    producer: MAG_GHG_TABLE
+    built_from: KofamScan on dereplicated MAGs; roles need GTDB-Tk
+    columns: [mag, mcr_carrier, N2O_source_no_nosZ, complete_denitrifier, N2O_sink_nosZ]
+  ghg/mag_abundance.tsv:
+    producer: MAG_GHG_TABLE
+    built_from: CoverM relative abundance of dereplicated MAGs on host_removed reads
+    columns: [mag]
+  ghg/mag_ghg_sample_potential.tsv:
+    producer: MAG_GHG_TABLE
+    built_from: mag_ghg_genes x mag_abundance
+    columns: [gene_or_flag]

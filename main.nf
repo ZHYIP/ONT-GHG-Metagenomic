@@ -1,0 +1,589 @@
+#!/usr/bin/env nextflow
+nextflow.enable.dsl = 2
+
+/*
+========================================================================================
+  ont-ghg-meta : add-on workflow around nf-core/mag and nf-core/taxprofiler
+  ONT long-read shotgun metagenomics for CH4/N2O cycling in environmental samples
+  (soil, paddy, sediment, water, wastewater, digesters, compost, manure)
+
+  --stage preprocess  ONT QC (chopper) + per-sample host-read removal (minimap2; host 'none' skips)
+                      -> clean reads, read stats, samplesheets for mag + taxprofiler
+  --stage ghg         CH4 / N2O marker genes from reads (DIAMOND, frameshift-aware)
+                      and from MAGs (KofamScan), MAG dereplication (galah)
+                      and MAG abundance per sample (CoverM)
+========================================================================================
+*/
+
+def stripExt(String name) {
+    return name.replaceAll(/\.gz$/, '').replaceAll(/\.(fa|fasta|fna)$/, '')
+}
+
+/* ------------------------------------------------------------------------------------
+   STAGE 1: PREPROCESS
+------------------------------------------------------------------------------------ */
+
+process BUILD_HOST_INDEX {
+    tag "${host}"
+    label 'high'
+    storeDir "${params.outdir}/reference/hosts"
+    conda 'bioconda::minimap2=2.28'
+
+    input:
+    tuple val(host), path(host_fasta)
+
+    output:
+    tuple val(host), path("${host}.map-ont.mmi")
+
+    script:
+    """
+    minimap2 -x map-ont -t ${task.cpus} -d ${host}.map-ont.mmi ${host_fasta}
+    """
+
+    stub:
+    """
+    touch ${host}.map-ont.mmi
+    """
+}
+
+process QC_FILTER {
+    tag "${sample}"
+    label 'medium'
+    conda 'bioconda::chopper=0.9.0 bioconda::seqkit=2.8.2 conda-forge::pigz=2.8'
+
+    input:
+    tuple val(sample), val(group), val(host), path(reads, stageAs: 'raw/*')
+
+    output:
+    tuple val(sample), val(group), val(host), path("${sample}.filt.fastq.gz"), emit: reads
+    path "${sample}.raw_stats.tsv", emit: stats
+    path "${sample}.filt_stats.tsv", emit: filt_stats
+
+    script:
+    """
+    seqkit stats -T -a -j ${task.cpus} ${reads} \\
+        | awk -v s=${sample} 'BEGIN{OFS="\\t"} NR==1{print "sample",\$0; next}{print s,\$0}' \\
+        > ${sample}.raw_stats.tsv
+
+    gzip -cdf ${reads} \\
+        | chopper -q ${params.min_q} -l ${params.min_len} --headcrop ${params.headcrop} -t ${task.cpus} \\
+        | pigz -p ${task.cpus} > ${sample}.filt.fastq.gz
+
+    seqkit stats -T -a ${sample}.filt.fastq.gz \\
+        | awk -v s=${sample} 'BEGIN{OFS="\\t"} NR==1{print "sample",\$0; next}{print s,\$0}' \\
+        > ${sample}.filt_stats.tsv
+    """
+
+    stub:
+    """
+    echo "" | gzip > ${sample}.filt.fastq.gz
+    printf "sample\\tfile\\tnum_seqs\\tsum_len\\n${sample}\\tx\\t10\\t100000\\n" > ${sample}.raw_stats.tsv
+    printf "sample\\tfile\\tnum_seqs\\tsum_len\\n${sample}\\tx\\t9\\t95000\\n" > ${sample}.filt_stats.tsv
+    """
+}
+
+process HOST_REMOVAL {
+    tag "${sample}:${host}"
+    label 'high'
+    publishDir "${params.outdir}/preprocess/clean_reads", mode: 'copy', pattern: '*.clean.fastq.gz'
+    conda 'bioconda::minimap2=2.28 bioconda::samtools=1.21 bioconda::seqkit=2.8.2 conda-forge::pigz=2.8'
+
+    input:
+    tuple val(sample), val(group), val(host), path(reads), path(host_index)
+
+    output:
+    tuple val(sample), val(group), path("${sample}.clean.fastq.gz"), emit: reads
+    path "${sample}.clean_stats.tsv", emit: stats
+
+    script:
+    // host 'none' (soil, sediment, water...): reads pass through unchanged
+    def remove = host == 'none'
+        ? "cat ${reads} > ${sample}.clean.fastq.gz"
+        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ 2 -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
+    """
+    ${remove}
+
+    seqkit stats -T -a ${sample}.clean.fastq.gz \\
+        | awk -v s=${sample} -v h=${host} 'BEGIN{OFS="\\t"} NR==1{print "sample","host",\$0; next}{print s,h,\$0}' \\
+        > ${sample}.clean_stats.tsv
+    """
+
+    stub:
+    """
+    echo "" | gzip > ${sample}.clean.fastq.gz
+    printf "sample\\thost\\tfile\\tnum_seqs\\tsum_len\\n${sample}\\t${host}\\tx\\t8\\t90000\\n" > ${sample}.clean_stats.tsv
+    """
+}
+
+process VALIDATE_INPUT {
+    publishDir "${params.outdir}/pipeline_info", mode: 'copy'
+    conda 'conda-forge::python=3.11'
+
+    input:
+    path samplesheet
+    path hosts
+    val base_dir
+
+    output:
+    path 'samplesheet.validated.csv', emit: csv
+    path 'hosts.used.csv', emit: hosts
+
+    script:
+    def hosts_dir = file(params.hosts).toAbsolutePath().parent
+    """
+    validate_samplesheet.py \\
+        --input ${samplesheet} \\
+        --hosts ${hosts} \\
+        --hosts-dir ${hosts_dir} \\
+        --base-dir ${base_dir} \\
+        --default-host ${params.default_host} \\
+        --out samplesheet.validated.csv \\
+        --hosts-out hosts.used.csv
+    """
+}
+
+process READ_RETENTION {
+    publishDir "${params.outdir}/preprocess", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+
+    input:
+    path raw
+    path qc_pass
+    path host_removed
+
+    output:
+    path 'read_retention.tsv'
+
+    script:
+    """
+    read_retention.py --raw ${raw} --qc-pass ${qc_pass} --host-removed ${host_removed} \\
+        --out read_retention.tsv
+    """
+}
+
+/* ------------------------------------------------------------------------------------
+   STAGE 4: GHG MODULE
+------------------------------------------------------------------------------------ */
+
+process MAKE_GHG_DB {
+    label 'medium'
+    storeDir "${params.outdir}/reference"
+    conda 'bioconda::diamond=2.1.10'
+
+    input:
+    path fasta
+
+    output:
+    path 'ghg_markers.dmnd'
+
+    script:
+    """
+    diamond makedb --in ${fasta} -d ghg_markers -p ${task.cpus}
+    """
+
+    stub:
+    """
+    touch ghg_markers.dmnd
+    """
+}
+
+process DIAMOND_READS {
+    tag "${sample}"
+    label 'high'
+    publishDir "${params.outdir}/ghg/diamond_hits", mode: 'copy'
+    conda 'bioconda::diamond=2.1.10'
+
+    input:
+    tuple val(sample), path(reads)
+    path db
+
+    output:
+    path "${sample}.ghg_hits.tsv"
+
+    script:
+    // --long-reads = frameshift-aware alignment (-F 15) + range culling along each read
+    """
+    diamond blastx \\
+        -q ${reads} -d ${db} -o ${sample}.ghg_hits.tsv \\
+        --long-reads \\
+        --evalue ${params.ghg_evalue} \\
+        --id ${params.ghg_min_id} \\
+        --subject-cover ${params.ghg_min_scov} \\
+        --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen \\
+        --threads ${task.cpus}
+    """
+
+    stub:
+    """
+    touch ${sample}.ghg_hits.tsv
+    """
+}
+
+process GHG_READ_TABLE {
+    publishDir "${params.outdir}/ghg", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+
+    input:
+    path hits
+    path id2gene
+    path read_stats
+
+    output:
+    path 'ghg_reads_*'
+
+    script:
+    """
+    ghg_read_counts.py \\
+        --hits ${hits} \\
+        --id2gene ${id2gene} \\
+        --read-stats ${read_stats} \\
+        --max-overlap ${params.ghg_max_overlap} \\
+        --per-read-out ghg_reads_calls.tsv.gz \\
+        --out-prefix ghg_reads
+    """
+}
+
+process DEREPLICATE_MAGS {
+    label 'high'
+    publishDir "${params.outdir}/ghg/mags", mode: 'copy'
+    conda 'bioconda::galah=0.4.2 bioconda::skani=0.4.0 conda-forge::python=3.11 conda-forge::pandas=2.2'
+
+    input:
+    path bins, stageAs: 'bins/*'
+    path checkm2
+
+    output:
+    path 'reps/*', emit: reps
+    path 'galah_clusters.tsv', emit: clusters
+    path 'genome_info.csv', emit: info
+
+    script:
+    """
+    select_mags.py \\
+        --bins bins/* \\
+        --checkm2 ${checkm2} \\
+        --min-comp ${params.min_completeness} \\
+        --max-cont ${params.max_contamination} \\
+        --out-list pass_bins.txt \\
+        --out-info genome_info.csv
+
+    galah cluster \\
+        --genome-fasta-list pass_bins.txt \\
+        --genome-info genome_info.csv \\
+        --min-completeness ${params.min_completeness} \\
+        --max-contamination ${params.max_contamination} \\
+        --ani ${params.derep_ani} \\
+        --precluster-method skani \\
+        --cluster-method skani \\
+        --output-cluster-definition galah_clusters.tsv \\
+        --output-representative-fasta-directory reps \\
+        --threads ${task.cpus}
+    """
+
+    stub:
+    """
+    mkdir reps; cp bins/* reps/; touch galah_clusters.tsv genome_info.csv
+    """
+}
+
+process PRODIGAL {
+    tag "${id}"
+    conda 'bioconda::prodigal=2.6.3'
+
+    input:
+    tuple val(id), path(mag)
+
+    output:
+    tuple val(id), path("${id}.faa")
+
+    script:
+    """
+    gzip -cdf ${mag} > genome.fna
+    prodigal -i genome.fna -a ${id}.faa -p single -q -o /dev/null
+    """
+
+    stub:
+    """
+    touch ${id}.faa
+    """
+}
+
+process PREP_KOFAM_SUBSET {
+    conda 'conda-forge::coreutils'
+
+    input:
+    path ghg_kos
+
+    output:
+    path 'ghg_profiles'
+
+    script:
+    def prof = file(params.kofam_profiles).toAbsolutePath()
+    """
+    mkdir ghg_profiles
+    for ko in \$(tail -n +2 ${ghg_kos} | cut -f1 | sort -u); do
+        hmm="${prof}/\${ko}.hmm"
+        if [ ! -s "\$hmm" ]; then echo "Missing KOfam profile: \$hmm" >&2; exit 1; fi
+        ln -s "\$hmm" ghg_profiles/
+        echo "\${ko}.hmm" >> ghg_profiles/ghg.hal
+    done
+    """
+
+    stub:
+    """
+    mkdir ghg_profiles; touch ghg_profiles/ghg.hal
+    """
+}
+
+process KOFAMSCAN {
+    tag "${id}"
+    label 'medium'
+    conda 'bioconda::kofamscan=1.3.0'
+
+    input:
+    tuple val(id), path(faa)
+    path profiles
+    path ko_list
+
+    output:
+    path "${id}.kofam.tsv"
+
+    script:
+    """
+    exec_annotation \\
+        -p ${profiles}/ghg.hal \\
+        -k ${ko_list} \\
+        --cpu ${task.cpus} \\
+        -f mapper \\
+        --tmp-dir tmp \\
+        -o ${id}.kofam.tsv \\
+        ${faa}
+    """
+
+    stub:
+    """
+    touch ${id}.kofam.tsv
+    """
+}
+
+process COVERM {
+    label 'high'
+    publishDir "${params.outdir}/ghg/mags", mode: 'copy'
+    conda 'bioconda::coverm=0.7.0'
+
+    input:
+    path mags, stageAs: 'mags_in/*'
+    path reads
+
+    output:
+    path 'mag_relative_abundance.tsv'
+
+    script:
+    """
+    mkdir mags
+    for f in mags_in/*; do
+        b=\$(basename "\$f"); b=\${b%.gz}
+        gzip -cdf "\$f" > "mags/\${b%.*}.fna"
+    done
+
+    coverm genome \\
+        -p minimap2-ont \\
+        --single ${reads} \\
+        --genome-fasta-directory mags -x fna \\
+        -m relative_abundance \\
+        -t ${task.cpus} \\
+        > mag_relative_abundance.tsv
+    """
+
+    stub:
+    """
+    touch mag_relative_abundance.tsv
+    """
+}
+
+process MAG_GHG_TABLE {
+    publishDir "${params.outdir}/ghg", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+
+    input:
+    path kofam
+    path ghg_kos
+    path coverm
+    path gtdb
+    path roles
+
+    output:
+    path 'mag_*.tsv'
+
+    script:
+    def gtdb_arg = gtdb.name != 'NO_FILE' ? "--gtdbtk ${gtdb}" : ''
+    """
+    mag_ghg_table.py \\
+        --kofam ${kofam} \\
+        --kos ${ghg_kos} \\
+        --coverm ${coverm} \\
+        --roles ${roles} \\
+        ${gtdb_arg} \\
+        --out-prefix mag
+    """
+
+    stub:
+    """
+    touch mag_ghg_genes.tsv mag_abundance.tsv mag_ghg_sample_potential.tsv
+    """
+}
+
+/* ------------------------------------------------------------------------------------
+   MAIN
+------------------------------------------------------------------------------------ */
+
+workflow {
+
+    if (params.help) {
+        log.info """
+        ont-ghg-meta: ONT metagenomics for CH4/N2O cycling in environmental samples
+
+        Usage:
+          nextflow run main.nf --stage validate   --input samplesheet.csv [--hosts config/hosts.csv] [--default_host none]
+          nextflow run main.nf --stage preprocess --input samplesheet.csv --outdir results
+          nextflow run main.nf --stage ghg        --input results/samplesheets/mag_samplesheet.csv \\
+                                                  --read_stats results/preprocess/read_retention.tsv \\
+                                                  --ghg_fasta NCyc_MCyc.faa --ghg_id2gene id2gene.map [MAG options]
+
+        Stages:
+          validate     check samplesheet + hosts only, write pipeline_info/samplesheet.validated.csv
+          preprocess   chopper QC, per-sample host removal, read_retention.tsv, samplesheets
+          ghg          read-level CH4/N2O genes (DIAMOND); MAG-level genes and roles if --bins is set
+
+        Main parameters (defaults in nextflow.config):
+          --hosts ${params.hosts}
+          --default_host ${params.default_host}   --min_q ${params.min_q}   --min_len ${params.min_len}
+          --ghg_evalue ${params.ghg_evalue}   --ghg_min_id ${params.ghg_min_id}   --ghg_min_scov ${params.ghg_min_scov}
+          --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list
+          --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
+        Docs: docs/usage.md
+        """.stripIndent()
+    }
+
+    else if (!params.input) { error "Please provide --input (see --help)" }
+
+    else if (params.stage == 'validate' || params.stage == 'preprocess') {
+
+        VALIDATE_INPUT(file(params.input, checkIfExists: true), file(params.hosts, checkIfExists: true), workflow.launchDir.toString())
+        VALIDATE_INPUT.out.csv
+            .splitCsv(header: true)
+            .count()
+            .view { n -> "Samplesheet valid: ${n} samples (pipeline_info/samplesheet.validated.csv)" }
+
+        if (params.stage == 'preprocess') {
+
+            ch_reads = VALIDATE_INPUT.out.csv
+                .splitCsv(header: true)
+                .map { r -> tuple(r.sample, r.group, r.host, file(r.fastq)) }
+
+            ch_hosts = VALIDATE_INPUT.out.hosts
+                .splitCsv(header: true)
+                .map { r -> tuple(r.host, file(r.fasta)) }
+                .branch { _h, f ->
+                    prebuilt: f.name.endsWith('.mmi')
+                    fasta: true
+                }
+            BUILD_HOST_INDEX(ch_hosts.fasta)
+            ch_index = ch_hosts.prebuilt
+                .mix(BUILD_HOST_INDEX.out)
+                .mix(channel.of(tuple('none', file("${projectDir}/assets/NO_FILE"))))
+
+            QC_FILTER(ch_reads)
+
+            ch_to_clean = QC_FILTER.out.reads
+                .map { sample, group, host, reads -> tuple(host, sample, group, reads) }
+                .combine(ch_index, by: 0)
+                .map { host, sample, group, reads, index -> tuple(sample, group, host, reads, index) }
+            HOST_REMOVAL(ch_to_clean)
+
+            READ_RETENTION(
+                QC_FILTER.out.stats.collectFile(name: 'stats_raw.tsv', keepHeader: true, skip: 1),
+                QC_FILTER.out.filt_stats.collectFile(name: 'stats_qc_pass.tsv', keepHeader: true, skip: 1),
+                HOST_REMOVAL.out.stats.collectFile(name: 'stats_host_removed.tsv', keepHeader: true, skip: 1)
+            )
+
+            def clean_dir = file("${params.outdir}/preprocess/clean_reads").toAbsolutePath()
+
+            // nf-core/mag long-read-only samplesheet
+            HOST_REMOVAL.out.reads
+                .map { sample, group, _reads ->
+                    "${sample},${group},${clean_dir}/${sample}.clean.fastq.gz,${params.ont_platform}\n" }
+                .collectFile(name: 'mag_samplesheet.csv',
+                             seed: 'sample,group,long_reads,long_reads_platform\n',
+                             storeDir: "${params.outdir}/samplesheets")
+
+            // nf-core/taxprofiler samplesheet
+            HOST_REMOVAL.out.reads
+                .map { sample, _group, _reads ->
+                    "${sample},run1,OXFORD_NANOPORE,${clean_dir}/${sample}.clean.fastq.gz,,\n" }
+                .collectFile(name: 'taxprofiler_samplesheet.csv',
+                             seed: 'sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta\n',
+                             storeDir: "${params.outdir}/samplesheets")
+        }
+    }
+
+    else if (params.stage == 'ghg') {
+
+        ['ghg_id2gene', 'read_stats'].each { p ->
+            if (!params[p]) { error "Missing --${p}" }
+        }
+
+        // input = mag_samplesheet.csv written by the preprocess stage
+        ch_reads = channel.fromPath(params.input, checkIfExists: true)
+            .splitCsv(header: true, strip: true)
+            .map { row -> tuple(row.sample, file(row.long_reads, checkIfExists: true)) }
+
+        // ---- read-based CH4 / N2O marker genes ----
+        if (params.ghg_dmnd) {
+            ch_db = channel.value(file(params.ghg_dmnd, checkIfExists: true))
+        } else if (params.ghg_fasta) {
+            ch_db = MAKE_GHG_DB(file(params.ghg_fasta, checkIfExists: true))
+        } else {
+            error "Provide --ghg_fasta (combined NCycDB + MCycDB protein FASTA) or a prebuilt --ghg_dmnd"
+        }
+
+        DIAMOND_READS(ch_reads, ch_db)
+        GHG_READ_TABLE(
+            DIAMOND_READS.out.collect(),
+            file(params.ghg_id2gene, checkIfExists: true),
+            file(params.read_stats, checkIfExists: true)
+        )
+
+        // ---- MAG-based genes, taxonomy and abundance ----
+        if (params.bins) {
+            ['checkm2_report', 'kofam_profiles', 'kofam_ko_list'].each { p ->
+                if (!params[p]) { error "Missing --${p} (required when --bins is set)" }
+            }
+
+            ch_bins = channel.fromPath(params.bins, checkIfExists: true).collect()
+            DEREPLICATE_MAGS(ch_bins, file(params.checkm2_report, checkIfExists: true))
+
+            ch_reps = DEREPLICATE_MAGS.out.reps
+                .flatten()
+                .map { f -> tuple(stripExt(f.name), f) }
+
+            PRODIGAL(ch_reps)
+            PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true))
+            KOFAMSCAN(PRODIGAL.out, PREP_KOFAM_SUBSET.out, file(params.kofam_ko_list, checkIfExists: true))
+
+            COVERM(DEREPLICATE_MAGS.out.reps.collect(), ch_reads.map { _sample, reads -> reads }.collect())
+
+            MAG_GHG_TABLE(
+                KOFAMSCAN.out.collect(),
+                file(params.ghg_kos),
+                COVERM.out,
+                file(params.gtdbtk_summary ?: "${projectDir}/assets/NO_FILE"),
+                file(params.lineage_roles, checkIfExists: true)
+            )
+        }
+    }
+
+    else {
+        error "Unknown --stage '${params.stage}'. Use 'validate', 'preprocess' or 'ghg' (see --help)."
+    }
+}

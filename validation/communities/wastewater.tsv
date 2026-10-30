@@ -1,0 +1,10 @@
+role	candidate_taxa	tests
+background	Activated-sludge Candidatus Accumulibacter, Tetrasphaera, Chloroflexota, Bacteroidota (~40 genomes)	Realistic complexity
+ammonia_oxidiser	Nitrosomonas europaea; Nitrosospira	AOB amoA by role
+comammox	Nitrospira inopinata	Comammox amoA by role
+nitrite_oxidiser	Nitrospira without amoA	No amoA call; not comammox
+denitrifier_nosZ_I	Paracoccus; Thauera; Zoogloea	nirS/nirK, norB, nosZ I recall
+truncated_denitrifier	nirK + norB genome lacking nosZ	N2O-source flag
+mco_decoy	Non-denitrifiers with laccase-like copper oxidases	nirK false positives
+methanogen	Methanothrix; Methanobrevibacter (influent)	Low-abundance mcrA detection
+host	Homo sapiens at 1-10% of bases (influent)	Human read removal

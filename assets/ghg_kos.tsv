@@ -1,0 +1,22 @@
+KO	gene	process
+K00399	mcrA	CH4 production (methanogenesis)
+K00401	mcrB	CH4 production (methanogenesis)
+K00402	mcrG	CH4 production (methanogenesis)
+K14138	acsB	Acetogenesis (Wood-Ljungdahl; competes with hydrogenotrophic methanogens)
+K10944	pmoA-amoA	CH4 oxidation or NH3 oxidation (resolve by taxonomy)
+K10945	pmoB-amoB	CH4 oxidation or NH3 oxidation (resolve by taxonomy)
+K10946	pmoC-amoC	CH4 oxidation or NH3 oxidation (resolve by taxonomy)
+K16157	mmoX	CH4 oxidation (soluble MMO)
+K10535	hao	Nitrification (NH2OH to NO2-; N2O by-product)
+K00370	narG	Nitrate reduction
+K02567	napA	Nitrate reduction
+K00368	nirK	Denitrification (NO2- to NO)
+K15864	nirS	Denitrification (NO2- to NO)
+K04561	norB	N2O production (NO to N2O)
+K02305	norC	N2O production (NO to N2O)
+K00376	nosZ	N2O reduction (N2O sink)
+K03385	nrfA	DNRA (retains N as NH4+)
+K02588	nifH	N2 fixation
+K01428	ureC	Urea hydrolysis (NH3 release)
+K11180	dsrA	Sulfate reduction (competes with methanogens; sediments, marine, paddy)
+K11181	dsrB	Sulfate reduction (competes with methanogens; sediments, marine, paddy)

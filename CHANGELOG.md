@@ -1,0 +1,47 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-10-30
+
+Development method adopted from Munn & Grenier 2026 (bioRxiv 10.64898/2026.09.11.751004): contract first, test-gated.
+
+### Added
+- `--stage validate`, `--help`, and `bin/validate_samplesheet.py` (schema, all errors at once, path resolution).
+- `preprocess/read_retention.tsv` with fixed stages `raw`, `qc_pass`, `host_removed`; replaces the three read_stats files.
+- `assets/contracts.yaml` and `tests/check_contracts.py`.
+- Real mini run with exact expected outputs (`tests/minidata`), negative tests, static and run-time thread checks, real galah test.
+- `docs/audit.tsv`, `docs/DEVELOPMENT.md`, gated CI (G0–G4), `AGENTS.md`/`CLAUDE.md`, `.claude/skills/stage-gated-feature`.
+- Per-task trace with CPU use.
+
+### Fixed
+- Per-Gb values divided by a denominator rounded to 4 decimals (found by G4).
+- Light tasks requested 2 CPUs / 4 GB and failed on small machines; CPU requests are now capped to the machine (found by G2).
+- galah genome-info keyed on file basename made galah 0.4.2 crash; now keyed on name without extension. galah also lacked skani/fastANI; skani added and selected explicitly.
+
+## [0.2.0] - 2026-10-30
+
+### Changed
+- Renamed from manure-ont-meta to ont-ghg-meta; scope widened from manure to environmental samples.
+- Host removal is per sample (`host` column, `config/hosts.csv`); `none` skips it. `--host_fasta`/`--host_mmi` replaced by `--hosts` and `--default_host`.
+- MAG flags: `methanogen_mcrA` replaced by `mcr_carrier` plus taxonomy-based `methanogen` / `anaerobic_methanotroph`; pmoA/amoA resolved into methanotroph, ammonia oxidiser or `CuMMO_unresolved`.
+
+### Added
+- Environment presets (`config/presets.csv`): soil, paddy, sediment, freshwater, marine, wastewater, digester, compost, manure (cattle, pig, poultry).
+- `assets/lineage_roles.tsv`: GTDB lineages that change a gene's meaning (ANME, NC10, AOA/AOB, comammox, methanotrophs).
+- dsrA/dsrB (sulfate reduction) in the KO set; `sulfate_reducer_dsrAB` flag.
+- Filtered-read stats, so host share is reported per sample.
+- Validation: per-environment simulated community templates and public soil and activated-sludge datasets.
+
+## [0.1.0] - 2026-10-30
+
+### Added
+- `preprocess` stage: chopper QC, minimap2 host removal, read stats, samplesheets for nf-core/mag and nf-core/taxprofiler.
+- `ghg` stage: decoy-aware DIAMOND `--long-reads` gene counting with overlap collapsing; per-read calls; galah dereplication; KofamScan on 19 CH4/N2O KOs; CoverM abundance; functional flags and community potential.
+- Pre-registered validation criteria (`validation/acceptance_criteria.yaml`) and scoring scripts.
+- Unit tests, stub run, GitHub Actions CI.
+
+### Not yet validated
+- Biological accuracy of all gene calls (see `validation/README.md`).

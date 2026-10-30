@@ -1,0 +1,39 @@
+# nf-core/mag 5.5.0 — ONT long-read-only settings for environmental metagenomes
+# Reads arrive already QC'd + host-removed from the preprocess stage.
+# Check against: nextflow run nf-core/mag -r 5.5.0 --help --show_hidden
+
+# ---- read QC (already done upstream) ----
+skip_longread_qc: true
+
+# ---- assembly: long-read assemblers only ----
+skip_megahit: true
+skip_spades: true
+skip_spadeshybrid: true
+skip_metamdbg: false          # strong on HQ R10.4.1 data
+skip_flye: true               # set false to also run metaFlye and compare
+coassemble_group: false       # single-sample assembly, co-binning within group
+
+# ---- binning ----
+binning_map_mode: group       # map all samples of a group (same site/system) to each assembly
+skip_metabat2: false
+skip_semibin: false
+semibin_environment: global   # overridden per run from config/presets.csv
+skip_maxbin2: true
+skip_concoct: true
+skip_comebin: true            # enable if you have the compute; often improves recovery
+skip_metabinner: true
+# longread_percentidentity: 90   # lower (~85) only for older R9 data
+refine_bins_dastool: true
+postbinning_input: refined_bins_only
+
+# ---- bin QC + taxonomy ----
+run_checkm2: true
+run_busco: false
+checkm2_db: /path/to/databases/CheckM2_database/uniref100.KO.1.dmnd
+gtdb_db: /path/to/databases/gtdbtk_r232_data      # ~110 GB; download once
+gtdbtk_min_completeness: 50
+gtdbtk_max_contamination: 10
+
+# ---- annotation (GHG genes handled by the add-on module) ----
+skip_prokka: true
+run_virus_identification: false

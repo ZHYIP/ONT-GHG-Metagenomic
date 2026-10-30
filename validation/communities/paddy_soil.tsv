@@ -1,0 +1,10 @@
+role	candidate_taxa	tests
+background	Soil Acidobacteriota, Chloroflexota, Actinomycetota, Bacillota, Myxococcota, Pseudomonadota (~50 genomes; high evenness)	High complexity; low per-genome coverage
+methanogen	Methanocella; Methanosarcina; Methanothrix; Methanobacterium	mcrA recall in paddy methanogens
+anaerobic_methanotroph	Methanoperedens	mcrA called but role = anaerobic_methanotroph
+nitrite_dependent_methanotroph	Methylomirabilis (NC10)	pmoA-amoA with NC10 role
+aerobic_methanotroph	Methylocystis; Methylobacter-like Methylomonadaceae	pmoA vs amoA by role
+ammonia_oxidiser	Nitrososphaera (AOA); Nitrosospira (AOB)	amoA by role
+denitrifier_nosZ_II	Anaeromyxobacter; Gemmatimonas	Clade II nosZ recall and assignment
+sulfate_reducer	Desulfovibrio or Desulfobacterota genome	dsrAB; competition flag
+host	Oryza sativa at 5-20% of bases (rhizosphere samples only)	Plant host removal

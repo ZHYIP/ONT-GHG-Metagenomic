@@ -1,0 +1,17 @@
+# GTDB-name patterns that change what a gene means. First match wins; edit freely.
+# Patterns and taxonomy from memory: check against the GTDB release you use.
+pattern	role	requires	note
+g__Methanoperedens	anaerobic_methanotroph	mcrA	ANME-2d: nitrate/metal-dependent CH4 oxidation (paddy, freshwater sediment); mcrA runs in reverse
+o__Methanophagales	anaerobic_methanotroph	mcrA	ANME-1 (marine sediments, seeps)
+f__Methanocomedenaceae	anaerobic_methanotroph	mcrA	ANME-2a/b (marine sediments)
+f__Methanogasteraceae	anaerobic_methanotroph	mcrA	ANME-2c (marine sediments)
+g__Methylomirabilis	nitrite_dependent_methanotroph	pmoA-amoA	NC10: nitrite-dependent anaerobic CH4 oxidation (paddy, freshwater)
+f__Methylomonadaceae	aerobic_methanotroph	pmoA-amoA|mmoX	Gammaproteobacterial (type I) methanotrophs
+f__Methylococcaceae	aerobic_methanotroph	pmoA-amoA|mmoX	Gammaproteobacterial methanotrophs
+g__Methylocystis	aerobic_methanotroph	pmoA-amoA|mmoX	Alphaproteobacterial (type II); its GTDB family also holds non-methanotrophs
+g__Methylosinus	aerobic_methanotroph	pmoA-amoA|mmoX	Alphaproteobacterial (type II)
+g__Methylocella	aerobic_methanotroph	mmoX	Facultative, sMMO only
+f__Methylacidiphilaceae	aerobic_methanotroph	pmoA-amoA	Verrucomicrobial (acidic, geothermal)
+f__Nitrosomonadaceae	ammonia_oxidiser_AOB	pmoA-amoA	Ammonia-oxidising bacteria; N2O via hao/nitrifier denitrification
+c__Nitrososphaeria	ammonia_oxidiser_AOA	pmoA-amoA	Ammonia-oxidising archaea (soil, water)
+g__Nitrospira	comammox	pmoA-amoA	Only Nitrospira carrying amoA are comammox

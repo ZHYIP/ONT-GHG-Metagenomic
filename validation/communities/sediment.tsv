@@ -1,0 +1,9 @@
+role	candidate_taxa	tests
+background	Sediment Chloroflexota, Desulfobacterota, Bacteroidota, Planctomycetota, Asgardarchaeota where complete genomes exist	High complexity
+methanogen	Methanosarcina; Methanoculleus; Methanothrix; Methanomassiliicoccales	mcrA recall
+anaerobic_methanotroph	ANME-1 (Methanophagales); ANME-2a/b; ANME-2c	Methanogen vs ANME role accuracy
+sulfate_reducer	Desulfosarcina/Desulfococcus (ANME partners); Desulfovibrio	dsrAB recall
+nitrite_dependent_methanotroph	Methylomirabilis (freshwater sediment)	NC10 role
+denitrifier_nosZ_II	Ignavibacterium; Gemmatimonas; Anaeromyxobacter	nosZ clade II
+ammonia_oxidiser	Nitrosopumilus (AOA, marine)	amoA by role
+host	none	-

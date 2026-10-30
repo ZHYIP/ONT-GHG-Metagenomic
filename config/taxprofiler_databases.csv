@@ -1,0 +1,2 @@
+tool,db_name,db_params,db_path
+kraken2,k2_pluspf,,/path/to/databases/k2_pluspf
