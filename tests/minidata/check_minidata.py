@@ -46,6 +46,11 @@ for s, e in exp.items():
 check("decoy" not in counts.index, "decoy appeared as a gene")
 calls = pd.read_csv(res / "ghg/ghg_reads_calls.tsv.gz", sep="\t")
 check((calls["gene"] == "non_target").sum() == 2, "expected 2 non_target (decoy) regions in S2")
+# counting unit: the S1 read holding 36% of nirK (all of nirK_frag) is reported but not counted
+check("counted" in calls.columns, "calls table lacks the 'counted' column")
+if "counted" in calls.columns:
+    partial = calls[(calls["sample"] == "S1") & (calls["gene"] == "nirK") & (calls["counted"] == 0)]
+    check(len(partial) == 1, f"expected 1 uncounted partial nirK region in S1, got {len(partial)}")
 
 # thread propagation: every real command of these tools must carry the configured cpus
 patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b"}

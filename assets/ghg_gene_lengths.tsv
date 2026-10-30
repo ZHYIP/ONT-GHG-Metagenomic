@@ -1,0 +1,15 @@
+# Canonical full-length protein (aa) per DB gene label, used to enforce the counting unit
+# "one read region covering >= ghg_min_gene_frac (default 50%) of a gene copy".
+# DIAMOND --subject-cover is relative to the matched DB entry, and most NCycDB/MCycDB entries for these
+# genes are amplicon fragments (e.g. ~95% of nirS entries < 350 aa), so on its own it lets reads holding
+# a small part of a gene count as a copy. Labels not listed keep the --subject-cover behaviour only.
+gene	aa_length
+mcrA	550
+pmoA	250
+amoA	245
+amoA_A	215
+amoA_B	270
+nirK	360
+nirS	560
+norB	450
+nosZ	620

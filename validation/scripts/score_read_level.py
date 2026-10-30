@@ -63,6 +63,8 @@ def main():
 
     calls = pd.read_csv(a.calls, sep="\t", dtype=str)
     calls = calls[calls["gene"] != "non_target"]
+    if "counted" in calls.columns:      # regions below the counting unit are reported, not counted
+        calls = calls[calls["counted"] == "1"]
     truth = pd.read_csv(a.truth, sep="\t", dtype=str)
     crit = yaml.safe_load(open(a.criteria))["read_level"]
     rng = np.random.default_rng(a.seed)

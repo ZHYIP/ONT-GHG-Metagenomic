@@ -7,12 +7,19 @@ the same read region are collapsed to the best-scoring one (that region = one ge
 copy). Regions whose best hit is a non-target homolog (IDs absent from id2gene,
 as in the NCycDB/MCycDB design) are discarded rather than counted as a target.
 
+Counting unit: a region counts as a gene copy only if its aligned read span covers
+>= --min-gene-frac of the gene's canonical protein length (--gene-lengths). DIAMOND
+--subject-cover alone is relative to the matched entry, and most NCycDB/MCycDB entries
+are amplicon fragments, so it lets reads holding a small part of a gene through.
+Uncounted regions stay in the calls table with counted = 0. Labels are then renamed
+with --aliases (e.g. amoA_A/amoA_B -> amoA).
+
 Outputs:
   <prefix>_counts.tsv   gene x sample, raw copy counts
   <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases
   <prefix>_summary.tsv  per-sample totals
   --per-read-out FILE   optional: every collapsed read region and its call
-                        (sample, read_id, qstart, qend, gene, sseqid, pident, bitscore);
+                        (sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted);
                         used by validation/scripts/score_read_level.py
 """
 import argparse
@@ -36,13 +43,22 @@ def load_id2gene(path):
     return m
 
 
+def load_table(path, key, value, cast=str):
+    if not path:
+        return {}
+    t = pd.read_csv(path, sep="\t", comment="#", dtype=str)
+    return {r[key]: cast(r[value]) for _, r in t.iterrows()}
+
+
 def overlap_frac(a, b):
     lo, hi = max(a[0], b[0]), min(a[1], b[1])
     ov = max(0, hi - lo + 1)
     return ov / min(a[1] - a[0] + 1, b[1] - b[0] + 1)
 
 
-def count_file(path, id2gene, max_overlap, calls=None, sample=None):
+def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=None, min_frac=0.5,
+               aliases=None):
+    gene_len, aliases = gene_len or {}, aliases or {}
     counts = defaultdict(int)
     non_target = 0
     if os.path.getsize(path) == 0:
@@ -60,14 +76,16 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None):
             lo, hi, gene = row.lo, row.hi, row.gene
             if all(overlap_frac((lo, hi), k) <= max_overlap for k in kept):
                 kept.append((lo, hi))
+                counted = gene != NON_TARGET and (
+                    gene not in gene_len or (hi - lo + 1) / 3 >= min_frac * gene_len[gene])
+                label = "non_target" if gene == NON_TARGET else aliases.get(gene, gene)
                 if calls is not None:
-                    calls.append((sample, row.qseqid, lo, hi,
-                                  "non_target" if gene == NON_TARGET else gene,
-                                  row.sseqid, row.pident, row.bitscore))
+                    calls.append((sample, row.qseqid, lo, hi, label,
+                                  row.sseqid, row.pident, row.bitscore, int(counted)))
                 if gene == NON_TARGET:
                     non_target += 1
-                else:
-                    counts[gene] += 1
+                elif counted:
+                    counts[label] += 1
     return counts, non_target
 
 
@@ -79,11 +97,17 @@ def main():
     ap.add_argument("--read-stats", required=True,
                     help="read_retention.tsv (stage host_removed is used) or a per-sample stats table")
     ap.add_argument("--max-overlap", type=float, default=0.5)
+    ap.add_argument("--gene-lengths", help="TSV gene, aa_length: canonical protein length per DB gene label")
+    ap.add_argument("--min-gene-frac", type=float, default=0.5,
+                    help="aligned read span must cover this fraction of the canonical length")
+    ap.add_argument("--aliases", help="TSV from, to: rename DB gene labels in the outputs")
     ap.add_argument("--out-prefix", default="ghg_reads")
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
     a = ap.parse_args()
 
     id2gene = load_id2gene(a.id2gene)
+    gene_len = load_table(a.gene_lengths, "gene", "aa_length", float)
+    aliases = load_table(a.aliases, "from", "to")
     stats = pd.read_csv(a.read_stats, sep="\t")
     if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases
         stats = stats[stats["stage"] == "host_removed"].rename(
@@ -94,7 +118,8 @@ def main():
     calls = [] if a.per_read_out else None
     for f in a.hits:
         sample = os.path.basename(f).replace(".ghg_hits.tsv", "")
-        counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample)
+        counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
+                                        a.min_gene_frac, aliases)
         all_counts[sample] = counts
         gb = stats.loc[sample, "sum_len"] / 1e9 if sample in stats.index else float("nan")
         gb_exact[sample] = gb          # unrounded: the per-Gb denominator
@@ -117,7 +142,7 @@ def main():
     pd.DataFrame(summary).to_csv(f"{a.out_prefix}_summary.tsv", sep="\t", index=False)
     if calls is not None:
         pd.DataFrame(calls, columns=["sample", "read_id", "qstart", "qend", "gene",
-                                     "sseqid", "pident", "bitscore"]).to_csv(
+                                     "sseqid", "pident", "bitscore", "counted"]).to_csv(
             a.per_read_out, sep="\t", index=False)
 
 

@@ -6,15 +6,18 @@ Contents (seeded, error-free reads, Q40)
   host.fa            60 kb random "host" genome
   microbes.fa        ctgA (mcrA gene, + strand), ctgB (nirK gene, - strand),
                      ctgC (decoy: mcrA homolog at ~65% aa identity, not a target)
-  ghg.faa            reference proteins mcrA_ref, nirK_ref, decoy_ref
-  id2gene.map        mcrA_ref -> mcrA, nirK_ref -> nirK (decoy_ref deliberately unmapped)
+  ghg.faa            reference proteins mcrA_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of nirK,
+                     like the amplicon fragments that dominate NCycDB)
+  id2gene.map        mcrA_ref -> mcrA, nirK_ref -> nirK, nirK_frag -> nirK (decoy_ref deliberately unmapped)
+  gene_lengths.tsv   canonical lengths (300 aa) for the counting unit
   S1.fastq.gz        host 'cow': microbial reads + host reads + 2 short reads
   S2.fastq.gz        host 'none': microbial reads incl. decoy reads + 1 short read
   samplesheet.csv, hosts.csv
   expected.json      exact expected read counts per stage and gene copies per sample
 
-Reads either cover a gene by >= 75% (must be counted) or <= 25% (must not be),
-so the 50% coverage rule is never borderline.
+Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
+so the 50% coverage rule is never borderline. One S1 read holds 36% of nirK including all of
+nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must not be counted.
 """
 import gzip
 import json
@@ -78,8 +81,10 @@ def main(out):
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
-    (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>nirK_ref\n{nir}\n>decoy_ref\n{decoy}\n")
-    (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nnirK_ref\tnirK\n")
+    (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>nirK_ref\n{nir}\n>decoy_ref\n{decoy}\n"
+                                 f">nirK_frag\n{nir[:100]}\n")
+    (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n")
+    (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n")
 
     def cover(ctg, rs, re_):
         name, gs, _ = genes[ctg]
@@ -93,6 +98,7 @@ def main(out):
                ("ctgA", 5700, 3000, False),   # mcrA ~22% -> not counted
                ("ctgB", 7000, 3500, False),   # nirK 100% (gene on - strand)
                ("ctgB", 12000, 3000, False),  # no gene
+               ("ctgB", 8580, 3000, False),   # nirK ~36% (its N-terminal 107 aa): not counted
                ("ctgA", 5000, 600, False)],   # short read: removed by chopper
         "S2": [("ctgA", 3500, 4000, True),    # mcrA 100%
                ("ctgB", 7500, 2000, False),   # nirK 100%

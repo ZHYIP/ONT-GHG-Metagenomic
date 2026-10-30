@@ -111,6 +111,29 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
     assert g.loc["M4", "CuMMO_unresolved"] == 1
 
 
+def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
+    # canonical nirK 360 aa, 50% rule -> a region must span >= 180 aa = 540 nt of the read.
+    # r1: 600 nt nirK region (counted); r2: 450 nt region against a 150-aa fragment (passes
+    # DIAMOND --subject-cover, not the counting unit); r3/r4: amoA_A and amoA_B, both reported as amoA.
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "r1\tfull\t90\t200\t1\t600\t1\t200\t1e-50\t300\t360\n"
+          "r2\tfrag\t95\t150\t1\t450\t1\t150\t1e-40\t250\t150\n"
+          "r3\taoa\t90\t200\t1\t660\t1\t200\t1e-50\t300\t215\n"
+          "r4\taob\t90\t250\t1\t810\t1\t250\t1e-60\t350\t270\n")
+    write(tmp_path / "id2gene.map", "full\tnirK\nfrag\tnirK\naoa\tamoA_A\naob\tamoA_B\n")
+    write(tmp_path / "len.tsv", "gene\taa_length\nnirK\t360\namoA_A\t215\namoA_B\t270\n")
+    write(tmp_path / "alias.tsv", "from\tto\namoA_A\tamoA\namoA_B\tamoA\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t4\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--read-stats", "stats.tsv", "--gene-lengths", "len.tsv", "--aliases", "alias.tsv",
+        "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)["S1"].to_dict()
+    assert counts == {"amoA": 2, "nirK": 1}
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t").set_index("read_id")
+    assert calls.loc["r2", "counted"] == 0 and calls.loc["r2", "gene"] == "nirK"
+    assert calls.loc[["r1", "r3", "r4"], "counted"].tolist() == [1, 1, 1]
+
+
 # ---------------------------------------------------------------- bin/ghg_env_link.py
 
 def _env_fixture(tmp_path):

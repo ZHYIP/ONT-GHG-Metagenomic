@@ -29,7 +29,8 @@ outputs:
     columns: [sample, clean_reads, clean_bases, clean_Gb, target_gene_copies, non_target_regions]
   ghg/ghg_reads_calls.tsv.gz:
     producer: GHG_READ_TABLE
-    columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore]
+    built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's canonical length (assets/ghg_gene_lengths.tsv)
+    columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted]
   ghg/env_associations.tsv:
     producer: ENV_LINK
     built_from: ghg_reads_per_Gb x sample environment metadata, tested against assets/env_hypotheses.tsv

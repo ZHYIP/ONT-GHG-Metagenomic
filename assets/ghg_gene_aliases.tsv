@@ -1,0 +1,6 @@
+# DB label -> reported gene. NCycDB splits amoA into amoA_A (archaeal) and amoA_B (bacterial); MCycDB
+# calls it amoA. Merged so counts and validation criteria use one key; archaeal vs bacterial roles come
+# from MAG taxonomy (assets/lineage_roles.tsv), not from read-level labels.
+from	to
+amoA_A	amoA
+amoA_B	amoA
