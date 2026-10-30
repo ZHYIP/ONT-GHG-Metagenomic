@@ -6,7 +6,11 @@ a read is a true observation of gene g when it covers >= --min-gene-cov of g.
 Modes
   badread : simulated reads; source coordinates parsed from Badread read headers
             (e.g. "NC_000913.3,+strand,12345-23456"; chimeras carry several segments,
-            each scored separately; junk/random reads carry no segment and get no truth)
+            each scored separately; junk/random reads carry no segment and get no truth).
+            Needs --reference (the FASTA given to badread simulate): Badread samples a
+            '-strand' read from the reverse complement, so its interval s-e is on the
+            reverse strand and maps to forward [L-e, L-s); an interval running past the
+            end of a circular contig wraps to its start.
   paf     : real reads (e.g. the D6331 mock) mapped with `minimap2 -c -x map-ont`;
             primary alignments with MAPQ >= --min-mapq only
 
@@ -68,15 +72,43 @@ def hits(index, contig, r_start, r_end, min_cov):
             yield gene, g_start, g_end, frac
 
 
-def segments_badread(path):
+def contig_lengths(paths):
+    lengths = {}
+    for path in paths:
+        name = None
+        with opener(path) as fh:
+            for line in fh:
+                if line.startswith(">"):
+                    name = line[1:].split()[0]
+                    lengths[name] = 0
+                elif name is not None:
+                    lengths[name] += len(line.strip())
+    return lengths
+
+
+def forward_pieces(s, e, strand, length):
+    """0-based half-open Badread interval -> 1-based inclusive forward-strand pieces."""
+    pieces = [(s, min(e, length))]
+    if e > length:                       # circular contig: the read ran past the end
+        pieces.append((0, e - length))
+    for a, b in pieces:
+        if strand == "-":
+            a, b = length - b, length - a
+        if b > a:
+            yield a + 1, b
+
+
+def segments_badread(path, lengths):
     with opener(path) as fh:
         for n, line in enumerate(fh):
             if n % 4 != 0:
                 continue
             read_id, _, desc = line[1:].rstrip("\n").partition(" ")
-            for contig, _strand, s, e in SEG.findall(desc):
-                # Badread reports 0-based half-open positions; convert to 1-based inclusive
-                yield read_id, contig, int(s) + 1, int(e)
+            for contig, strand, s, e in SEG.findall(desc):
+                if contig not in lengths:
+                    sys.exit(f"contig '{contig}' from read {read_id} is not in --reference")
+                for a, b in forward_pieces(int(s), int(e), strand, lengths[contig]):
+                    yield read_id, contig, a, b
 
 
 def segments_paf(path, min_mapq):
@@ -96,6 +128,8 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=["badread", "paf"], required=True)
     ap.add_argument("--input", required=True, help="Badread FASTQ(.gz) or PAF(.gz)")
+    ap.add_argument("--reference", nargs="+",
+                    help="badread mode: reference FASTA(s) given to badread simulate (contig lengths)")
     ap.add_argument("--genes", required=True)
     ap.add_argument("--sample", required=True)
     ap.add_argument("--min-gene-cov", type=float, default=0.5)
@@ -103,8 +137,10 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
+    if a.mode == "badread" and not a.reference:
+        ap.error("--mode badread needs --reference: '-strand' reads cannot be placed without contig lengths")
     index = load_genes(a.genes)
-    segs = (segments_badread(a.input) if a.mode == "badread"
+    segs = (segments_badread(a.input, contig_lengths(a.reference)) if a.mode == "badread"
             else segments_paf(a.input, a.min_mapq))
     n = 0
     with open(a.out, "w") as out:

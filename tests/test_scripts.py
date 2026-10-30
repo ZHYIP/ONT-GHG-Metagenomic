@@ -116,28 +116,47 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
 def test_truth_badread_and_scoring(tmp_path):
     write(tmp_path / "genes.tsv",
           "contig\tstart\tend\tgene\nctg1\t1001\t2000\tmcrA\nctg1\t5001\t6000\tnirK\n")
-    # r1 covers all of mcrA; r2 covers 40% of nirK (not truth); r3 chimera covers nirK fully
+    # ctg1 is 10,000 bp. Badread samples a '-strand' read from the reverse complement, so its
+    # interval s-e maps to forward [L-e, L-s); a circular read may run past the contig end.
+    write(tmp_path / "ref.fasta", ">ctg1 circular=true\n" + "A" * 10_000 + "\n>ctg9\n" + "C" * 600 + "\n")
+    # r1 covers all of mcrA
+    # r2 '-strand' 5600-7000 -> forward 3001-4400: touches no gene (forward reading would give 40% nirK)
+    # r3 chimera covers nirK fully
+    # r5 '-strand' 3900-5100 -> forward 4901-6100: covers nirK fully (forward reading: 10%)
+    # r6 '+strand' 9800-12100 on the circular contig -> 9801-10000 + 1-2100: covers mcrA fully
     write(tmp_path / "reads.fastq",
           "@r1 ctg1,+strand,900-2100 length=1200\nA\n+\nI\n"
           "@r2 ctg1,-strand,5600-7000 length=1400\nA\n+\nI\n"
           "@r3 ctg9,+strand,0-500,ctg1,+strand,4900-6100 length=1700\nA\n+\nI\n"
-          "@r4 junk_seq length=300\nA\n+\nI\n")
+          "@r4 junk_seq length=300\nA\n+\nI\n"
+          "@r5 ctg1,-strand,3900-5100 length=1200\nA\n+\nI\n"
+          "@r6 ctg1,+strand,9800-12100 length=2300\nA\n+\nI\n")
     run(VAL / "make_read_truth.py", "--mode", "badread", "--input", "reads.fastq",
+        "--reference", "ref.fasta",
         "--genes", "genes.tsv", "--sample", "S1", "--out", "truth.tsv", cwd=tmp_path)
     truth = pd.read_csv(tmp_path / "truth.tsv", sep="\t")
-    assert set(zip(truth.read_id, truth.gene)) == {("r1", "mcrA"), ("r3", "nirK")}
+    assert set(zip(truth.read_id, truth.gene)) == {("r1", "mcrA"), ("r3", "nirK"),
+                                                   ("r5", "nirK"), ("r6", "mcrA")}
 
-    # calls: r1 mcrA (TP), r2 nirK (FP), r3 missed (FN)
+    # badread mode without the reference cannot place '-strand' reads: it must stop
+    res = subprocess.run([sys.executable, str(VAL / "make_read_truth.py"), "--mode", "badread",
+                          "--input", "reads.fastq", "--genes", "genes.tsv", "--sample", "S1",
+                          "--out", "t2.tsv"], cwd=tmp_path, capture_output=True, text=True)
+    assert res.returncode != 0 and "--reference" in res.stderr
+
+    # calls: r1 and r6 mcrA (TP), r2 nirK (FP), r3 and r5 nirK missed (FN)
     write(tmp_path / "calls.tsv",
           "sample\tread_id\tqstart\tqend\tgene\tsseqid\tpident\tbitscore\n"
           "S1\tr1\t1\t1000\tmcrA\tp1\t90\t800\n"
+          "S1\tr6\t1\t1000\tmcrA\tp1\t90\t800\n"
           "S1\tr2\t1\t600\tnirK\tp2\t60\t300\n")
     run(VAL / "score_read_level.py", "--calls", "calls.tsv", "--truth", "truth.tsv",
         "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
         "--n-boot", "50", "--out", "score.tsv", cwd=tmp_path)
     score = pd.read_csv(tmp_path / "score.tsv", sep="\t").set_index("gene")
     assert score.loc["mcrA", "verdict"] == "pass"
-    assert score.loc["nirK", ["tp", "fp", "fn"]].tolist() == [0, 1, 1]
+    assert score.loc["mcrA", ["tp", "fp", "fn"]].tolist() == [2, 0, 0]
+    assert score.loc["nirK", ["tp", "fp", "fn"]].tolist() == [0, 1, 2]
     assert score.loc["nirK", "verdict"] == "fail"
 
 

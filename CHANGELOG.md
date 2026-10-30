@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Fixed
+- `validation/scripts/make_read_truth.py --mode badread` placed every `-strand` read at the wrong coordinates: Badread samples those reads from the reverse complement, so `s-e` maps to forward `[L-e, L-s)`. It now requires `--reference` (contig lengths) and also unwraps reads that run past the end of a circular contig. On 65k Badread reads the old truth disagreed with an independent truth for 16% of gene observations (windows centred on genes; larger on whole genomes); the fixed one agrees 100% (R29).
+
 ## [0.3.0] - 2026-10-30
 
 Development method adopted from Munn & Grenier 2026 (bioRxiv 10.64898/2026.09.11.751004): contract first, test-gated.

@@ -38,7 +38,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | --- | --- |
 | `scripts/download_public_data.sh <dir> [mock\|digester\|soil\|sludge\|all]` | Fetch the mock and its references, and the run lists for the digester, soil and sludge datasets from ENA |
 | `scripts/subsample_depths.sh <reads> <dir>` | Experiment 1 depth series with `rasusa` (0.5–10 Gb × 10 seeds) |
-| `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers or minimap2 PAF |
+| `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers (needs `--reference`, the FASTA given to Badread: `-strand` intervals are reverse-complement coordinates) or minimap2 PAF |
 | `scripts/score_read_level.py` | Per-gene precision, recall, F1 with bootstrap CIs; pass/fail against the criteria |
 
 ## Worked example: scoring the public mock
