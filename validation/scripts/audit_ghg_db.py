@@ -14,7 +14,15 @@ Rules for each entry labelled with a scored gene (first rule that fires):
                  than 5 of its 10 nearest DB neighbours carry the same label        -> non_target
                  (only nirS, nirK, nosZ, mcrA: SwissProt covers their known clades)
   D cross_gene   best SwissProt target hit is another scored gene (pmoA/amoA excluded) -> non_target
-  E neighbours   >= 70% of its 10 nearest DB neighbours carry another label          -> drop
+  E neighbours   >= 70% of its 10 nearest DB neighbours carry another label, and its best
+                 SwissProt target hit is not its own gene                           -> drop
+                 (curated evidence outranks neighbours: norB's nearest DB entries are often
+                 heme-copper oxidase decoys)
+And for each unlabelled (non-target) entry of 0.5-1.5 x a gene's canonical length:
+  F unlabelled_target  best SwissProt hit is a target of nirS, nirK, nosZ or mcrA at >= MIN_ID %
+                 over >= 50% of the entry: the evidence that keeps a target labelled (rule C)
+                 -> <gene>   (NCycDB/MCycDB decoy sets contain real NirK, e.g. from methanotrophs,
+                 which otherwise outscore the labelled entries on those organisms' reads)
 Labels are compared after --aliases (assets/ghg_gene_aliases.tsv), so NCycDB amoA_B and MCycDB amoA
 count as the same gene, as they do in the counts.
 
@@ -164,18 +172,24 @@ def main():
     for ln in open(a.sprot_labels):
         acc, cls, gene = ln.rstrip("\n").split("\t")[:3]
         sp[acc] = (cls, SPROT_ALIAS.get(gene, gene))
-    length = {}
-    with open(a.work + ".targets.faa", "w") as fo:
+    length, ulen = {}, {}
+    with open(a.work + ".targets.faa", "w") as fo, open(a.work + ".unlabelled.faa", "w") as fu:
         for k, s in read_fasta(a.db_faa):
             if k and id2gene.get(k) in SCORED:
                 fo.write(f">{k}\n{s}\n")
                 length[k] = len(s)
+            elif k and k not in id2gene and any(0.5 * CANON[g] <= len(s) <= 1.5 * CANON[g] for g in MIN_ID):
+                fu.write(f">{k}\n{s}\n")
+                ulen[k] = len(s)
     if not os.path.exists(a.work + ".sprot.dmnd"):
         subprocess.run(["diamond", "makedb", "--in", a.sprot_faa, "-d", a.work + ".sprot", "--quiet"],
                        check=True)
     blastp(a.work + ".targets.faa", a.work + ".sprot", a.work + ".vs_sprot.tsv", a.threads, 25, a.block_size)
     blastp(a.work + ".targets.faa", a.dmnd, a.work + ".vs_db.tsv", a.threads, 11, a.block_size, "--fast",
            a.chunk_size)
+    if ulen:
+        blastp(a.work + ".unlabelled.faa", a.work + ".sprot", a.work + ".unlabelled.vs_sprot.tsv", a.threads, 5,
+               a.block_size)
 
     best_any, best_tgt, same_ok = {}, {}, set()
     for line in open(a.work + ".vs_sprot.tsv"):
@@ -223,19 +237,31 @@ def main():
             act, rule = "non_target", f"C low_identity: no SwissProt {g} >= {MIN_ID[g]}%, {same}/10 neighbours {g}"
         elif bt and bt[1] != g and not (g in CUMMO and bt[1] in CUMMO):
             act, rule = "non_target", f"D cross_gene: best SwissProt target is {bt[1]}"
-        elif len(nb) >= 5 and sum(x != gu for x in nb) >= 0.7 * len(nb):
+        elif (len(nb) >= 5 and sum(x != gu for x in nb) >= 0.7 * len(nb)
+              and not (bt and bt[1] == gu)):
             act, rule = "drop", f"E neighbours: {len(nb) - same}/{len(nb)} neighbours not {g}"
         else:
             continue
         out.append((q, act, f"{g}: {rule}"))
         why[(g, rule[0])] += 1
+    ubest = {}
+    if ulen:
+        for line in open(a.work + ".unlabelled.vs_sprot.tsv"):
+            q, s, pid, aln, ql, sl, qs, qe, bs = line.split("\t")
+            if q not in ubest or float(bs) > ubest[q][0]:
+                ubest[q] = (float(bs), *sp[s], float(pid), int(qe) - int(qs) + 1)
+    for q, (bs, cls, gene, pid, span) in ubest.items():
+        if (cls == "target" and gene in MIN_ID and pid >= MIN_ID[gene] and span >= 0.5 * ulen[q]
+                and 0.5 * CANON[gene] <= ulen[q] <= 1.5 * CANON[gene]):
+            out.append((q, gene, f"non_target: F unlabelled_target: SwissProt {gene} {pid:.0f}%"))
+            why[(gene, "F")] += 1
     with open(a.out, "w") as fo:
         fo.write("id\taction\treason\n")
         for row in sorted(out):
             fo.write("\t".join(row) + "\n")
     tot = Counter(id2gene[q] for q in length)
     for g in sorted(tot):
-        print(g, tot[g], "audited;", {r: why[(g, r)] for r in "ABCDE" if why[(g, r)]}, file=sys.stderr)
+        print(g, tot[g], "audited;", {r: why[(g, r)] for r in "ABCDEF" if why[(g, r)]}, file=sys.stderr)
 
 
 if __name__ == "__main__":

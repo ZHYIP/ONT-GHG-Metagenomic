@@ -174,17 +174,22 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
             p[i] = rng.choice(aa)
         return "".join(p)
 
-    nirs, nirf, amo = prot(560), prot(390), prot(270)
-    write(tmp_path / "sprot.faa", f">sprot|NIRS\n{nirs}\n>sprot|NIRF\n{nirf}\n>sprot|AMOA\n{amo}\n")
+    nirs, nirf, amo, norb = prot(560), prot(390), prot(270), prot(470)
+    write(tmp_path / "sprot.faa", f">sprot|NIRS\n{nirs}\n>sprot|NIRF\n{nirf}\n>sprot|AMOA\n{amo}\n"
+          f">sprot|NORB\n{norb}\n")
     write(tmp_path / "sprot.tsv", "sprot|NIRS\ttarget\tnirS\nsprot|NIRF\tdecoy\tNirF\n"
-          "sprot|AMOA\ttarget\tamoA_bact\n")
+          "sprot|AMOA\ttarget\tamoA_bact\nsprot|NORB\ttarget\tnorB\n")
     # e1: a real nirS (kept); e2: NirF labelled nirS (-> non_target); e3: 1100-aa 'nosZ' (-> drop);
     # e4: NCycDB amoA_B whose SwissProt match is labelled amoA_bact by another tool (kept);
-    # e5: MCycDB 'amoA' whose neighbours are all NCycDB amoA_B, the same gene under --aliases (kept)
+    # e5: MCycDB 'amoA' whose neighbours are all NCycDB amoA_B, the same gene under --aliases (kept);
+    # e6: SwissProt-supported norB whose DB neighbours are all decoys (kept: curated evidence wins);
+    # u1: unlabelled real nirS (-> nirS); u2: unlabelled NirF (stays a decoy)
     amob = "".join(f">b{i}\n{mutate(amo, 0.1)}\n" for i in range(6))
+    amob += f">e6\n{mutate(norb, 0.02)}\n" + "".join(f">d{i}\n{mutate(norb, 0.08)}\n" for i in range(6))
+    amob += f">u1\n{mutate(nirs, 0.3)}\n>u2\n{mutate(nirf, 0.05)}\n"
     write(tmp_path / "db.faa", f">e1\n{mutate(nirs, 0.05)}\n>e2\n{mutate(nirf, 0.05)}\n>e3\n{prot(1100)}\n"
           f">e4\n{mutate(amo, 0.1)}\n>e5\n{mutate(amo, 0.1)}\n{amob}")
-    write(tmp_path / "id2gene.map", "e1\tnirS\ne2\tnirS\ne3\tnosZ\ne4\tamoA_B\ne5\tamoA\n"
+    write(tmp_path / "id2gene.map", "e1\tnirS\ne2\tnirS\ne3\tnosZ\ne4\tamoA_B\ne5\tamoA\ne6\tnorB\n"
           + "".join(f"b{i}\tamoA_B\n" for i in range(6)))
     write(tmp_path / "aliases.tsv", "from\tto\namoA_A\tamoA\namoA_B\tamoA\n")
     subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
@@ -193,7 +198,7 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
         "--chunk-size", "4", "--aliases", "aliases.tsv", "--out", "relabel.tsv",
         cwd=tmp_path)                                                   # 3 chunks: exercises chunking
     rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")["action"].to_dict()
-    assert rel == {"e2": "non_target", "e3": "drop"}
+    assert rel == {"e2": "non_target", "e3": "drop", "u1": "nirS"}
 
 
 # ---------------------------------------------------------------- bin/ghg_env_link.py

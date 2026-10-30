@@ -95,7 +95,7 @@ So a high read-level mcrA count in a paddy or marine sediment is **not** evidenc
 
 ### Database labels
 
-NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS, a 1,064-aa "nosZ"). `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns those entries into decoys (`non_target`) or removes them (`drop`). The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. If you use another DB release, rebuild it; IDs absent from your DB are ignored.
+NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS, a 1,064-aa "nosZ") and some real NirK/NirS in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`) and gives curated-evidence decoys their gene label. The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. If you use another DB release, rebuild it; IDs absent from your DB are ignored.
 
 ### Linking genes to environment data
 
