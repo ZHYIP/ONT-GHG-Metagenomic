@@ -8,7 +8,7 @@ Oxford Nanopore (R10.4.1) shotgun metagenomics for methane and nitrous-oxide cyc
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested, not yet biologically validated.** 16 of 29 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below.
+> **Status: engineering-tested; read level validated on simulated data only.** 19 of 32 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0: it over-counted nirK, nirS and nosZ.
 
 ## Workflow
 
@@ -91,14 +91,16 @@ bash tests/minidata/run_minidata_test.sh         # G4 real tools, exact expected
 
 Criteria were fixed in [validation/acceptance_criteria.yaml](validation/acceptance_criteria.yaml) before any validation data were run. Status is tracked **per environment**; add a column per environment as results come in.
 
-| Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
+Read level below is **simulated data only** (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel); per-environment numbers and causes of each failure: [docs/validation_status.md](docs/validation_status.md).
+
+| Gene | Read level (simulated) | MAG level | Paralog / clade | External (qPCR, flux) |
 | --- | --- | --- | --- | --- |
-| mcrA | not yet tested | not yet tested | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
-| pmoA/amoA | not yet tested | not yet tested | pmoA vs amoA: not yet tested | not planned |
-| nirK | not yet tested | not yet tested | decoy rejection: not yet tested | not yet tested |
-| nirS | not yet tested | not yet tested | — | not yet tested |
-| norB | not yet tested | not yet tested | — | not planned |
-| nosZ | not yet tested | not yet tested | clade I vs II: not yet tested | not yet tested |
+| mcrA | pass in all 5 sets with the gene | not yet tested | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
+| pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | not yet tested | pmoA vs amoA: **fail** at read level | not planned |
+| nirK | pass in paddy, sediment, wastewater, sealed panel; manure recall **fail** (doubtful truth gene) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
+| nirS | pass in all 5 sets | not yet tested | — | not yet tested |
+| norB | pass in manure, wastewater, sealed panel; paddy, sediment recall **fail** | not yet tested | — | not planned |
+| nosZ | pass in 4/5 sets; manure precision **fail** (truth artifact) | not yet tested | clade I vs II: not yet tested | not yet tested |
 
 ```mermaid
 flowchart LR

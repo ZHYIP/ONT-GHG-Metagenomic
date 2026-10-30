@@ -4,7 +4,7 @@
 
 Every gene is scored **per environment**: soil, sediment and manure differ in complexity and in which look-alike genes are present, so a pass in one does not carry over.
 
-The full protocol is in [PROTOCOL.md](PROTOCOL.md). This folder holds the machine-readable criteria and the scripts that score against them.
+The full protocol is in [PROTOCOL.md](PROTOCOL.md). This folder holds the machine-readable criteria and the scripts that score against them. Results so far (read level, simulated data only): [docs/validation_status.md](../docs/validation_status.md).
 
 ## Pre-registration
 
