@@ -1,0 +1,1000 @@
+# DB label curation for NCyc_100 + MCycDB_2021 (id2gene.map as in docs/usage.md), 995 entries.
+# Built 2026-10-30 by validation/scripts/audit_ghg_db.py --aliases assets/ghg_gene_aliases.tsv --chunk-size 5000
+# from curated SwissProt protein names (8,148 labelled entries) and each entry's 10 nearest DB neighbours.
+# No validation genomes or reads were used. Rebuild for any other DB release.
+id	action	reason
+0130d590ad3c8b7264b3316859a230e5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+04cffe68260ba20ddf164f2286c6b057	drop	nirK: B oversize: 858 aa > 540
+054756aa7495ec26071ff2672035cd03	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+05cac0e12f0fc35442842227e9d6511f	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+07fb304632ad60ff6a62a7d286ec5504	drop	nirK: B oversize: 882 aa > 540
+0beb5129f045c7bd7b2697a163dee9ab	drop	nirK: B oversize: 917 aa > 540
+0c06c156cf8042f6f916762b45aacbd3	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+0c198129ce4c2f626415bf3df0cb125c	drop	nirK: B oversize: 882 aa > 540
+0e742cf41f520277d383ee82a7e69390	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+1051006.HMPREF1162_1504	drop	nirK: B oversize: 914 aa > 540
+1051075.PDI_0609	drop	nosZ: B oversize: 1011 aa > 930
+1051075.PDI_1074	drop	norB: E neighbours: 7/10 neighbours not norB
+1082933.MEA186_07579	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+10daa8f6dc5e188fa75a0e6f08c13713	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+110319.CF8_4154	drop	amoA: E neighbours: 10/10 neighbours not amoA
+1114970.PSF113_3744	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+1121363.KB902185_gene306	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+1121952.ATXT01000014_gene1329	drop	nirK: B oversize: 881 aa > 540
+1122239.AULS01000011_gene58	drop	nirK: B oversize: 891 aa > 540
+1122247.C731_2518	drop	nirK: B oversize: 857 aa > 540
+1122622.ATWJ01000013_gene177	drop	nirK: B oversize: 883 aa > 540
+1123024.AUII01000024_gene244	drop	nirK: B oversize: 874 aa > 540
+1123057.P872_04730	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+1156937.MFUM_110006	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+1156937.MFUM_700070	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+1163409.UUA_11238	drop	nirK: B oversize: 660 aa > 540
+1165096.ARWF01000001_gene269	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+1185652.USDA257_c36440	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+1217720.ALOX01000090_gene3438	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+1227261.HMPREF0043_00668	drop	nirK: B oversize: 994 aa > 540
+1231185.BAMP01000021_gene2742	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+1247726.MIM_c25300	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+1267211.KI669560_gene2522	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+1304883.KI912532_gene3211	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+1333856.L686_11115	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+1348338.ADILRU_0514	drop	nirK: B oversize: 870 aa > 540
+1366050.N234_30385	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+1437606.BBOH_1168	drop	nirK: B oversize: 928 aa > 540
+1449357.JQLK01000001_gene1721	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+1488328.JMCL01000122_gene3505	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+15595713	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+15595721	drop	norB: E neighbours: 7/10 neighbours not norB
+159045718	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+159087.Daro_3260	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+159087.Daro_3271	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+15964518	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+162146678	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+167879.CPS_4229	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+1687.BCOR_1023	drop	nirK: B oversize: 899 aa > 540
+189753.AXAS01000017_gene3061	drop	nirK: B oversize: 598 aa > 540
+18a7b97d521087eb3d72a68fd47fe6b4	drop	norB: E neighbours: 8/10 neighbours not norB
+196490.AUEZ01000124_gene963	drop	nirK: B oversize: 545 aa > 540
+209886361	drop	nirK: B oversize: 740 aa > 540
+232721.Ajs_1905	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+238821ad4ca852c841e1072e6b3d38b5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+257091937	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+262724.TT_C1058	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+264198.Reut_B5018	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+269929050	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+279714.FuraDRAFT_0992	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+292415.Tbd_0070	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+2a97215c3b798a57d8a13a3fa6034528	drop	amoA_B: E neighbours: 9/10 neighbours not amoA_B
+2ca97827c418683537b56092b19f20d8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+2d8c1b3f7f745b53239a3dbdda0a0ae4	drop	norB: E neighbours: 8/10 neighbours not norB
+2dc91a86dc24a977991923efc6d96d80	drop	nirK: B oversize: 931 aa > 540
+2f5ee30f112a9f0933eab6e51b2e4ee6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+300852.55772805	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+3055.EDO97057	drop	nirK: B oversize: 1868 aa > 540
+314285.KT71_08707	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+318586.Pden_2495	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+31de6050620a97e172a6e799f009aeb9	drop	nirK: B oversize: 917 aa > 540
+332291102	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+338737938	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+339323534	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+33a00c9c25b58e2306c4ca0b7f91774d	drop	nirK: B oversize: 913 aa > 540
+33fb99d52ae96a139dcac11a98e4247c	drop	nirK: B oversize: 913 aa > 540
+340100.Bpet4065	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+342108.amb1408	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+349521.HCH_04424	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+351348.Maqu_3132	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+371731.Rsw2DRAFT_0170	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+37453710fbf3d88527bb25a27f7bf92d	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+379731.PST_3538	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+381666.H16_B2284	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+382464.ABSI01000008_gene4013	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+382464.VDG1235_3477	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+384765.SIAM614_31471	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+38727.Pavir.J37213.1.p	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+392375477	drop	norB: E neighbours: 7/10 neighbours not norB
+392375480	drop	norB: E neighbours: 7/10 neighbours not norB
+393305.YE1369	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+3945da58298b75646b84646790621eac	drop	nirK: B oversize: 913 aa > 540
+395495.Lcho_1450	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+396588.Tgr7_3011	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+397775212	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+3b4c34c07a707f8920e4d048610468d1	drop	nirK: B oversize: 870 aa > 540
+3cac08d88b04d4bffda6f3395553ed7f	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+40ed714cf31c7be59544848e159beaa6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+411154.GFO_1397	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+412597.PaTRP_010100003983	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+41cf5715f6f17dec348240abe6bae40b	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+430751021	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+4318135167bfe2fff646502c555a2180	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+431e448ad0c7efdad024d8b924e1e075	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+435832.HMPREF0604_00233	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+443152.MDG893_17952	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+4577.GRMZM2G141376_P01	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+45e9dfb12394ee1bab056f06e6270813	drop	nirK: B oversize: 660 aa > 540
+469819878	drop	nirK: B oversize: 658 aa > 540
+470204221	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+478741.JAFS01000001_gene1524	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+481448.Minf_1151	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+491eb5fc1d9b2da0634236163a09a03f	drop	norB: E neighbours: 10/10 neighbours not norB
+4af824fc0ebb880908888673105d2172	drop	nirK: B oversize: 984 aa > 540
+4f47d00143d8726e173bac42be0c8c00	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+500f196cd6620e4a71fa83f1328295bf	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+504832.OCAR_7249	drop	nirK: B oversize: 740 aa > 540
+5062.CADAORAP00005680	drop	nirK: B oversize: 559 aa > 540
+511.JT27_14210	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+514cc0e327104544e35db8881805cd03	drop	nirK: B oversize: 560 aa > 540
+51b544616e11c8c0cfd007922a7d97ab	drop	nirK: B oversize: 731 aa > 540
+535289.Dtpsy_1710	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+546266.NEIMUCOT_06078	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+54a19a82b27bb9325e2ca4dec90aa1ab	drop	nirK: B oversize: 913 aa > 540
+55624698b0e4cae74c5fc80046be3733	drop	nirK: B oversize: 913 aa > 540
+56477061	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+56709012	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+56740b2a117ac91d83d97fd8a26a86fd	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+596154.Alide2_2345	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+5fceab39a0a3dd5dcb7ef972d8487091	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+634452.APA01_19230	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+634956.Geoth_1197	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+640081.Dsui_3125	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+641146.HMPREF9020_00580	drop	nirK: B oversize: 865 aa > 540
+641149.HMPREF9016_01238	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+644107.SL1157_A0200	drop	nirS: B oversize: 919 aa > 840
+6491d2219e9c9adf5fd58157f31b15b2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+666684.AfiDRAFT_2539	drop	nirK: B oversize: 722 aa > 540
+666685.R2APBS1_1696	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+666685.R2APBS1_3667	drop	nirK: B oversize: 658 aa > 540
+672f7fd69b42edf88dff011532fd5a44	drop	nosZ: B oversize: 1064 aa > 930
+697282.Mettu_3241	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+6ab7510c89e7879885a91676f05ef22e	drop	nirK: B oversize: 913 aa > 540
+6b6169bf019ba5eb893b7f06ba96b50f	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+6dec741350453e3a9c7b66900b073657	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+7070b9b296ee30ad0dc935f15a6986d4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+7216b0b5ac22d82f324958828c68b1c5	drop	nirK: B oversize: 698 aa > 540
+72d19508cb7a1d5f4ae25eda20fc077a	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+73ad6f740566fcdfea1bac9d253051ae	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+74316094	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+76114.ebA876	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+762963.HMPREF9056_01004	drop	nirK: B oversize: 552 aa > 540
+765123.HMPREF9621_02692	drop	nirK: B oversize: 912 aa > 540
+7add361dfe5b30ab475d2005bc9b61b4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+7bd2e64783c27feab7d90e2023383729	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+83406.HDN1F_37000	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+85643.Tmz1t_2608	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+85c6b5fcdf9312a65e97d762b685de0f	drop	nirK: B oversize: 881 aa > 540
+864069.MicloDRAFT_00028760	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+869210.Marky_1583	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+888052.HMPREF9006_1540	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+888b8b34f4b4c8a995b2068ef40795e7	drop	amoA_B: E neighbours: 10/10 neighbours not amoA_B
+889513.CpI19_0562	drop	nirK: B oversize: 882 aa > 540
+8a3a0fa6f2b6ea99331b8e97cba03a33	drop	nirK: B oversize: 913 aa > 540
+8ade8c0306fcd6cd3b93cd5a589698aa	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+910135bdce3c6df2d8a57413292ea030	drop	norB: E neighbours: 7/10 neighbours not norB
+944560.HMPREF9058_0926	drop	nirK: B oversize: 560 aa > 540
+94e0494862f14527467304d0f8023d03	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+95690f8b765ff5444174cb0f714493a1	drop	norB: E neighbours: 8/10 neighbours not norB
+977880.RALTA_B2051	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+977880.RALTA_B2056	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+983a2fd7f1f53363435c788ccc5bd5b0	drop	nirK: B oversize: 981 aa > 540
+987059.RBXJA2T_16177	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+991905.SL003B_0568	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+996637.SGM_6465	drop	nirK: B oversize: 913 aa > 540
+9df94df43c15bdf2cd22021730d1b872	drop	nirK: B oversize: 855 aa > 540
+9e2e696d0756453f83184cbf2da94f80	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A011N8W5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A011P417	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A011P8N2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A011PJ73	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A023WN28	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A067A9N1	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A069QBH5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A075TX59	drop	nirK: B oversize: 595 aa > 540
+A0A076JEN4	drop	nirK: B oversize: 899 aa > 540
+A0A077FDI6	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A078LTJ9	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A084XUT0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A087VUS4	drop	nirK: B oversize: 899 aa > 540
+A0A088QUS5	drop	nirK: B oversize: 854 aa > 540
+A0A090AH87	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A098BR60	drop	nirK: B oversize: 855 aa > 540
+A0A098G131	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A0A1D326	drop	nirK: B oversize: 637 aa > 540
+A0A0A8RC00	drop	norB: E neighbours: 9/10 neighbours not norB
+A0A0B4PKT7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A0E1EB85	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A0F6QDI1	drop	pmoA: E neighbours: 10/10 neighbours not pmoA
+A0A0F6TEL3	drop	nirK: B oversize: 607 aa > 540
+A0A0F7K0G0	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A0G3GR64	drop	nirK: B oversize: 853 aa > 540
+A0A0G3H1G8	drop	nirK: B oversize: 593 aa > 540
+A0A0H0ZNI9	drop	nirK: B oversize: 901 aa > 540
+A0A0K1FEB3	drop	nirK: B oversize: 871 aa > 540
+A0A0M4QT89	drop	nirK: B oversize: 886 aa > 540
+A0A0M5LL21	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A0M6YBE9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0M7E638	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0N7I977	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A0N9N0M8	drop	nirK: B oversize: 860 aa > 540
+A0A0N9NA06	drop	nirK: B oversize: 874 aa > 540
+A0A0P0EBB7	drop	nirK: B oversize: 883 aa > 540
+A0A0S2RR18	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+A0A0S4I235	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A0T8LDD1	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0U2NYA2	drop	nirK: B oversize: 927 aa > 540
+A0A0U3DI11	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A0U3G1R8	drop	nirK: B oversize: 884 aa > 540
+A0A0U3IV04	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0X8HDR2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0X8K2L5	drop	nirK: B oversize: 565 aa > 540
+A0A109ULN9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A126XWE1	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+A0A127A3U7	drop	nirK: B oversize: 912 aa > 540
+A0A127K3N2	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A127MKE1	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A132HLW2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A132HUR0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A136KP10	drop	nirK: B oversize: 586 aa > 540
+A0A140G3T5	drop	amoA_B: E neighbours: 7/10 neighbours not amoA_B
+A0A140G3T9	drop	amoA_B: E neighbours: 7/10 neighbours not amoA_B
+A0A144MW89	drop	nirK: B oversize: 905 aa > 540
+A0A157WHU7	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A157WHX4	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A161XBW4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A165NXB6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A165T1I0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A166D0E0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A170S6D4	drop	nirK: B oversize: 878 aa > 540
+A0A172PCZ8	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A172PD03	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A172PD07	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A172PD13	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A172PD19	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A172PD20	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1B0ZGC8	drop	nirK: B oversize: 989 aa > 540
+A0A1B1BKJ0	drop	nirK: B oversize: 883 aa > 540
+A0A1B1ND42	drop	nirK: B oversize: 879 aa > 540
+A0A1B5F231	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1C3GUY3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1E2Z8G9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1G5J195	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1G9V4G1	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A1J5S0X8	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1J5S5N5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1J5SDB5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1J5T008	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1L2D5S3	drop	amoA_B: E neighbours: 7/10 neighbours not amoA_B
+A0A1L7CV59	drop	nirK: B oversize: 602 aa > 540
+A0A1L7CV92	drop	nirK: B oversize: 878 aa > 540
+A0A1P8TZW9	drop	nirK: B oversize: 917 aa > 540
+A0A1P8U6F4	drop	nirK: B oversize: 883 aa > 540
+A0A1Q1N9V2	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1Q2CGN9	drop	nirK: B oversize: 864 aa > 540
+A0A1Q2CPI4	drop	nirK: B oversize: 862 aa > 540
+A0A1Q2CZ20	drop	nirK: B oversize: 863 aa > 540
+A0A1Q2SP41	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+A0A1Q9DDP4	drop	norB: B oversize: 1032 aa > 900
+A0A1V0AJR4	drop	nirK: B oversize: 872 aa > 540
+A0A1V0GWS6	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A1X2L1I6	drop	nirK: B oversize: 864 aa > 540
+A0A1X6Z3R6	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A1X9X0Z4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X251	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X2F8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X2H8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X2K9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X3P2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X4E1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X4L0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X4P9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X4S4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X4Y2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X509	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X526	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X550	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X5C1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X5D4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5E1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5J5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X5M3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5N4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5S4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X5T7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X5V1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5V3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X5X9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X602	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X659	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X6C5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X6D4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X6G3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X6I3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X6X8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X6Z4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X715	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X760	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X794	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X7C0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X7E2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X7F2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X7G1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X7G5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X7Q8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X7X8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X7Z9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X806	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9X859	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X888	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9X8E4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X8I1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X8I9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X8K9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X8M1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X8N4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X8P8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X8Q4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X8S6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X8V1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X8Z0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9X959	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X975	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X998	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X9D3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9X9E5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X9S1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X9X2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9X9X5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XA07	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XA23	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XAA1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XAE1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XAN4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XAQ2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XAV6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XAV9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XB64	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XB69	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XB72	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XBF0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XBI2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XBK3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XBQ2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XBQ8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XBR3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XBV9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XBW5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XBX9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XC06	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XC34	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XC51	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XC56	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XC57	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XC76	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XC81	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XC88	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XCD2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XCD5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XCH0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XCQ3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XCS4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XCS5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XCV5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XD03	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XD10	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XD17	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XD27	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XD38	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XD44	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XD58	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XD85	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XD87	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDA2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDA3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XDB1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XDB5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDC3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDE2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDE3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDF8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDG3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDJ0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDK6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XDK7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XDL4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDM1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XDT2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XDT9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XDU7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XDV2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XDZ6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XE12	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XE52	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XE82	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XED6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEG9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XEH7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEL4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XEL5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEL7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEM5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XES3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XES8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XET1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XEU5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEV9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XEW0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XEZ1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XEZ5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XF03	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XF19	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XF24	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XF30	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XF32	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XF83	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XFB3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFF6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XFG2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFG6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFH7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XFI4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XFJ7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XFL9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFP9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFQ3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XFR8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XFT9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XFU2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XG12	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XG30	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XG55	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XG83	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XG90	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XG99	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGE0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XGG6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGH9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGJ1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGJ4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XGK3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGL5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGP1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGP7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XGP9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGR1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XGR4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XGT5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGT7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGT9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGV6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGW7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XGX0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XH06	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XH15	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XH25	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XH29	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XH38	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XH42	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XH47	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XH56	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XH58	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XH67	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XH81	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XH82	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XHE2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XHE5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XHG3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XHI5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XHK8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XHP2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XHP6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XHQ8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XHQ9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XHR1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XHT5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XHT7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XHV5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XI84	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIB9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIC0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XII1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XII9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIJ2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIJ8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIJ9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIK3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIL7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XIM5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIP6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XIP8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XIV4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XIW5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XJ56	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XJ62	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XJE5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XJI6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XJI9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XJM6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XJN5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XJT6	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XJV0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XJY0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XK05	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XKA0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XKC8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XKG1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XKG8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XKI2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A1X9XKL0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XKL3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XKN0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XKS2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XKS7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A1X9XKT4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XKY8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XL25	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XL28	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XLG4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLJ4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLM9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XLN8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLP8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XLQ1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XLR2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XLR9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLT2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLT4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A1X9XLT8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLU7	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLW0	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A1X9XLX2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XMF5	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XML3	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+A0A1X9XP45	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XPQ1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XQ36	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1X9XQM2	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XQM3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1X9XQS1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XQT1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XQX6	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XQZ5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XR18	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XR50	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1X9XR98	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRE4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRJ1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XRL2	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRN2	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRN7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRQ9	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XRW3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XRY7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XRZ0	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XS20	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1X9XS38	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XS58	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XS67	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XS78	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XS87	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XS88	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSC7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSC8	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSC9	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSG5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSH4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSI0	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSM4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSQ6	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1X9XSS9	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSU9	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSW0	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSW7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XSX3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XT80	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTA8	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTB4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTD2	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTD7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTH1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTI4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTJ0	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTL6	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTM8	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XTX9	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1X9XTY1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XTZ4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XU19	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1X9XU25	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XU35	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XU37	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XU49	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XU58	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XU83	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUA1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUA8	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUC8	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUD7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUF7	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+A0A1X9XUH5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUR4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XUY3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+A0A1X9XV03	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XV38	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XV39	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+A0A1X9XV47	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XVI0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XVP0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XW02	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XW48	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XW56	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XWA3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XWP6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XWT4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XWY4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XX51	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XX54	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XX72	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 2/10 neighbours nosZ
+A0A1X9XXB6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XXE9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9XXG7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9XXJ3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXM3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXR1	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XXR3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXS5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXT1	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXT4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9XXU2	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9XXX9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXY0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XXZ4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XY48	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 2/10 neighbours nosZ
+A0A1X9XY54	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XYA9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XYD9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XYF9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XYH4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 3/10 neighbours nosZ
+A0A1X9XYH8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 3/10 neighbours nosZ
+A0A1X9XYK9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XYL5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XYN2	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XYN9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 2/10 neighbours nosZ
+A0A1X9XYP6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 3/10 neighbours nosZ
+A0A1X9XYV3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9XZ02	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ21	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ41	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ54	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ59	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ71	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ73	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZ87	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XZD7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XZL8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZM8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9XZQ4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZS4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9XZX0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 2/10 neighbours nosZ
+A0A1X9XZY2	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y017	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y029	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y030	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y040	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y065	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y081	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y085	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y095	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y097	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0B3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0B6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0C0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0E6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0E8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0F1	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0F4	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0F7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0I9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0J1	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0M9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0N3	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0N8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0Q0	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0R6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y0W1	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y0W6	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9Y0X7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y108	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y152	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y165	non_target	nosZ: A decoy_wins: best SwissProt hit is MCO
+A0A1X9Y1A5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9Y1B2	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y1J9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y1K5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 4/10 neighbours nosZ
+A0A1X9Y1L8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y1L9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A1X9Y1S5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1X9Y251	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A1Y0I157	drop	nirK: B oversize: 909 aa > 540
+A0A1Y5SN91	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A1Y5SNZ3	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1Y6IM14	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+A0A1Y6IM38	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+A0A1Z3LMU4	drop	nirK: B oversize: 879 aa > 540
+A0A220UA94	drop	nirK: B oversize: 887 aa > 540
+A0A222C7G4	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A0A222C7R3	drop	amoA: E neighbours: 7/10 neighbours not amoA
+A0A222C7U3	drop	amoA: E neighbours: 7/10 neighbours not amoA
+A0A222C807	drop	amoA: E neighbours: 8/10 neighbours not amoA
+A0A222C8F9	drop	amoA_B: E neighbours: 10/10 neighbours not amoA_B
+A0A222C8G5	drop	amoA: E neighbours: 8/10 neighbours not amoA
+A0A222C8J7	drop	amoA: E neighbours: 8/10 neighbours not amoA
+A0A222C8K4	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+A0A222C8N4	drop	amoA: E neighbours: 7/10 neighbours not amoA
+A0A222X5J7	drop	nirK: B oversize: 916 aa > 540
+A0A238J826	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A238KJ93	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A239QF30	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A239QF52	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
+A0A239QF86	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A239QFJ8	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A239QFN7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A239QHB7	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
+A0A240TW92	drop	norB: E neighbours: 8/10 neighbours not norB
+A0A290ZL23	drop	norB: E neighbours: 7/10 neighbours not norB
+A0A291GRE1	drop	nirK: B oversize: 992 aa > 540
+A0A2D5CEJ0	drop	nirK: B oversize: 554 aa > 540
+A0A2E8IKX3	drop	nirK: B oversize: 554 aa > 540
+A0A2N2MMU5	drop	nirK: B oversize: 603 aa > 540
+A0A2R4LPI1	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A0A2S1X2S1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 2/10 neighbours nirK
+A0A2S1X353	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A2S1X617	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A2S1X891	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A2S1X8H9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+A0A2S1X8S9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A2S1X9A9	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+A0A2S1X9G2	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+A0A350WMQ8	drop	nirK: B oversize: 588 aa > 540
+A0A3A0F837	drop	nirK: B oversize: 711 aa > 540
+A0A411PAR5	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A0A411PAT2	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A0A4Y5F4K9	drop	amoA: E neighbours: 7/10 neighbours not amoA
+A0A4Y5F5N5	drop	amoA: E neighbours: 7/10 neighbours not amoA
+A0A4Y5F658	drop	amoA: E neighbours: 10/10 neighbours not amoA
+A0A4Y5F6A6	drop	amoA: E neighbours: 10/10 neighbours not amoA
+A0A509GLQ8	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A0A509GLR1	drop	amoA: E neighbours: 9/10 neighbours not amoA
+A1TB67	drop	nirK: B oversize: 856 aa > 540
+A4T9Z8	drop	nirK: B oversize: 857 aa > 540
+A6UYY5	drop	norB: E neighbours: 8/10 neighbours not norB
+A7BXK2	drop	norB: E neighbours: 7/10 neighbours not norB
+B1VEJ8	drop	nirK: B oversize: 945 aa > 540
+B2ZW83	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+B2ZW86	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+B2ZWA1	drop	pmoA: E neighbours: 7/10 neighbours not pmoA
+B6JIX6	drop	nirK: B oversize: 740 aa > 540
+B9MSW3	drop	norB: E neighbours: 7/10 neighbours not norB
+B9MSW5	drop	norB: E neighbours: 7/10 neighbours not norB
+C4LG68	drop	nirK: B oversize: 969 aa > 540
+C4R9U1	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+C4R9V5	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+C4R9X5	drop	pmoA: E neighbours: 10/10 neighbours not pmoA
+C4R9X8	drop	pmoA: E neighbours: 7/10 neighbours not pmoA
+C5H097	drop	norB: E neighbours: 7/10 neighbours not norB
+C6GJ29	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+C6GJ30	drop	pmoA: E neighbours: 10/10 neighbours not pmoA
+C6L5U2	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+C7MAK2	drop	nirK: B oversize: 969 aa > 540
+C7QYH8	drop	nirK: B oversize: 952 aa > 540
+D1J6G6	drop	pmoA: E neighbours: 10/10 neighbours not pmoA
+D2AYE3	drop	nirK: B oversize: 878 aa > 540
+D2ED86	drop	amoA_B: E neighbours: 10/10 neighbours not amoA_B
+D2ED87	drop	amoA_B: E neighbours: 9/10 neighbours not amoA_B
+D2ED88	drop	amoA_B: E neighbours: 9/10 neighbours not amoA_B
+D2NQ16	drop	nirK: B oversize: 964 aa > 540
+D2RXT4	drop	norB: B oversize: 1077 aa > 900
+D3X7S3	drop	nirK: B oversize: 900 aa > 540
+D4HEQ2	drop	nirK: B oversize: 913 aa > 540
+D5MIY2	drop	norB: E neighbours: 7/10 neighbours not norB
+D5MIZ0	drop	norB: E neighbours: 7/10 neighbours not norB
+D5UEK5	drop	nirK: B oversize: 876 aa > 540
+D6CGU7	drop	pmoA: E neighbours: 10/10 neighbours not pmoA
+D6Y3V7	drop	nirK: B oversize: 912 aa > 540
+D7GIJ0	drop	nirK: B oversize: 878 aa > 540
+E1VIX6	drop	nirK: B oversize: 659 aa > 540
+E1VXH7	drop	nirK: B oversize: 901 aa > 540
+E3H400	drop	nirK: B oversize: 984 aa > 540
+E6K1F3	drop	nirK: B oversize: 984 aa > 540
+E6SF69	drop	nirK: B oversize: 909 aa > 540
+E6TN96	drop	nirK: B oversize: 857 aa > 540
+F4H4Z3	drop	nirK: B oversize: 888 aa > 540
+F5XNQ2	drop	nirK: B oversize: 913 aa > 540
+F5YXE6	drop	nirK: B oversize: 836 aa > 540
+F8A0Z0	drop	nirK: B oversize: 905 aa > 540
+F8D3W3	drop	norB: B oversize: 1114 aa > 900
+F8GTF5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+G2FJZ6	drop	norB: E neighbours: 7/10 neighbours not norB
+G9D7G1	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+I3XN69	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+I3XNJ4	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+I6X6H9	drop	nirK: B oversize: 900 aa > 540
+K4IPL4	drop	nirK: B oversize: 884 aa > 540
+L0JNU3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+L0K3P9	drop	norB: B oversize: 1088 aa > 900
+M4NKX1	drop	nirK: B oversize: 658 aa > 540
+M4X6X7	drop	norB: E neighbours: 8/10 neighbours not norB
+O06643	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+O85604	drop	amoA_B: E neighbours: 7/10 neighbours not amoA_B
+P98008	drop	norB: E neighbours: 8/10 neighbours not norB
+Q4ACX8	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+Q4AD10	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+Q4AD11	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+Q4FIM2	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+Q4FIN8	drop	amoA: E neighbours: 10/10 neighbours not amoA
+Q50GG5	drop	pmoA: E neighbours: 7/10 neighbours not pmoA
+Q50GG7	drop	pmoA: E neighbours: 7/10 neighbours not pmoA
+Q50GG8	drop	pmoA: E neighbours: 7/10 neighbours not pmoA
+Q59647	drop	norB: E neighbours: 7/10 neighbours not norB
+Q5DLU8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+Q6ABN0	drop	nirK: B oversize: 913 aa > 540
+Q8GBM8	drop	amoA: E neighbours: 10/10 neighbours not amoA
+Q934R3	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+Q93E42	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+Q93E43	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+Q93UE9	drop	amoA_B: E neighbours: 9/10 neighbours not amoA_B
+Q93UF3	drop	amoA_B: E neighbours: 10/10 neighbours not amoA_B
+Q93UG5	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+Q9FDF0	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+Q9RAI1	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
+S6BTS2	drop	norB: E neighbours: 7/10 neighbours not norB
+U3RCH3	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+W0TPV2	drop	norB: E neighbours: 7/10 neighbours not norB
+W5S3W7	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
+W5S9I7	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
+W5Y3R0	drop	nirK: B oversize: 882 aa > 540
+W6K1P5	drop	nirK: B oversize: 908 aa > 540
+WP_000567342.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_023344625.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+WP_023841153.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_024276002.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_024548933.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+WP_024978370.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+WP_028154527.1	non_target	mcrA: C low_identity: no SwissProt mcrA >= 50%, 0/10 neighbours mcrA
+WP_032879705.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_045202031.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+WP_048255308.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+WP_055363634.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_055581554.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_056191395.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_056197862.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+WP_057296410.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+WP_059316183.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_060182223.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_062156967.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_062988313.1	non_target	mcrA: C low_identity: no SwissProt mcrA >= 50%, 0/10 neighbours mcrA
+WP_064383406.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_067590246.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_068492283.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_068515238.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_068640139.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_068692450.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_068893970.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_071277425.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_072268106.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_075276709.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_079235570.1	drop	nirK: B oversize: 554 aa > 540
+WP_081057709.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_081419801.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_084226317.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_084671896.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_090512138.1	drop	nirK: B oversize: 554 aa > 540
+WP_092420241.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_092459737.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_092972240.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
+WP_094404941.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_096172111.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_096204612.1	non_target	nirK: D cross_gene: best SwissProt target is nosZ
+WP_096856026.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_100794725.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_102069270.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_103287176.1	drop	nirK: B oversize: 563 aa > 540
+WP_104284355.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_104286370.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_112452711.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_113963424.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_114003764.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_116211753.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_117043859.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+WP_117589380.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_119025222.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_119496129.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_119725659.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_122041079.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_123713987.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+WP_123714027.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+WP_125624950.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_126124394.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_127142836.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_131721762.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_131809954.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_132323627.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_133289045.1	non_target	mcrA: C low_identity: no SwissProt mcrA >= 50%, 0/10 neighbours mcrA
+WP_133510905.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_133880828.1	drop	amoA: E neighbours: 10/10 neighbours not amoA
+WP_134757748.1	non_target	mcrA: C low_identity: no SwissProt mcrA >= 50%, 0/10 neighbours mcrA
+WP_134864191.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_135284685.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_137751177.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_138377021.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_138536552.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_139129551.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_139297081.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_139373290.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_139792201.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_140892486.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_141071764.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_143481940.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_144018660.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_144982981.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_145184767.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_145960537.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_146190274.1	non_target	mcrA: C low_identity: no SwissProt mcrA >= 50%, 0/10 neighbours mcrA
+WP_146587426.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_146752974.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_147214389.1	drop	nirK: B oversize: 768 aa > 540
+WP_148695179.1	drop	nirK: B oversize: 563 aa > 540
+WP_150549310.1	drop	nirK: B oversize: 554 aa > 540
+WP_151809287.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 1/10 neighbours nirK
+WP_152046448.1	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
+WP_152214316.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+WP_152487176.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
+a3f7e787c26a0f8f56d78d685ce4a47d	drop	norB: E neighbours: 7/10 neighbours not norB
+ab0e84c07706a569cedc103e8ffe7bf2	drop	nirK: B oversize: 878 aa > 540
+ad26e72ce1bca77142f0b4499183729d	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+ade905e43fa25d2720157db315f8f18b	drop	norB: E neighbours: 8/10 neighbours not norB
+adf63724c116470abf48dc8c9e83c1e9	drop	norB: E neighbours: 7/10 neighbours not norB
+ary:ATC04_07150	drop	nirK: B oversize: 901 aa > 540
+b1d31152e0ac45512116509146a9e36d	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+b25b8fd1fd981c2b712e18670f3273d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+b78ee36b94b9c453372e695679e1d96e	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+b8de47fae8a79011e1f033bed6ad9dce	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+b9553a340096d070a94ddb84a0119085	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+bdc7536ad92d62a303976dc21ebb78a4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+be5c4843822d3e1d71a3f1fc80416522	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+bf1c25e8c981e0083124a0064056c0a7	drop	nirK: B oversize: 929 aa > 540
+bfadfb5bc01c82452a79c15de2e1e155	drop	nirK: B oversize: 913 aa > 540
+bii:BINDI_0951	drop	nirK: B oversize: 899 aa > 540
+bly:A2T55_12955	drop	nirK: B oversize: 905 aa > 540
+c109eff54cecbe67caba5be6f8384e22	drop	nirK: B oversize: 659 aa > 540
+c704659d63d8b60c902fe84d5a8f3d95	drop	nirK: B oversize: 929 aa > 540
+c78c0f734109b7e8a733a5062e136964	drop	nirK: B oversize: 913 aa > 540
+c7ca29375adabc91b445645e4434471c	drop	nirK: B oversize: 913 aa > 540
+cb17dcc5bcc7273636da922442c3a3c1	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+cde928c5e1602030c1d3a094118d9f43	drop	nirK: B oversize: 913 aa > 540
+ce545129b55ff083fde3708b8846ceda	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+cry:B7495_16005	drop	nirK: B oversize: 879 aa > 540
+d3fd5847e0719529964ac97010f786f0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+d5ce9c480f132690898f6cbc2b17a081	drop	nirK: B oversize: 964 aa > 540
+d75a6978a75ea86c3e615900dd957513	drop	nirK: B oversize: 882 aa > 540
+da4843f1b6007ae39eff5c26e34c166a	drop	norB: E neighbours: 7/10 neighbours not norB
+ddb37b9377a9c4515c7c2eccc90ee410	drop	norB: E neighbours: 7/10 neighbours not norB
+e181e4b41fbd1fe9d4abc02a4296559a	drop	norB: E neighbours: 7/10 neighbours not norB
+e3360ed1aabdb6cdea3b8feb92d935cf	drop	nirK: B oversize: 929 aa > 540
+e3dcdc6291209109c61513fdea3f9e3c	drop	nirK: B oversize: 919 aa > 540
+e62891fd87b2775527c055d58d4e2fb7	drop	norB: B oversize: 957 aa > 900
+e7ce4355ecf04f3bbbd33bca2e6c0cde	drop	nirK: B oversize: 917 aa > 540
+eaaaa7755fa674abeb9bf6eae40355cb	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+f1f7fcb123ced09a64166ccab7e1d808	drop	nirK: B oversize: 913 aa > 540
+f22a2f0c1502403023868f77f71e2ec6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+f58e72455890ece5d147052e6cd347d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+f6b3b50a1f6130835da9e9081d7e33bc	drop	nirK: B oversize: 841 aa > 540
+f92d86c060b16849cbc5c244cd7e2df3	drop	norB: E neighbours: 9/10 neighbours not norB
+f962157e58f0888d13a7702f5465fcdc	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
+fc2af47fa813ebb79b3dfbe09c0f6661	drop	norB: B oversize: 1252 aa > 900
+ff710d4322dca65f35d271395ec75370	drop	nirK: B oversize: 913 aa > 540
+jaj:EKL02_14025	drop	nirK: B oversize: 541 aa > 540
+npe:Natpe_2452	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+pae:PA0524	drop	norB: E neighbours: 7/10 neighbours not norB
+pag:PLES_05211	drop	norB: E neighbours: 9/10 neighbours not norB
+pap:PSPA7_0625	drop	norB: E neighbours: 8/10 neighbours not norB
+pau:PA14_06830	drop	norB: E neighbours: 8/10 neighbours not norB
+sala:ESZ53_11400	drop	nirK: B oversize: 873 aa > 540
+simp:C6571_17160	drop	nirK: B oversize: 662 aa > 540

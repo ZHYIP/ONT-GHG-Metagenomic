@@ -134,6 +134,68 @@ def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
     assert calls.loc[["r1", "r3", "r4"], "counted"].tolist() == [1, 1, 1]
 
 
+def test_ghg_read_counts_relabel(tmp_path):
+    # r1 best hit 'nirN_as_nirS' (curated -> non_target): region discarded, not nirS
+    # r2 best hit 'oversize' (curated -> drop): ignored, so the weaker 'nirS_ok' hit wins
+    # r3 best hit 'hidden_norB' is unlabelled in id2gene (decoy) but curated -> norB
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "r1\tnirN_as_nirS\t98\t480\t1\t1500\t1\t480\t1e-90\t900\t493\n"
+          "r2\toversize\t60\t600\t1\t1800\t1\t600\t1e-90\t800\t1064\n"
+          "r2\tnirS_ok\t70\t560\t1\t1700\t1\t560\t1e-80\t700\t568\n"
+          "r3\thidden_norB\t96\t700\t1\t2200\t1\t700\t1e-99\t1100\t756\n")
+    write(tmp_path / "id2gene.map", "nirN_as_nirS\tnirS\noversize\tnosZ\nnirS_ok\tnirS\n")
+    write(tmp_path / "relabel.tsv", "id\taction\treason\nnirN_as_nirS\tnon_target\tNirN\n"
+                                    "oversize\tdrop\t1064 aa\nhidden_norB\tnorB\town qNOR\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t3\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--read-stats", "stats.tsv", "--relabel", "relabel.tsv", "--per-read-out", "calls.tsv",
+        "--out-prefix", "out", cwd=tmp_path)
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)["S1"].to_dict()
+    assert counts == {"nirS": 1, "norB": 1}
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t").set_index("read_id")
+    assert calls.loc["r1", "gene"] == "non_target" and calls.loc["r2", "sseqid"] == "nirS_ok"
+
+
+def test_audit_ghg_db_flags_known_label_errors(tmp_path):
+    import random
+    import shutil
+    import pytest
+    if not shutil.which("diamond"):
+        pytest.skip("diamond not on PATH")
+    rng = random.Random(3)
+    aa = "ACDEFGHIKLMNPQRSTVWY"
+
+    def prot(n):
+        return "M" + "".join(rng.choice(aa) for _ in range(n - 1))
+
+    def mutate(p, f):
+        p = list(p)
+        for i in rng.sample(range(1, len(p)), int(f * len(p))):
+            p[i] = rng.choice(aa)
+        return "".join(p)
+
+    nirs, nirf, amo = prot(560), prot(390), prot(270)
+    write(tmp_path / "sprot.faa", f">sprot|NIRS\n{nirs}\n>sprot|NIRF\n{nirf}\n>sprot|AMOA\n{amo}\n")
+    write(tmp_path / "sprot.tsv", "sprot|NIRS\ttarget\tnirS\nsprot|NIRF\tdecoy\tNirF\n"
+          "sprot|AMOA\ttarget\tamoA_bact\n")
+    # e1: a real nirS (kept); e2: NirF labelled nirS (-> non_target); e3: 1100-aa 'nosZ' (-> drop);
+    # e4: NCycDB amoA_B whose SwissProt match is labelled amoA_bact by another tool (kept);
+    # e5: MCycDB 'amoA' whose neighbours are all NCycDB amoA_B, the same gene under --aliases (kept)
+    amob = "".join(f">b{i}\n{mutate(amo, 0.1)}\n" for i in range(6))
+    write(tmp_path / "db.faa", f">e1\n{mutate(nirs, 0.05)}\n>e2\n{mutate(nirf, 0.05)}\n>e3\n{prot(1100)}\n"
+          f">e4\n{mutate(amo, 0.1)}\n>e5\n{mutate(amo, 0.1)}\n{amob}")
+    write(tmp_path / "id2gene.map", "e1\tnirS\ne2\tnirS\ne3\tnosZ\ne4\tamoA_B\ne5\tamoA\n"
+          + "".join(f"b{i}\tamoA_B\n" for i in range(6)))
+    write(tmp_path / "aliases.tsv", "from\tto\namoA_A\tamoA\namoA_B\tamoA\n")
+    subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
+    run(VAL / "audit_ghg_db.py", "--db-faa", "db.faa", "--id2gene", "id2gene.map", "--dmnd", "db",
+        "--sprot-faa", "sprot.faa", "--sprot-labels", "sprot.tsv", "--work", "w", "--threads", "1",
+        "--chunk-size", "4", "--aliases", "aliases.tsv", "--out", "relabel.tsv",
+        cwd=tmp_path)                                                   # 3 chunks: exercises chunking
+    rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")["action"].to_dict()
+    assert rel == {"e2": "non_target", "e3": "drop"}
+
+
 # ---------------------------------------------------------------- bin/ghg_env_link.py
 
 def _env_fixture(tmp_path):

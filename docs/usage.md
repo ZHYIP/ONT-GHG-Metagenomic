@@ -93,6 +93,10 @@ A gene's meaning depends on who carries it. The MAG table resolves this with [as
 
 So a high read-level mcrA count in a paddy or marine sediment is **not** evidence of methane production until the MAG table or placement shows which lineages carry it.
 
+### Database labels
+
+NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS, a 1,064-aa "nosZ"). `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns those entries into decoys (`non_target`) or removes them (`drop`). The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. If you use another DB release, rebuild it; IDs absent from your DB are ignored.
+
 ### Linking genes to environment data
 
 Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once.

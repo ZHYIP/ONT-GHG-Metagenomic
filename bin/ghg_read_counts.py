@@ -14,6 +14,10 @@ are amplicon fragments, so it lets reads holding a small part of a gene through.
 Uncounted regions stay in the calls table with counted = 0. Labels are then renamed
 with --aliases (e.g. amoA_A/amoA_B -> amoA).
 
+--relabel applies a curation table (id, action[, reason]) on top of id2gene, built once per
+database release (validation/scripts/audit_ghg_db.py): action 'non_target' turns an entry
+into a decoy, 'drop' removes its hits before collapsing, any other value relabels it.
+
 Outputs:
   <prefix>_counts.tsv   gene x sample, raw copy counts
   <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases
@@ -57,14 +61,15 @@ def overlap_frac(a, b):
 
 
 def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=None, min_frac=0.5,
-               aliases=None):
-    gene_len, aliases = gene_len or {}, aliases or {}
+               aliases=None, dropped=None):
+    gene_len, aliases, dropped = gene_len or {}, aliases or {}, dropped or set()
     counts = defaultdict(int)
     non_target = 0
     if os.path.getsize(path) == 0:
         return counts, non_target
     df = pd.read_csv(path, sep="\t", names=COLS, header=None,
                      dtype={"qseqid": str, "sseqid": str})
+    df = df[~df["sseqid"].isin(dropped)]
     df["gene"] = df["sseqid"].map(id2gene).fillna(NON_TARGET)
     df["lo"] = df[["qstart", "qend"]].min(axis=1)
     df["hi"] = df[["qstart", "qend"]].max(axis=1)
@@ -101,6 +106,7 @@ def main():
     ap.add_argument("--min-gene-frac", type=float, default=0.5,
                     help="aligned read span must cover this fraction of the canonical length")
     ap.add_argument("--aliases", help="TSV from, to: rename DB gene labels in the outputs")
+    ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | <gene>)")
     ap.add_argument("--out-prefix", default="ghg_reads")
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
     a = ap.parse_args()
@@ -108,6 +114,14 @@ def main():
     id2gene = load_id2gene(a.id2gene)
     gene_len = load_table(a.gene_lengths, "gene", "aa_length", float)
     aliases = load_table(a.aliases, "from", "to")
+    dropped = set()
+    for i, action in load_table(a.relabel, "id", "action").items():
+        if action == "drop":
+            dropped.add(i)
+        elif action == "non_target":
+            id2gene.pop(i, None)
+        else:
+            id2gene[i] = action
     stats = pd.read_csv(a.read_stats, sep="\t")
     if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases
         stats = stats[stats["stage"] == "host_removed"].rename(
@@ -119,7 +133,7 @@ def main():
     for f in a.hits:
         sample = os.path.basename(f).replace(".ghg_hits.tsv", "")
         counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
-                                        a.min_gene_frac, aliases)
+                                        a.min_gene_frac, aliases, dropped)
         all_counts[sample] = counts
         gb = stats.loc[sample, "sum_len"] / 1e9 if sample in stats.index else float("nan")
         gb_exact[sample] = gb          # unrounded: the per-Gb denominator

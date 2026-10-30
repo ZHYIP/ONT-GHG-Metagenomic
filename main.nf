@@ -229,6 +229,7 @@ process GHG_READ_TABLE {
     path read_stats
     path gene_lengths
     path aliases
+    path relabel
 
     output:
     path 'ghg_reads_*'
@@ -243,6 +244,7 @@ process GHG_READ_TABLE {
         --gene-lengths ${gene_lengths} \\
         --min-gene-frac ${params.ghg_min_gene_frac} \\
         --aliases ${aliases} \\
+        --relabel ${relabel} \\
         --per-read-out ghg_reads_calls.tsv.gz \\
         --out-prefix ghg_reads
     """
@@ -495,6 +497,7 @@ workflow {
           --default_host ${params.default_host}   --min_q ${params.min_q}   --min_len ${params.min_len}
           --ghg_evalue ${params.ghg_evalue}   --ghg_min_id ${params.ghg_min_id}   --ghg_min_scov ${params.ghg_min_scov}
           --ghg_gene_lengths ${params.ghg_gene_lengths}   --ghg_min_gene_frac ${params.ghg_min_gene_frac}   --ghg_aliases ${params.ghg_aliases}
+          --ghg_relabel ${params.ghg_relabel}
           --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list
           --env_metadata --env_hypotheses ${params.env_hypotheses}
           --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
@@ -590,7 +593,8 @@ workflow {
             file(params.ghg_id2gene, checkIfExists: true),
             file(params.read_stats, checkIfExists: true),
             file(params.ghg_gene_lengths, checkIfExists: true),
-            file(params.ghg_aliases, checkIfExists: true)
+            file(params.ghg_aliases, checkIfExists: true),
+            file(params.ghg_relabel, checkIfExists: true)
         )
 
         // ---- gene abundance vs environment metadata (pre-registered expectations) ----

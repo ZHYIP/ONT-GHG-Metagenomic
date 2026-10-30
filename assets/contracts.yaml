@@ -16,7 +16,7 @@ outputs:
     columns: [sample, run_accession, instrument_platform, fastq_1, fastq_2, fasta]
   ghg/ghg_reads_counts.tsv:
     producer: GHG_READ_TABLE
-    built_from: DIAMOND hits on host_removed reads, overlap-collapsed, decoys excluded
+    built_from: DIAMOND hits on host_removed reads, DB labels curated by assets/ghg_db_relabel.tsv, overlap-collapsed, decoys excluded
     columns: [gene]
     sample_columns: true
   ghg/ghg_reads_per_Gb.tsv:

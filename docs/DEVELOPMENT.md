@@ -28,7 +28,7 @@ CI runs G0–G4 on every push, each gate only after the previous one passes.
 ## Fixed definitions
 
 - **Read stages:** `raw` → `qc_pass` → `host_removed`. Every per-Gb value divides by unrounded `host_removed` bases.
-- **Counting unit:** one read region covering ≥ 50% of the gene's canonical length (`assets/ghg_gene_lengths.tsv`; DIAMOND `--subject-cover 50` alone is relative to the matched, often fragmentary, DB entry), overlaps collapsed, decoys excluded.
+- **Counting unit:** one read region covering ≥ 50% of the gene's canonical length (`assets/ghg_gene_lengths.tsv`; DIAMOND `--subject-cover 50` alone is relative to the matched, often fragmentary, DB entry), overlaps collapsed, decoys excluded. DB entries whose label is contradicted by independent evidence are relabelled or dropped by `assets/ghg_db_relabel.tsv` (built by `validation/scripts/audit_ghg_db.py` from SwissProt names and the DB's own neighbourhood, never from validation genomes or reads).
 - **Threads:** every multi-threaded tool takes `${task.cpus}`; G0 checks the code, G4 checks the run.
 - **One environment per run:** the preset sets the binning model; hosts may differ per sample.
 
