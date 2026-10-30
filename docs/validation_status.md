@@ -106,4 +106,12 @@ below detection, not absent. MiCoDa holds no archaea, so mcrA, archaeal amoA and
 2. **Unsupported nirK-labelled entries.** 113 nirK-labelled DB entries ≥ 150 aa have no SwissProt hit
    at all (e.g. 202-aa entries `8c24c5b99b0b3d0d217b1d5166b2829a`, `9d3ca2cf0543c793fa8a6ddf8abce540`).
    A rule turning them into decoys may only be adopted after it passes on a new genome-disjoint panel
-   built before scoring, never on the sets above.
+   built before scoring, never on the sets above. A simulated panel alone cannot decide it, though:
+   the truth labeller would call these proteins nirK through the same DB labels, so the panel would
+   score the rule as a recall loss whatever they are. Evidence so far: the entries with an eggNOG taxon
+   prefix come mostly from organisms not known to denitrify (Deinococcus–Thermus, *Corynebacterium*,
+   flavobacteria), and the divergent true nirK clades present in the DB (ammonia-oxidising archaea,
+   *Nitrosomonas*, rhizobia) all match SwissProt NirK (archaeal at 29%), so the rule would keep them.
+   Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
+   used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
+   validation host.
