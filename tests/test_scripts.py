@@ -130,6 +130,50 @@ def test_mag_roles_cover_methylocapsa_and_nitrosococcus(tmp_path):
     assert g.loc["B1", "role"] == "" and g.loc["B1", "CuMMO_unresolved"] == 1   # family alone is not enough
 
 
+def test_score_mags_completeness_contamination_and_carriers(tmp_path):
+    write(tmp_path / "m1.fa", ">x1\nACGT\n>x2\nACGT\n")
+    write(tmp_path / "m2.fa", ">y1\nACGT\n")
+    write(tmp_path / "sizes.tsv", "A\t1000\nB\t2000\nC\t500\n")
+    # m1: two contigs on A, overlapping -> 900 of 1000 bp covered, nothing elsewhere
+    # m2: 1000 bp on B (50%) + 100 bp on A -> contamination 100/1100
+    write(tmp_path / "mags.paf",
+          "x1\t600\t0\t600\t+\tA__c1\t1000\t0\t600\t600\t600\t60\n"
+          "x2\t400\t0\t400\t+\tA__c1\t1000\t500\t900\t400\t400\t60\n"
+          "y1\t1100\t0\t1000\t+\tB__c1\t2000\t0\t1000\t1000\t1000\t60\n"
+          "y1\t1100\t1000\t1100\t+\tA__c1\t1000\t0\t100\t100\t100\t60\n")
+    write(tmp_path / "expected.tsv", "genome\tgene\nA\tmcrA\nB\tnorB\nC\tnirK\n")
+    write(tmp_path / "genes.tsv", "mag\tmcrA\tnorB\nm1\t1\t0\nm2\t0\t0\n")
+    run(VAL / "score_mags.py", "--paf", "mags.paf", "--bins", "m1.fa", "m2.fa", "--ref-sizes", "sizes.tsv",
+        "--expected", "expected.tsv", "--mag-genes", "genes.tsv", "--out", "s", cwd=tmp_path)
+    m = pd.read_csv(tmp_path / "s_mags.tsv", sep="\t").set_index("mag")
+    assert m.loc["m1", "genome"] == "A" and m.loc["m1", "completeness"] == 90 and m.loc["m1", "contamination"] == 0
+    assert m.loc["m1", "passes"] and not m.loc["m2", "passes"]
+    assert m.loc["m2", "genome"] == "B" and m.loc["m2", "completeness"] == 50
+    assert m.loc["m2", "contamination"] == round(100 * 100 / 1100, 2)
+    c = pd.read_csv(tmp_path / "s_carriers.tsv", sep="\t").set_index("genome")
+    assert c.loc["A", "best_mag"] == "m1" and c.loc["A", "mag_passes"] and c.loc["A", "gene_called"] == 1
+    assert c.loc["B", "best_mag"] == "m2" and not c.loc["B", "mag_passes"] and c.loc["B", "gene_called"] == 0
+    assert pd.isna(c.loc["C", "best_mag"]) and not c.loc["C", "mag_passes"]      # no MAG for C
+
+
+def test_check_roles_accuracy(tmp_path):
+    write(tmp_path / "exp.tsv", "genome\tgtdb_classification\texpected_role\texpected_flags\tbasis\n"
+          "G1\tx\tanaerobic_methanotroph\tanaerobic_methanotroph\tANME\n"
+          "G2\tx\t\tmethanogen\tmethanogen\n"
+          "G3\tx\tammonia_oxidiser_AOB\tammonia_oxidiser\tAOB\n")
+    write(tmp_path / "genes.tsv", "mag\trole\tmethanogen\tanaerobic_methanotroph\taerobic_methanotroph\t"
+          "nitrite_dependent_methanotroph\tammonia_oxidiser\tCuMMO_unresolved\tmcrA\tpmoA-amoA\n"
+          "G1\tanaerobic_methanotroph\t0\t1\t0\t0\t0\t0\t1\t0\n"
+          "G2\t\t1\t0\t0\t0\t0\t0\t1\t0\n"
+          "G3\t\t0\t0\t0\t0\t0\t1\t0\t1\n")
+    p = subprocess.run([sys.executable, str(VAL / "check_roles.py"), "--mag-genes", "genes.tsv", "--expected",
+                        "exp.tsv", "--out", "r.tsv"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    r = pd.read_csv(tmp_path / "r.tsv", sep="\t", keep_default_na=False).set_index("genome")
+    assert list(r.role_ok) == [True, True, False]
+    assert r.loc["G3", "wrong_flags"] == "ammonia_oxidiser,CuMMO_unresolved"
+    assert "mcr_role_accuracy: 1.000 (2/2)" in p.stdout and "cummo_role_accuracy: 0.000 (0/1)" in p.stdout
+
+
 def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
     # canonical nirK 360 aa, 50% rule -> a region must span >= 180 aa = 540 nt of the read.
     # r1: 600 nt nirK region (counted); r2: 450 nt region against a 150-aa fragment (passes

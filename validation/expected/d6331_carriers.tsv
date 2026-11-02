@@ -1,0 +1,6 @@
+# ZymoBIOMICS D6331 strains carrying a scored gene (placement-annotated references; see validation/README.md).
+# Each must be recovered as a MAG that passes mag_level quality and carries the gene.
+genome	gene
+Methanobrevibacter_smithii	mcrA
+Lactobacillus_fermentum	norB
+Veillonella_rogosae	norB
