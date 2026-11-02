@@ -209,6 +209,7 @@ process DIAMOND_READS {
         --evalue ${params.ghg_evalue} \\
         --id ${params.ghg_min_id} \\
         --subject-cover ${params.ghg_min_scov} \\
+        -b ${params.ghg_diamond_block} -c ${params.ghg_diamond_chunks} \\
         --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen \\
         --threads ${task.cpus}
     """
@@ -496,6 +497,7 @@ workflow {
           --hosts ${params.hosts}
           --default_host ${params.default_host}   --min_q ${params.min_q}   --min_len ${params.min_len}
           --ghg_evalue ${params.ghg_evalue}   --ghg_min_id ${params.ghg_min_id}   --ghg_min_scov ${params.ghg_min_scov}
+          --ghg_diamond_block ${params.ghg_diamond_block}   --ghg_diamond_chunks ${params.ghg_diamond_chunks}   (DIAMOND memory)
           --ghg_gene_lengths ${params.ghg_gene_lengths}   --ghg_min_gene_frac ${params.ghg_min_gene_frac}   --ghg_aliases ${params.ghg_aliases}
           --ghg_relabel ${params.ghg_relabel}
           --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list

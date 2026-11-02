@@ -93,6 +93,10 @@ A gene's meaning depends on who carries it. The MAG table resolves this with [as
 
 So a high read-level mcrA count in a paddy or marine sediment is **not** evidence of methane production until the MAG table or placement shows which lineages carry it.
 
+### Memory
+
+The read-level DIAMOND search uses DIAMOND's default block size (`--ghg_diamond_block 2.0`), which ran out of 15 GB on 5 Gb of R10 reads. On machines with less than about 32 GB, use `--ghg_diamond_block 0.5` (or raise `--ghg_diamond_chunks`); the search takes longer.
+
 ### Database labels
 
 NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS, a 1,064-aa "nosZ") and some real NirK/NirS in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`) and gives curated-evidence decoys their gene label. The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. If you use another DB release, rebuild it; IDs absent from your DB are ignored.

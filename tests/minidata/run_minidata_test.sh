@@ -19,6 +19,7 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config" -work-dir "$T/work")
 "${NF[@]}" --stage ghg --input results/samplesheets/mag_samplesheet.csv \
     --read_stats results/preprocess/read_retention.tsv \
     --ghg_fasta data/ghg.faa --ghg_id2gene data/id2gene.map --ghg_gene_lengths data/gene_lengths.tsv \
+    --ghg_diamond_block 0.4 --ghg_diamond_chunks 1 \
     --outdir "$T/results"
 
 python3 "$ROOT/tests/check_contracts.py" "$T/results" --only preprocess samplesheets ghg/ghg_reads \

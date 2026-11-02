@@ -64,6 +64,9 @@ for sh in Path(workdir).rglob(".command.sh"):
                 check(re.search(pat, line), f"{tool} not run with {cpus} threads: {line.strip()[:120]}")
         if tool == "diamond blastx" and tool in text:
             check(re.search(pat, text), f"diamond not run with {cpus} threads")
+            # memory controls passed by run_minidata_test.sh (--ghg_diamond_block 0.4 --ghg_diamond_chunks 1)
+            check(re.search(r"-b 0\.4\b", text) and re.search(r"-c 1\b", text),
+                  "diamond not run with the requested block size / index chunks")
 for tool, n in seen.items():
     check(n > 0, f"no task ran {tool}")
 
