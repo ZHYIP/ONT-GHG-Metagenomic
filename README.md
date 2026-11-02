@@ -8,7 +8,7 @@ Oxford Nanopore (R10.4.1) shotgun metagenomics for methane and nitrous-oxide cyc
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated data only.** 19 of 32 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0: it over-counted nirK, nirS and nosZ.
+> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 22 of 35 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0: it over-counted nirK, nirS and nosZ.
 
 ## Workflow
 
@@ -91,15 +91,15 @@ bash tests/minidata/run_minidata_test.sh         # G4 real tools, exact expected
 
 Criteria were fixed in [validation/acceptance_criteria.yaml](validation/acceptance_criteria.yaml) before any validation data were run. Status is tracked **per environment**; add a column per environment as results come in.
 
-Read level below is **simulated data only** (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel); per-environment numbers and causes of each failure: [docs/validation_status.md](docs/validation_status.md).
+Read level: simulated environments (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel) and real R10 reads of the ZymoBIOMICS D6331 mock. MAG level: role logic on 24 genomes of known lineage and assembly of the D6331 reads, with substitute annotation (KofamScan, GTDB-Tk and CheckM2 not run). Numbers, causes of each failure and what is not verified: [docs/validation_status.md](docs/validation_status.md).
 
-| Gene | Read level (simulated) | MAG level | Paralog / clade | External (qPCR, flux) |
+| Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
 | --- | --- | --- | --- | --- |
-| mcrA | pass in all 5 sets with the gene | not yet tested | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
-| pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | not yet tested | pmoA vs amoA: **fail** at read level | not planned |
+| mcrA | pass in all 5 sets with the gene; real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
+| pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
 | nirK | pass in paddy, sediment, wastewater, sealed panel; manure recall **fail** (doubtful truth gene) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
 | nirS | pass in all 5 sets | not yet tested | — | not yet tested |
-| norB | pass in manure, wastewater, sealed panel; paddy, sediment recall **fail** | not yet tested | — | not planned |
+| norB | pass in manure, wastewater, sealed panel; real D6331 reads 487/487; paddy, sediment recall **fail** | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
 | nosZ | pass in 4/5 sets; manure precision **fail** (truth artifact) | not yet tested | clade I vs II: not yet tested | not yet tested |
 
 ```mermaid

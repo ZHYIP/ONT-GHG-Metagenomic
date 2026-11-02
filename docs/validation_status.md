@@ -1,10 +1,10 @@
-# Validation status: read level, simulated data
+# Validation status
 
-What the read-level GHG module (`GHG_READ_TABLE`) gets right when the answer is known, scored by
-`validation/scripts/score_read_level.py` against the pre-registered criteria in
-`validation/acceptance_criteria.yaml` (unchanged by this work). **All results here come from
-simulated reads.** None of them says how the module performs on your own samples; that needs the
-external evidence in section 5.
+What the GHG module gets right when the answer is known, scored by `validation/scripts/score_read_level.py`
+against the pre-registered criteria in `validation/acceptance_criteria.yaml` (unchanged by this work).
+Read level: simulated panels (sections 2-3) and one real R10 mock community (section 4); MAG level:
+role logic on genomes of known lineage (section 6). None of it says how the module performs on your own
+environmental samples; that needs the external evidence in section 9.
 
 ## 1. Data
 
@@ -40,7 +40,7 @@ With R31 (counting unit) and R32 (DB label curation):
 
 | Gene (criterion P / R) | manure | paddy | sediment | wastewater | digester | sealed panel3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| mcrA (≥0.98 / ≥0.90) | 1.00 / 1.00 | 0.99 / 1.00 | 1.00 / 1.00 | — | 1.00 / 1.00 | 1.00 / 1.00 |
+| mcrA (≥0.98 / ≥0.90) | 1.00 / 1.00 | 0.99 / 1.00 | 0.98 / 1.00 | — | 1.00 / 1.00 | 1.00 / 1.00 |
 | pmoA (≥0.95 / ≥0.85) | — | 1.00 / 1.00 | — | — | — | **0.76** / 0.97 |
 | amoA (≥0.95 / ≥0.85) | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | — | 0.97 / **0.79** |
 | nirK (≥0.90 / ≥0.85) | 1.00 / **0.67** | 1.00 / 0.97 | 1.00 / 1.00 | 0.95 / 0.95 | — | 0.92 / 0.97 |
@@ -79,7 +79,78 @@ in about 70% of freshwater sediment and lake samples and *Nitrospira* in 78% of 
 in livestock faeces and digesters these guilds are detectable in 0–2% of samples. A zero there means
 below detection, not absent. MiCoDa holds no archaea, so mcrA, archaeal amoA and ANME were not assessed.
 
-## 4. What you can claim from read-level counts (v0.3.0 + R31 + R32)
+## 4. Real R10 reads: ZymoBIOMICS D6331 mock (ERR15316007, 5 Gb)
+
+The pipeline itself (`--stage preprocess`, host `none`, then `--stage ghg`, HEAD with R31-R35) on the
+1,253,062 reads (5.0 Gb) of the pilot subset. QC kept 1,042,555 reads (4.88 Gb). Truth: minimap2 to the
+D6331 references (MAPQ >= 20; 87% of reads map), gene table from placement-annotated references. Scoring
+rules were fixed before the run (ghg-validation `realdata/EXPECTED.md`).
+
+| Test | Result | Criterion |
+| --- | --- | --- |
+| mcrA (*M. smithii*, 2 copies) | 4/4 reads counted, 0 false; P 1.00, R 1.00 | P >= 0.98, R >= 0.90: pass |
+| norB (qNOR, *L. fermentum*, *V. rogosae*) | 487/487 counted, 2 false; P 0.996, R 1.00 | P >= 0.90, R >= 0.85: pass |
+| nirS-like / nosZ-like decoys (no real copy in D6331) | 0 of 2,770 / 0 of 2,185 decoy reads called | — |
+| nirK decoy rejection (copper oxidases) | 9/9 rejected (1.00) | >= 0.95: pass |
+| nirK, nirS, nosZ, pmoA, amoA false calls on mapped reads | 0 per Gb each | — |
+| Calls on reads that map to no reference (not scored) | 1 nirK, 1 nosZ | — |
+
+The 2 norB false calls: one read covering 49.9% of a qNOR copy (counted because the canonical norB
+length, 450 aa, is cNOR-sized; qNOR is ~750 aa), and one fold-back read counted twice. The first scoring
+showed mcrA recall 0.80 and norB 0.994 because `make_read_truth.py` counted fold-back reads twice (R35).
+DIAMOND took 2 h 11 min on 4 CPUs and 6.3 GB at `--ghg_diamond_block 0.5`; the default block size ran
+out of 15 GB (R34).
+
+## 5. Robustness
+
+| Check | Result |
+| --- | --- |
+| Determinism (paddy panel) | Hits, calls and counts byte-identical at 4 and 2 threads, against the original run, and at DIAMOND block size 2 and 0.5 (175,260 hits): criterion `read_tables_identical`: pass |
+| Leave-one-clade-out, sealed panel (DB entries of the same gene within 80% / 70% identity of each truth protein removed) | Recall full -> 80% -> 70%: mcrA 1.00 -> 0.94 -> 0.92, nirK 0.97 -> 0.93 -> 0.92, nosZ 0.95 -> 0.92 -> 0.89, amoA 0.79 -> 0.79 -> 0.68; **norB 0.93 -> 0.47 -> 0.40, nirS 0.99 -> 0.61 -> 0.58, pmoA 0.97 -> 0.54 -> 0.71**. mcrA held-out lineage criterion (>= 0.50): pass |
+| Leave-one-clade-out, paddy | At 70%: every gene >= 0.90 except norB 0.63 (0.74 with the full DB) |
+| Where novel-clade reads go | norB and nirS: to decoy homologs (called non-target; precision stays >= 0.93); pmoA: to its operon neighbour pmoC |
+| No-decoy ablation (decoy hits removed before collapsing, post hoc) | 25/32 pass instead of 26/32; wastewater nirS precision 1.00 -> 0.71 without decoys |
+
+So decoys protect precision where look-alikes are common, at the cost of recall for norB and nirS clades
+without close relatives in NCycDB/MCycDB: counts of those genes from poorly characterised environments are
+lower bounds.
+
+## 6. MAG level (partial: role logic)
+
+`bin/mag_ghg_table.py` with `assets/lineage_roles.tsv` on 24 reference genomes of known lineage
+(`validation/expected/role_panel_expected.tsv`, expected roles fixed before the run). KO calls and GTDB
+taxonomy are substitutes (truth genes and hand-written GTDB names): KofamScan and GTDB-Tk were not
+reachable, so this tests the role logic, not the annotation.
+
+| | v0.3.0 | with R33 |
+| --- | --- | --- |
+| Roles correct | 22/24 | 24/24 |
+| mcr role accuracy (methanogen vs ANME), criterion >= 0.95 | 1.00 (6/6) | 1.00 |
+| CuMMO role accuracy (methanotroph vs ammonia oxidiser), criterion >= 0.90 | **0.85 (11/13)** | 1.00 (13/13) |
+
+The two misses were *Methylocapsa* (pMMO methanotroph) and *Nitrosococcus* (gammaproteobacterial AOB),
+outside every lineage pattern; R33 adds both. The fixed-version number is not independent: the fix came
+from this panel.
+
+## 7. MAG level (partial: assembly and binning of the real D6331 reads)
+
+metaMDBG 1.4 assembly of the 4.88 Gb clean reads, MetaBAT2 binning (depth from a 30% read subset), bins
+scored against the D6331 references with `validation/scripts/score_mags.py` (completeness and
+contamination from reference alignment, substitute for CheckM2; a carrier "has" its gene when its MAG
+covers >= 90% of the gene locus, substitute for KofamScan).
+
+| | Result |
+| --- | --- |
+| MAGs passing `mag_level` (>= 90% complete, <= 5% contaminated) | 9 of 21 D6331 genomes, all at >= 20x coverage (99.0-100% complete, <= 0.02% contaminated); of the non-*E. coli* genomes at >= 20x only *Prevotella corporis* (147x) misses, split into two bins (85% + 14%) |
+| qNOR carriers (*L. fermentum* 62x, *V. rogosae* 402x) | Both recovered (99.0%, 99.1% complete, 0% contaminated) with their norB locus |
+| mcrA carrier (*M. smithii*, 1.6x) | No MAG. Its 4 mcrA reads are all counted at read level (section 4) |
+| Five *E. coli* strains (6-26x) | Merged: best bins 66-70% complete, 34-45% contaminated |
+
+So at 5 Gb the MAG floor lies between 1.6x and 20x (no clean genome in between; `lod.assumed_mag_floor_coverage`
+is 15x). Below it, a carrier is seen only by the read-level module, and its role (section 6) cannot be
+assigned from its own genome.
+
+## 8. What you can claim from read-level counts (v0.3.0 + R31 + R32)
 
 | Gene | Claim |
 | --- | --- |
@@ -87,19 +158,19 @@ below detection, not absent. MiCoDa holds no archaea, so mcrA, archaeal amoA and
 | pmoA + amoA | Report as one copper monooxygenase family; the split is unreliable at read level |
 | nirS, nosZ | Pass in every environment tested (manure nosZ failure is a truth artifact) |
 | nirK | Usable in paddy, sediment, wastewater; treat with caution until open item 2 is settled |
-| norB | Precision fine; may undercount in paddy and sediment |
+| norB | Precision fine; correct on real qNOR reads; undercounts novel clades (paddy, sediment, leave-one-clade-out) |
 | Any v0.3.0 result | Re-run: nirK, nirS and nosZ were over-counted, most in manure and wastewater |
 
-## 5. Not verified (by audit id)
+## 9. Not verified (by audit id)
 
 | Audit id | Not verified |
 | --- | --- |
 | R30 | No real environmental metadata has gone through `ENV_LINK` |
-| R31, R32 | Simulated reads only; no real environmental R10 data (ENA unreachable from the validation host) |
+| R31, R32 | Simulated environments and one real mock community; no real environmental R10 data (ENA unreachable from the validation host) |
 | R32 | Rule F is not independent of the MiCoDa-shaped communities |
-| MAG level | Role tests not run |
+| MAG level | KofamScan, GTDB-Tk and CheckM2 not run (databases unreachable); `validation/scripts/run_mag_validation.sh` runs them on your machine |
 
-## 6. Open items
+## 10. Open items
 
 1. **Real samples.** Own manure ONT runs with a spike-in or same-extract qPCR (`external_evidence` in
    the criteria), then `--env_metadata`.

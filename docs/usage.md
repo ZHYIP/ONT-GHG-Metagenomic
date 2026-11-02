@@ -95,7 +95,7 @@ So a high read-level mcrA count in a paddy or marine sediment is **not** evidenc
 
 ### Memory
 
-The read-level DIAMOND search uses DIAMOND's default block size (`--ghg_diamond_block 2.0`), which ran out of 15 GB on 5 Gb of R10 reads. On machines with less than about 32 GB, use `--ghg_diamond_block 0.5` (or raise `--ghg_diamond_chunks`); the search takes longer.
+The read-level DIAMOND search uses DIAMOND's default block size (`--ghg_diamond_block 2.0`), which ran out of 15 GB on 5 Gb of R10 reads. On machines with less than about 32 GB, use `--ghg_diamond_block 0.5` (or raise `--ghg_diamond_chunks`); the search takes longer, and on a test panel (175,260 hits) the hits were identical to the default.
 
 ### Database labels
 
