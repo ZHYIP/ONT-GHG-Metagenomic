@@ -111,6 +111,25 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
     assert g.loc["M4", "CuMMO_unresolved"] == 1
 
 
+def test_mag_roles_cover_methylocapsa_and_nitrosococcus(tmp_path):
+    # pMMO/AMO lineages outside the original patterns: alphaproteobacterial Methylocapsa (its GTDB family
+    # Beijerinckiaceae also holds non-methanotrophs) and gammaproteobacterial AOB Nitrosococcus
+    for m in ("C1", "A1", "B1"):
+        write(tmp_path / f"{m}.kofam.tsv", "g1\tK10944\n")           # pmoA-amoA
+    write(tmp_path / "coverm.tsv", "Genome\tS1 Relative Abundance (%)\nC1\t1\nA1\t1\nB1\t1\n")
+    write(tmp_path / "gtdb.tsv", "user_genome\tclassification\n"
+          "C1\td__Bacteria;o__Rhizobiales;f__Beijerinckiaceae;g__Methylocapsa\n"
+          "A1\td__Bacteria;o__Nitrosococcales;f__Nitrosococcaceae;g__Nitrosococcus\n"
+          "B1\td__Bacteria;o__Rhizobiales;f__Beijerinckiaceae;g__Bradyrhizobium\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "C1.kofam.tsv", "A1.kofam.tsv", "B1.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv", "--gtdbtk", "gtdb.tsv",
+        "--roles", ROOT / "assets" / "lineage_roles.tsv", "--out-prefix", "mag", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0, keep_default_na=False)
+    assert g.loc["C1", "role"] == "aerobic_methanotroph"
+    assert g.loc["A1", "role"] == "ammonia_oxidiser_AOB" and g.loc["A1", "ammonia_oxidiser"] == 1
+    assert g.loc["B1", "role"] == "" and g.loc["B1", "CuMMO_unresolved"] == 1   # family alone is not enough
+
+
 def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
     # canonical nirK 360 aa, 50% rule -> a region must span >= 180 aa = 540 nt of the read.
     # r1: 600 nt nirK region (counted); r2: 450 nt region against a 150-aa fragment (passes

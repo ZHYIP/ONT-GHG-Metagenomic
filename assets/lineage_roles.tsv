@@ -10,8 +10,10 @@ f__Methylomonadaceae	aerobic_methanotroph	pmoA-amoA|mmoX	Gammaproteobacterial (t
 f__Methylococcaceae	aerobic_methanotroph	pmoA-amoA|mmoX	Gammaproteobacterial methanotrophs
 g__Methylocystis	aerobic_methanotroph	pmoA-amoA|mmoX	Alphaproteobacterial (type II); its GTDB family also holds non-methanotrophs
 g__Methylosinus	aerobic_methanotroph	pmoA-amoA|mmoX	Alphaproteobacterial (type II)
+g__Methylocapsa	aerobic_methanotroph	pmoA-amoA|mmoX	Alphaproteobacterial pMMO methanotroph; its GTDB family Beijerinckiaceae also holds non-methanotrophs
 g__Methylocella	aerobic_methanotroph	mmoX	Facultative, sMMO only
 f__Methylacidiphilaceae	aerobic_methanotroph	pmoA-amoA	Verrucomicrobial (acidic, geothermal)
 f__Nitrosomonadaceae	ammonia_oxidiser_AOB	pmoA-amoA	Ammonia-oxidising bacteria; N2O via hao/nitrifier denitrification
+g__Nitrosococcus	ammonia_oxidiser_AOB	pmoA-amoA	Gammaproteobacterial AOB (marine, saline)
 c__Nitrososphaeria	ammonia_oxidiser_AOA	pmoA-amoA	Ammonia-oxidising archaea (soil, water)
 g__Nitrospira	comammox	pmoA-amoA	Only Nitrospira carrying amoA are comammox
