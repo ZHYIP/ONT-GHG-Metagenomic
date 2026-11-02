@@ -16,6 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `--env_metadata` (ghg stage): `ENV_LINK` / `bin/ghg_env_link.py` relates read-level gene abundance to environment metadata (fluxes, soil/water chemistry, same-extract qPCR) per environment and pooled, against pre-registered expectations in `assets/env_hypotheses.tsv`. Pooled tests rank and permute within environment; CIs bootstrap over sites; BH q per environment. qPCR rows apply `external_evidence` from the acceptance criteria (`pipeline_falsified` below 0.60). amoA merges the NCycDB (`amoA_A`, `amoA_B`) and MCycDB (`amoA`) labels. New output `ghg/env_associations.tsv` (R30).
 
 ### Fixed
+- `make_read_truth.py` counted a gene copy twice on fold-back reads (the two halves of one molecule align to opposite strands of the same locus): on the real D6331 run this was 5 of 496 truth rows and turned 4 correct single calls into misses (mcrA recall 0.80 -> 1.00, norB 0.994 -> 1.00 once fixed). Each copy now counts once per read (R35).
 - `validation/scripts/make_read_truth.py --mode badread` placed every `-strand` read at the wrong coordinates: Badread samples those reads from the reverse complement, so `s-e` maps to forward `[L-e, L-s)`. It now requires `--reference` (contig lengths) and also unwraps reads that run past the end of a circular contig. On 65k Badread reads the old truth disagreed with an independent truth for 16% of gene observations (windows centred on genes; larger on whole genomes); the fixed one agrees 100% (R29).
 
 ## [0.3.0] - 2026-10-30

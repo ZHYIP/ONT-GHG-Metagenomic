@@ -398,6 +398,20 @@ def test_truth_paf_primary_only(tmp_path):
     assert truth["read_id"].tolist() == ["rA"]
 
 
+def test_truth_paf_foldback_read_counts_one_copy(tmp_path):
+    # rF is a fold-back read: its two halves align to opposite strands of the same locus, so the one
+    # molecule holds one copy of mcrA; rG spans two different copies and keeps both
+    write(tmp_path / "genes.tsv", "contig\tstart\tend\tgene\nctg1\t1001\t2000\tmcrA\nctg1\t5001\t6000\tmcrA\n")
+    write(tmp_path / "aln.paf",
+          "rF\t2400\t0\t1200\t+\tctg1\t9000\t899\t2100\t1100\t1200\t60\ttp:A:P\n"
+          "rF\t2400\t1200\t2400\t-\tctg1\t9000\t899\t2100\t1100\t1200\t60\ttp:A:P\n"
+          "rG\t6000\t0\t6000\t+\tctg1\t9000\t500\t6500\t5800\t6000\t60\ttp:A:P\n")
+    run(VAL / "make_read_truth.py", "--mode", "paf", "--input", "aln.paf",
+        "--genes", "genes.tsv", "--sample", "M", "--out", "truth.tsv", cwd=tmp_path)
+    truth = pd.read_csv(tmp_path / "truth.tsv", sep="\t")
+    assert truth.groupby("read_id").size().to_dict() == {"rF": 1, "rG": 2}
+
+
 # ---------------------------------------------------------------- real galah (skipped if absent)
 
 def test_galah_dereplication_real(tmp_path):

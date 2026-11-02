@@ -18,6 +18,8 @@ Gene table (TSV with header): contig, start, end, gene  [+ optional clade, genom
   1-based inclusive coordinates of every confirmed target-gene copy
   (built by placement-based annotation, see validation/README.md)
 
+Each gene copy counts at most once per read (a fold-back read aligns twice to one locus but is one molecule).
+
 Output TSV: sample, read_id, gene, contig, gene_start, gene_end, covered_frac
 """
 import argparse
@@ -142,13 +144,19 @@ def main():
     index = load_genes(a.genes)
     segs = (segments_badread(a.input, contig_lengths(a.reference)) if a.mode == "badread"
             else segments_paf(a.input, a.min_mapq))
+    # one gene copy counts once per read: fold-back reads (and chimeras repeating a segment) align twice to
+    # the same locus but are one molecule; keep the best coverage
+    best = {}
+    for read_id, contig, s, e in segs:
+        for gene, gs, ge, frac in hits(index, contig, s, e, a.min_gene_cov):
+            key = (read_id, gene, contig, gs, ge)
+            best[key] = max(frac, best.get(key, 0))
     n = 0
     with open(a.out, "w") as out:
         out.write("sample\tread_id\tgene\tcontig\tgene_start\tgene_end\tcovered_frac\n")
-        for read_id, contig, s, e in segs:
-            for gene, gs, ge, frac in hits(index, contig, s, e, a.min_gene_cov):
-                out.write(f"{a.sample}\t{read_id}\t{gene}\t{contig}\t{gs}\t{ge}\t{frac:.3f}\n")
-                n += 1
+        for (read_id, gene, contig, gs, ge), frac in best.items():
+            out.write(f"{a.sample}\t{read_id}\t{gene}\t{contig}\t{gs}\t{ge}\t{frac:.3f}\n")
+            n += 1
     print(f"{n} true gene observations written to {a.out}", file=sys.stderr)
 
 
