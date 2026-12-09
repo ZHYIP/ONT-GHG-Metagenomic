@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 ### Changed
 - Counting unit is now enforced: a read region counts as a gene copy only if its aligned span covers >= `--ghg_min_gene_frac` (0.5) of the gene's canonical protein length (`assets/ghg_gene_lengths.tsv`). `--subject-cover 50` is relative to the matched DB entry, and most NCycDB/MCycDB entries are amplicon fragments, so reads holding a small part of a gene were counted: on simulated R10 panels this was up to 58% of nirK and 62% of nosZ calls (manure) and 1-39% elsewhere. Partial regions stay in `ghg_reads_calls.tsv.gz` with `counted = 0` (new column) (R31).
 - NCycDB `amoA_A`/`amoA_B` and MCycDB `amoA` are reported as one gene `amoA` (`assets/ghg_gene_aliases.tsv`), matching the criteria key; previously NCycDB amoA calls fell outside validation scoring (R31).

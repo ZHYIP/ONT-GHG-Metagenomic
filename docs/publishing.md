@@ -14,7 +14,7 @@
 git init -b main
 git add .
 git commit -m "ont-ghg-meta v0.1.0: pipeline, validation framework, CI"
-git remote add origin https://github.com/<you>/ont-ghg-meta.git   # create the empty repo on GitHub first
+git remote add origin https://github.com/<you>/<repo>.git   # create the empty repo on GitHub first
 git push -u origin main
 ```
 

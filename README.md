@@ -1,6 +1,6 @@
 # ont-ghg-meta
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta/actions/workflows/ci.yml)
+[![CI](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/workflows/ci.yml/badge.svg)](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/workflows/ci.yml)
 [![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A524.04-23aa62)](https://www.nextflow.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -55,8 +55,8 @@ Details and how to add your own: [docs/usage.md](docs/usage.md#2-pick-a-preset-a
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta.git
-cd ont-ghg-meta
+git clone https://github.com/ZHYIP/ONT-GHG-Metagenomic.git
+cd ONT-GHG-Metagenomic
 # 1. set PRESET and paths at the top of run_pipeline.sh; host genomes in config/hosts.csv
 # 2. fill assets/samplesheet_example.csv  (sample,group,fastq,host)
 ./run_pipeline.sh all

@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this workflow, please cite it as below."
 title: "ont-ghg-meta: ONT long-read metagenomics with a CH4/N2O gene module for environmental samples"
-version: 0.3.0
-date-released: 2026-10-30
+version: 0.4.0
+date-released: 2026-12-09
 license: MIT
-repository-code: "https://github.com/YOUR_GITHUB_USERNAME/ont-ghg-meta"
+repository-code: "https://github.com/ZHYIP/ONT-GHG-Metagenomic"
 authors:
   - family-names: Yip
     given-names: Zhong Hen
