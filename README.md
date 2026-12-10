@@ -14,21 +14,58 @@ It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://n
 
 ![Workflow: validate and preprocess, then taxprofiler, nf-core/mag and the GHG gene steps (read level with the fold-back check, MAG level, environment link) and their outputs](docs/images/workflow.png)
 
-The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs/images/workflow.svg) and [PDF](docs/images/workflow.pdf)). The same flow as a diagram:
+The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs/images/workflow.svg) and [PDF](docs/images/workflow.pdf)). The same flow as text:
 
-```mermaid
-flowchart TD
-    P["Preset per environment<br/>soil · paddy · sediment · water<br/>wastewater · digester · compost · manure"] -.-> B
-    P -.-> E
-    A["Raw ONT reads<br/>R10.4.1 FASTQ"] --> B["<b>preprocess</b> (this repo)<br/>chopper QC · per-sample host removal<br/>(cattle, pig, chicken, human, rice… or none)"]
-    B --> C["Clean reads<br/>+ auto-generated samplesheets"]
-    C --> D["<b>nf-core/taxprofiler</b><br/>Kraken2 read taxonomy"]
-    C --> E["<b>nf-core/mag 5.5.0</b><br/>metaMDBG · MetaBAT2 + SemiBin2<br/>DAS Tool · CheckM2 · GTDB-Tk"]
-    C --> F["<b>ghg: read level</b> (this repo)<br/>DIAMOND --long-reads<br/>vs NCycDB + MCycDB decoy-aware<br/>fold-back reads counted once<br/>(self vs reverse complement, minimap2)"]
-    E --> G["<b>ghg: MAG level</b> (this repo)<br/>galah · Prodigal · KofamScan · CoverM<br/>lineage roles: methanogen vs ANME,<br/>methanotroph vs ammonia oxidiser"]
-    D --> H[("Taxonomic profiles")]
-    F --> I[("Gene copies per Gb<br/>per-read calls<br/>fold-back table")]
-    G --> J[("MAG × gene × role table<br/>community potential")]
+```text
+                      Preset per environment (soil, paddy, sediment, water,
+                      wastewater, digester, compost, manure)
+                                       ┆
+ Raw ONT reads (R10.4.1 FASTQ)         ▼
+        │     ┌─────────────────────────────────────────────────┐
+        └────▶│ 0 VALIDATE   samplesheet + hosts, all errors    │
+              └─────────────────────────────────────────────────┘
+                                       ▼
+              ┌─────────────────────────────────────────────────┐
+              │ 1 PREPROCESS  chopper QC (Q≥10, ≥1 kb)          │
+              │   host removal (minimap2, per sample)           │
+              │   raw → qc_pass → host_removed                  │
+              └─────────────────────────────────────────────────┘
+                                       │ clean reads + auto samplesheets
+          ┌────────────────────────────┼─────────────────────────────────────┐
+          ▼                            ▼                                     ▼
+ ┌──────────────────┐   ┌─────────────────────────────┐   ┌───────────────────────────────────────┐
+ │ 2 nf-core/       │   │ 3 nf-core/mag 5.5.0         │   │ 4a GHG genes: read level              │
+ │   taxprofiler    │   │   metaMDBG assembly         │   │   MAKE_GHG_DB  NCycDB+MCycDB+decoys   │
+ │   Kraken2, Krona │   │   MetaBAT2 + SemiBin2       │   │   DIAMOND_READS  blastx --long-reads  │
+ └──────────────────┘   │   → DAS Tool                │   │        │ hits                         │
+          │             │   CheckM2, GTDB-Tk          │   │        ▼                              │
+          │             └─────────────────────────────┘   │   FOLDBACK_READS   (new in 0.5.0)     │
+          │                            ▼                  │   reads with hits on both strands     │
+          │             ┌─────────────────────────────┐   │   → self vs reverse complement        │
+          │             │ 4b GHG genes: MAG level     │   │     (minimap2/mappy)                  │
+          │             │   galah dereplication       │   │   fold-back → count once              │
+          │             │   Prodigal → KofamScan      │   │   inverted pair > ~500 bp apart       │
+          │             │   CoverM abundance          │   │     → both count                      │
+          │             │   lineage role (GTDB):      │   │        │                              │
+          │             │   methanogen vs ANME,       │   │        ▼                              │
+          │             │   methanotroph vs ammonia   │   │   GHG_READ_TABLE                      │
+          │             │   oxidiser                  │   │   copy = region ≥50% of gene          │
+          │             └─────────────────────────────┘   │   copies per Gb of clean reads        │
+          │                            │                  └───────────────────────────────────────┘
+          │                            │                                     │
+          │                            │                                     ├──────────────────┐
+          │                            │                                     │                  ▼
+          │                            │                                     │      ┌─────────────────────────┐
+          │                            │                                     │      │ 4c ENV_LINK (optional)  │
+          │                            │                                     │      │   gene/Gb vs fluxes,    │
+          │                            │                                     │      │   chemistry, qPCR;      │
+          │                            │                                     │      │   pre-registered tests  │
+          │                            │                                     │      └─────────────────────────┘
+          │                            │                                     │                  │
+          ▼                            ▼                                     ▼                  ▼
+ (Taxonomic profiles)   (MAG × gene × role table,         (ghg_reads_per_Gb.tsv,    (env_associations.tsv:
+                         community potential)              counts, calls + note,     supported / contradicted
+                                                           ghg/foldback/*.tsv)       / below detection)
 ```
 
 | Stage | Command | Output |

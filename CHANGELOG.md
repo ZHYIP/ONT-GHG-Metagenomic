@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Changed
 - README workflow figure redrawn as a top-down flow that shows each read-level step (DIAMOND, `FOLDBACK_READS`, `GHG_READ_TABLE`) and every output (`docs/images/make_workflow_figure.py`).
+- README workflow diagram is now plain text instead of Mermaid, with the same steps as the figure.
 
 ## [0.5.0] - 2026-12-10
 
