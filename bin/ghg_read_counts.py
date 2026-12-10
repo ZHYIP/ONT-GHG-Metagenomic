@@ -16,7 +16,8 @@ Fold-back reads: one molecule read there and back carries each gene copy once on
 that bin/ghg_foldback.py found to be its own reverse complement. Inside that stretch, per gene, at
 most max(+ strand, - strand) regions count: the strand with fewer counted regions (if tied, the one
 with the weaker best hit) is left uncounted (R37). Regions outside it all count, so two real copies
-in opposite orientation (an inverted pair) both count (R38). Without --foldback nothing is collapsed.
+in opposite orientation (an inverted pair) both count when more than ~500 bp apart; closer pairs look
+like a fold-back to ghg_foldback.py and count once (R38). Without --foldback nothing is collapsed.
 
 Uncounted target regions stay in the calls table with counted = 0 and note = partial | foldback.
 Labels are then renamed with --aliases (e.g. amoA_A/amoA_B -> amoA).

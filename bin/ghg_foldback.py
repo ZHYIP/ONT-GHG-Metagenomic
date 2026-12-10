@@ -16,9 +16,12 @@ shorter one), the stretch is its own mirror: a fold-back, reported as pal_start.
 (overlap ~0); a read with no reverse-complement alignment is not a fold-back.
 
 The overlap is ~1 for a fold-back and ~0 for an inverted pair with a spacer, so the 50% cut is
-not fitted to data. Limit: two identical inverted copies with a spacer short enough for minimap2
-to bridge (~100 bp) look like a fold-back. A fold-back whose return half is too noisy to align
-is missed, and both its halves then count (the safe direction: a false call, not a lost copy).
+not fitted to data. Limit: minimap2 bridges a short spacer, so two inverted copies less than
+~500 bp apart look like a fold-back and count once (a lost copy). On simulated reads with 4% errors
+and copies 80-100% identical, pairs were flagged at spacers <= 300 bp, about half at 400 bp and
+never at >= 500 bp. A fold-back whose return half is too noisy to align is missed, and both its
+halves then count (a false call, not a lost copy); on simulated reads it was still found with 18%
+errors on the return half.
 
 Input
   --hits     one sample's DIAMOND hits (outfmt 6: qseqid sseqid pident length qstart qend ...)

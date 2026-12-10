@@ -103,7 +103,8 @@ if [[ -s "$ROOT/validation/mocks/nirk_unsupported.txt" ]]; then
   (cd nirk_rule && python3 "$ROOT/bin/ghg_read_counts.py" --hits "$W"/results/ghg/diamond_hits/*.ghg_hits.tsv \
       --id2gene "$ID2GENE" --read-stats "$W/results/preprocess/read_retention.tsv" --max-overlap 0.5 \
       --gene-lengths "$ROOT/assets/ghg_gene_lengths.tsv" --min-gene-frac 0.5 --aliases "$ROOT/assets/ghg_gene_aliases.tsv" \
-      --relabel relabel.tsv --per-read-out ghg_reads_calls.tsv.gz --out-prefix ghg_reads)
+      --relabel relabel.tsv --foldback "$W"/results/ghg/foldback/*.foldback.tsv \
+      --per-read-out ghg_reads_calls.tsv.gz --out-prefix ghg_reads)
   python3 "$S/mock_report.py" split --paf truth/reads.paf --refs refs/all.fasta --truth truth/truth.tsv \
       --calls nirk_rule/ghg_reads_calls.tsv.gz --outdir nirk_rule/score
   python3 "$S/score_read_level.py" --calls nirk_rule/score/calls_mapped.tsv --truth nirk_rule/score/truth_all.tsv --criteria "$C" --out nirk_rule/score/score_precision.tsv
