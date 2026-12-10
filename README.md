@@ -24,10 +24,10 @@ flowchart TD
     B --> C["Clean reads<br/>+ auto-generated samplesheets"]
     C --> D["<b>nf-core/taxprofiler</b><br/>Kraken2 read taxonomy"]
     C --> E["<b>nf-core/mag 5.5.0</b><br/>metaMDBG · MetaBAT2 + SemiBin2<br/>DAS Tool · CheckM2 · GTDB-Tk"]
-    C --> F["<b>ghg: read level</b> (this repo)<br/>DIAMOND --long-reads<br/>vs NCycDB + MCycDB decoy-aware"]
+    C --> F["<b>ghg: read level</b> (this repo)<br/>DIAMOND --long-reads<br/>vs NCycDB + MCycDB decoy-aware<br/>fold-back reads counted once<br/>(self vs reverse complement, minimap2)"]
     E --> G["<b>ghg: MAG level</b> (this repo)<br/>galah · Prodigal · KofamScan · CoverM<br/>lineage roles: methanogen vs ANME,<br/>methanotroph vs ammonia oxidiser"]
     D --> H[("Taxonomic profiles")]
-    F --> I[("Gene copies per Gb<br/>per-read calls")]
+    F --> I[("Gene copies per Gb<br/>per-read calls<br/>fold-back table")]
     G --> J[("MAG × gene × role table<br/>community potential")]
 ```
 

@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 - `FOLDBACK_READS` and `bin/ghg_foldback.py` (R38, below); `mappy` 2.28 joins the test environment. `tests/check_contracts.py` checks per-sample outputs (`{sample}` in a contract path).
+- Workflow figure (`docs/images/workflow.{png,svg,pdf}`, drawn by `make_workflow_figure.py`) shown in the README, including the fold-back step.
 - Public mock communities, pre-registered (`validation/mocks/`): ZymoBIOMICS HMW D6322 and ATCC MSA-1002/1003 real
   reads, with scoring rules fixed before any read is run. Truth genes come from KofamScan on the references,
   independent of NCycDB/MCycDB. New scripts: `run_public_mock.sh`, `fetch_mock_refs.py`, `annotate_mock_refs.py`,

@@ -81,8 +81,10 @@ box(37, 32, 21, 14, "Assembly and MAGs", ["metaMDBG assembly", "MetaBAT2 + SemiB
                                           "CheckM2 quality, GTDB-Tk taxonomy", "(nf-core/mag)"],
     fill=NFC_FILL, edge=NFC_EDGE, step="3")
 box(37, 9.5, 21, 20, "GHG genes: read level", ["DIAMOND blastx --long-reads", "vs NCycDB + MCycDB (with decoys)",
-                                               "", "one copy = read region covering", "≥ 50% of the gene",
-                                               "curated DB labels, amoA merged", "",
+                                               "fold-back check: read vs its reverse",
+                                               "complement (minimap2), counted once",
+                                               "one copy = read region covering", "≥ 50% of the gene",
+                                               "curated DB labels, amoA merged",
                                                "copies per Gb of clean reads"], step="4a")
 for y in (52, 39, 19.5):
     arrow(32.8, 37.25, 36.7, y, rad=0.0)
@@ -102,7 +104,7 @@ outs = [(48.5, 7, "Taxonomic profiles", ["taxprofiler/"]),
         (36, 10, "MAG gene × role table", ["mag_ghg_genes.tsv", "mag_ghg_sample_potential.tsv",
                                           "(% of community per role)"]),
         (21.5, 12, "Gene copies per Gb", ["ghg_reads_per_Gb.tsv", "ghg_reads_counts.tsv",
-                                         "ghg_reads_calls.tsv.gz", "(every read call)"]),
+                                         "ghg_reads_calls.tsv.gz", "(every read call)", "ghg/foldback/"]),
         (9.5, 9.5, "Gene ↔ environment", ["env_associations.tsv", "(supported / contradicted /", "below detection)"])]
 for y, h, t, ls in outs:
     box(84, y, 15, h, t, ls, fill=OUT_FILL, edge=OUT_EDGE, tsize=9.6, lsize=8)
