@@ -300,6 +300,44 @@ def test_ghg_foldback_flags_palindromes_not_inverted_pairs(tmp_path):
     assert (fb["read_len"] == pd.Series({k: len(v) for k, v in reads.items()})).all()
 
 
+def test_ghg_foldback_inverted_pair_spacer_limit(tmp_path):
+    # R38 limit, pinned so that a minimap2/mappy change that moves it shows here. Two inverted copies of a
+    # gene close together align to the read's reverse complement as one mirror image (the chain spans the
+    # spacer), so a sequence-only check cannot tell them from a fold-back. Measured: < ~500 bp apart they
+    # are flagged (and count once), >= 500 bp apart never. Identical 1.2-kb copies, 4% read errors.
+    import random
+    _fold_tools()
+    rng = random.Random(23)
+    comp = str.maketrans("ACGT", "TGCA")
+    rc = lambda s: s.translate(comp)[::-1]
+    rnd = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
+
+    def noisy(s, err=0.04):
+        out = []
+        for ch in s:
+            r = rng.random()
+            if r < err / 3:
+                continue
+            if r < 2 * err / 3:
+                out += [rng.choice("ACGT"), ch]
+                continue
+            out.append(rng.choice("ACGT") if r < err else ch)
+        return "".join(out)
+    reads = {}
+    for i in range(3):
+        for spacer in (150, 2000):
+            g = rnd(1200)
+            reads[f"inv_{spacer}_{i}"] = noisy(rnd(1500) + g + rnd(spacer) + rc(g) + rnd(1500))
+    write(tmp_path / "S1.fq", "".join(f"@{k}\n{v}\n+\n{'I' * len(v)}\n" for k, v in reads.items()))
+    write(tmp_path / "S1.ghg_hits.tsv", "".join(f"{k}\tm1\t90\t400\t1500\t2700\t1\t400\t1e-50\t500\t400\n"
+                                                f"{k}\tm1\t90\t400\t{len(v) - 1500}\t{len(v) - 2700}\t1\t400"
+                                                f"\t1e-50\t500\t400\n" for k, v in reads.items()))
+    run(BIN / "ghg_foldback.py", "--hits", "S1.ghg_hits.tsv", "--reads", "S1.fq", "--sample", "S1",
+        "--out", "S1.foldback.tsv", cwd=tmp_path)
+    fb = pd.read_csv(tmp_path / "S1.foldback.tsv", sep="\t").set_index("read_id")["foldback"].to_dict()
+    assert fb == {k: int(k.startswith("inv_150_")) for k in reads}
+
+
 
 def test_annotate_mock_refs_keeps_significant_target_kos(tmp_path):
     # KofamScan detail-tsv: only '*' rows count; non-target KOs are ignored; the higher-scoring
