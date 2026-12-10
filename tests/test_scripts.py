@@ -231,6 +231,82 @@ def test_ghg_read_counts_foldback_counts_once(tmp_path):
     assert (calls[calls.read_id.isin(["tandem", "inv"])].counted == 1).all()
 
 
+def test_annotate_mock_refs_keeps_significant_target_kos(tmp_path):
+    # KofamScan detail-tsv: only '*' rows count; non-target KOs are ignored; the higher-scoring
+    # significant target KO wins (p3: nirK 300 over nirS 250); p4 is below threshold.
+    write(tmp_path / "k.tsv",
+          "#\tgene name\tKO\tthrshld\tscore\tE-value\tKO definition\n"
+          "*\tG|1\tK04561\t400.0\t812.3\t1e-240\tnorB\n"
+          "*\tG|2\tK02305\t100.0\t300.0\t1e-90\tnorC\n"
+          "*\tG|3\tK15864\t200.0\t250.0\t1e-70\tnirS\n"
+          "*\tG|3\tK00368\t200.0\t300.0\t1e-80\tnirK\n"
+          "\tG|4\tK00376\t500.0\t120.0\t1e-30\tnosZ\n")
+    write(tmp_path / "c.tsv", "protein\tgenome\tcontig\tstart\tend\tstrand\taa_len\n"
+          "G|1\tG\tG__c1\t100\t2346\t+\t748\nG|2\tG\tG__c1\t2400\t2800\t+\t133\n"
+          "G|3\tG\tG__c1\t5000\t6080\t-\t360\nG|4\tG\tG__c1\t9000\t10800\t+\t600\n")
+    run(VAL / "annotate_mock_refs.py", "genes", "--coords", "c.tsv", "--kofam", "k.tsv", "--out", "g.tsv",
+        cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "g.tsv", sep="\t").set_index("protein")
+    assert g.gene.to_dict() == {"G|1": "norB", "G|3": "nirK"}
+    assert g.loc["G|1", ["contig", "start", "end"]].tolist() == ["G__c1", 100, 2346]
+
+
+def test_mock_report_split_score_summary(tmp_path):
+    # Pseudomonas_x (3 kb, nirS at 1001-2700): r1 called (TP), r2 missed (FN), r3 fold-back counted once (TP)
+    #   -> 3 reads x 3 kb = 3x coverage: above the LOD, scored for recall
+    # Deinococcus_radiodurans (1 kb): r4 carries a counted nirK call and no nirK copy (FP)
+    # Low_cov (100 kb, nirS): r5 called (TP for precision; 0.03x, below LOD, not in recall)
+    # r6 aligns to nothing: its nirK call is reported, not scored
+    write(tmp_path / "refs.fa", ">Pseudomonas_x__c1\n" + "A" * 3000 + "\n>Deinococcus_radiodurans__c1\n"
+          + "C" * 1000 + "\n>Low_cov__c1\n" + "G" * 100000 + "\n")
+    paf = [("r1", "Pseudomonas_x__c1", 3000, 0, 3000), ("r2", "Pseudomonas_x__c1", 3000, 0, 3000),
+           ("r3", "Pseudomonas_x__c1", 3000, 0, 3000), ("r4", "Deinococcus_radiodurans__c1", 1000, 0, 1000),
+           ("r5", "Low_cov__c1", 100000, 0, 3000)]
+    write(tmp_path / "r.paf", "".join(f"{q}\t3000\t0\t3000\t+\t{t}\t{tl}\t{s}\t{e}\t2950\t3000\t60\ttp:A:P\n"
+                                      for q, t, tl, s, e in paf))
+    write(tmp_path / "truth.tsv", "sample\tread_id\tgene\tcontig\tgene_start\tgene_end\tcovered_frac\n"
+          + "".join(f"M\t{r}\tnirS\tPseudomonas_x__c1\t1001\t2700\t1.000\n" for r in ("r1", "r2", "r3"))
+          + "M\tr5\tnirS\tLow_cov__c1\t5001\t6700\t1.000\n")
+    head = "sample\tread_id\tqstart\tqend\tgene\tsseqid\tpident\tbitscore\tcounted\tnote\n"
+    write(tmp_path / "calls.tsv", head
+          + "M\tr1\t1001\t2700\tnirS\tS1\t95\t900\t1\t\n"
+          + "M\tr3\t1001\t2700\tnirS\tS1\t95\t900\t1\t\nM\tr3\t3301\t5000\tnirS\tS1\t60\t400\t0\tfoldback\n"
+          + "M\tr4\t1\t1000\tnirK\tK9\t50\t300\t1\t\nM\tr5\t1\t1700\tnirS\tS1\t95\t900\t1\t\n"
+          + "M\tr6\t1\t1000\tnirK\tK9\t50\t300\t1\t\n")
+    write(tmp_path / "sus.txt", "K9\n")
+    run(VAL / "mock_report.py", "split", "--paf", "r.paf", "--refs", "refs.fa", "--truth", "truth.tsv",
+        "--calls", "calls.tsv", "--outdir", "sc", cwd=tmp_path)
+    crit = ROOT / "validation" / "acceptance_criteria.yaml"
+    run(VAL / "score_read_level.py", "--calls", "sc/calls_mapped.tsv", "--truth", "sc/truth_all.tsv",
+        "--criteria", crit, "--n-boot", "10", "--out", "sc/score_precision.tsv", cwd=tmp_path)
+    run(VAL / "score_read_level.py", "--calls", "sc/calls_lod.tsv", "--truth", "sc/truth_lod.tsv",
+        "--criteria", crit, "--n-boot", "10", "--out", "sc/score_recall.tsv", cwd=tmp_path)
+    run(VAL / "mock_report.py", "summary", "--outdir", "sc", "--criteria", crit, "--suspects", "sus.txt", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "sc" / "genomes.tsv", sep="\t").set_index("genome")
+    assert g.above_lod.to_dict() == {"Deinococcus_radiodurans": False, "Low_cov": False, "Pseudomonas_x": True}
+    s = pd.read_csv(tmp_path / "sc" / "summary.tsv", sep="\t").set_index("gene")
+    assert s.loc["nirS", ["tp", "fp", "tp_lod", "fn_lod"]].tolist() == [3, 0, 2, 1]
+    assert s.loc["nirS", "verdict"] == "fail"                         # recall 2/3 < 0.90
+    assert s.loc["nirK", "verdict"] == "no_true_copies: precision only (1 false calls)"
+    md = (tmp_path / "sc" / "summary.md").read_text()
+    assert "1 regions left uncounted as fold-back; 0 of the reads lost a true copy" in md
+    assert "1 counted nirK calls on its reads, 0 true nirK copies" in md and "1 of these calls hit" in md
+    assert "align to no reference (not scored): nirK 1" in md and "R10-class" in md
+
+
+def test_list_unsupported_nirk(tmp_path):
+    # e1 listed (nirK, 200 aa, no SwissProt hit); e2 has a hit; e3 too short; e4 not nirK;
+    # e5 relabelled to non_target; e6 relabelled to nirK and unsupported -> listed
+    write(tmp_path / "t.faa", "".join(f">{i}\n{'M' * n}\n" for i, n in
+                                       (("e1", 200), ("e2", 300), ("e3", 120), ("e4", 400), ("e5", 250), ("e6", 210))))
+    write(tmp_path / "vs.tsv", "e2\tsprot|P1\t60\n")
+    write(tmp_path / "id2gene.map", "e1\tnirK\ne2\tnirK\ne3\tnirK\ne4\tnirS\ne5\tnirK\n")
+    write(tmp_path / "relabel.tsv", "# curation\ne5\tnon_target\tx\ne6\tnirK\ty\n")
+    run(VAL / "list_unsupported_nirk.py", "--targets-faa", "t.faa", "--vs-sprot", "vs.tsv", "--id2gene", "id2gene.map",
+        "--relabel", "relabel.tsv", "--out", "o.txt", cwd=tmp_path)
+    assert (tmp_path / "o.txt").read_text().split() == ["e1", "e6"]
+
+
 def test_ghg_read_counts_relabel(tmp_path):
     # r1 best hit 'nirN_as_nirS' (curated -> non_target): region discarded, not nirS
     # r2 best hit 'oversize' (curated -> drop): ignored, so the weaker 'nirS_ok' hit wins

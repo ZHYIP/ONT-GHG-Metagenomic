@@ -1,0 +1,21 @@
+species	atcc	genome_mb	refseq	msa1002_pct	msa1003_pct	msa1002_cov_5Gb	msa1003_cov_5Gb
+Acinetobacter baumannii	17978	4.34	NZ_CP009257.1	5	0.18	57.6	2.07
+Bacillus pacificus	10987	5.42	NC_003909.8	5	1.8	46.13	16.61
+Phocaeicola vulgatus	8482	5.16	NC_009614.1	5	0.02	48.45	0.19
+Bifidobacterium adolescentis	15703	2.09	NC_008618.1	5	0.02	119.62	0.48
+Clostridium beijerinckii	35702	6.49	NC_009617.1	5	1.8	38.52	13.87
+Cutibacterium acnes	11828	2.56	NC_006085.1	5	0.18	97.66	3.52
+Deinococcus radiodurans	BAA-816	3.29	NC_001263.1	5	0.02	75.99	0.3
+Enterococcus faecalis	47077	3.36	NC_017316.1	5	0.02	74.4	0.3
+Escherichia coli	700926	4.64	NC_000913.3	5	18.0	53.88	193.97
+Helicobacter pylori	700392	1.67	NC_000915.1	5	0.18	149.7	5.39
+Lactobacillus gasseri	33323	1.89	NC_008530.1	5	0.18	132.28	4.76
+Neisseria meningitidis	BAA-335	2.27	NC_003112.2	5	0.18	110.13	3.96
+Porphyromonas gingivalis	33277	2.35	NC_010729.1	5	18.0	106.38	382.98
+Pseudomonas paraeruginosa	9027	6.26	NC_009656.1	5	1.8	39.94	14.38
+Cereibacter sphaeroides	17029	4.6	NZ_AKVW01000001.1	5	18.0	54.35	195.65
+Schaalia odontolytica	17982	2.39	NZ_DS264586.1	5	0.02	104.6	0.42
+Staphylococcus aureus	BAA-1556	2.82	NC_007795.1	5	1.8	88.65	31.91
+Staphylococcus epidermidis	12228	2.56	NC_004461.1	5	18.0	97.66	351.56
+Streptococcus agalactiae	BAA-611	2.16	NC_004116.1	5	1.8	115.74	41.67
+Streptococcus mutans	700610	2.03	NC_004350.2	5	18.0	123.15	443.35

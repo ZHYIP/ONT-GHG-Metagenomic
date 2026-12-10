@@ -24,6 +24,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | Source | Data | Tests | Folder layout |
 | --- | --- | --- | --- |
 | A. Public mock | ERR15316007 (D6331, R10.4.1) + Zymo reference genomes | mcrA sensitivity, specificity for all genes, MAG recovery | `data/d6331/` |
+| A2. Public mocks, real reads | ZymoBIOMICS HMW D6322; ATCC MSA-1002 / MSA-1003 (rules: [mocks/README.md](mocks/README.md)) | Recall of nirS, cNOR norB, nosZ, nirK on real reads; LOD and abundance (MSA-1003); fold-back rule; open item 2 | `<workdir>` per mock |
 | B. Simulated communities | One per environment from [communities/](communities/), Badread with your own error model, 12 × 10 Gb each | Recall, LOD, abundance error, environment-specific hard cases | `data/simulated/<env>/` |
 | C1. Public digester | PRJEB48021 R10.4.1 + published MAGs | Consistency at real complexity (methanogenic) | `data/prjeb48021/` |
 | C2. Public soil | ERR15289757, R10.4.1 agricultural soil (~400 Gb; subsample) | Detection floors and MAG yield in high complexity | `data/soil/` |

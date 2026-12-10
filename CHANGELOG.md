@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Added
+- Public mock communities, pre-registered (`validation/mocks/`): ZymoBIOMICS HMW D6322 and ATCC MSA-1002/1003 real
+  reads, with scoring rules fixed before any read is run. Truth genes come from KofamScan on the references,
+  independent of NCycDB/MCycDB. New scripts: `run_public_mock.sh`, `fetch_mock_refs.py`, `annotate_mock_refs.py`,
+  `mock_report.py` (precision on aligned reads, recall above the LOD, abundance, the fold-back rule, open item 2),
+  `list_unsupported_nirk.py`. The mocks also carry the pre-registered test of the nirK decoy rule (open item 2).
+
 ### Changed
 - Fold-back reads count once: a read that carries the same gene on both strands is one molecule read there and back, so per read and gene at most max(+ strand, - strand) regions now count. Two real copies in opposite orientation on one read now count once (rare for these genes). Found on real D6331 reads (1 of 489 norB calls) and simulated sediment (1 of 50 mcrA calls). In every validation set the reads that truly hold two copies of one gene (archaeal nirK pairs) hold them on one strand, so no true copy is lost there (R37).
 - `ghg_reads_calls.tsv.gz` gains a `note` column: `partial` (below the counting unit) or `foldback` for uncounted target regions.
