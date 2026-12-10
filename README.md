@@ -6,9 +6,33 @@
 
 Oxford Nanopore (R10.4.1) shotgun metagenomics for methane and nitrous-oxide cycling in environmental samples: soil, paddy fields, sediments, freshwater and marine water, wastewater, anaerobic digesters, compost and manure. A GHG module detects and quantifies CH₄/N₂O marker genes at read and genome level, and uses genome taxonomy to tell what a gene means in that environment (for example, mcrA in *Methanoperedens* oxidises methane rather than producing it).
 
+## Why this matters
+
+Methane (CH₄) and nitrous oxide (N₂O) from manure, rice paddies, wetlands and wastewater are made and
+consumed by microbes. Most studies measure the gas, or count a few genes by qPCR. They cannot say which
+organisms carry the genes, or whether a gene makes the gas or removes it.
+
+This pipeline is built to link the microbiome to the emission. From one ONT long-read run per sample, it:
+
+- counts the genes that make and consume CH₄ and N₂O (mcrA, pmoA/amoA, nirK, nirS, norB, nosZ) per Gb of
+  DNA, with checks against database label errors and double-counted reads;
+- places the genes in genomes (MAGs) and uses taxonomy to give each gene its role. For example, mcrA in a
+  methanogen makes CH₄, but in *Methanoperedens* it removes CH₄;
+- summarises production against consumption: a CH₄ balance index (mcrA vs pmoA) and an N₂O reduction index
+  (nosZ vs nirK + nirS);
+- tests these against measured CH₄/N₂O flux and same-extract qPCR, with expected directions fixed before
+  the data are seen.
+
+The goal is to move from "how much gas" to "which microbes, with which genes, drive it". That knowledge is
+needed to design and check mitigation, such as manure management, additives, or microbial communities that
+favour N₂O reduction or CH₄ oxidation.
+
+What it does not claim: DNA shows genetic potential, not activity. A gene count is not an emission rate.
+The link between genes and flux is tested, not assumed.
+
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 25 of 38 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0: it over-counted nirK, nirS and nosZ.
+> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 25 of 38 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -107,7 +131,7 @@ Databases, parameters and outputs: [docs/usage.md](docs/usage.md).
 
 ## How it is built and tested
 
-Following [Munn & Grenier (2026)](https://www.biorxiv.org/content/10.64898/2026.09.11.751004v1), which found that agent-built pipelines look complete but break data contracts, this repository is developed **contract first and test-gated**:
+Following [Munn & Grenier (2026)](https://www.biorxiv.org/content/10.64898/2026.09.11.751004v1), which found that coding agents produced plausible pipelines that all needed debugging and did not fully match a hand-built reference, this repository is developed **contract first and test-gated**:
 
 | Practice from the preprint | Here |
 | --- | --- |
@@ -145,13 +169,13 @@ Read level: simulated environments (manure, paddy, sediment, wastewater, digeste
 
 ```mermaid
 flowchart LR
-    P["Pre-register criteria<br/>git tag criteria-v1"] --> W["Own-lab D6331 run<br/>R10.4.1"]
+    P["Pre-register criteria<br/>git tag criteria-v1"] --> W["D6331 R10.4.1 reads<br/>(public, ERR15316007)"]
     W --> M["Badread error model"]
     M --> S["Simulated communities per environment<br/>manure · paddy · sediment · wastewater<br/>planted hard cases"]
     S --> T1["Tuning half<br/>thresholds frozen"]
     T1 --> T2["Test half<br/>scored once"]
     X["Public mock<br/>ERR15316007"] --> SC
-    Y["Public real samples<br/>digester · soil · activated sludge"] --> SC
+    Y["Public real samples (planned)<br/>digester · soil · activated sludge"] --> SC
     T2 --> SC{"Score vs criteria"}
     SC -->|pass| E["Own samples<br/>spike-in · qPCR · CH₄/N₂O flux"]
     SC -->|fail| U["Gene reported<br/>as unsupported"]

@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Changed
 - README workflow figure redrawn as a top-down flow that shows each read-level step (DIAMOND, `FOLDBACK_READS`, `GHG_READ_TABLE`) and every output (`docs/images/make_workflow_figure.py`).
 - README workflow diagram is now plain text instead of Mermaid, with the same steps as the figure.
+- README: "Why this matters" section; validation diagram names the D6331 reads as public (ERR15316007) and marks public real samples as planned; the Munn & Grenier (2026) sentence now follows its abstract; the status line asks to re-run results from v0.3.0 and v0.4.0.
 
 ## [0.5.0] - 2026-12-10
 
