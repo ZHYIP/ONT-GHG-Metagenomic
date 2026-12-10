@@ -45,7 +45,8 @@ for s, e in exp.items():
                   f"{s} {gene} per_Gb {per_gb.loc[gene, s]} != {want} (host_removed denominator)")
 check("decoy" not in counts.index, "decoy appeared as a gene")
 calls = pd.read_csv(res / "ghg/ghg_reads_calls.tsv.gz", sep="\t")
-check((calls["gene"] == "non_target").sum() == 2, "expected 2 non_target (decoy) regions in S2")
+on_fb = (calls["sample"] == "S2") & (calls["read_id"] == "S2_m5")      # the fold-back read, checked below
+check((calls.loc[~on_fb, "gene"] == "non_target").sum() == 2, "expected 2 non_target (decoy) regions in S2")
 # counting unit: the S1 read holding 36% of nirK (all of nirK_frag) is reported but not counted
 check("counted" in calls.columns, "calls table lacks the 'counted' column")
 if "counted" in calls.columns:
@@ -54,13 +55,19 @@ if "counted" in calls.columns:
     if "note" in calls.columns:
         check(list(partial["note"]) == ["partial"], f"partial nirK region note {list(partial['note'])} != ['partial']")
     # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back, and counts once. The mini DB has a
-    # single mcrA protein and DIAMOND reports one HSP per read and DB entry, so the read may show one region or
-    # two; the strand convention itself is tested in G0 (test_diamond_strand_convention_and_foldback).
-    fb = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m5") & (calls["gene"] == "mcrA")]
-    check(len(fb) in (1, 2), f"fold-back read: expected 1 or 2 mcrA regions, got {len(fb)}")
+    # single mcrA protein and DIAMOND reports one HSP per read and DB entry, so which half gets the mcrA hit
+    # varies between machines; the other half then shows as a second mcrA region (note = foldback) or, when
+    # its best remaining hit is the decoy, as non_target. Either way exactly one mcrA copy counts. The strand
+    # convention itself is tested in G0 (test_diamond_strand_convention_and_foldback).
+    fbr = calls[on_fb]
+    fb = fbr[fbr["gene"] == "mcrA"]
+    check(len(fbr) in (1, 2), f"fold-back read: expected 1 or 2 regions, got {len(fbr)}")
     check(int(fb["counted"].sum()) == 1, f"fold-back read: {int(fb['counted'].sum())} mcrA copies counted, expected 1")
-    if len(fb) == 2 and "note" in calls.columns:
-        check(sorted(fb["note"]) == ["", "foldback"], f"fold-back read: notes {sorted(fb['note'])}")
+    check(int(fbr["counted"].sum()) == 1, f"fold-back read: {int(fbr['counted'].sum())} regions counted, expected 1")
+    if "note" in calls.columns:
+        extra = fbr[fbr["counted"] == 0]
+        ok = all((r.gene == "mcrA" and r.note == "foldback") or r.gene == "non_target" for r in extra.itertuples())
+        check(ok, f"fold-back read: uncounted region(s) {extra[['gene', 'note']].values.tolist()}")
 check("note" in calls.columns, "calls table lacks the 'note' column")
 
 # thread propagation: every real command of these tools must carry the configured cpus

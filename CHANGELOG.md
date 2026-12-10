@@ -19,6 +19,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - R37 comes from the validation data (D6331 and the simulated sediment panel), so those sets no longer test it independently; the public mock communities, scored under rules fixed before the run, are the independent test.
 
 ### Fixed
+- G4 (`tests/minidata/check_minidata.py`) failed on some machines: on the fold-back read S2_m5 the mini DB's single mcrA protein is hit by one half and the other half's best hit can be the decoy, so S2 showed 3 non_target regions, not 2. Pipeline counts were right (one mcrA copy counted); the check now counts decoy regions outside S2_m5 and requires S2_m5 to count exactly one mcrA copy, with any other region either a `foldback` mcrA or non_target (R37).
+- `docs/validation_status.md` named a commit (`2a7c426`) that is not in the published history; it is `a9101c2`.
 - `bin/ghg_env_link.py` left every tested hypothesis without a verdict under pandas >= 3, which stores the pending `None` verdict as NaN; it now checks `pd.notna`. The pipeline's own conda environments pin pandas 2.2 and were not affected; running the script with pandas 3 (or CI's G0 job, which installs the latest pandas) was (R36).
 
 ## [0.4.0] - 2026-12-09
