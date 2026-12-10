@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Changed
+- Fold-back reads count once: a read that carries the same gene on both strands is one molecule read there and back, so per read and gene at most max(+ strand, - strand) regions now count. Two real copies in opposite orientation on one read now count once (rare for these genes). Found on real D6331 reads (1 of 489 norB calls) and simulated sediment (1 of 50 mcrA calls). In every validation set the reads that truly hold two copies of one gene (archaeal nirK pairs) hold them on one strand, so no true copy is lost there (R37).
+- `ghg_reads_calls.tsv.gz` gains a `note` column: `partial` (below the counting unit) or `foldback` for uncounted target regions.
+- R37 comes from the validation data (D6331 and the simulated sediment panel), so those sets no longer test it independently; the public mock communities, scored under rules fixed before the run, are the independent test.
+
 ### Fixed
 - `bin/ghg_env_link.py` left every tested hypothesis without a verdict under pandas >= 3, which stores the pending `None` verdict as NaN; it now checks `pd.notna`. The pipeline's own conda environments pin pandas 2.2 and were not affected; running the script with pandas 3 (or CI's G0 job, which installs the latest pandas) was (R36).
 

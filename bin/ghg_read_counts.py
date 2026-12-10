@@ -11,8 +11,14 @@ Counting unit: a region counts as a gene copy only if its aligned read span cove
 >= --min-gene-frac of the gene's canonical protein length (--gene-lengths). DIAMOND
 --subject-cover alone is relative to the matched entry, and most NCycDB/MCycDB entries
 are amplicon fragments, so it lets reads holding a small part of a gene through.
-Uncounted regions stay in the calls table with counted = 0. Labels are then renamed
-with --aliases (e.g. amoA_A/amoA_B -> amoA).
+Fold-back reads: one molecule read there and back carries each gene copy once on each strand
+(DIAMOND reports a minus-strand hit with qstart > qend). Per read and gene, at most
+max(+ strand, - strand) regions count: the strand with fewer counted regions (if tied, the one
+with the weaker best hit) is left uncounted. Real copies on one strand all count; two real copies
+in opposite orientation on one read count once (rare for these genes) (R37).
+
+Uncounted target regions stay in the calls table with counted = 0 and note = partial | foldback.
+Labels are then renamed with --aliases (e.g. amoA_A/amoA_B -> amoA).
 
 --relabel applies a curation table (id, action[, reason]) on top of id2gene, built once per
 database release (validation/scripts/audit_ghg_db.py): action 'non_target' turns an entry
@@ -23,7 +29,7 @@ Outputs:
   <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases
   <prefix>_summary.tsv  per-sample totals
   --per-read-out FILE   optional: every collapsed read region and its call
-                        (sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted);
+                        (sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted, note);
                         used by validation/scripts/score_read_level.py
 """
 import argparse
@@ -73,10 +79,11 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
     df["gene"] = df["sseqid"].map(id2gene).fillna(NON_TARGET)
     df["lo"] = df[["qstart", "qend"]].min(axis=1)
     df["hi"] = df[["qstart", "qend"]].max(axis=1)
+    df["strand"] = (df["qend"] < df["qstart"]).map({True: "-", False: "+"})
     df = df.sort_values(["qseqid", "bitscore"], ascending=[True, False])
 
     for _, grp in df.groupby("qseqid", sort=False):
-        kept = []
+        kept, regions = [], []
         for row in grp.itertuples(index=False):
             lo, hi, gene = row.lo, row.hi, row.gene
             if all(overlap_frac((lo, hi), k) <= max_overlap for k in kept):
@@ -84,13 +91,24 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
                 counted = gene != NON_TARGET and (
                     gene not in gene_len or (hi - lo + 1) / 3 >= min_frac * gene_len[gene])
                 label = "non_target" if gene == NON_TARGET else aliases.get(gene, gene)
-                if calls is not None:
-                    calls.append((sample, row.qseqid, lo, hi, label,
-                                  row.sseqid, row.pident, row.bitscore, int(counted)))
-                if gene == NON_TARGET:
-                    non_target += 1
-                elif counted:
-                    counts[label] += 1
+                note = "" if counted or gene == NON_TARGET else "partial"
+                regions.append([row, lo, hi, label, counted, note])
+        # fold-back: per gene, keep max(+, -) counted regions; regions are in bitscore order
+        for label in {r[3] for r in regions if r[4]}:
+            by_strand = {s: [r for r in regions if r[4] and r[3] == label and r[0].strand == s] for s in "+-"}
+            plus, minus = by_strand["+"], by_strand["-"]
+            if plus and minus:
+                weaker = min((plus, minus), key=lambda rs: (len(rs), rs[0][0].bitscore))
+                for r in weaker:
+                    r[4], r[5] = False, "foldback"
+        for row, lo, hi, label, counted, note in regions:
+            if calls is not None:
+                calls.append((sample, row.qseqid, lo, hi, label,
+                              row.sseqid, row.pident, row.bitscore, int(counted), note))
+            if label == "non_target":
+                non_target += 1
+            elif counted:
+                counts[label] += 1
     return counts, non_target
 
 
@@ -156,7 +174,7 @@ def main():
     pd.DataFrame(summary).to_csv(f"{a.out_prefix}_summary.tsv", sep="\t", index=False)
     if calls is not None:
         pd.DataFrame(calls, columns=["sample", "read_id", "qstart", "qend", "gene",
-                                     "sseqid", "pident", "bitscore", "counted"]).to_csv(
+                                     "sseqid", "pident", "bitscore", "counted", "note"]).to_csv(
             a.per_read_out, sep="\t", index=False)
 
 

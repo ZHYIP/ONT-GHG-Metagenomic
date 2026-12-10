@@ -51,6 +51,13 @@ check("counted" in calls.columns, "calls table lacks the 'counted' column")
 if "counted" in calls.columns:
     partial = calls[(calls["sample"] == "S1") & (calls["gene"] == "nirK") & (calls["counted"] == 0)]
     check(len(partial) == 1, f"expected 1 uncounted partial nirK region in S1, got {len(partial)}")
+    if "note" in calls.columns:
+        check(list(partial["note"]) == ["partial"], f"partial nirK region note {list(partial['note'])} != ['partial']")
+    # fold-back read (R37): its mcrA copy is found on both strands of S2_m5 and counts once
+    fb = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m5") & (calls["gene"] == "mcrA")]
+    check(len(fb) == 2, f"fold-back read: expected mcrA on both strands (2 regions), got {len(fb)}")
+    check(int(fb["counted"].sum()) == 1, f"fold-back read: {int(fb['counted'].sum())} mcrA copies counted, expected 1")
+check("note" in calls.columns, "calls table lacks the 'note' column")
 
 # thread propagation: every real command of these tools must carry the configured cpus
 patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b"}

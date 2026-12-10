@@ -15,6 +15,9 @@ Contents (seeded, error-free reads, Q40)
   samplesheet.csv, hosts.csv
   expected.json      exact expected read counts per stage and gene copies per sample
 
+One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
+both strands and must count once (R37).
+
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
 so the 50% coverage rule is never borderline. One S1 read holds 36% of nirK including all of
 nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must not be counted.
@@ -91,7 +94,7 @@ def main(out):
         ov = max(0, min(re_, gs + GENE_NT) - max(rs, gs))
         return name, ov / GENE_NT
 
-    # (contig, start, length, reverse?) -- coverage noted for readability
+    # (contig, start, length, reverse? | "fb" = fold-back) -- coverage noted for readability
     plans = {
         "S1": [("ctgA", 4000, 3000, False),   # mcrA 100%
                ("ctgA", 5200, 2500, True),    # mcrA ~78%
@@ -105,6 +108,7 @@ def main(out):
                ("ctgB", 8200, 2500, True),    # nirK ~78%
                ("ctgC", 2500, 3000, False),   # decoy 100% -> non-target, not mcrA
                ("ctgC", 3100, 2000, True),    # decoy ~89% -> non-target
+               ("ctgA", 4500, 2000, "fb"),    # fold-back: mcrA 100% on both strands -> one copy
                ("ctgB", 1000, 700, False)],   # short read: removed by chopper
     }
     host_reads = {"S1": [(h, 3000) for h in (1000, 9000, 20000, 33000, 41000, 52000)], "S2": []}
@@ -116,13 +120,13 @@ def main(out):
         clean_reads = clean_bases = 0
         for k, (ctg, s, n, rev) in enumerate(plan):
             seq = contigs[ctg][s:s + n]
-            seq = rc(seq) if rev else seq
+            seq = seq + rc(seq) if rev == "fb" else (rc(seq) if rev else seq)
             recs.append((f"{sample}_m{k}", seq))
-            if n < 1000:
+            if len(seq) < 1000:
                 n_short += 1
                 continue
             clean_reads += 1
-            clean_bases += n
+            clean_bases += len(seq)
             name, frac = cover(ctg, s, s + n)
             if name in gene_counts and frac >= 0.5:
                 gene_counts[name] += 1

@@ -106,6 +106,12 @@ The raw scorer output (`score_real.tsv` in the validation export) counts the 2 c
 false calls and so shows nirK and nosZ as `fail`. The scoring rules fixed before the run exclude those reads;
 the table above follows the rules.
 
+After this run fold-back reads were made to count once (R37), from what this run showed. The table above is
+for the version run; D6331 no longer tests that rule independently. A qNOR-length rule for norB was tried and
+not adopted: near the 50% boundary it would have traded this run's false call (49.9% of a qNOR copy) for a true
+call in the simulated wastewater panel (50.2% covered, 372.7 aa aligned), taking wastewater norB recall from
+0.853 to 0.844. Reads within about 1% of the counting unit fall either way.
+
 ## 5. Robustness
 
 | Check | Result |

@@ -73,7 +73,7 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `taxprofiler/` | Kraken2 reports, Krona, standardised taxon tables |
 | `mag/` | Assemblies, bins, CheckM2, GTDB-Tk, MultiQC |
 | `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample |
-| `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call; input for validation scoring |
+| `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call, with `counted` and, for uncounted target regions, `note` = `partial` (below the counting unit) or `foldback` (the same copy on the other strand of a fold-back read); input for validation scoring |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
 | `ghg/mag_abundance.tsv` | MAG relative abundance (%) per sample |
 | `ghg/mag_ghg_sample_potential.tsv` | % of the community (by MAG abundance) carrying each gene or flag, per sample |

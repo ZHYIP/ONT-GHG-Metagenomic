@@ -197,6 +197,40 @@ def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
     assert calls.loc[["r1", "r3", "r4"], "counted"].tolist() == [1, 1, 1]
 
 
+def test_ghg_read_counts_foldback_counts_once(tmp_path):
+    # R37. DIAMOND reports a minus-strand hit with qstart > qend. A fold-back read is one molecule read
+    # there and back, so each gene copy shows once per strand: per read and gene, count max(+, -).
+    # fb: mcrA on + (1..1650) and on - (3400..1750): one copy; the weaker region stays, uncounted.
+    # tandem: two mcrA copies on + : two copies.
+    # fb_tandem: the fold-back of a read holding two copies (+ + then - -): two copies.
+    # inv: nirK on + and mcrA on - : different genes, both counted.
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "fb\tm1\t98\t550\t1\t1650\t1\t550\t1e-99\t1000\t550\n"
+          "fb\tm1\t55\t540\t3400\t1780\t1\t540\t1e-40\t400\t550\n"
+          "tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
+          "tandem\tm1\t95\t550\t3001\t4650\t1\t550\t1e-99\t940\t550\n"
+          "fb_tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
+          "fb_tandem\tm1\t95\t550\t2001\t3650\t1\t550\t1e-99\t940\t550\n"
+          "fb_tandem\tm1\t60\t550\t7650\t6001\t1\t550\t1e-50\t500\t550\n"
+          "fb_tandem\tm1\t60\t550\t5650\t4001\t1\t550\t1e-50\t490\t550\n"
+          "inv\tk1\t95\t360\t1\t1080\t1\t360\t1e-99\t700\t360\n"
+          "inv\tm1\t95\t550\t3650\t2001\t1\t550\t1e-99\t950\t550\n")
+    write(tmp_path / "id2gene.map", "m1\tmcrA\nk1\tnirK\n")
+    write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t550\nnirK\t360\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t4\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--read-stats", "stats.tsv", "--gene-lengths", "len.tsv", "--per-read-out", "calls.tsv",
+        "--out-prefix", "out", cwd=tmp_path)
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)["S1"].to_dict()
+    assert counts == {"mcrA": 1 + 2 + 2 + 1, "nirK": 1}
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
+    fb = calls[calls.read_id == "fb"].set_index("bitscore")
+    assert fb.loc[1000, "counted"] == 1 and fb.loc[400, "counted"] == 0
+    assert fb.loc[400, "note"] == "foldback" and fb.loc[1000, "note"] == ""
+    assert calls[calls.read_id == "fb_tandem"].groupby("counted").size().to_dict() == {0: 2, 1: 2}
+    assert (calls[calls.read_id.isin(["tandem", "inv"])].counted == 1).all()
+
+
 def test_ghg_read_counts_relabel(tmp_path):
     # r1 best hit 'nirN_as_nirS' (curated -> non_target): region discarded, not nirS
     # r2 best hit 'oversize' (curated -> drop): ignored, so the weaker 'nirS_ok' hit wins
