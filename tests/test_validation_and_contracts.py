@@ -102,9 +102,10 @@ def test_audit_rows_point_at_existing_tests():
         assert r["status"] in {"tested", "partly tested", "untested"}, r
         if r["status"] == "untested":
             assert r["test"] == "-", r
-        else:
-            path, _, func = r["test"].partition("::")
-            f = ROOT / path
-            assert f.exists(), f"audit test file missing: {path}"
-            if func:
-                assert f"def {func}" in f.read_text(), f"audit test missing: {r['test']}"
+        else:   # one or more tests, "; "-separated, each path[::function] with an optional "(note)"
+            for t in r["test"].split(";"):
+                path, _, func = t.split("(")[0].strip().partition("::")
+                f = ROOT / path
+                assert f.exists(), f"audit test file missing: {path} ({r['id']})"
+                if func:
+                    assert f"def {func}(" in f.read_text(), f"audit test missing: {t.strip()} ({r['id']})"

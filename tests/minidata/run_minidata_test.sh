@@ -22,6 +22,6 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config" -work-dir "$T/work")
     --ghg_diamond_block 0.4 --ghg_diamond_chunks 1 \
     --outdir "$T/results"
 
-python3 "$ROOT/tests/check_contracts.py" "$T/results" --only preprocess samplesheets ghg/ghg_reads \
+python3 "$ROOT/tests/check_contracts.py" "$T/results" --only preprocess samplesheets ghg/ghg_reads ghg/foldback \
     --samples S1,S2
 python3 "$ROOT/tests/minidata/check_minidata.py" "$T/results" data/expected.json "$T/work" "$CPUS"

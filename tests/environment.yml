@@ -14,5 +14,6 @@ dependencies:
   - minimap2=2.28
   - samtools=1.21
   - diamond=2.1.10
+  - mappy=2.28
   - galah=0.4.2
   - skani=0.4.0

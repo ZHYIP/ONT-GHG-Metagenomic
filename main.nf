@@ -198,7 +198,7 @@ process DIAMOND_READS {
     path db
 
     output:
-    path "${sample}.ghg_hits.tsv"
+    tuple val(sample), path("${sample}.ghg_hits.tsv")
 
     script:
     // --long-reads = frameshift-aware alignment (-F 15) + range culling along each read
@@ -220,12 +220,38 @@ process DIAMOND_READS {
     """
 }
 
+// R38: which reads are fold-backs (a stretch followed by its own reverse complement), from the
+// read sequence; only reads with DIAMOND hits on both strands are checked
+process FOLDBACK_READS {
+    tag "${sample}"
+    publishDir "${params.outdir}/ghg/foldback", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 bioconda::mappy=2.28 bioconda::seqkit=2.8.2'
+
+    input:
+    tuple val(sample), path(reads), path(hits)
+
+    output:
+    path "${sample}.foldback.tsv"
+
+    script:
+    """
+    ghg_foldback.py --hits ${hits} --reads ${reads} --sample ${sample} \\
+        --out ${sample}.foldback.tsv --threads ${task.cpus}
+    """
+
+    stub:
+    """
+    printf 'sample\\tread_id\\tread_len\\tfoldback\\tpal_start\\tpal_end\\n' > ${sample}.foldback.tsv
+    """
+}
+
 process GHG_READ_TABLE {
     publishDir "${params.outdir}/ghg", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
 
     input:
     path hits
+    path foldback
     path id2gene
     path read_stats
     path gene_lengths
@@ -246,6 +272,7 @@ process GHG_READ_TABLE {
         --min-gene-frac ${params.ghg_min_gene_frac} \\
         --aliases ${aliases} \\
         --relabel ${relabel} \\
+        --foldback ${foldback} \\
         --per-read-out ghg_reads_calls.tsv.gz \\
         --out-prefix ghg_reads
     """
@@ -590,8 +617,10 @@ workflow {
         }
 
         DIAMOND_READS(ch_reads, ch_db)
+        FOLDBACK_READS(ch_reads.join(DIAMOND_READS.out))
         GHG_READ_TABLE(
-            DIAMOND_READS.out.collect(),
+            DIAMOND_READS.out.map { _sample, hits -> hits }.collect(),
+            FOLDBACK_READS.out.collect(),
             file(params.ghg_id2gene, checkIfExists: true),
             file(params.read_stats, checkIfExists: true),
             file(params.ghg_gene_lengths, checkIfExists: true),

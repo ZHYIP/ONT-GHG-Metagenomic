@@ -198,37 +198,107 @@ def test_ghg_read_counts_counting_unit_and_aliases(tmp_path):
 
 
 def test_ghg_read_counts_foldback_counts_once(tmp_path):
-    # R37. DIAMOND reports a minus-strand hit with qstart > qend. A fold-back read is one molecule read
-    # there and back, so each gene copy shows once per strand: per read and gene, count max(+, -).
-    # fb: mcrA on + (1..1650) and on - (3400..1750): one copy; the weaker region stays, uncounted.
-    # tandem: two mcrA copies on + : two copies.
-    # fb_tandem: the fold-back of a read holding two copies (+ + then - -): two copies.
+    # R37/R38. DIAMOND reports a minus-strand hit with qstart > qend. A fold-back read is one molecule read
+    # there and back; ghg_foldback.py gives its palindromic stretch. Inside that stretch, per gene, count
+    # max(+, -); everywhere else every copy counts.
+    # fb: flagged, stretch 1..3400; mcrA on + (1..1650) and on - (3400..1780): one copy, the weaker uncounted.
+    # tandem: two mcrA copies on + : two copies (not a candidate).
+    # fb_tandem: flagged, stretch 1..7650; the fold-back of a read holding two copies (+ + then - -): two.
     # inv: nirK on + and mcrA on - : different genes, both counted.
-    write(tmp_path / "S1.ghg_hits.tsv",
-          "fb\tm1\t98\t550\t1\t1650\t1\t550\t1e-99\t1000\t550\n"
-          "fb\tm1\t55\t540\t3400\t1780\t1\t540\t1e-40\t400\t550\n"
-          "tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
-          "tandem\tm1\t95\t550\t3001\t4650\t1\t550\t1e-99\t940\t550\n"
-          "fb_tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
-          "fb_tandem\tm1\t95\t550\t2001\t3650\t1\t550\t1e-99\t940\t550\n"
-          "fb_tandem\tm1\t60\t550\t7650\t6001\t1\t550\t1e-50\t500\t550\n"
-          "fb_tandem\tm1\t60\t550\t5650\t4001\t1\t550\t1e-50\t490\t550\n"
-          "inv\tk1\t95\t360\t1\t1080\t1\t360\t1e-99\t700\t360\n"
-          "inv\tm1\t95\t550\t3650\t2001\t1\t550\t1e-99\t950\t550\n")
+    # invpair (R38): mcrA on + and mcrA on -, checked and NOT a fold-back (an inverted pair): two copies.
+    # noseq: looks like fb but has no fold-back row (e.g. its return half was too noisy to align): two copies.
+    hits = ("fb\tm1\t98\t550\t1\t1650\t1\t550\t1e-99\t1000\t550\n"
+            "fb\tm1\t55\t540\t3400\t1780\t1\t540\t1e-40\t400\t550\n"
+            "tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
+            "tandem\tm1\t95\t550\t3001\t4650\t1\t550\t1e-99\t940\t550\n"
+            "fb_tandem\tm1\t95\t550\t1\t1650\t1\t550\t1e-99\t950\t550\n"
+            "fb_tandem\tm1\t95\t550\t2001\t3650\t1\t550\t1e-99\t940\t550\n"
+            "fb_tandem\tm1\t60\t550\t7650\t6001\t1\t550\t1e-50\t500\t550\n"
+            "fb_tandem\tm1\t60\t550\t5650\t4001\t1\t550\t1e-50\t490\t550\n"
+            "inv\tk1\t95\t360\t1\t1080\t1\t360\t1e-99\t700\t360\n"
+            "inv\tm1\t95\t550\t3650\t2001\t1\t550\t1e-99\t950\t550\n"
+            "invpair\tm1\t97\t550\t1\t1650\t1\t550\t1e-99\t990\t550\n"
+            "invpair\tm1\t96\t550\t5650\t4001\t1\t550\t1e-99\t980\t550\n"
+            "noseq\tm1\t98\t550\t1\t1650\t1\t550\t1e-99\t1000\t550\n"
+            "noseq\tm1\t55\t540\t3400\t1780\t1\t540\t1e-40\t400\t550\n")
+    write(tmp_path / "S1.ghg_hits.tsv", hits)
+    write(tmp_path / "S1.foldback.tsv", "sample\tread_id\tread_len\tfoldback\tpal_start\tpal_end\n"
+          "S1\tfb\t3400\t1\t1\t3400\nS1\tfb_tandem\t7650\t1\t1\t7650\nS1\tinv\t3650\t0\t\t\n"
+          "S1\tinvpair\t5800\t0\t\t\n")
     write(tmp_path / "id2gene.map", "m1\tmcrA\nk1\tnirK\n")
     write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t550\nnirK\t360\n")
-    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t4\t1000000000\n")
-    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
-        "--read-stats", "stats.tsv", "--gene-lengths", "len.tsv", "--per-read-out", "calls.tsv",
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t6\t1000000000\n")
+    common = ["--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats", "stats.tsv",
+              "--gene-lengths", "len.tsv"]
+    run(BIN / "ghg_read_counts.py", *common, "--foldback", "S1.foldback.tsv", "--per-read-out", "calls.tsv",
         "--out-prefix", "out", cwd=tmp_path)
     counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)["S1"].to_dict()
-    assert counts == {"mcrA": 1 + 2 + 2 + 1, "nirK": 1}
+    assert counts == {"mcrA": 1 + 2 + 2 + 1 + 2 + 2, "nirK": 1}
     calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
     fb = calls[calls.read_id == "fb"].set_index("bitscore")
     assert fb.loc[1000, "counted"] == 1 and fb.loc[400, "counted"] == 0
     assert fb.loc[400, "note"] == "foldback" and fb.loc[1000, "note"] == ""
     assert calls[calls.read_id == "fb_tandem"].groupby("counted").size().to_dict() == {0: 2, 1: 2}
-    assert (calls[calls.read_id.isin(["tandem", "inv"])].counted == 1).all()
+    assert (calls[calls.read_id.isin(["tandem", "inv", "invpair", "noseq"])].counted == 1).all()
+    assert (calls.note == "foldback").sum() == 3
+    # without fold-back evidence nothing is collapsed
+    run(BIN / "ghg_read_counts.py", *common, "--out-prefix", "nofb", cwd=tmp_path)
+    assert pd.read_csv(tmp_path / "nofb_counts.tsv", sep="\t", index_col=0)["S1"].to_dict() == {"mcrA": 13, "nirK": 1}
+
+
+def _fold_tools():
+    import importlib.util
+    import shutil
+    import pytest
+    if importlib.util.find_spec("mappy") is None or not shutil.which("seqkit"):
+        pytest.skip("mappy or seqkit not available")
+
+
+def test_ghg_foldback_flags_palindromes_not_inverted_pairs(tmp_path):
+    # R38. ghg_foldback.py on reads of known structure (every read given hits on both strands):
+    # a fold-back (exact, return half 10% / 20% error, off-centre fold) is flagged and its palindromic
+    # stretch covers the gene on both strands; an inverted pair (identical copies 2 kb apart, or 85%
+    # identical copies 12 kb apart, as in Nitrospira nirK) and a plain read are not.
+    import random
+    _fold_tools()
+    rng = random.Random(11)
+    comp = str.maketrans("ACGT", "TGCA")
+    rc = lambda s: s.translate(comp)[::-1]
+    rnd = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
+
+    def noisy(s, err):
+        out = []
+        for ch in s:
+            r = rng.random()
+            if r < err / 3:
+                continue
+            if r < 2 * err / 3:
+                out += [rng.choice("ACGT"), ch]
+                continue
+            out.append(rng.choice("ACGT") if r < err else ch)
+        return "".join(out)
+    g = rnd(1800)
+    x = rnd(1000) + g
+    reads = {"fold": x + rc(x), "fold_err10": x + noisy(rc(x), 0.10), "fold_err20": x + noisy(rc(x), 0.20),
+             "fold_offcentre": rnd(5000) + x[600:] + rc(x[600:]),
+             "inv_2kb": rnd(500) + g + rnd(2000) + rc(g) + rnd(500),
+             "inv_85pc_12kb": rnd(500) + g + rnd(12000) + rc(noisy(g, 0.15)) + rnd(500),
+             "plain": rnd(6000)}
+    write(tmp_path / "S1.fq", "".join(f"@{k}\n{v}\n+\n{'I' * len(v)}\n" for k, v in reads.items()))
+    write(tmp_path / "S1.ghg_hits.tsv", "".join(f"{k}\tm1\t90\t500\t10\t1500\t1\t500\t1e-50\t500\t550\n"
+                                                f"{k}\tm1\t80\t500\t{len(v) - 10}\t{len(v) - 1500}\t1\t500\t1e-40\t400\t550\n"
+                                                for k, v in reads.items()))
+    run(BIN / "ghg_foldback.py", "--hits", "S1.ghg_hits.tsv", "--reads", "S1.fq", "--sample", "S1",
+        "--out", "S1.foldback.tsv", cwd=tmp_path)
+    fb = pd.read_csv(tmp_path / "S1.foldback.tsv", sep="\t").set_index("read_id")
+    assert list(fb.columns) == ["sample", "read_len", "foldback", "pal_start", "pal_end"]
+    assert fb["foldback"].to_dict() == {"fold": 1, "fold_err10": 1, "fold_err20": 1, "fold_offcentre": 1,
+                                        "inv_2kb": 0, "inv_85pc_12kb": 0, "plain": 0}
+    for k in ["fold", "fold_err10", "fold_err20"]:      # stretch spans both gene copies (the whole read here)
+        assert fb.loc[k, "pal_start"] <= 50 and fb.loc[k, "pal_end"] >= fb.loc[k, "read_len"] - 50
+    assert 4950 <= fb.loc["fold_offcentre", "pal_start"] <= 5050      # the fold sits in the last 4.4 kb
+    assert (fb["read_len"] == pd.Series({k: len(v) for k, v in reads.items()})).all()
+
 
 
 def test_annotate_mock_refs_keeps_significant_target_kos(tmp_path):
@@ -331,13 +401,15 @@ def test_ghg_read_counts_relabel(tmp_path):
 
 def test_diamond_strand_convention_and_foldback(tmp_path):
     # R37 rests on DIAMOND reporting a minus-strand hit with qstart > qend. Check that with the
-    # pipeline's own DIAMOND flags, then count a fold-back read (gene, then its reverse complement)
-    # against a DB holding the gene and a 15%-divergent copy: it must count as one copy.
+    # pipeline's own DIAMOND flags, then run ghg_foldback.py and count, against a DB holding the gene
+    # and a 15%-divergent copy: a fold-back read (gene, then its reverse complement) counts once, and an
+    # inverted pair (gene, 2 kb, reverse complement of the divergent copy) counts twice (R38).
     import random
     import shutil
     import pytest
     if not shutil.which("diamond"):
         pytest.skip("diamond not on PATH")
+    _fold_tools()
     rng = random.Random(7)
     aa = "ACDEFGHIKLMNPQRSTVWY"
     codon = dict(zip(aa, ["GCT", "TGT", "GAT", "GAA", "TTT", "GGT", "CAT", "ATT", "AAA", "CTG",
@@ -348,9 +420,19 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
     other = "".join(c if i == 0 or rng.random() > 0.15 else rng.choice(aa) for i, c in enumerate(prot))
     gene = "".join(codon[c] for c in prot) + "TAA"
     flank = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
-    fwd = flank(600) + gene + flank(600)
-    write(tmp_path / "db.faa", f">A\n{prot}\n>B\n{other}\n")
-    write(tmp_path / "reads.fa", f">plus\n{fwd}\n>minus\n{rc(fwd)}\n>fold\n{fwd + rc(fwd)}\n")
+    left, right = flank(600), flank(600)
+    fwd = left + gene + right
+    # the return half of a real fold-back carries its own sequencing errors: 8% of codons changed, and the
+    # DB holds a close homolog (C) of that error-laden copy, so A best-hits the forward half and C the
+    # return half on every machine (DIAMOND reports one HSP per read and DB entry; with identical halves
+    # which half an entry picks is a tie)
+    prot_err = "".join(c if i == 0 or rng.random() > 0.08 else rng.choice(aa) for i, c in enumerate(prot))
+    fwd_err = left + "".join(codon[c] for c in prot_err) + "TAA" + right
+    write(tmp_path / "db.faa", f">A\n{prot}\n>B\n{other}\n>C\n{prot_err}\n")
+    gene_b = "".join(codon[c] for c in other) + "TAA"
+    invpair = flank(600) + gene + flank(2000) + rc(gene_b) + flank(600)
+    write(tmp_path / "reads.fa", f">plus\n{fwd}\n>minus\n{rc(fwd)}\n>fold\n{fwd + rc(fwd_err)}\n"
+                                 f">invpair\n{invpair}\n")
     subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
     subprocess.run(["diamond", "blastx", "-q", "reads.fa", "-d", "db", "-o", "S1.ghg_hits.tsv", "--long-reads",
                     "--evalue", "1e-10", "--id", "50", "--subject-cover", "50", "--quiet", "--outfmt", "6",
@@ -359,13 +441,18 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
     hits = pd.read_csv(tmp_path / "S1.ghg_hits.tsv", sep="\t", header=None)
     assert (hits[hits[0] == "plus"][4] < hits[hits[0] == "plus"][5]).all() and (hits[0] == "plus").any()
     assert (hits[hits[0] == "minus"][4] > hits[hits[0] == "minus"][5]).all() and (hits[0] == "minus").any()
-    write(tmp_path / "id2gene.map", "A\tmcrA\nB\tmcrA\n")
+    write(tmp_path / "id2gene.map", "A\tmcrA\nB\tmcrA\nC\tmcrA\n")
     write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t400\n")
-    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t3\t1000000000\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t4\t1000000000\n")
+    run(BIN / "ghg_foldback.py", "--hits", "S1.ghg_hits.tsv", "--reads", "reads.fa", "--sample", "S1",
+        "--out", "S1.foldback.tsv", cwd=tmp_path)
+    fb = pd.read_csv(tmp_path / "S1.foldback.tsv", sep="\t").set_index("read_id")["foldback"].to_dict()
+    assert fb == {"fold": 1, "invpair": 0}          # the only reads with hits on both strands
     run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats",
-        "stats.tsv", "--gene-lengths", "len.tsv", "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
+        "stats.tsv", "--gene-lengths", "len.tsv", "--foldback", "S1.foldback.tsv", "--per-read-out", "calls.tsv",
+        "--out-prefix", "out", cwd=tmp_path)
     calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
-    assert calls.groupby("read_id").counted.sum().to_dict() == {"fold": 1, "minus": 1, "plus": 1}
+    assert calls.groupby("read_id").counted.sum().to_dict() == {"fold": 1, "invpair": 2, "minus": 1, "plus": 1}
 
 
 def test_audit_ghg_db_flags_known_label_errors(tmp_path):

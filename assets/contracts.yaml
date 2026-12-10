@@ -29,8 +29,12 @@ outputs:
     columns: [sample, clean_reads, clean_bases, clean_Gb, target_gene_copies, non_target_regions]
   ghg/ghg_reads_calls.tsv.gz:
     producer: GHG_READ_TABLE
-    built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's canonical length (assets/ghg_gene_lengths.tsv) and, per read and gene, at most max(+ strand, - strand) regions count (a fold-back read is one molecule); note = partial | foldback for uncounted target regions
+    built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's canonical length (assets/ghg_gene_lengths.tsv) and, inside a palindromic segment from ghg/foldback (a fold-back read is one molecule read there and back), per gene at most max(+ strand, - strand) regions count; inverted copies outside such a segment all count; note = partial | foldback for uncounted target regions
     columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted, note]
+  ghg/foldback/{sample}.foldback.tsv:
+    producer: FOLDBACK_READS
+    built_from: reads with DIAMOND hits on both strands, each aligned to its own reverse complement (minimap2/mappy map-ont, forward strand only); foldback = 1 if a matched stretch is its own mirror (>= 50% overlap with its reverse-complement partner); pal_start/pal_end = that stretch, 1-based inclusive like DIAMOND qstart/qend
+    columns: [sample, read_id, read_len, foldback, pal_start, pal_end]
   ghg/env_associations.tsv:
     producer: ENV_LINK
     built_from: ghg_reads_per_Gb x sample environment metadata, tested against assets/env_hypotheses.tsv

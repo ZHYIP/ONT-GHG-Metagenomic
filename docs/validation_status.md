@@ -107,7 +107,14 @@ false calls and so shows nirK and nosZ as `fail`. The scoring rules fixed before
 the table above follows the rules.
 
 After this run fold-back reads were made to count once (R37), from what this run showed. The table above is
-for the version run; D6331 no longer tests that rule independently. A qNOR-length rule for norB was tried and
+for the version run; D6331 no longer tests that rule independently. A first version applied max(+ strand,
+- strand) to every read; replayed on the stored calls of every validation set it removed 2 false calls (this
+run's norB, simulated sediment mcrA) but also 3 true nirK copies on reads holding both copies of an inverted
+*Nitrospira moscoviensis* nirK pair (MiCoDa-shaped agsoil_90, fwsed_50, sludge_90; recall 0.950 -> 0.942,
+0.889 -> 0.867, 0.912 -> 0.904; no verdict changed). It was replaced before release by a sequence test (R38):
+only a stretch that is its own reverse complement is a fold-back, so inverted pairs keep both copies. Whether
+the R38 rule removes the 2 false calls needs the reads, which the validation export does not hold; the
+public mock communities test it. A qNOR-length rule for norB was tried and
 not adopted: near the 50% boundary it would have traded this run's false call (49.9% of a qNOR copy) for a true
 call in the simulated wastewater panel (50.2% covered, 372.7 aa aligned), taking wastewater norB recall from
 0.853 to 0.844. Reads within about 1% of the counting unit fall either way.

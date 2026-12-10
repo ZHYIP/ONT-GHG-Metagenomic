@@ -74,6 +74,7 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `mag/` | Assemblies, bins, CheckM2, GTDB-Tk, MultiQC |
 | `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample |
 | `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call, with `counted` and, for uncounted target regions, `note` = `partial` (below the counting unit) or `foldback` (the same copy on the other strand of a fold-back read); input for validation scoring |
+| `ghg/foldback/<sample>.foldback.tsv` | Reads with DIAMOND hits on both strands, each checked against its own reverse complement: `foldback` = 1 and `pal_start`..`pal_end` = the stretch that is its own reverse complement (one molecule read there and back); 0 = e.g. an inverted pair of gene copies, which all count |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
 | `ghg/mag_abundance.tsv` | MAG relative abundance (%) per sample |
 | `ghg/mag_ghg_sample_potential.tsv` | % of the community (by MAG abundance) carrying each gene or flag, per sample |

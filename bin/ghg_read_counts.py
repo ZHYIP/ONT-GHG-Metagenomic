@@ -12,10 +12,11 @@ Counting unit: a region counts as a gene copy only if its aligned read span cove
 --subject-cover alone is relative to the matched entry, and most NCycDB/MCycDB entries
 are amplicon fragments, so it lets reads holding a small part of a gene through.
 Fold-back reads: one molecule read there and back carries each gene copy once on each strand
-(DIAMOND reports a minus-strand hit with qstart > qend). Per read and gene, at most
-max(+ strand, - strand) regions count: the strand with fewer counted regions (if tied, the one
-with the weaker best hit) is left uncounted. Real copies on one strand all count; two real copies
-in opposite orientation on one read count once (rare for these genes) (R37).
+(DIAMOND reports a minus-strand hit with qstart > qend). --foldback gives, per read, the stretch
+that bin/ghg_foldback.py found to be its own reverse complement. Inside that stretch, per gene, at
+most max(+ strand, - strand) regions count: the strand with fewer counted regions (if tied, the one
+with the weaker best hit) is left uncounted (R37). Regions outside it all count, so two real copies
+in opposite orientation (an inverted pair) both count (R38). Without --foldback nothing is collapsed.
 
 Uncounted target regions stay in the calls table with counted = 0 and note = partial | foldback.
 Labels are then renamed with --aliases (e.g. amoA_A/amoA_B -> amoA).
@@ -66,9 +67,24 @@ def overlap_frac(a, b):
     return ov / min(a[1] - a[0] + 1, b[1] - b[0] + 1)
 
 
+def load_foldback(paths):
+    """{(sample, read_id): (pal_start, pal_end)} for reads flagged as fold-back."""
+    out = {}
+    for p in paths or []:
+        df = pd.read_csv(p, sep="\t", dtype={"read_id": str, "sample": str})
+        for r in df[df["foldback"] == 1].itertuples(index=False):
+            out[(r.sample, r.read_id)] = (int(r.pal_start), int(r.pal_end))
+    return out
+
+
+def inside(lo, hi, seg):
+    """>= 50% of region lo..hi lies in seg (1-based, inclusive)."""
+    return max(0, min(hi, seg[1]) - max(lo, seg[0]) + 1) >= 0.5 * (hi - lo + 1)
+
+
 def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=None, min_frac=0.5,
-               aliases=None, dropped=None):
-    gene_len, aliases, dropped = gene_len or {}, aliases or {}, dropped or set()
+               aliases=None, dropped=None, foldback=None):
+    gene_len, aliases, dropped, foldback = gene_len or {}, aliases or {}, dropped or set(), foldback or {}
     counts = defaultdict(int)
     non_target = 0
     if os.path.getsize(path) == 0:
@@ -82,7 +98,7 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
     df["strand"] = (df["qend"] < df["qstart"]).map({True: "-", False: "+"})
     df = df.sort_values(["qseqid", "bitscore"], ascending=[True, False])
 
-    for _, grp in df.groupby("qseqid", sort=False):
+    for read, grp in df.groupby("qseqid", sort=False):
         kept, regions = [], []
         for row in grp.itertuples(index=False):
             lo, hi, gene = row.lo, row.hi, row.gene
@@ -93,9 +109,12 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
                 label = "non_target" if gene == NON_TARGET else aliases.get(gene, gene)
                 note = "" if counted or gene == NON_TARGET else "partial"
                 regions.append([row, lo, hi, label, counted, note])
-        # fold-back: per gene, keep max(+, -) counted regions; regions are in bitscore order
-        for label in {r[3] for r in regions if r[4]}:
-            by_strand = {s: [r for r in regions if r[4] and r[3] == label and r[0].strand == s] for s in "+-"}
+        # fold-back: inside the read's palindromic stretch, per gene keep max(+, -) counted regions;
+        # regions are in bitscore order
+        seg = foldback.get((sample, read))
+        folded = [r for r in regions if r[4] and seg and inside(r[1], r[2], seg)]
+        for label in {r[3] for r in folded}:
+            by_strand = {s: [r for r in folded if r[3] == label and r[0].strand == s] for s in "+-"}
             plus, minus = by_strand["+"], by_strand["-"]
             if plus and minus:
                 weaker = min((plus, minus), key=lambda rs: (len(rs), rs[0][0].bitscore))
@@ -127,6 +146,8 @@ def main():
     ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | <gene>)")
     ap.add_argument("--out-prefix", default="ghg_reads")
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
+    ap.add_argument("--foldback", nargs="*", default=[],
+                    help="TSVs from ghg_foldback.py (sample, read_id, foldback, pal_start, pal_end)")
     a = ap.parse_args()
 
     id2gene = load_id2gene(a.id2gene)
@@ -146,12 +167,13 @@ def main():
             columns={"reads": "num_seqs", "bases": "sum_len"})
     stats = stats.set_index("sample")
 
+    foldback = load_foldback(a.foldback)
     all_counts, summary, gb_exact = {}, [], {}
     calls = [] if a.per_read_out else None
     for f in a.hits:
         sample = os.path.basename(f).replace(".ghg_hits.tsv", "")
         counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
-                                        a.min_gene_frac, aliases, dropped)
+                                        a.min_gene_frac, aliases, dropped, foldback)
         all_counts[sample] = counts
         gb = stats.loc[sample, "sum_len"] / 1e9 if sample in stats.index else float("nan")
         gb_exact[sample] = gb          # unrounded: the per-Gb denominator
