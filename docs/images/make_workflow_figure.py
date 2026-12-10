@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the ont-ghg-meta workflow illustration (docs/images/workflow.png/.svg/.pdf).
+"""Draw the ont-ghg-meta workflow figure (docs/images/workflow.png/.svg/.pdf), shown in the README.
 
 usage: python3 docs/images/make_workflow_figure.py   (needs matplotlib)
 """
@@ -10,137 +10,140 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-OUT = os.path.dirname(os.path.abspath(__file__))
 INK, INK2, MUTED, SURFACE = "#0b0b0b", "#52514e", "#8a8984", "#fcfcfb"
-OURS_FILL, OURS_EDGE = "#e8f1fc", "#2a78d6"          # stages written in this repository
-NFC_FILL, NFC_EDGE = "#efeeea", "#8a8984"             # nf-core pipelines this repository wraps
-OUT_FILL, OUT_EDGE = "#fff6e8", "#eda100"             # output files
-SOURCE, SINK = "#eb6834", "#1baf7a"                   # gas produced / gas consumed
+OURS_FILL, OURS_EDGE = "#e8f1fc", "#2a78d6"
+NFC_FILL, NFC_EDGE = "#efeeea", "#8a8984"
+OUT_FILL, OUT_EDGE = "#fff6e8", "#eda100"
+NEW_FILL, NEW_EDGE = "#e6f6ef", "#1baf7a"
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK})
 
-fig = plt.figure(figsize=(16, 10.2))
+fig = plt.figure(figsize=(14, 16))
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, 100)
-ax.set_ylim(0, 64)
+ax.set_ylim(0, 124)
 ax.axis("off")
 fig.patch.set_facecolor(SURFACE)
+LS = 2.05  # line spacing
 
 
-def box(x, y, w, h, title, lines=(), fill=OURS_FILL, edge=OURS_EDGE, tsize=10.5, lsize=8.3, step=None):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.8", fc=fill, ec=edge,
-                                lw=1.4, zorder=2))
-    tx = x + 0.9
-    if step is not None:
-        ax.add_patch(plt.Circle((x + 1.6, y + h - 1.6), 1.15, color=edge, zorder=3))
-        ax.text(x + 1.6, y + h - 1.62, step, ha="center", va="center", color="white", fontsize=9,
+def box(x, y, w, h, title, lines=(), fill=OURS_FILL, edge=OURS_EDGE, step=None, tsize=11, lsize=9, lw=1.6,
+        bold_lines=()):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.8", fc=fill, ec=edge,
+                                lw=lw, zorder=2))
+    tx = x + 1.2
+    if step:
+        ax.add_patch(plt.Circle((x + 2.2, y + h - 2.1), 1.35, color=edge, zorder=3))
+        ax.text(x + 2.2, y + h - 2.1, step, ha="center", va="center", color="white", fontsize=8.5,
                 fontweight="bold", zorder=4)
-        tx = x + 3.3
-    ax.text(tx, y + h - 1.6, title, ha="left", va="center", fontsize=tsize, fontweight="bold", zorder=4)
-    for i, line in enumerate(lines):
-        ax.text(x + 0.9, y + h - 3.9 - i * 1.75, line, ha="left", va="center", fontsize=lsize, color=INK2,
-                zorder=4)
+        tx = x + 4.3
+    ax.text(tx, y + h - 2.1, title, fontsize=tsize, fontweight="bold", va="center", zorder=4)
+    for i, ln in enumerate(lines):
+        ax.text(x + 1.2, y + h - 5.0 - i * LS, ln, fontsize=lsize, color=INK if i in bold_lines else INK2,
+                va="center", zorder=4, fontweight="bold" if i in bold_lines else "normal")
 
 
-def arrow(x1, y1, x2, y2, color=MUTED, rad=0.0, lw=1.5):
-    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=13, color=color, lw=lw,
-                                 connectionstyle=f"arc3,rad={rad}", zorder=1, shrinkA=2, shrinkB=2))
+def arrow(x1, y1, x2, y2, color=MUTED, ls="-"):
+    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=13, color=color, lw=1.4,
+                                 linestyle=ls, zorder=1, shrinkA=0, shrinkB=1))
 
 
-# ---------------------------------------------------------------- title and key
-ax.text(1.5, 62.3, "ont-ghg-meta", fontsize=20, fontweight="bold", va="center")
-ax.text(17.8, 62.3, "Oxford Nanopore metagenomics for methane (CH₄) and nitrous oxide (N₂O) cycling genes in "
-        "environmental samples", fontsize=11.5, color=INK2, va="center")
-for i, (fill, edge, lab) in enumerate([(OURS_FILL, OURS_EDGE, "stage in this repository"),
-                                       (NFC_FILL, NFC_EDGE, "nf-core pipeline it runs"),
-                                       (OUT_FILL, OUT_EDGE, "output file")]):
-    x0 = 1.5 + i * 15
-    ax.add_patch(FancyBboxPatch((x0, 58.6), 2.2, 1.3, boxstyle="round,pad=0.1,rounding_size=0.3", fc=fill, ec=edge,
-                                lw=1.2))
-    ax.text(x0 + 3, 59.25, lab, fontsize=8.8, color=INK2, va="center")
-
-# ---------------------------------------------------------------- column 1: inputs
-box(1.2, 28.5, 13.3, 26.5, "Inputs", ["ONT R10.4.1 reads", "(FASTQ, 3-5 Gb/sample)", "",
-                                  "samplesheet.csv", "sample, group, fastq, host", "",
-                                  "environment preset", "soil · paddy · sediment ·", "water · wastewater ·",
-                                  "digester · compost · manure", "",
-                                  "optional: site metadata", "(fluxes, chemistry, qPCR)"],
-    fill="#ffffff", edge=INK2)
-
-# ---------------------------------------------------------------- column 2: validate, preprocess
-box(18, 47, 14.5, 8, "Validate", ["samplesheet schema,", "all errors at once"], step="0")
-box(18, 30, 14.5, 14.5, "Preprocess", ["chopper QC", "(mean Q ≥ 10, length ≥ 1 kb)", "host-read removal",
-                                       "(minimap2; cattle, pig,", "chicken, human, rice, none)",
-                                       "raw → qc_pass → host_removed"], step="1")
-arrow(14.8, 51, 17.7, 51)
-arrow(25.25, 46.7, 25.25, 44.8)
-
-# ---------------------------------------------------------------- column 3: taxonomy, MAGs, read-level GHG
-box(37, 48.5, 21, 7, "Read taxonomy", ["Kraken2 profiles, Krona", "(nf-core/taxprofiler)"], fill=NFC_FILL,
-    edge=NFC_EDGE, step="2")
-box(37, 32, 21, 14, "Assembly and MAGs", ["metaMDBG assembly", "MetaBAT2 + SemiBin2 → DAS Tool",
-                                          "CheckM2 quality, GTDB-Tk taxonomy", "(nf-core/mag)"],
-    fill=NFC_FILL, edge=NFC_EDGE, step="3")
-box(37, 9.5, 21, 20, "GHG genes: read level", ["DIAMOND blastx --long-reads", "vs NCycDB + MCycDB (with decoys)",
-                                               "fold-back check: read vs its reverse",
-                                               "complement (minimap2), counted once",
-                                               "one copy = read region covering", "≥ 50% of the gene",
-                                               "curated DB labels, amoA merged",
-                                               "copies per Gb of clean reads"], step="4a")
-for y in (52, 39, 19.5):
-    arrow(32.8, 37.25, 36.7, y, rad=0.0)
-
-# ---------------------------------------------------------------- column 4: MAG roles, env link
-box(62, 32, 18, 14, "GHG genes: MAG level", ["galah dereplication", "Prodigal → KofamScan", "CoverM abundance",
-                                             "lineage role from GTDB:", "e.g. methanogen vs ANME"], step="4b")
-box(62, 9.5, 18, 15.5, "Environment link", ["optional (--env_metadata)", "gene per Gb vs fluxes,",
-                                            "chemistry, qPCR", "within-environment Spearman,",
-                                            "site bootstrap, BH q", "vs pre-registered expectations"],
-    step="4c")
-arrow(58.3, 39, 61.7, 39)
-arrow(58.3, 17, 61.7, 17)
-
-# ---------------------------------------------------------------- column 5: outputs
-outs = [(48.5, 7, "Taxonomic profiles", ["taxprofiler/"]),
-        (36, 10, "MAG gene × role table", ["mag_ghg_genes.tsv", "mag_ghg_sample_potential.tsv",
-                                          "(% of community per role)"]),
-        (21.5, 12, "Gene copies per Gb", ["ghg_reads_per_Gb.tsv", "ghg_reads_counts.tsv",
-                                         "ghg_reads_calls.tsv.gz", "(every read call)", "ghg/foldback/"]),
-        (9.5, 9.5, "Gene ↔ environment", ["env_associations.tsv", "(supported / contradicted /", "below detection)"])]
-for y, h, t, ls in outs:
-    box(84, y, 15, h, t, ls, fill=OUT_FILL, edge=OUT_EDGE, tsize=9.6, lsize=8)
-arrow(58.3, 52, 83.7, 52)
-arrow(80.3, 39, 83.7, 41)
-arrow(58.3, 27.5, 83.7, 27.5)
-arrow(80.3, 15, 83.7, 15)
-ax.text(30.5, 4.1, "", fontsize=1)
-
-# ---------------------------------------------------------------- bottom: what the genes mark
-ax.plot([1.2, 98.8], [7.2, 7.2], color="#e6e5e0", lw=1)
-ax.text(1.5, 5.6, "What the genes mark", fontsize=10.5, fontweight="bold", va="center")
+def line(xs, ys, color=MUTED, ls="-"):
+    ax.plot(xs, ys, color=color, lw=1.4, ls=ls, zorder=1, solid_capstyle="butt")
 
 
-def chain(y, items):
-    """items: list of (molecule, gene, kind) where gene/kind label the arrow AFTER the molecule."""
-    x = 15.5
-    for mol, gene, kind in items:
-        ax.text(x, y, mol, fontsize=9.6, va="center", ha="left", fontweight="bold")
-        x += 0.62 * len(mol) + 1.2
-        if gene:
-            c = SOURCE if kind == "source" else (SINK if kind == "sink" else MUTED)
-            ax.add_patch(FancyArrowPatch((x, y), (x + 7.2, y), arrowstyle="-|>", mutation_scale=11, color=c, lw=2))
-            ax.text(x + 3.6, y + 0.95, gene, fontsize=8.6, ha="center", va="center", color=c, fontweight="bold",
-                    style="italic")
-            x += 8.6
+# ---------------------------------------------------------------- title and legend
+ax.text(2, 121.2, "ont-ghg-meta 0.5.0", fontsize=20, fontweight="bold", va="center")
+ax.text(29, 121.2, "ONT metagenomics for CH₄ and N₂O cycling genes", fontsize=12, color=INK2, va="center")
+for i, (f, e, t) in enumerate([(OURS_FILL, OURS_EDGE, "step in this repository"),
+                               (NFC_FILL, NFC_EDGE, "nf-core pipeline it runs"),
+                               (NEW_FILL, NEW_EDGE, "new in 0.5.0"),
+                               (OUT_FILL, OUT_EDGE, "output")]):
+    x = 2 + i * 24
+    ax.add_patch(FancyBboxPatch((x, 116.6), 3.2, 1.9, boxstyle="round,pad=0.1,rounding_size=0.4", fc=f, ec=e,
+                                lw=1.4))
+    ax.text(x + 4.4, 117.55, t, fontsize=9.5, color=INK2, va="center")
 
+# ---------------------------------------------------------------- inputs, validate, preprocess
+box(2, 102.5, 22, 11, "Raw ONT reads", ["R10.4.1 FASTQ", "samplesheet.csv"], fill="white", edge=INK2)
+box(76, 102.5, 22, 11, "Preset per environment", ["soil · paddy · sediment · water", "wastewater · digester",
+                                                 "compost · manure"], fill="white", edge=INK2, lsize=8.6)
+box(32, 106, 36, 7.5, "Validate", ["samplesheet + hosts, all errors at once"], step="0")
+box(32, 90, 36, 12, "Preprocess", ["chopper QC (mean Q ≥ 10, length ≥ 1 kb)",
+                                   "host removal (minimap2, per sample)", "raw → qc_pass → host_removed"], step="1")
+arrow(24.4, 109.75, 31.6, 109.75)
+arrow(50, 105.6, 50, 102.4)
+line([75.6, 72, 72], [109, 109, 96], ls=(0, (3, 2)))
+arrow(72, 96, 68.4, 96, ls=(0, (3, 2)))
+ax.text(73, 98.6, "preset", fontsize=8, color=MUTED, style="italic")
 
-chain(4.9, [("CO₂ / acetate / methyl", "mcrA", "source"), ("CH₄", "pmoA", "sink"), ("CO₂", None, None)])
-chain(1.6, [("NH₄⁺", "amoA", "other"), ("NH₂OH → NO₂⁻", "nirK / nirS", "other"), ("NO", "norB", "source"),
-            ("N₂O", "nosZ", "sink"), ("N₂", None, None)])
-for i, note in enumerate(["orange = step that produces the gas, green = step that removes it",
-                          "read level = genetic potential (gene copies per Gb);",
-                          "the MAG lineage decides the role, e.g. mcrA in ANME oxidises CH₄"]):
-    ax.text(73, 5.2 - i * 1.75, note, fontsize=8, color=INK2, va="center")
+# branch to the three columns
+ax.text(51.2, 86.9, "clean reads + auto-generated samplesheets", fontsize=9, color=INK2, style="italic",
+        va="center")
+line([50, 50], [89.6, 84.5])
+line([13, 77], [84.5, 84.5])
+for x in (13, 40, 77):
+    arrow(x, 84.5, x, 82.6)
 
+# ---------------------------------------------------------------- column 1: taxprofiler
+box(2, 71, 22, 11.2, "nf-core/taxprofiler", ["Kraken2 read taxonomy", "Krona plots"], fill=NFC_FILL,
+    edge=NFC_EDGE, step="2", tsize=10.5)
+
+# ---------------------------------------------------------------- column 2: mag + MAG-level genes
+box(27, 62, 26, 20.2, "nf-core/mag 5.5.0", ["metaMDBG assembly", "MetaBAT2 + SemiBin2", "→ DAS Tool",
+                                            "CheckM2 quality", "GTDB-Tk taxonomy"], fill=NFC_FILL, edge=NFC_EDGE,
+    step="3", tsize=10.5)
+box(27, 33, 26, 23, "GHG genes: MAG level", ["galah dereplication", "Prodigal → KofamScan", "CoverM abundance",
+                                             "lineage role from GTDB:", "methanogen vs ANME,",
+                                             "methanotroph vs ammonia", "oxidiser"], step="4b", tsize=10.5)
+arrow(40, 61.6, 40, 56.4)
+
+# ---------------------------------------------------------------- column 3: read-level genes (4a)
+ax.add_patch(FancyBboxPatch((56, 30), 42, 52.2, boxstyle="round,pad=0.2,rounding_size=0.8", fc="#f4f8fd",
+                            ec=OURS_EDGE, lw=1.6, zorder=0))
+ax.add_patch(plt.Circle((58.2, 80.1), 1.35, color=OURS_EDGE, zorder=3))
+ax.text(58.2, 80.1, "4a", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold", zorder=4)
+ax.text(60.3, 80.1, "GHG genes: read level", fontsize=11, fontweight="bold", va="center")
+
+box(58.5, 66.5, 37, 10.5, "MAKE_GHG_DB → DIAMOND_READS", ["NCycDB + MCycDB proteins, with decoys",
+                                                          "DIAMOND blastx --long-reads on every read"],
+    tsize=9.8, lsize=8.8)
+arrow(77, 66.1, 77, 61.9)
+ax.text(78, 64.0, "hits", fontsize=8.5, color=MUTED, style="italic", va="center")
+box(58.5, 42.4, 37, 19.2, "FOLDBACK_READS   ★ new", ["reads with hits on both strands", "→ aligned to their own reverse "
+                                                    "complement", "   (minimap2 via mappy)",
+                                                    "fold-back (one molecule read there and back)",
+                                                    "   → gene counted once",
+                                                    "inverted gene pair → both copies count",
+                                                    "   (if > ~500 bp apart)"],
+    fill=NEW_FILL, edge=NEW_EDGE, tsize=9.8, lsize=8.8, lw=2.0, bold_lines=(3, 5))
+arrow(77, 42.0, 77, 40.4)
+box(58.5, 30.8, 37, 9.4, "GHG_READ_TABLE", ["one copy = read region covering ≥ 50% of the gene",
+                                            "gene copies per Gb of clean reads"], tsize=9.8, lsize=8.8)
+
+# ---------------------------------------------------------------- 4c env link
+box(70, 13.5, 28, 14, "Environment link (optional)", ["gene per Gb vs fluxes, chemistry, qPCR",
+                                                      "within-environment Spearman,", "site bootstrap, BH q",
+                                                      "vs pre-registered expectations"], step="4c", tsize=10,
+    lsize=8.6)
+arrow(88, 32.1, 88, 27.9)
+
+# ---------------------------------------------------------------- outputs
+outs = [(2, 22, "Taxonomic profiles", ["taxprofiler/"]),
+        (27, 26, "MAG × gene × role table", ["mag_ghg_genes.tsv", "community potential (%)"]),
+        (56, 12.5, "Read-level genes", ["ghg_reads_per_Gb.tsv", "ghg_reads_counts.tsv",
+                                        "ghg_reads_calls.tsv.gz", "  (+ note column)", "ghg/foldback/*.tsv"]),
+        ]
+for x, w, t, ls in outs:
+    box(x, 1.5, w, 14.5 if x == 56 else 10.5, t, ls, fill=OUT_FILL, edge=OUT_EDGE, tsize=9.8, lsize=8.6)
+box(70, 1.5, 28, 8.8, "Gene ↔ environment", ["env_associations.tsv: supported /", "contradicted / below detection"],
+    fill=OUT_FILL, edge=OUT_EDGE, tsize=9.8, lsize=8.4)
+arrow(13, 70.6, 13, 12.4)
+arrow(40, 32.6, 40, 12.4)
+line([62, 62], [32.1, 20])
+arrow(62, 20, 62, 16.4)
+arrow(84, 13.1, 84, 10.6)
+
+OUT = os.path.dirname(os.path.abspath(__file__))
 for ext in ("png", "svg", "pdf"):
     fig.savefig(os.path.join(OUT, f"workflow.{ext}"), dpi=200, facecolor=SURFACE)
 print("written", OUT)

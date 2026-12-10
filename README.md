@@ -12,7 +12,7 @@ It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://n
 
 ## Workflow
 
-![Workflow overview: inputs, the three stages, outputs and the gene roles they report](docs/images/workflow.png)
+![Workflow: validate and preprocess, then taxprofiler, nf-core/mag and the GHG gene steps (read level with the fold-back check, MAG level, environment link) and their outputs](docs/images/workflow.png)
 
 The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs/images/workflow.svg) and [PDF](docs/images/workflow.pdf)). The same flow as a diagram:
 
