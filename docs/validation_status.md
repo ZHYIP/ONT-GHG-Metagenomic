@@ -112,9 +112,13 @@ for the version run; D6331 no longer tests that rule independently. A first vers
 run's norB, simulated sediment mcrA) but also 3 true nirK copies on reads holding both copies of an inverted
 *Nitrospira moscoviensis* nirK pair (MiCoDa-shaped agsoil_90, fwsed_50, sludge_90; recall 0.950 -> 0.942,
 0.889 -> 0.867, 0.912 -> 0.904; no verdict changed). It was replaced before release by a sequence test (R38):
-only a stretch that is its own reverse complement is a fold-back, so inverted pairs keep both copies. Whether
-the R38 rule removes the 2 false calls needs the reads, which the validation export does not hold; the
-public mock communities test it. A qNOR-length rule for norB was tried and
+only a stretch that is its own reverse complement is a fold-back, so inverted pairs keep both copies. On this
+run, R38 changes one read: ERR15316007.2832720/1 (3,539 bp, norB at 1-1669 and 2366-3528), the only D6331 read
+with two counted copies of a scored gene. Fetched from SRA, it aligns to its own reverse complement over
+3-3535 at 96% identity, so `ghg_foldback.py` flags it and one norB call is no longer counted: norB 487/1/0,
+precision 0.998 (CI 0.994-1.000), recall 1.0, pass (was 487/2/0, 0.9959). The simulated sediment mcrA read
+was not kept, so that case stays open. This is the read R37 was made from, so it shows the rule works as
+designed, not that it generalises; the public mock communities test that. A qNOR-length rule for norB was tried and
 not adopted: near the 50% boundary it would have traded this run's false call (49.9% of a qNOR copy) for a true
 call in the simulated wastewater panel (50.2% covered, 372.7 aa aligned), taking wastewater norB recall from
 0.853 to 0.844. Reads within about 1% of the counting unit fall either way.
