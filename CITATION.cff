@@ -9,7 +9,7 @@ authors:
   - family-names: Yip
     given-names: Zhong Hen
     affiliation: "Universiti Putra Malaysia"
-    # orcid: "https://orcid.org/0009-0008-7867-2794"
+    orcid: "https://orcid.org/0009-0008-7867-2794"
 keywords:
   - metagenomics
   - Oxford Nanopore

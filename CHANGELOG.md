@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - README workflow diagram is now plain text instead of Mermaid, with the same steps as the figure.
 - README: "Why this matters" section; validation diagram names the D6331 reads as public (ERR15316007) and marks public real samples as planned; the Munn & Grenier (2026) sentence now follows its abstract; the status line asks to re-run results from v0.3.0 and v0.4.0.
 - Docs name the source of the D6331 reads: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School), sequenced for Benoit et al. (2026, Nature Communications, nanoMDBG); README, `docs/validation_status.md` and `validation/README.md` cite it, and the soil set ERR15289757 is credited to the same study.
+- README validation diagram: the D6331 reads appear once, feeding both the error model and the scoring; the second public-mock node now names the pre-registered mocks (D6322, MSA-1002, MSA-1003, planned). `CITATION.cff` ORCID is active.
 
 ## [0.5.0] - 2026-12-10
 
