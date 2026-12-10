@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 ### Added
 - Public mock communities, pre-registered (`validation/mocks/`): ZymoBIOMICS HMW D6322 and ATCC MSA-1002/1003 real
   reads, with scoring rules fixed before any read is run. Truth genes come from KofamScan on the references,
