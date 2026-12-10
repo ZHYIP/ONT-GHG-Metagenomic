@@ -53,10 +53,14 @@ if "counted" in calls.columns:
     check(len(partial) == 1, f"expected 1 uncounted partial nirK region in S1, got {len(partial)}")
     if "note" in calls.columns:
         check(list(partial["note"]) == ["partial"], f"partial nirK region note {list(partial['note'])} != ['partial']")
-    # fold-back read (R37): its mcrA copy is found on both strands of S2_m5 and counts once
+    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back, and counts once. The mini DB has a
+    # single mcrA protein and DIAMOND reports one HSP per read and DB entry, so the read may show one region or
+    # two; the strand convention itself is tested in G0 (test_diamond_strand_convention_and_foldback).
     fb = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m5") & (calls["gene"] == "mcrA")]
-    check(len(fb) == 2, f"fold-back read: expected mcrA on both strands (2 regions), got {len(fb)}")
+    check(len(fb) in (1, 2), f"fold-back read: expected 1 or 2 mcrA regions, got {len(fb)}")
     check(int(fb["counted"].sum()) == 1, f"fold-back read: {int(fb['counted'].sum())} mcrA copies counted, expected 1")
+    if len(fb) == 2 and "note" in calls.columns:
+        check(sorted(fb["note"]) == ["", "foldback"], f"fold-back read: notes {sorted(fb['note'])}")
 check("note" in calls.columns, "calls table lacks the 'note' column")
 
 # thread propagation: every real command of these tools must carry the configured cpus

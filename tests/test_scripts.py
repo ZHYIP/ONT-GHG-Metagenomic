@@ -329,6 +329,45 @@ def test_ghg_read_counts_relabel(tmp_path):
     assert calls.loc["r1", "gene"] == "non_target" and calls.loc["r2", "sseqid"] == "nirS_ok"
 
 
+def test_diamond_strand_convention_and_foldback(tmp_path):
+    # R37 rests on DIAMOND reporting a minus-strand hit with qstart > qend. Check that with the
+    # pipeline's own DIAMOND flags, then count a fold-back read (gene, then its reverse complement)
+    # against a DB holding the gene and a 15%-divergent copy: it must count as one copy.
+    import random
+    import shutil
+    import pytest
+    if not shutil.which("diamond"):
+        pytest.skip("diamond not on PATH")
+    rng = random.Random(7)
+    aa = "ACDEFGHIKLMNPQRSTVWY"
+    codon = dict(zip(aa, ["GCT", "TGT", "GAT", "GAA", "TTT", "GGT", "CAT", "ATT", "AAA", "CTG",
+                          "ATG", "AAT", "CCG", "CAG", "CGT", "AGC", "ACC", "GTG", "TGG", "TAT"]))
+    comp = str.maketrans("ACGT", "TGCA")
+    rc = lambda s: s.translate(comp)[::-1]
+    prot = "M" + "".join(rng.choice(aa) for _ in range(399))
+    other = "".join(c if i == 0 or rng.random() > 0.15 else rng.choice(aa) for i, c in enumerate(prot))
+    gene = "".join(codon[c] for c in prot) + "TAA"
+    flank = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
+    fwd = flank(600) + gene + flank(600)
+    write(tmp_path / "db.faa", f">A\n{prot}\n>B\n{other}\n")
+    write(tmp_path / "reads.fa", f">plus\n{fwd}\n>minus\n{rc(fwd)}\n>fold\n{fwd + rc(fwd)}\n")
+    subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
+    subprocess.run(["diamond", "blastx", "-q", "reads.fa", "-d", "db", "-o", "S1.ghg_hits.tsv", "--long-reads",
+                    "--evalue", "1e-10", "--id", "50", "--subject-cover", "50", "--quiet", "--outfmt", "6",
+                    "qseqid", "sseqid", "pident", "length", "qstart", "qend", "sstart", "send", "evalue",
+                    "bitscore", "slen"], cwd=tmp_path, check=True)
+    hits = pd.read_csv(tmp_path / "S1.ghg_hits.tsv", sep="\t", header=None)
+    assert (hits[hits[0] == "plus"][4] < hits[hits[0] == "plus"][5]).all() and (hits[0] == "plus").any()
+    assert (hits[hits[0] == "minus"][4] > hits[hits[0] == "minus"][5]).all() and (hits[0] == "minus").any()
+    write(tmp_path / "id2gene.map", "A\tmcrA\nB\tmcrA\n")
+    write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t400\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t3\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats",
+        "stats.tsv", "--gene-lengths", "len.tsv", "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
+    assert calls.groupby("read_id").counted.sum().to_dict() == {"fold": 1, "minus": 1, "plus": 1}
+
+
 def test_audit_ghg_db_flags_known_label_errors(tmp_path):
     import random
     import shutil
