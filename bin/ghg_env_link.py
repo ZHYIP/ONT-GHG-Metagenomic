@@ -210,7 +210,7 @@ def main():
     for _, ix in out.groupby(["environment", "kind"]).groups.items():
         out.loc[ix, "q_bh"] = bh(out.loc[ix, "p_perm"])
     for i, r in out.iterrows():
-        if r["verdict"] is not None:
+        if pd.notna(r["verdict"]):   # pandas >= 3 stores the None placeholder as NaN
             continue
         sign_ok = (r["rho"] > 0) == (r["expected_sign"] == "+")
         if r["kind"] == "qpcr":

@@ -99,7 +99,12 @@ The 2 norB false calls: one read covering 49.9% of a qNOR copy (counted because 
 length, 450 aa, is cNOR-sized; qNOR is ~750 aa), and one fold-back read counted twice. The first scoring
 showed mcrA recall 0.80 and norB 0.994 because `make_read_truth.py` counted fold-back reads twice (R35).
 DIAMOND took 2 h 11 min on 4 CPUs and 6.3 GB at `--ghg_diamond_block 0.5`; the default block size ran
-out of 15 GB (R34).
+out of 15 GB (R34). The scoring rules name HEAD `2a7c426` (R31-R33); the run also needed R34 for memory and
+R35 for truth. R34 changes only DIAMOND's block size and chunks, not hits or counting.
+
+The raw scorer output (`score_real.tsv` in the validation export) counts the 2 calls on unmapped reads as
+false calls and so shows nirK and nosZ as `fail`. The scoring rules fixed before the run exclude those reads;
+the table above follows the rules.
 
 ## 5. Robustness
 

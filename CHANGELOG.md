@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Fixed
+- `bin/ghg_env_link.py` left every tested hypothesis without a verdict under pandas >= 3, which stores the pending `None` verdict as NaN; it now checks `pd.notna`. The pipeline's own conda environments pin pandas 2.2 and were not affected; running the script with pandas 3 (or CI's G0 job, which installs the latest pandas) was (R36).
+
 ## [0.4.0] - 2026-12-09
 
 ### Changed
