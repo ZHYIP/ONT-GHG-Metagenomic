@@ -156,7 +156,7 @@ bash tests/minidata/run_minidata_test.sh         # G4 real tools, exact expected
 
 Criteria were fixed in [validation/acceptance_criteria.yaml](validation/acceptance_criteria.yaml) before any validation data were run. Status is tracked **per environment**; add a column per environment as results come in.
 
-Read level: simulated environments (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel) and real R10 reads of the ZymoBIOMICS D6331 mock. MAG level: role logic on 24 genomes of known lineage and assembly of the D6331 reads, with substitute annotation (KofamScan, GTDB-Tk and CheckM2 not run). Numbers, causes of each failure and what is not verified: [docs/validation_status.md](docs/validation_status.md).
+Read level: simulated environments (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel) and real reads: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School). MAG level: role logic on 24 genomes of known lineage and assembly of the D6331 reads, with substitute annotation (KofamScan, GTDB-Tk and CheckM2 not run). Numbers, causes of each failure and what is not verified: [docs/validation_status.md](docs/validation_status.md).
 
 | Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
 | --- | --- | --- | --- | --- |
@@ -180,6 +180,8 @@ flowchart LR
     SC -->|pass| E["Own samples<br/>spike-in · qPCR · CH₄/N₂O flux"]
     SC -->|fail| U["Gene reported<br/>as unsupported"]
 ```
+
+Data source: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School), sequenced for Benoit et al. (2026), *High-quality metagenome assembly from nanopore reads with nanoMDBG*, Nature Communications 17, [doi:10.1038/s41467-026-69760-y](https://doi.org/10.1038/s41467-026-69760-y). We did not sequence these reads; they give the error model for the simulated communities and the real-read test. The planned public soil set (ERR15289757) is from the same study.
 
 ## Repository layout
 

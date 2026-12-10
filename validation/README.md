@@ -23,11 +23,11 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 
 | Source | Data | Tests | Folder layout |
 | --- | --- | --- | --- |
-| A. Public mock | ERR15316007 (D6331, R10.4.1) + Zymo reference genomes | mcrA sensitivity, specificity for all genes, MAG recovery | `data/d6331/` |
+| A. Public mock | ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School); Benoit et al. 2026, [doi:10.1038/s41467-026-69760-y](https://doi.org/10.1038/s41467-026-69760-y). Plus Zymo reference genomes | mcrA sensitivity, specificity for all genes, MAG recovery | `data/d6331/` |
 | A2. Public mocks, real reads | ZymoBIOMICS HMW D6322; ATCC MSA-1002 / MSA-1003 (rules: [mocks/README.md](mocks/README.md)) | Recall of nirS, cNOR norB, nosZ, nirK on real reads; LOD and abundance (MSA-1003); fold-back rule; open item 2 | `<workdir>` per mock |
 | B. Simulated communities | One per environment from [communities/](communities/), Badread with your own error model, 12 × 10 Gb each | Recall, LOD, abundance error, environment-specific hard cases | `data/simulated/<env>/` |
 | C1. Public digester | PRJEB48021 R10.4.1 + published MAGs | Consistency at real complexity (methanogenic) | `data/prjeb48021/` |
-| C2. Public soil | ERR15289757, R10.4.1 agricultural soil (~400 Gb; subsample) | Detection floors and MAG yield in high complexity | `data/soil/` |
+| C2. Public soil | ERR15289757, R10.4.1 agricultural soil (~400 Gb; subsample); same study (PRJEB88618, Warwick Medical School; Benoit et al. 2026) | Detection floors and MAG yield in high complexity | `data/soil/` |
 | C3. Public activated sludge | PRJNA803959, Nanopore Q20+ | Nitrifiers, comammox, denitrifiers at real complexity | `data/sludge/` |
 | D. Own samples | Spike-in, qPCR, CH₄/N₂O flux | Absolute quantification, link to emissions | lab records |
 

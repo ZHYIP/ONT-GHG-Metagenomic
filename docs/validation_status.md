@@ -10,7 +10,7 @@ environmental samples; that needs the external evidence in section 9.
 
 | Set | What it is |
 | --- | --- |
-| manure, paddy, sediment, wastewater, digester | Per-environment genome sets (RefSeq representatives carrying the target genes and their homolog decoys). Badread R10.4.1 reads (error model from real R10 D6331 reads) in windows around every target and decoy gene |
+| manure, paddy, sediment, wastewater, digester | Per-environment genome sets (RefSeq representatives carrying the target genes and their homolog decoys). Badread R10.4.1 reads (error model from ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School); section 4) in windows around every target and decoy gene |
 | sealed panel3 | Genome-disjoint panel with a fresh seed, built before scoring and never used to tune or curate anything |
 | MiCoDa-shaped communities | 12 communities whose genus composition is a real MiCoDa v2 16S sample (median and 90th percentile of 6 environments), simulated at 5 Gb-equivalent depth |
 
@@ -79,10 +79,12 @@ in about 70% of freshwater sediment and lake samples and *Nitrospira* in 78% of 
 in livestock faeces and digesters these guilds are detectable in 0–2% of samples. A zero there means
 below detection, not absent. MiCoDa holds no archaea, so mcrA, archaeal amoA and ANME were not assessed.
 
-## 4. Real R10 reads: ZymoBIOMICS D6331 mock (ERR15316007, 5 Gb)
+## 4. Real R10 reads: ZymoBIOMICS D6331 mock (ERR15316007, 5 Gb subset)
 
-The pipeline itself (`--stage preprocess`, host `none`, then `--stage ghg`, HEAD with R31-R35) on the
-1,253,062 reads (5.0 Gb) of the pilot subset. QC kept 1,042,555 reads (4.88 Gb). Truth: minimap2 to the
+Reads: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School), 12.3 Gb, sequenced for Benoit et al. (2026), Nature Communications 17, [doi:10.1038/s41467-026-69760-y](https://doi.org/10.1038/s41467-026-69760-y). We did not sequence them.
+
+The pipeline itself (`--stage preprocess`, host `none`, then `--stage ghg`, HEAD with R31-R35) on
+a 5.0 Gb subset of that run (1,253,062 reads). QC kept 1,042,555 reads (4.88 Gb). Truth: minimap2 to the
 D6331 references (MAPQ >= 20; 87% of reads map), gene table from placement-annotated references. Scoring
 rules were fixed before the run (ghg-validation `realdata/EXPECTED.md`).
 
