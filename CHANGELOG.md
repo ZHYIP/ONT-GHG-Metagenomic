@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Changed
 - Redesigned the 0.6.0 README workflow figure (`docs/images/make_workflow_figure.py` and `workflow.{png,svg,pdf}`) and matching plain-text diagram in `README.md` with balanced box heights, `./run_pipeline.sh` stage badges (including `ghg-reads`), colour-blind-friendly styling, the `d__Archaea` methanogen rule, all MAG and environment-link outputs, and explicit `per Gb + indices` flow into `ENV_LINK`.
+- Workflow figure and text diagram: the environment link (4c) shows both stages that run it, `ghg` and `ghg-reads` (it showed `ghg` only; `run_pipeline.sh` passes `ENV_METADATA` to both).
 
 ## [0.6.0] - 2026-12-21
 
