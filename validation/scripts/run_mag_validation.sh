@@ -19,8 +19,8 @@ RES=$1; REFS=$2; OUT=$3; THREADS=${THREADS:-8}
 mkdir -p "$OUT"
 
 # ---- Part 1: D6331 MAGs vs references
-MAGS=("$RES"/ghg/mags/*.fa*)
-[ -e "${MAGS[0]}" ] || { echo "no dereplicated MAGs in $RES/ghg/mags" >&2; exit 1; }
+MAGS=("$RES"/ghg/mags/reps/*.fa*)     # DEREPLICATE_MAGS publishes its reps/ output folder here
+[ -e "${MAGS[0]}" ] || { echo "no dereplicated MAGs in $RES/ghg/mags/reps" >&2; exit 1; }
 python3 - "$REFS" > "$OUT/ref_sizes.tsv" <<'PY'
 import sys, collections
 size = collections.Counter(); name = None
@@ -32,7 +32,7 @@ for line in open(sys.argv[1]):
 for g, n in size.items():
     print(f"{g}\t{n}")
 PY
-cat "${MAGS[@]}" > "$OUT/all_mags.fasta"
+gzip -cdf "${MAGS[@]}" > "$OUT/all_mags.fasta"     # bins may be plain or gzipped
 minimap2 -x asm5 -t "$THREADS" --secondary=no "$REFS" "$OUT/all_mags.fasta" > "$OUT/mags_vs_refs.paf"
 python3 "$ROOT/validation/scripts/score_mags.py" --paf "$OUT/mags_vs_refs.paf" --bins "${MAGS[@]}" \
     --ref-sizes "$OUT/ref_sizes.tsv" --expected "$ROOT/validation/expected/d6331_carriers.tsv" \

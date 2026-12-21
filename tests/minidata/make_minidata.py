@@ -16,6 +16,20 @@ Contents (seeded, error-free reads, Q40)
   samplesheet.csv, hosts.csv
   expected.json      exact expected read counts per stage and gene copies per sample
 
+MAG level (bins are the read-source contigs, so the reads above give CoverM its coverage and no read is
+added; a separate seed keeps everything above byte-identical)
+  mags/*.fa.gz       M_methanogen (ctgA, mcrA), M_methanogen_dup (ctgA at ~99% ANI, less complete: galah
+                     must keep M_methanogen), M_anme (ctgD, mcrA + mcrA2), M_denit (ctgB, nirK on - strand),
+                     M_decoy (ctgC, mcrA homolog the KOfam threshold must reject), M_low (40% complete: dropped),
+                     M_nogenes (stop codons in every frame: Prodigal calls no protein)
+  checkm2.tsv, gtdbtk.bac120.summary.tsv, gtdbtk.ar53.summary.tsv
+                     CheckM2 / GTDB-Tk stand-ins for those bins (GTDB-Tk writes one summary per domain)
+  kofam/profiles/K00399.hmm, K00368.hmm, kofam/ko_list, ghg_kos.tsv
+                     2-KO KOfam subset: single-sequence HMMs (hmmbuild) of mcrA and nirK; thresholds placed
+                     between the scores of the true proteins and of the decoy (needs hmmbuild/hmmsearch)
+  env_metadata.csv   S1, S2 with CH4/N2O flux and no qPCR columns
+  expected_mag.json  exact expected reps, gene copies, roles, flags, CoverM zero pattern and ENV_LINK verdicts
+
 One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
 both strands and must count once (R37). One S1 read holds an inverted pair (two real mcrA copies in
 opposite orientation, 2 kb apart): it also shows mcrA on both strands but must count twice (R38).
@@ -27,6 +41,7 @@ nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must no
 import gzip
 import json
 import random
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,6 +77,108 @@ def mutate(rng, prot, frac):
     for i in rng.sample(range(1, len(p)), int(frac * len(p))):
         p[i] = rng.choice([a for a in AA if a != p[i]])
     return "".join(p)
+
+
+def hmm_scores(hmm, prots, tmp):
+    """Full-sequence bit score of each protein against one HMM (hmmsearch, no E-value cut)."""
+    fa = tmp / "q.faa"
+    fa.write_text("".join(f">{n}\n{s}\n" for n, s in prots.items()))
+    tbl = tmp / "q.tbl"
+    subprocess.run(["hmmsearch", "--tblout", str(tbl), "-T", "-1000", "--domT", "-1000", str(hmm), str(fa)],
+                   check=True, stdout=subprocess.DEVNULL)
+    scores = {n: float("-inf") for n in prots}
+    for line in tbl.read_text().splitlines():
+        if not line.startswith("#"):
+            f = line.split()
+            scores[f[0]] = float(f[5])
+    return scores
+
+
+def make_mag_data(out, contigs, prot, coverage):
+    rng = random.Random(11)              # separate seed: the read-level data above stays byte-identical
+    ctg_a = list(contigs["ctgA"])
+    for i in rng.sample(range(len(ctg_a)), len(ctg_a) // 100):   # ~99% ANI copy of ctgA
+        ctg_a[i] = rng.choice([c for c in "ACGT" if c != ctg_a[i]])
+    bins = {   # name: (sequence, completeness, contamination, GTDB classification, contig)
+        "M_methanogen": (contigs["ctgA"], 98, 1, "d__Archaea;p__Halobacteriota;c__Methanosarcinia;"
+                         "o__Methanosarcinales;f__Methanosarcinaceae;g__Methanosarcina", "ctgA"),
+        "M_methanogen_dup": ("".join(ctg_a), 80, 2, "d__Archaea;p__Halobacteriota;c__Methanosarcinia;"
+                             "o__Methanosarcinales;f__Methanosarcinaceae;g__Methanosarcina", None),
+        "M_anme": (contigs["ctgD"], 95, 1, "d__Archaea;p__Halobacteriota;c__Methanosarcinia;"
+                   "o__Methanosarcinales;f__Methanoperedenaceae;g__Methanoperedens", "ctgD"),
+        "M_denit": (contigs["ctgB"], 92, 1, "d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;"
+                    "o__Rhizobiales;f__Xanthobacteraceae;g__Bradyrhizobium", "ctgB"),
+        "M_decoy": (contigs["ctgC"], 90, 2, "d__Bacteria;p__Bacillota;c__Bacilli;o__Lactobacillales;"
+                    "f__Lactobacillaceae;g__Lactobacillus", "ctgC"),
+        "M_low": (rand_dna(rng, 20_000), 40, 1, "d__Bacteria;p__Bacillota;c__Bacilli;o__Bacillales;"
+                  "f__Bacillaceae;g__Bacillus", None),
+        # TTAA repeats in shifting phase: a stop codon within 4 codons in all six frames, so Prodigal calls
+        # no protein and KOFAMSCAN gets an empty .faa
+        "M_nogenes": ("".join(rng.choice(["TTAATTAATTAA", "TAATTAATTAAT"]) for _ in range(1700)), 91, 1,
+                      "d__Bacteria;p__Bacillota;c__Bacilli;o__Bacillales;f__Bacillaceae;g__Bacillus", None),
+    }
+    (out / "mags").mkdir(exist_ok=True)
+    for name, (seq, *_rest) in bins.items():
+        with gzip.open(out / "mags" / f"{name}.fa.gz", "wt") as fh:
+            fh.write(f">{name}_contig1\n{seq}\n")
+    (out / "checkm2.tsv").write_text(
+        "Name\tCompleteness\tContamination\tCompleteness_Model_Used\n"
+        + "".join(f"{n}\t{c}\t{x}\tNeural Network (Specific Model)\n" for n, (_, c, x, *_r) in bins.items()))
+    for summary, domain in (("gtdbtk.bac120.summary.tsv", "d__Bacteria"), ("gtdbtk.ar53.summary.tsv", "d__Archaea")):
+        (out / summary).write_text("user_genome\tclassification\n" + "".join(   # GTDB-Tk: one file per domain
+            f"{n}\t{b[3]}\n" for n, b in bins.items() if b[3].startswith(domain)))
+
+    # KOfam subset: one single-sequence HMM per KO; threshold between true and decoy scores
+    prof = out / "kofam" / "profiles"
+    prof.mkdir(parents=True, exist_ok=True)
+    tmp = out / "kofam" / "build"
+    tmp.mkdir(exist_ok=True)
+    kos = {"K00399": ("mcrA", "methyl-coenzyme M reductase alpha subunit [EC:2.8.4.1]"),
+           "K00368": ("nirK", "nitrite reductase (NO-forming) [EC:1.7.2.1]")}
+    ko_rows = []
+    for ko, (gene, definition) in kos.items():
+        (tmp / f"{ko}.faa").write_text(f">{ko}_seed\n{prot[gene]}\n")
+        subprocess.run(["hmmbuild", "--amino", "-n", ko, str(prof / f"{ko}.hmm"), str(tmp / f"{ko}.faa")],
+                       check=True, stdout=subprocess.DEVNULL)
+        if gene == "mcrA":
+            s = hmm_scores(prof / f"{ko}.hmm", {g: prot[g] for g in ("mcrA", "mcrA2", "decoy")}, tmp)
+            thr = round((s["mcrA2"] + s["decoy"]) / 2, 2)
+            assert s["mcrA2"] - thr > 50 and thr - s["decoy"] > 50, f"no clear mcrA threshold: {s}"
+        else:
+            s = hmm_scores(prof / f"{ko}.hmm", {"nirK": prot["nirK"], "decoy": prot["decoy"]}, tmp)
+            thr = round(s["nirK"] / 2, 2)
+            assert s["nirK"] - thr > 50 and thr - s["decoy"] > 50, f"no clear nirK threshold: {s}"
+        ko_rows.append(f"{ko}\t{thr}\tfull\tall\t1.0\t1\t1\t{len(prot[gene])}\t{len(prot[gene])}\t1.0\t0.6\t{definition}\n")
+    (out / "kofam" / "ko_list").write_text(
+        "knum\tthreshold\tscore_type\tprofile_type\tF-measure\tnseq\tnseq_used\talen\tmlen\teff_nseq\tre/pos"
+        "\tdefinition\n" + "".join(ko_rows))
+    (out / "ghg_kos.tsv").write_text("KO\tgene\tdefinition\n"
+                                     + "".join(f"{k}\t{g}\t{d}\n" for k, (g, d) in kos.items()))
+    (out / "env_metadata.csv").write_text("sample,environment,CH4_flux,N2O_flux\n"
+                                          "S1,paddy_soil,1.5,0.2\nS2,paddy_soil,3.0,0.1\n")
+
+    reps = ["M_anme", "M_decoy", "M_denit", "M_methanogen", "M_nogenes"]
+    genes = {"M_anme": {"mcrA": 2, "nirK": 0}, "M_decoy": {"mcrA": 0, "nirK": 0},
+             "M_denit": {"mcrA": 0, "nirK": 1}, "M_methanogen": {"mcrA": 1, "nirK": 0},
+             "M_nogenes": {"mcrA": 0, "nirK": 0}}
+    # a MAG has CoverM abundance in a sample only if that sample has reads from its contig
+    covered = {s: sorted(n for n in reps if bins[n][4] in ctgs) for s, ctgs in coverage.items()}
+    exp = {
+        "reps": reps,
+        "dropped": {"M_low": "completeness 40 < min_completeness", "M_methanogen_dup": "~99% ANI to M_methanogen, less complete"},
+        "genes": genes,
+        "domain": {n: bins[n][3].split(";")[0] for n in reps},   # both GTDB-Tk summaries were read
+        "role": {"M_anme": "anaerobic_methanotroph", "M_decoy": "", "M_denit": "", "M_methanogen": "",
+                 "M_nogenes": ""},
+        "no_proteins": ["M_nogenes"],
+        "flags": {"M_methanogen": {"mcr_carrier": 1, "methanogen": 1, "anaerobic_methanotroph": 0},
+                  "M_anme": {"mcr_carrier": 1, "methanogen": 0, "anaerobic_methanotroph": 1},
+                  "M_denit": {"mcr_carrier": 0, "methanogen": 0, "N2O_source_no_nosZ": 1},
+                  "M_decoy": {"mcr_carrier": 0, "methanogen": 0, "N2O_source_no_nosZ": 0}},
+        "covered": covered,
+        "env_verdicts": {"insufficient_n": 8, "not_measured": 8},
+    }
+    (out / "expected_mag.json").write_text(json.dumps(exp, indent=2) + "\n")
 
 
 def main(out):
@@ -162,6 +279,8 @@ def main(out):
         sheet.append(f"{sample},{i},{out / (sample + '.fastq.gz')},"
                      f"{'cow' if sample == 'S1' else 'none'}")
 
+    make_mag_data(out, contigs, {"mcrA": mcr, "mcrA2": mcr2, "nirK": nir, "decoy": decoy},
+                  {s: {c for c, *_ in plan} for s, plan in plans.items()})
     (out / "samplesheet.csv").write_text("\n".join(sheet) + "\n")
     (out / "hosts.csv").write_text(f"host,fasta\ncow,{out / 'host.fa'}\n")
     (out / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")

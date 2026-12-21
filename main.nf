@@ -69,7 +69,7 @@ process QC_FILTER {
         | chopper -q ${params.min_q} -l ${params.min_len} --headcrop ${params.headcrop} -t ${task.cpus} \\
         | pigz -p ${task.cpus} > ${sample}.filt.fastq.gz
 
-    seqkit stats -T -a ${sample}.filt.fastq.gz \\
+    seqkit stats -T -a -j ${task.cpus} ${sample}.filt.fastq.gz \\
         | awk -v s=${sample} 'BEGIN{OFS="\\t"} NR==1{print "sample",\$0; next}{print s,\$0}' \\
         > ${sample}.filt_stats.tsv
     """
@@ -99,11 +99,11 @@ process HOST_REMOVAL {
     // host 'none' (soil, sediment, water...): reads pass through unchanged
     def remove = host == 'none'
         ? "cat ${reads} > ${sample}.clean.fastq.gz"
-        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ 2 -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
+        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ ${task.cpus} -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
     """
     ${remove}
 
-    seqkit stats -T -a ${sample}.clean.fastq.gz \\
+    seqkit stats -T -a -j ${task.cpus} ${sample}.clean.fastq.gz \\
         | awk -v s=${sample} -v h=${host} 'BEGIN{OFS="\\t"} NR==1{print "sample","host",\$0; next}{print s,h,\$0}' \\
         > ${sample}.clean_stats.tsv
     """
@@ -413,15 +413,20 @@ process KOFAMSCAN {
     path "${id}.kofam.tsv"
 
     script:
+    // Prodigal can call no protein in a bin; hmmsearch (inside exec_annotation) fails on an empty file
     """
-    exec_annotation \\
-        -p ${profiles}/ghg.hal \\
-        -k ${ko_list} \\
-        --cpu ${task.cpus} \\
-        -f mapper \\
-        --tmp-dir tmp \\
-        -o ${id}.kofam.tsv \\
-        ${faa}
+    if [ -s ${faa} ]; then
+        exec_annotation \\
+            -p ${profiles}/ghg.hal \\
+            -k ${ko_list} \\
+            --cpu ${task.cpus} \\
+            -f mapper \\
+            --tmp-dir tmp \\
+            -o ${id}.kofam.tsv \\
+            ${faa}
+    else
+        touch ${id}.kofam.tsv
+    fi
     """
 
     stub:
@@ -473,14 +478,15 @@ process MAG_GHG_TABLE {
     path kofam
     path ghg_kos
     path coverm
-    path gtdb
+    path gtdb, stageAs: 'gtdb/*'
     path roles
 
     output:
     path 'mag_*.tsv'
 
     script:
-    def gtdb_arg = gtdb.name != 'NO_FILE' ? "--gtdbtk ${gtdb}" : ''
+    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> g.name != 'NO_FILE' }
+    def gtdb_arg = gtdbs ? "--gtdbtk ${gtdbs.join(' ')}" : ''
     """
     mag_ghg_table.py \\
         --kofam ${kofam} \\
@@ -527,7 +533,7 @@ workflow {
           --ghg_diamond_block ${params.ghg_diamond_block}   --ghg_diamond_chunks ${params.ghg_diamond_chunks}   (DIAMOND memory)
           --ghg_gene_lengths ${params.ghg_gene_lengths}   --ghg_min_gene_frac ${params.ghg_min_gene_frac}   --ghg_aliases ${params.ghg_aliases}
           --ghg_relabel ${params.ghg_relabel}
-          --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list
+          --bins --checkm2_report --gtdbtk_summary (comma-separated: bac120,ar53) --kofam_profiles --kofam_ko_list
           --env_metadata --env_hypotheses ${params.env_hypotheses}
           --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
         Docs: docs/usage.md
@@ -661,7 +667,9 @@ workflow {
                 KOFAMSCAN.out.collect(),
                 file(params.ghg_kos),
                 COVERM.out,
-                file(params.gtdbtk_summary ?: "${projectDir}/assets/NO_FILE"),
+                params.gtdbtk_summary   // one file, or several comma-separated (GTDB-Tk bac120 + ar53)
+                    ? params.gtdbtk_summary.toString().tokenize(',').collect { f -> file(f.trim(), checkIfExists: true) }
+                    : file("${projectDir}/assets/NO_FILE"),
                 file(params.lineage_roles, checkIfExists: true)
             )
         }

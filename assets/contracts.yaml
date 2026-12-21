@@ -3,9 +3,10 @@
 outputs:
   preprocess/read_retention.tsv:
     producer: READ_RETENTION
-    built_from: seqkit stats at each stage
+    built_from: seqkit stats at each stage (an empty file is a row of zeros; fractions are 0 when raw = 0)
     columns: [sample, host, stage, reads, bases, reads_frac_raw, bases_frac_raw]
     stages: [raw, qc_pass, host_removed]
+    finite: [reads_frac_raw, bases_frac_raw]
   samplesheets/mag_samplesheet.csv:
     producer: preprocess workflow
     built_from: host_removed reads
@@ -21,9 +22,15 @@ outputs:
     sample_columns: true
   ghg/ghg_reads_per_Gb.tsv:
     producer: GHG_READ_TABLE
-    built_from: ghg_reads_counts / (host_removed bases / 1e9)
+    built_from: ghg_reads_counts / (host_removed bases / 1e9); empty (undefined, never inf) for a sample with 0 host_removed bases, e.g. an extraction blank
     columns: [gene]
     sample_columns: true
+    no_inf: true
+  ghg/ghg_reads_indices.tsv:
+    producer: GHG_READ_TABLE
+    built_from: unrounded ghg_reads_per_Gb; bin/ghg_indices.py (the same formulas ENV_LINK tests); CuMMO_pmoA_amoA_per_Gb = pmoA + amoA (amoA_A, amoA_B merged), CH4_balance_index = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5)); empty for a sample with 0 host_removed bases
+    columns: [sample, CuMMO_pmoA_amoA_per_Gb, CH4_balance_index, N2O_reduction_index]
+    no_inf: true
   ghg/ghg_reads_summary.tsv:
     producer: GHG_READ_TABLE
     columns: [sample, clean_reads, clean_bases, clean_Gb, target_gene_copies, non_target_regions]
@@ -31,6 +38,9 @@ outputs:
     producer: GHG_READ_TABLE
     built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's canonical length (assets/ghg_gene_lengths.tsv) and, inside a palindromic segment from ghg/foldback (a fold-back read is one molecule read there and back), per gene at most max(+ strand, - strand) regions count; inverted copies outside such a segment all count; note = partial | foldback for uncounted target regions
     columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted, note]
+    values:
+      counted: ["0", "1"]
+      note: ["", partial, foldback]
   ghg/foldback/{sample}.foldback.tsv:
     producer: FOLDBACK_READS
     built_from: reads with DIAMOND hits on both strands, each aligned to its own reverse complement (minimap2/mappy map-ont, forward strand only); foldback = 1 if a matched stretch is its own mirror (>= 50% overlap with its reverse-complement partner); pal_start/pal_end = that stretch, 1-based inclusive like DIAMOND qstart/qend
@@ -39,9 +49,11 @@ outputs:
     producer: ENV_LINK
     built_from: ghg_reads_per_Gb x sample environment metadata, tested against assets/env_hypotheses.tsv
     columns: [environment, feature, variable, kind, expected_sign, n, n_sites, rho, ci_low, ci_high, p_perm, q_bh, verdict]
+    values:
+      verdict: [not_measured, insufficient_n, below_detection, constant, supported, contradicted, not_supported, concordant, pipeline_falsified, weak]
   ghg/mag_ghg_genes.tsv:
     producer: MAG_GHG_TABLE
-    built_from: KofamScan on dereplicated MAGs; roles need GTDB-Tk
+    built_from: KofamScan on dereplicated MAGs; roles need GTDB-Tk; methanogen = 1 needs mcrA, a d__Archaea lineage and no anaerobic_methanotroph role
     columns: [mag, mcr_carrier, N2O_source_no_nosZ, complete_denitrifier, N2O_sink_nosZ]
   ghg/mag_abundance.tsv:
     producer: MAG_GHG_TABLE

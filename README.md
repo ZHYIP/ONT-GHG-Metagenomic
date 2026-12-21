@@ -18,7 +18,7 @@ This pipeline is built to link the microbiome to the emission. From one ONT long
   DNA, with checks against database label errors and double-counted reads;
 - places the genes in genomes (MAGs) and uses taxonomy to give each gene its role. For example, mcrA in a
   methanogen makes CH₄, but in *Methanoperedens* it removes CH₄;
-- summarises production against consumption: a CH₄ balance index (mcrA vs pmoA) and an N₂O reduction index
+- summarises production against consumption: a CH₄ balance index (mcrA vs pmoA + amoA, one family at read level) and an N₂O reduction index
   (nosZ vs nirK + nirS);
 - tests these against measured CH₄/N₂O flux and same-extract qPCR, with expected directions fixed before
   the data are seen.
@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 25 of 38 requirements are tested with exact expected outputs, 6 partly, 7 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 35 of 40 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -98,7 +98,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
 | 1. Preprocess | `./run_pipeline.sh preprocess` | Clean reads, read retention by stage, samplesheets |
 | 2. Read taxonomy | `./run_pipeline.sh taxprofiler` | Kraken2 profiles, Krona |
 | 3. Assembly and MAGs | `./run_pipeline.sh mag` | Bins, CheckM2, GTDB-Tk |
-| 4. GHG genes | `./run_pipeline.sh ghg` | Copies per Gb; MAG gene table; community potential |
+| 4. GHG genes | `./run_pipeline.sh ghg` (`ghg-reads` without MAGs) | Copies per Gb; MAG gene table; community potential |
 
 Genes covered: mcrA/B/G, acsB, pmoA/amoA, mmoX, hao, narG, napA, nirK, nirS, norB/C, nosZ, nrfA, nifH, ureC, dsrA/B ([list](assets/ghg_kos.tsv)).
 
@@ -122,7 +122,7 @@ Details and how to add your own: [docs/usage.md](docs/usage.md#2-pick-a-preset-a
 ```bash
 git clone https://github.com/ZHYIP/ONT-GHG-Metagenomic.git
 cd ONT-GHG-Metagenomic
-# 1. set PRESET and paths at the top of run_pipeline.sh; host genomes in config/hosts.csv
+# 1. set PRESET and paths at the top of run_pipeline.sh (or as environment variables); host genomes in config/hosts.csv
 # 2. fill assets/samplesheet_example.csv  (sample,group,fastq,host)
 ./run_pipeline.sh all
 ```

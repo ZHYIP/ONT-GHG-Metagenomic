@@ -17,9 +17,19 @@ Outputs:
 """
 import argparse
 import os
+import re
 from collections import defaultdict
 
 import pandas as pd
+
+
+FASTA_EXT = re.compile(r"\.(fa|fna|fasta)(\.gz)?$|\.gz$")
+COVERM_COL = re.compile(r" Relative Abundance \(%\)$|(\.clean)?\.(fastq|fq|fasta|fa)(\.gz)?$")
+
+
+def strip_ext(name):
+    """Genome name without a FASTA extension, so GTDB-Tk, CoverM and KofamScan names join."""
+    return FASTA_EXT.sub("", os.path.basename(str(name)))
 
 
 def load_kofam(files, ko2gene):
@@ -56,7 +66,8 @@ def assign_roles(genes, tax, roles):
     return out
 
 
-def add_flags(g, role, have_tax):
+def add_flags(g, role, cls):
+    have_tax = cls is not None
     has = lambda col: g[col] > 0 if col in g.columns else pd.Series(False, index=g.index)
     nir = has("nirK") | has("nirS")
     nor = has("norB")
@@ -64,7 +75,8 @@ def add_flags(g, role, have_tax):
     f = pd.DataFrame(index=g.index)
     f["mcr_carrier"] = has("mcrA")
     if have_tax:
-        f["methanogen"] = has("mcrA") & (role != "anaerobic_methanotroph")
+        archaea = cls.fillna("").str.startswith("d__Archaea")   # mcrA in a bacterial/unclassified bin: carrier only
+        f["methanogen"] = has("mcrA") & archaea & (role != "anaerobic_methanotroph")
         f["anaerobic_methanotroph"] = role == "anaerobic_methanotroph"
         f["aerobic_methanotroph"] = role == "aerobic_methanotroph"
         f["nitrite_dependent_methanotroph"] = role == "nitrite_dependent_methanotroph"
@@ -84,7 +96,8 @@ def main():
     ap.add_argument("--kofam", nargs="+", required=True)
     ap.add_argument("--kos", required=True)
     ap.add_argument("--coverm", required=True)
-    ap.add_argument("--gtdbtk")
+    ap.add_argument("--gtdbtk", nargs="+",
+                    help="GTDB-Tk summary TSV(s), e.g. gtdbtk.bac120.summary.tsv gtdbtk.ar53.summary.tsv")
     ap.add_argument("--roles", help="lineage_roles.tsv (pattern, role, requires, note)")
     ap.add_argument("--out-prefix", default="mag")
     a = ap.parse_args()
@@ -97,11 +110,12 @@ def main():
              .reindex(columns=gene_order).fillna(0).astype(int).sort_index())
     tax = None
     if a.gtdbtk:
-        t = pd.read_csv(a.gtdbtk, sep="\t")
+        t = pd.concat([pd.read_csv(f, sep="\t") for f in a.gtdbtk], ignore_index=True)
+        t["user_genome"] = t["user_genome"].map(strip_ext)
         tax = t.drop_duplicates("user_genome").set_index("user_genome")["classification"]
     roles = load_roles(a.roles) if a.roles else None
     role = assign_roles(genes, tax, roles)
-    flags = add_flags(genes, role, tax is not None)
+    flags = add_flags(genes, role, None if tax is None else tax.reindex(genes.index))
 
     out = pd.concat([flags, genes], axis=1)
     if tax is not None:
@@ -109,10 +123,11 @@ def main():
         out.insert(0, "gtdb_classification", tax.reindex(out.index))
     out.rename_axis("mag").to_csv(f"{a.out_prefix}_ghg_genes.tsv", sep="\t")
 
-    ab = pd.read_csv(a.coverm, sep="\t").set_index("Genome")
-    ab = ab.drop(index="unmapped", errors="ignore")
-    ab.columns = [c.replace(" Relative Abundance (%)", "").replace(".clean.fastq.gz", "")
-                  for c in ab.columns]
+    ab = pd.read_csv(a.coverm, sep="\t")
+    ab["Genome"] = ab["Genome"].map(lambda g: g if g == "unmapped" else strip_ext(g))
+    ab = ab.set_index("Genome").drop(index="unmapped", errors="ignore")
+    ab.columns = [COVERM_COL.sub("", COVERM_COL.sub("", c)) for c in ab.columns]
+    ab = ab[sorted(ab.columns)]    # CoverM writes samples in read-file order, which follows task completion
     ab = ab.reindex(genes.index).fillna(0)
 
     ab_out = ab.copy()

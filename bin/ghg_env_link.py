@@ -10,9 +10,9 @@ Inputs
   --hypotheses  feature, variable, expected_sign (+/-), kind (ecological|qpcr), scope (all|<environment>)
   --criteria    validation/acceptance_criteria.yaml (qPCR thresholds under external_evidence)
 
-Features are gene labels or built-in indices. amoA merges amoA + amoA_A + amoA_B (NCycDB and
-MCycDB label it differently); the indices are
-  CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + 0.5))
+Features are gene labels or built-in indices, defined once in ghg_indices.py. amoA merges amoA +
+amoA_A + amoA_B (NCycDB and MCycDB label it differently); the indices are
+  CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + amoA + 0.5))   (pmoA and amoA: one CuMMO family)
   N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5))
 
 Each hypothesis with scope 'all' is tested in every environment and pooled ('all'). Pooled tests
@@ -26,6 +26,9 @@ Verdicts
               (DNA is potential, not activity: a null result does not falsify the pipeline)
   qpcr:       insufficient_n | below_detection | concordant (rho >= qpcr_spearman_min) |
               pipeline_falsified (rho < falsified_if_spearman_below) | weak
+  both:       not_measured (the variable is not a metadata column; n = 0) |
+              constant (the feature or the variable does not vary, so rho is undefined)
+A hypothesis file whose variables are all absent from the metadata stops the run (wrong file or typo).
 
 Output (--out): environment, feature, variable, kind, expected_sign, n, n_sites, rho, ci_low,
 ci_high, p_perm, q_bh, verdict
@@ -36,33 +39,15 @@ import sys
 import numpy as np
 import pandas as pd
 import yaml
+from ghg_indices import feature as feature_values, gene, parts
 
-ALIASES = {"amoA": ["amoA", "amoA_A", "amoA_B"]}
 COLUMNS = ["environment", "feature", "variable", "kind", "expected_sign", "n", "n_sites", "rho",
            "ci_low", "ci_high", "p_perm", "q_bh", "verdict"]
 
 
-def gene(table, name):
-    rows = [g for g in ALIASES.get(name, [name]) if g in table.index]
-    if not rows:
-        return pd.Series(0.0, index=table.columns)
-    return table.loc[rows].sum(axis=0)
-
-
-def feature_values(table, name):
-    if name == "CH4_balance_index":
-        return np.log2((gene(table, "mcrA") + 0.5) / (gene(table, "pmoA") + 0.5))
-    if name == "N2O_reduction_index":
-        return np.log2((gene(table, "nosZ") + 0.5) /
-                       (gene(table, "nirK") + gene(table, "nirS") + 0.5))
-    return gene(table, name)
-
-
 def detected(table, name):
     """Fraction of samples in which the feature's genes were observed at all."""
-    parts = {"CH4_balance_index": ["mcrA", "pmoA"],
-             "N2O_reduction_index": ["nosZ", "nirK", "nirS"]}.get(name, [name])
-    return max((gene(table, p) > 0).mean() for p in parts)
+    return max((gene(table, p) > 0).mean() for p in parts(name))
 
 
 def spearman(x, y, groups):
@@ -136,9 +121,10 @@ def check_inputs(table, meta, hyp):
         dup = meta["sample"][meta["sample"].duplicated()].tolist()
         if dup:
             problems.append(f"duplicated metadata samples: {', '.join(map(str, dup))}")
+    if not set(hyp["variable"]) & set(meta.columns):
+        problems.append("none of the hypothesis variables is a metadata column: "
+                        + ", ".join(dict.fromkeys(hyp["variable"])))
     for r in hyp.itertuples():
-        if r.variable not in meta.columns:
-            problems.append(f"hypothesis variable '{r.variable}' is not a metadata column")
         if r.expected_sign not in ("+", "-"):
             problems.append(f"expected_sign must be + or -, got '{r.expected_sign}'")
         if r.kind not in ("ecological", "qpcr"):
@@ -184,6 +170,12 @@ def main():
         scopes = envs + ["all"] if h.scope == "all" else [h.scope]
         for env in scopes:
             m = meta if env == "all" else meta[meta["environment"].astype(str) == env]
+            if h.variable not in m.columns:   # e.g. no qPCR done: reported, not an error
+                rows.append({"environment": env, "feature": h.feature, "variable": h.variable,
+                             "kind": h.kind, "expected_sign": h.expected_sign, "n": 0, "n_sites": 0,
+                             "rho": np.nan, "ci_low": np.nan, "ci_high": np.nan, "p_perm": np.nan,
+                             "verdict": "not_measured"})
+                continue
             m = m[pd.to_numeric(m[h.variable], errors="coerce").notna()]
             sub = table[m.index]
             row = {"environment": env, "feature": h.feature, "variable": h.variable, "kind": h.kind,
@@ -213,7 +205,9 @@ def main():
         if pd.notna(r["verdict"]):   # pandas >= 3 stores the None placeholder as NaN
             continue
         sign_ok = (r["rho"] > 0) == (r["expected_sign"] == "+")
-        if r["kind"] == "qpcr":
+        if pd.isna(r["rho"]):   # x or y constant: no rank correlation exists
+            v = "constant"
+        elif r["kind"] == "qpcr":
             rho_dir = r["rho"] if r["expected_sign"] == "+" else -r["rho"]
             v = "concordant" if rho_dir >= q_pass else ("pipeline_falsified" if rho_dir < q_fail else "weak")
         elif r["q_bh"] < a.alpha:

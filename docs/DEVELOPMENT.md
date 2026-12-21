@@ -10,8 +10,8 @@ This pipeline follows the recommendations of Munn & Grenier (2026, bioRxiv 10.64
 | G1 Lint | Nextflow syntax and channel declarations | `nextflow lint main.nf nextflow.config conf/test.config` | Nextflow |
 | G2 Negative | Bad input stops early with a clear message; `--help`; `--stage validate` | `bash tests/negative/run_negative_tests.sh` | Nextflow, Python |
 | G3 Stub | All stages, including MAG level, wire together | `bash tests/stub/run_stub_tests.sh` | Nextflow, Python |
-| G4 Real mini run | Exact read counts per stage, exact gene copies, decoy exclusion, per-Gb normalisation, thread propagation | `bash tests/minidata/run_minidata_test.sh` | `tests/environment.yml` |
-| G5 Real smoke run | One small real sample through all four stages with real databases | `./run_pipeline.sh all` | Full databases; closes audit rows R22–R27 |
+| G4 Real mini run | Exact read counts per stage, exact gene copies, decoy exclusion, per-Gb normalisation; MAG level with real galah, Prodigal, KofamScan (synthetic 2-KO subset) and CoverM: exact reps, gene copies, roles and flags; ENV_LINK wiring; all output contracts; thread propagation | `bash tests/minidata/run_minidata_test.sh` | `tests/environment.yml` |
+| G5 Real smoke run | One small real sample through all four stages with real databases | `./run_pipeline.sh all` | Full databases; closes audit rows R25–R27 and checks R22–R24 with the real KOfam profiles |
 | G6 Validation | Biological accuracy per environment | `validation/README.md` | Validation data |
 
 CI runs G0–G4 on every push, each gate only after the previous one passes.

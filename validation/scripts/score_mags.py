@@ -17,7 +17,9 @@ covered by the MAG's alignments; contamination = share of the MAG's aligned base
 Outputs <out>_mags.tsv (one row per MAG) and <out>_carriers.tsv (one row per expected carrier).
 """
 import argparse
+import gzip
 import os
+import re
 from collections import defaultdict
 
 import pandas as pd
@@ -25,7 +27,7 @@ import pandas as pd
 
 def read_contigs(path):
     names = []
-    with open(path) as fh:
+    with (gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)) as fh:
         for line in fh:
             if line.startswith(">"):
                 names.append(line[1:].split()[0])
@@ -56,7 +58,7 @@ def main():
 
     contig2mag = {}
     for f in a.bins:
-        mag = os.path.basename(f).rsplit(".", 1)[0]
+        mag = re.sub(r"\.(fa|fna|fasta)(\.gz)?$|\.gz$", "", os.path.basename(f))   # m1.fa.gz -> m1
         for c in read_contigs(f):
             contig2mag[c] = mag
     size = pd.read_csv(a.ref_sizes, sep="\t", header=None, names=["genome", "size"]).set_index("genome")["size"]

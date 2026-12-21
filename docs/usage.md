@@ -49,7 +49,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ## 4. Run
 
 1. Samplesheet: `sample,group,fastq,host`, one gzipped FASTQ per sample (`cat` multiple runs first). `group` is the co-binning group (integers), usually one per site or system.
-2. Edit the top of `run_pipeline.sh` (`PRESET`, paths), `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
+2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
 3. Set `resourceLimits` in `nextflow.config` to your machine.
 4. Run stage by stage or all at once:
 
@@ -60,6 +60,8 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ./run_pipeline.sh mag
 ./run_pipeline.sh ghg          # or: ./run_pipeline.sh all
 ```
+
+Without MAGs (for example a soil or sediment run where you skip the mag stage), `./run_pipeline.sh ghg-reads` runs the read-level genes, and `ENV_LINK` if `ENV_METADATA` is set. `ghg` finds the CheckM2 and GTDB-Tk summaries under `results/mag`; if GTDB-Tk was run on its own it takes `gtdbtk.bac120.summary.tsv` and `gtdbtk.ar53.summary.tsv` together.
 
 Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPMENT.md](DEVELOPMENT.md).
 
@@ -73,6 +75,7 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `taxprofiler/` | Kraken2 reports, Krona, standardised taxon tables |
 | `mag/` | Assemblies, bins, CheckM2, GTDB-Tk, MultiQC |
 | `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample |
+| `ghg/ghg_reads_indices.tsv` | Per sample: `CuMMO_pmoA_amoA_per_Gb` (pmoA + amoA, one family at read level), `CH4_balance_index` = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), `N2O_reduction_index` = log2((nosZ + 0.5) / (nirK + nirS + 0.5)), all per Gb. The CH₄ denominator includes ammonia oxidisers' amoA; use MAG roles to separate them. Empty for a sample with 0 host_removed bases |
 | `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call, with `counted` and, for uncounted target regions, `note` = `partial` (below the counting unit) or `foldback` (the same copy on the other strand of a fold-back read); input for validation scoring |
 | `ghg/foldback/<sample>.foldback.tsv` | Reads with DIAMOND hits on both strands, each checked against its own reverse complement: `foldback` = 1 and `pal_start`..`pal_end` = the stretch that is its own reverse complement (one molecule read there and back); 0 = e.g. an inverted pair of gene copies, which all count |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
@@ -104,7 +107,7 @@ NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled 
 
 ### Linking genes to environment data
 
-Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once.
+Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once. A hypothesis whose variable you did not measure (for example no qPCR) is reported as `not_measured`; if none of the hypothesis variables is a metadata column, the run stops (wrong file or a typo).
 
 Expectations are pre-registered in [assets/env_hypotheses.tsv](../assets/env_hypotheses.tsv): edit and tag that file **before** looking at results. Verdicts:
 
@@ -112,7 +115,8 @@ Expectations are pre-registered in [assets/env_hypotheses.tsv](../assets/env_hyp
 | --- | --- | --- |
 | ecological | supported / contradicted / not_supported | DNA is potential, not activity: `not_supported` does not falsify the pipeline |
 | qpcr | concordant (ρ ≥ 0.80) / weak / pipeline_falsified (ρ < 0.60) | thresholds from `validation/acceptance_criteria.yaml` `external_evidence` |
-| both | insufficient_n (< 8 samples) / below_detection (gene seen in < 50% of samples) | not tested |
+| both | not_measured (variable not in the metadata) / insufficient_n (< 8 samples) / below_detection (gene seen in < 50% of samples) | not tested |
+| both | constant | the gene feature or the variable does not vary, so no rank correlation exists |
 
 Pooled rows rank and permute within each environment, so a manure-vs-soil difference cannot create an association; compare environments by their own rows. Read-level counts are per Gb of clean reads, not per gram: for absolute links (copies per g, flux per m²) add a spike-in.
 
