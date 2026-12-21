@@ -80,7 +80,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
            │                           │                            │                   ▼
            │                           │                            │    ┌──────────────────────────┐
            │                           │                            │    │ 4c ENV_LINK (optional)   │
-           │                           │                            │    │    [ghg]                 │
+           │                           │                            │    │    [ghg]  [ghg-reads]    │
            │                           │                            │    │   genes/Gb + indices vs  │
            │                           │                            │    │   fluxes, chemistry,     │
            │                           │                            │    │   qPCR; within-env       │

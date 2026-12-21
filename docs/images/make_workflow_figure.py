@@ -218,9 +218,11 @@ box(51.5, 39.0, 44.5, 12.4, "GHG_READ_TABLE",
 box(67.0, 21.8, 31.0, 12.2, "Environment link (optional)",
     ["Genes/Gb + indices vs fluxes, chemistry, qPCR",
      "Within-environment Spearman, site bootstrap, BH q",
-     "Tested against pre-registered expectations"],
-    step="4c", stage=("ghg", "white", OURS_EDGE, OURS_EDGE),
-    tsize=10.0, lsize=8.6, line_spacing=2.3, top_pad=5.25)
+     "vs pre-registered expectations"],
+    step="4c", tsize=10.0, lsize=8.6, line_spacing=2.3, top_pad=5.25)
+# ENV_LINK runs in both stages that take --env_metadata, so both pills, bottom right (the title fills the top row)
+x_env_reads = pill(97.0, 21.8 + 1.95, "ghg-reads ★", fill=NEW_FILL, edge=NEW_EDGE, text_color=NEW_INK, fontsize=8.4)
+pill(x_env_reads - 0.8, 21.8 + 1.95, "ghg", fill="white", edge=OURS_EDGE, text_color=OURS_EDGE, fontsize=8.4)
 
 # Arrow from 4a to 4c (explicitly labelled per Gb + indices)
 arrow(82.5, 37.4, 82.5, 34.4)
