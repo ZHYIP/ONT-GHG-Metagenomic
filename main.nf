@@ -413,15 +413,20 @@ process KOFAMSCAN {
     path "${id}.kofam.tsv"
 
     script:
+    // Prodigal can call no protein in a bin; hmmsearch (inside exec_annotation) fails on an empty file
     """
-    exec_annotation \\
-        -p ${profiles}/ghg.hal \\
-        -k ${ko_list} \\
-        --cpu ${task.cpus} \\
-        -f mapper \\
-        --tmp-dir tmp \\
-        -o ${id}.kofam.tsv \\
-        ${faa}
+    if [ -s ${faa} ]; then
+        exec_annotation \\
+            -p ${profiles}/ghg.hal \\
+            -k ${ko_list} \\
+            --cpu ${task.cpus} \\
+            -f mapper \\
+            --tmp-dir tmp \\
+            -o ${id}.kofam.tsv \\
+            ${faa}
+    else
+        touch ${id}.kofam.tsv
+    fi
     """
 
     stub:

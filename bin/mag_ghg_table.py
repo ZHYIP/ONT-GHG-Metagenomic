@@ -127,6 +127,7 @@ def main():
     ab["Genome"] = ab["Genome"].map(lambda g: g if g == "unmapped" else strip_ext(g))
     ab = ab.set_index("Genome").drop(index="unmapped", errors="ignore")
     ab.columns = [COVERM_COL.sub("", COVERM_COL.sub("", c)) for c in ab.columns]
+    ab = ab[sorted(ab.columns)]    # CoverM writes samples in read-file order, which follows task completion
     ab = ab.reindex(genes.index).fillna(0)
 
     ab_out = ab.copy()

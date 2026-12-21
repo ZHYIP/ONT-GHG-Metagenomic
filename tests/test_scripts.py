@@ -206,9 +206,9 @@ def test_mag_ghg_table_strips_extensions_and_merges_bac_ar_gtdbtk(tmp_path):
     write(tmp_path / "M1.kofam.tsv", "g1\tK00399\n")                    # mcrA
     write(tmp_path / "N1.kofam.tsv", "g1\tK10944\n")                    # pmoA-amoA
     write(tmp_path / "coverm.tsv",
-          "Genome\tS1.clean.fastq.gz Relative Abundance (%)\tS2.fq Relative Abundance (%)\t"
-          "S3.fastq Relative Abundance (%)\n"
-          "unmapped\t50\t50\t50\nM1.fna\t30\t10\t5\nN1.fa.gz\t20\t40\t45\n")
+          "Genome\tS2.fq Relative Abundance (%)\tS3.fastq Relative Abundance (%)\t"
+          "S1.clean.fastq.gz Relative Abundance (%)\n"                # sample order as reads arrived
+          "unmapped\t50\t50\t50\nM1.fna\t10\t5\t30\nN1.fa.gz\t40\t45\t20\n")
     write(tmp_path / "gtdbtk.ar53.summary.tsv", "user_genome\tclassification\n"
           "M1.fa\td__Archaea;p__Halobacteriota;g__Methanosarcina\n")
     write(tmp_path / "gtdbtk.bac120.summary.tsv", "user_genome\tclassification\n"

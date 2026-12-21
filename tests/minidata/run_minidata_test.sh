@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Real end-to-end test (no stubs) of validate -> preprocess -> ghg read level on a tiny
-# dataset with exactly known answers. Needs on PATH: nextflow, chopper, seqkit, pigz,
-# minimap2, samtools, diamond, python3 with pandas + pyyaml.
+# Real end-to-end test (no stubs) of validate -> preprocess -> ghg (read level, MAG level, ENV_LINK) on a
+# tiny dataset with exactly known answers. Needs on PATH everything in tests/environment.yml: nextflow,
+# chopper, seqkit, pigz, minimap2, samtools, diamond, galah, skani, prodigal, kofamscan (hmmer), coverm,
+# python3 with pandas, pyyaml and mappy.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -20,8 +21,10 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config" -work-dir "$T/work")
     --read_stats results/preprocess/read_retention.tsv \
     --ghg_fasta data/ghg.faa --ghg_id2gene data/id2gene.map --ghg_gene_lengths data/gene_lengths.tsv \
     --ghg_diamond_block 0.4 --ghg_diamond_chunks 1 \
+    --bins "data/mags/*.fa.gz" --checkm2_report data/checkm2.tsv --gtdbtk_summary data/gtdbtk_summary.tsv \
+    --kofam_profiles data/kofam/profiles --kofam_ko_list data/kofam/ko_list --ghg_kos data/ghg_kos.tsv \
+    --env_metadata data/env_metadata.csv \
     --outdir "$T/results"
 
-python3 "$ROOT/tests/check_contracts.py" "$T/results" --only preprocess samplesheets ghg/ghg_reads ghg/foldback \
-    --samples S1,S2
+python3 "$ROOT/tests/check_contracts.py" "$T/results" --samples S1,S2     # all contracts, MAG level included
 python3 "$ROOT/tests/minidata/check_minidata.py" "$T/results" data/expected.json "$T/work" "$CPUS"

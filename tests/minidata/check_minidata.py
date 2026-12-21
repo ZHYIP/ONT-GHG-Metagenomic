@@ -94,9 +94,11 @@ if "S2" in fbt:   # whenever the fold-back read shows hits on both strands, it m
 # thread propagation: every real command of these tools must carry the configured cpus
 patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b",
             "seqkit stats": rf"-j {cpus}\b", "samtools fastq": rf"-@ {cpus}\b", "pigz": rf"pigz -p {cpus}\b"}
+patterns.update({"galah cluster": rf"--threads {cpus}\b", "exec_annotation": rf"--cpu {cpus}\b",
+                 "coverm genome": rf"-t {cpus}\b"})
 seen = {k: 0 for k in patterns}
 for sh in Path(workdir).rglob(".command.sh"):
-    text = sh.read_text()
+    text = sh.read_text().replace("\\\n", " ")     # one line per command
     for tool, pat in patterns.items():
         for line in [l for l in text.splitlines() if tool in l]:
             seen[tool] += 1
@@ -110,7 +112,51 @@ for sh in Path(workdir).rglob(".command.sh"):
 for tool, n in seen.items():
     check(n > 0, f"no task ran {tool}")
 
+# ---- MAG level (R16-R24) and ENV_LINK: expectations from make_minidata.py, known by construction
+mx = json.load(open(Path(expected_json).with_name("expected_mag.json")))
+reps = sorted(re.sub(r"\.fa\.gz$", "", f.name) for f in (res / "ghg/mags/reps").glob("*.fa.gz"))
+check(reps == mx["reps"], f"dereplicated MAGs {reps} != {mx['reps']}")                       # R18
+cl = pd.read_csv(res / "ghg/mags/galah_clusters.tsv", sep="\t", header=None, names=["rep", "member"])
+cl = {Path(m).name.replace(".fa.gz", ""): Path(r).name.replace(".fa.gz", "") for r, m in cl.values}
+check(cl.get("M_methanogen_dup") == "M_methanogen", f"M_methanogen_dup clustered with {cl.get('M_methanogen_dup')}")
+check("M_low" not in cl, "M_low (40% complete) reached galah")
+g = pd.read_csv(res / "ghg/mag_ghg_genes.tsv", sep="\t", index_col=0, keep_default_na=False)
+check(sorted(g.index) == mx["reps"], f"mag_ghg_genes rows {sorted(g.index)} != {mx['reps']}")
+for mag, gc in mx["genes"].items():                                                        # R22, R23
+    for gene, n in gc.items():
+        got = int(g.at[mag, gene]) if mag in g.index and gene in g.columns else None
+        check(got == n, f"{mag} {gene} copies {got} != {n}")
+for mag, role in mx["role"].items():                                                       # R20
+    got = g.at[mag, "role"] if mag in g.index else None
+    check(got == role, f"{mag} role '{got}' != '{role}'")
+for mag, fl in mx["flags"].items():                                                        # R19
+    for flag, v in fl.items():
+        got = int(g.at[mag, flag]) if mag in g.index else None
+        check(got == v, f"{mag} {flag} {got} != {v}")
+for mag in mx["no_proteins"]:      # Prodigal called nothing, KOFAMSCAN still produced an (empty) table
+    faa = [f for f in Path(workdir).rglob(f"{mag}.faa") if f.is_file()]
+    check(faa and all(f.stat().st_size == 0 for f in faa), f"{mag}: expected an empty Prodigal .faa, got {faa}")
+ab = pd.read_csv(res / "ghg/mag_abundance.tsv", sep="\t", index_col=0, keep_default_na=False)
+samples = [c for c in ab.columns if c != "gtdb_classification"]
+check(samples == ["S1", "S2"], f"mag_abundance samples {samples} != ['S1', 'S2']")             # R24
+for s in samples:
+    got = sorted(ab.index[ab[s].astype(float) > 0])
+    check(got == mx["covered"][s], f"{s}: MAGs with CoverM abundance {got} != {mx['covered'][s]}")
+    total = ab[s].astype(float).sum()      # CoverM rounds each value: allow 1e-3 above 100
+    check(0 < total <= 100 + 1e-3, f"{s}: MAG abundance sum {total} not in (0, 100]")
+pot = pd.read_csv(res / "ghg/mag_ghg_sample_potential.tsv", sep="\t", index_col=0)
+carriers = (g.drop(columns=["gtdb_classification", "role"]) .astype(int) > 0).astype(int)
+want = carriers.T.dot(ab[samples].astype(float))
+for feat in ("mcrA", "nirK", "methanogen", "anaerobic_methanotroph", "N2O_source_no_nosZ"):
+    for s in samples:
+        check(abs(pot.at[feat, s] - want.at[feat, s]) < 1e-3,
+              f"potential {feat} {s} {pot.at[feat, s]} != carriers x abundance {want.at[feat, s]:.4f}")
+env = pd.read_csv(res / "ghg/env_associations.tsv", sep="\t")                                # R30 wiring
+got = env["verdict"].value_counts().to_dict()
+check(got == mx["env_verdicts"], f"ENV_LINK verdicts {got} != {mx['env_verdicts']}")
+
 if fails:
     print("MINI RUN FAILED:", *fails, sep="\n  - ", file=sys.stderr)
     sys.exit(1)
-print("Mini run matches expected outputs exactly; threads propagated", file=sys.stderr)
+print("Mini run matches expected outputs exactly (read and MAG level, ENV_LINK); threads propagated",
+      file=sys.stderr)
