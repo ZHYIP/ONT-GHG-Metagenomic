@@ -63,3 +63,13 @@ outputs:
     producer: MAG_GHG_TABLE
     built_from: mag_ghg_genes x mag_abundance
     columns: [gene_or_flag]
+  ghg/mag_mapping_summary.tsv:
+    producer: MAG_GHG_TABLE
+    built_from: CoverM relative abundance (binned_pct = summed dereplicated MAG abundance; unmapped_pct = unmapped row or 100 - binned_pct; n_mags_detected = MAGs with > 0% abundance)
+    columns: [sample, binned_pct, unmapped_pct, n_mags_detected]
+    finite: [binned_pct, unmapped_pct, n_mags_detected]
+  ghg/report.html:
+    producer: GHG_REPORT
+    built_from: read_retention, ghg_reads_summary, ghg_reads_per_Gb, ghg_reads_indices, ghg/foldback/*.tsv, plus optional MAG tables and env_associations
+    format: html
+    contains: ["<html", "ont-ghg-meta", "Read retention", "Read-level GHG genes"]

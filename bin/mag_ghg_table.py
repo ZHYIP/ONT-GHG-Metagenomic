@@ -123,17 +123,31 @@ def main():
         out.insert(0, "gtdb_classification", tax.reindex(out.index))
     out.rename_axis("mag").to_csv(f"{a.out_prefix}_ghg_genes.tsv", sep="\t")
 
-    ab = pd.read_csv(a.coverm, sep="\t")
-    ab["Genome"] = ab["Genome"].map(lambda g: g if g == "unmapped" else strip_ext(g))
-    ab = ab.set_index("Genome").drop(index="unmapped", errors="ignore")
-    ab.columns = [COVERM_COL.sub("", COVERM_COL.sub("", c)) for c in ab.columns]
-    ab = ab[sorted(ab.columns)]    # CoverM writes samples in read-file order, which follows task completion
-    ab = ab.reindex(genes.index).fillna(0)
+    ab_raw = pd.read_csv(a.coverm, sep="\t")
+    ab_raw["Genome"] = ab_raw["Genome"].map(lambda g: g if g == "unmapped" else strip_ext(g))
+    ab_raw = ab_raw.set_index("Genome")
+    ab_raw.columns = [COVERM_COL.sub("", COVERM_COL.sub("", c)) for c in ab_raw.columns]
+    ab_raw = ab_raw[sorted(ab_raw.columns)]    # CoverM writes samples in read-file order, which follows task completion
+    unmapped = ab_raw.loc["unmapped"].astype(float) if "unmapped" in ab_raw.index else None
+    ab = ab_raw.drop(index="unmapped", errors="ignore").reindex(genes.index).fillna(0).astype(float)
 
     ab_out = ab.copy()
     if tax is not None:
         ab_out.insert(0, "gtdb_classification", tax.reindex(ab_out.index))
     ab_out.rename_axis("mag").to_csv(f"{a.out_prefix}_abundance.tsv", sep="\t")
+
+    map_rows = []
+    for sample in ab.columns:
+        binned = float(ab[sample].sum())
+        unm = float(unmapped[sample]) if unmapped is not None else max(0.0, 100.0 - binned)
+        map_rows.append({
+            "sample": sample,
+            "binned_pct": round(binned, 4),
+            "unmapped_pct": round(unm, 4),
+            "n_mags_detected": int((ab[sample] > 0).sum()),
+        })
+    pd.DataFrame(map_rows, columns=["sample", "binned_pct", "unmapped_pct", "n_mags_detected"]).to_csv(
+        f"{a.out_prefix}_mapping_summary.tsv", sep="\t", index=False)
 
     carriers = pd.concat([flags, (genes > 0).astype(int)], axis=1)
     potential = carriers.T.dot(ab).round(4)

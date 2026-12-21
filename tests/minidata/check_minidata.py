@@ -174,8 +174,29 @@ env = pd.read_csv(res / "ghg/env_associations.tsv", sep="\t")                   
 got = env["verdict"].value_counts().to_dict()
 check(got == mx["env_verdicts"], f"ENV_LINK verdicts {got} != {mx['env_verdicts']}")
 
+# MAG mapping summary (R41): binned_pct matches summed MAG abundance and binned_pct + unmapped_pct ~= 100
+ms = pd.read_csv(res / "ghg/mag_mapping_summary.tsv", sep="\t").set_index("sample")
+check(list(ms.index) == ["S1", "S2"], f"mag_mapping_summary samples {list(ms.index)} != ['S1', 'S2']")
+for s in samples:
+    want_binned = round(float(ab[s].astype(float).sum()), 4)
+    check(abs(float(ms.at[s, "binned_pct"]) - want_binned) < 1e-3,
+          f"{s}: binned_pct {ms.at[s, 'binned_pct']} != {want_binned}")
+    check(abs(float(ms.at[s, "binned_pct"]) + float(ms.at[s, "unmapped_pct"]) - 100.0) < 0.05,
+          f"{s}: binned_pct + unmapped_pct != 100")
+    check(int(ms.at[s, "n_mags_detected"]) == len(mx["covered"][s]),
+          f"{s}: n_mags_detected {ms.at[s, 'n_mags_detected']} != {len(mx['covered'][s])}")
+
+# Offline HTML run report (R42): rendered with all sections from real outputs
+rep_path = res / "ghg/report.html"
+check(rep_path.exists() and rep_path.stat().st_size > 0, "ghg/report.html missing or empty")
+if rep_path.exists():
+    rep_html = rep_path.read_text(encoding="utf-8")
+    for needle in ("ont-ghg-meta", "Read retention", "Read-level GHG genes", "MAG-level GHG genes",
+                   "Environment associations", "M_methanogen", "M_anme", "anaerobic_methanotroph"):
+        check(needle in rep_html, f"ghg/report.html missing expected text '{needle}'")
+
 if fails:
     print("MINI RUN FAILED:", *fails, sep="\n  - ", file=sys.stderr)
     sys.exit(1)
-print("Mini run matches expected outputs exactly (read and MAG level, ENV_LINK); threads propagated",
+print("Mini run matches expected outputs exactly (read and MAG level, ENV_LINK, report); threads propagated",
       file=sys.stderr)

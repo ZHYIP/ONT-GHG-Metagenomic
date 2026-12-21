@@ -34,6 +34,14 @@ def check_file(path, rel, c, samples):
     problems = []
     if not path.exists():
         return [f"{rel}: missing"]
+    if c.get("format") == "html":
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not text.strip():
+            return [f"{rel}: empty HTML report"]
+        for needle in c.get("contains", []):
+            if needle not in text:
+                problems.append(f"{rel}: missing expected section/marker '{needle}'")
+        return problems
     sep = "," if rel.endswith(".csv") else "\t"
     df = pd.read_csv(path, sep=sep, keep_default_na=False, dtype=str)   # values as written
     cols = list(df.columns)

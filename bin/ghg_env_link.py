@@ -80,11 +80,21 @@ def permutation_p(x, y, groups, rho, n_perm, rng):
 
 
 def bootstrap_ci(x, y, groups, sites, n_boot, rng):
-    units = sites.unique()
+    """95% CI by resampling sites with replacement within each environment."""
+    g_arr, s_arr = groups.to_numpy(), sites.to_numpy()
+    by_env = []
+    for g in np.unique(g_arr):
+        g_mask = g_arr == g
+        env_sites = np.unique(s_arr[g_mask])
+        site_ix = {u: np.flatnonzero(g_mask & (s_arr == u)) for u in env_sites}
+        by_env.append((env_sites, site_ix))
     vals = []
     for _ in range(n_boot):
-        pick = rng.choice(units, size=len(units), replace=True)
-        ix = np.concatenate([np.flatnonzero(sites.to_numpy() == u) for u in pick])
+        parts_ix = []
+        for env_sites, site_ix in by_env:
+            pick = rng.choice(env_sites, size=len(env_sites), replace=True)
+            parts_ix.extend(site_ix[u] for u in pick)
+        ix = np.concatenate(parts_ix)
         sx, sy, sg = (s.iloc[ix].reset_index(drop=True) for s in (x, y, groups))
         r = spearman(sx, sy, sg)
         if not np.isnan(r):

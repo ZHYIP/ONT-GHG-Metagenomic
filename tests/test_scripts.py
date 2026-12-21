@@ -934,3 +934,125 @@ def test_galah_dereplication_real(tmp_path):
                    cwd=tmp_path, check=True, capture_output=True)
     reps = sorted(p.name for p in (tmp_path / "reps").iterdir())
     assert reps == ["B.2.fa.gz", "C.3.fa.gz"]       # A.1 merged into the more complete B.2
+
+
+# ---------------------------------------------------------------- v0.6.1 hardening, MAG mapping summary & report
+
+def test_ghg_read_counts_all_zero_hits_clean_sample_indices_zero(tmp_path):
+    # Clean sample S1 has 1 Gb and 0 hits -> indices must be 0.0 (not NaN from vacuous .all() on 0 rows).
+    # Blank B has 0 clean bases -> indices must be NaN (undefined).
+    write(tmp_path / "S1.ghg_hits.tsv", "")
+    write(tmp_path / "B.ghg_hits.tsv", "")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\n")
+    write(tmp_path / "stats.tsv",
+          "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
+          "S1\tnone\thost_removed\t100\t1000000000\t1.0\t1.0\n"
+          "B\tnone\thost_removed\t0\t0\t0.0\t0.0\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "B.ghg_hits.tsv",
+        "--id2gene", "id2gene.map", "--read-stats", "stats.tsv", "--out-prefix", "out", cwd=tmp_path)
+    idx = pd.read_csv(tmp_path / "out_indices.tsv", sep="\t", index_col=0)
+    assert list(idx.index) == ["B", "S1"]
+    assert idx.loc["S1"].tolist() == [0.0, 0.0, 0.0]
+    assert idx.loc["B"].isna().all()
+
+
+def test_ghg_read_counts_numeric_sample_ids_and_sorted_order(tmp_path):
+    # Numeric sample IDs ('01', '100') stay strings and output columns/rows are sorted deterministically
+    write(tmp_path / "100.ghg_hits.tsv", "r1\tp1\t90\t550\t1\t1650\t1\t550\t1e-80\t900\t550\n")
+    write(tmp_path / "01.ghg_hits.tsv", "r2\tp2\t90\t360\t1\t1080\t1\t360\t1e-60\t600\t360\n")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tnirK\n")
+    write(tmp_path / "stats.tsv",
+          "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
+          "01\tnone\thost_removed\t10\t1000000000\t1.0\t1.0\n"
+          "100\tnone\thost_removed\t10\t2000000000\t1.0\t1.0\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "100.ghg_hits.tsv", "01.ghg_hits.tsv",
+        "--id2gene", "id2gene.map", "--read-stats", "stats.tsv", "--out-prefix", "out", cwd=tmp_path)
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)
+    summary = pd.read_csv(tmp_path / "out_summary.tsv", sep="\t", dtype={"sample": str})
+    idx = pd.read_csv(tmp_path / "out_indices.tsv", sep="\t", dtype={"sample": str})
+    assert list(counts.columns) == ["01", "100"]
+    assert list(summary["sample"]) == ["01", "100"]
+    assert list(idx["sample"]) == ["01", "100"]
+    assert counts.loc["nirK", "01"] == 1 and counts.loc["mcrA", "100"] == 1
+
+
+def test_mag_ghg_table_mapping_summary(tmp_path):
+    write(tmp_path / "A.1.kofam.tsv", "g1\tK00399\n")
+    write(tmp_path / "C.3.kofam.tsv", "g1\tK00368\n")
+    write(tmp_path / "coverm.tsv",
+          "Genome\tS2.clean.fastq.gz Relative Abundance (%)\tS1.clean.fastq.gz Relative Abundance (%)\n"
+          "unmapped\t85.5\t60.0\nA.1\t14.5\t30.0\nC.3\t0.0\t10.0\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "A.1.kofam.tsv", "C.3.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv",
+        "--out-prefix", "mag", cwd=tmp_path)
+    ms = pd.read_csv(tmp_path / "mag_mapping_summary.tsv", sep="\t").set_index("sample")
+    assert list(ms.index) == ["S1", "S2"]
+    assert ms.loc["S1", ["binned_pct", "unmapped_pct", "n_mags_detected"]].tolist() == [40.0, 60.0, 2]
+    assert ms.loc["S2", ["binned_pct", "unmapped_pct", "n_mags_detected"]].tolist() == [14.5, 85.5, 1]
+
+
+def test_env_link_stratified_pooled_bootstrap(tmp_path):
+    # Two environments with distinct baseline levels and 2 sites each (4 samples/site = 8 per env);
+    # within-environment rank correlation is 1.0, so stratified site bootstrap keeps CI == [1.0, 1.0].
+    rows, genes = [], {}
+    for env, offset in (("paddy", 0.0), ("manure", 500.0)):
+        for i in range(8):
+            s = f"{env}_{i}"
+            mcr = offset + 10.0 * (i + 1)
+            genes[s] = {"mcrA": mcr}
+            rows.append({"sample": s, "environment": env, "site": f"{env}_site{i // 4}",
+                         "CH4_flux": 2.0 * (i + 1) + (1000.0 if env == "paddy" else 0.0)})
+    pd.DataFrame(genes).rename_axis("gene").to_csv(tmp_path / "per_Gb.tsv", sep="\t")
+    pd.DataFrame(rows).to_csv(tmp_path / "meta.csv", index=False)
+    write(tmp_path / "hyp.tsv", "feature\tvariable\texpected_sign\tkind\tscope\trationale\n"
+                                "mcrA\tCH4_flux\t+\tecological\tall\tx\n")
+    run(BIN / "ghg_env_link.py", "--genes", "per_Gb.tsv", "--metadata", "meta.csv",
+        "--hypotheses", "hyp.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--min-samples", "8", "--n-perm", "199", "--n-boot", "100", "--seed", "1",
+        "--out", "env.tsv", cwd=tmp_path)
+    df = pd.read_csv(tmp_path / "env.tsv", sep="\t").set_index("environment")
+    assert df.loc["all", "rho"] == 1.0
+    assert df.loc["all", "ci_low"] == 1.0 and df.loc["all", "ci_high"] == 1.0
+
+
+def test_ghg_report_renders_read_mag_and_env_sections(tmp_path):
+    rdir, mdir = tmp_path / "read", tmp_path / "mag"
+    rdir.mkdir()
+    mdir.mkdir()
+    write(tmp_path / "rr.tsv",
+          "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
+          "S1\tcow\traw\t100\t200000\t1.0\t1.0\n"
+          "S1\tcow\tqc_pass\t90\t190000\t0.9\t0.95\n"
+          "S1\tcow\thost_removed\t80\t160000\t0.8\t0.8\n")
+    write(rdir / "ghg_reads_summary.tsv",
+          "sample\tclean_reads\tclean_bases\tclean_Gb\ttarget_gene_copies\tnon_target_regions\n"
+          "S1\t80\t160000\t0.0002\t5\t2\n")
+    write(rdir / "ghg_reads_per_Gb.tsv", "gene\tS1\nmcrA\t12500.0\n")
+    write(rdir / "ghg_reads_indices.tsv",
+          "sample\tCuMMO_pmoA_amoA_per_Gb\tCH4_balance_index\tN2O_reduction_index\n"
+          "S1\t0.0\t14.6097\t0.0\n")
+    write(tmp_path / "S1.foldback.tsv", "sample\tread_id\tread_len\tfoldback\tpal_start\tpal_end\nS1\tr1\t3000\t1\t1\t3000\n")
+    write(mdir / "mag_ghg_genes.tsv",
+          "mag\tgtdb_classification\trole\tmcr_carrier\tmethanogen\tmcrA\n"
+          "M1\td__Archaea;g__Methanosarcina\t\t1\t1\t1\n")
+    write(mdir / "mag_mapping_summary.tsv", "sample\tbinned_pct\tunmapped_pct\tn_mags_detected\nS1\t42.5\t57.5\t1\n")
+    write(mdir / "mag_ghg_sample_potential.tsv", "gene_or_flag\tS1\nmethanogen\t42.5\n")
+    write(tmp_path / "env.tsv",
+          "environment\tfeature\tvariable\tkind\texpected_sign\tn\tn_sites\trho\tci_low\tci_high\tp_perm\tq_bh\tverdict\n"
+          "paddy\tmcrA\tCH4_flux\tecological\t+\t12\t4\t0.9\t0.7\t1.0\t0.001\t0.002\tsupported\n")
+
+    # Full mode (reads + MAGs + env)
+    run(BIN / "ghg_report.py", "--read-retention", "rr.tsv", "--read-dir", "read",
+        "--foldback", "S1.foldback.tsv", "--mag-dir", "mag", "--env-assoc", "env.tsv",
+        "--version", "0.6.0", "--out", "report.html", cwd=tmp_path)
+    full = (tmp_path / "report.html").read_text(encoding="utf-8")
+    for needle in ("<!DOCTYPE html>", "ont-ghg-meta 0.6.0", "Read retention", "Read-level GHG genes",
+                   "MAG-level GHG genes", "Environment associations", "42.5", "Methanosarcina", "supported"):
+        assert needle in full
+
+    # Read-only mode (no MAGs, no env)
+    run(BIN / "ghg_report.py", "--read-retention", "rr.tsv", "--read-dir", "read",
+        "--foldback", "S1.foldback.tsv", "--out", "report_reads.html", cwd=tmp_path)
+    ro = (tmp_path / "report_reads.html").read_text(encoding="utf-8")
+    assert "Read-level GHG genes" in ro and "MAG-level GHG genes" not in ro and "Environment associations" not in ro
+

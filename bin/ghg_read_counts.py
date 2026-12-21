@@ -170,12 +170,13 @@ def main():
             id2gene.pop(i, None)
         else:
             id2gene[i] = action
-    stats = pd.read_csv(a.read_stats, sep="\t")
+    stats = pd.read_csv(a.read_stats, sep="\t", dtype={"sample": str})
     if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases
         stats = stats[stats["stage"] == "host_removed"].rename(
             columns={"reads": "num_seqs", "bases": "sum_len"})
     stats = stats.set_index("sample")
-    samples = [os.path.basename(f).replace(".ghg_hits.tsv", "") for f in a.hits]
+    hit_files = sorted(a.hits, key=lambda f: os.path.basename(f).replace(".ghg_hits.tsv", ""))
+    samples = [os.path.basename(f).replace(".ghg_hits.tsv", "") for f in hit_files]
     missing = [s for s in samples if s not in stats.index]
     if missing:   # per-Gb needs every sample's host_removed bases: never write NaN silently
         sys.exit(f"ghg_read_counts.py: no read stats in {a.read_stats} for sample(s): {', '.join(missing)}")
@@ -183,7 +184,7 @@ def main():
     foldback = load_foldback(a.foldback)
     all_counts, summary, gb_exact = {}, [], {}
     calls = [] if a.per_read_out else None
-    for f in a.hits:
+    for f in hit_files:
         sample = os.path.basename(f).replace(".ghg_hits.tsv", "")
         counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
                                         a.min_gene_frac, aliases, dropped, foldback)
@@ -208,7 +209,7 @@ def main():
 
     counts_df.to_csv(f"{a.out_prefix}_counts.tsv", sep="\t")
     per_gb.to_csv(f"{a.out_prefix}_per_Gb.tsv", sep="\t")
-    indices(per_gb_exact).round(4).to_csv(f"{a.out_prefix}_indices.tsv", sep="\t")
+    indices(per_gb_exact, undefined=gb.isna()).round(4).to_csv(f"{a.out_prefix}_indices.tsv", sep="\t")
     pd.DataFrame(summary).to_csv(f"{a.out_prefix}_summary.tsv", sep="\t", index=False)
     if calls is not None:
         pd.DataFrame(calls, columns=["sample", "read_id", "qstart", "qend", "gene",

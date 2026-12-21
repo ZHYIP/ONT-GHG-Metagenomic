@@ -499,7 +499,45 @@ process MAG_GHG_TABLE {
 
     stub:
     """
-    touch mag_ghg_genes.tsv mag_abundance.tsv mag_ghg_sample_potential.tsv
+    touch mag_ghg_genes.tsv mag_abundance.tsv mag_ghg_sample_potential.tsv mag_mapping_summary.tsv
+    """
+}
+
+process GHG_REPORT {
+    publishDir "${params.outdir}/ghg", mode: 'copy'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+
+    input:
+    path read_stats
+    path read_tables, stageAs: 'read_tables/*'
+    path foldback, stageAs: 'foldback/*'
+    path mag_tables, stageAs: 'mag_tables/*'
+    path env_assoc, stageAs: 'env/*'
+
+    output:
+    path 'report.html'
+
+    script:
+    def fb_list = (foldback instanceof List ? foldback : [foldback]).findAll { f -> f.name != 'NO_FILE' }
+    def mag_list = (mag_tables instanceof List ? mag_tables : [mag_tables]).findAll { f -> f.name != 'NO_FILE' }
+    def env_list = (env_assoc instanceof List ? env_assoc : [env_assoc]).findAll { f -> f.name != 'NO_FILE' }
+    def fb_arg = fb_list ? "--foldback ${fb_list.join(' ')}" : ''
+    def mag_arg = mag_list ? '--mag-dir mag_tables' : ''
+    def env_arg = env_list ? "--env-assoc ${env_list[0]}" : ''
+    """
+    ghg_report.py \\
+        --read-retention ${read_stats} \\
+        --read-dir read_tables \\
+        ${fb_arg} \\
+        ${mag_arg} \\
+        ${env_arg} \\
+        --version ${workflow.manifest.version} \\
+        --out report.html
+    """
+
+    stub:
+    """
+    printf '<!DOCTYPE html><html><head><title>ont-ghg-meta</title></head><body><h1>ont-ghg-meta</h1><h2>Read retention</h2><h2>Read-level GHG genes</h2></body></html>\\n' > report.html
     """
 }
 
@@ -642,6 +680,9 @@ workflow {
                 file(params.env_hypotheses, checkIfExists: true),
                 file(params.env_criteria, checkIfExists: true)
             )
+            ch_env = ENV_LINK.out
+        } else {
+            ch_env = channel.value(file("${projectDir}/assets/NO_FILE"))
         }
 
         // ---- MAG-based genes, taxonomy and abundance ----
@@ -672,7 +713,18 @@ workflow {
                     : file("${projectDir}/assets/NO_FILE"),
                 file(params.lineage_roles, checkIfExists: true)
             )
+            ch_mag = MAG_GHG_TABLE.out
+        } else {
+            ch_mag = channel.value(file("${projectDir}/assets/NO_FILE"))
         }
+
+        GHG_REPORT(
+            file(params.read_stats, checkIfExists: true),
+            GHG_READ_TABLE.out,
+            FOLDBACK_READS.out.collect(),
+            ch_mag,
+            ch_env
+        )
     }
 
     else {
