@@ -63,7 +63,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
  │   Kraken2, Krona │   │   MetaBAT2 + SemiBin2       │   │   DIAMOND_READS  blastx --long-reads  │
  └──────────────────┘   │   → DAS Tool                │   │        │ hits                         │
           │             │   CheckM2, GTDB-Tk          │   │        ▼                              │
-          │             └─────────────────────────────┘   │   FOLDBACK_READS   (new in 0.5.0)     │
+          │             └─────────────────────────────┘   │   FOLDBACK_READS                      │
           │                            ▼                  │   reads with hits on both strands     │
           │             ┌─────────────────────────────┐   │   → self vs reverse complement        │
           │             │ 4b GHG genes: MAG level     │   │     (minimap2/mappy)                  │
@@ -75,6 +75,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
           │             │   methanotroph vs ammonia   │   │   GHG_READ_TABLE                      │
           │             │   oxidiser                  │   │   copy = region ≥50% of gene          │
           │             └─────────────────────────────┘   │   copies per Gb of clean reads        │
+          │                            │                  │   CH4/N2O indices (pmoA + amoA), new  │
           │                            │                  └───────────────────────────────────────┘
           │                            │                                     │
           │                            │                                     ├──────────────────┐
@@ -88,7 +89,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
           │                            │                                     │                  │
           ▼                            ▼                                     ▼                  ▼
  (Taxonomic profiles)   (MAG × gene × role table,         (ghg_reads_per_Gb.tsv,    (env_associations.tsv:
-                         community potential)              counts, calls + note,     supported / contradicted
+                         community potential)              counts, calls, indices,   supported / contradicted
                                                            ghg/foldback/*.tsv)       / below detection)
 ```
 

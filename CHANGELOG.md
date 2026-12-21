@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+Re-run any ENV_LINK or read-level result from 0.5.0 that uses `CH4_balance_index` (its denominator is now pmoA + amoA) or that had overlapping hits with equal bitscore (new tie rule). The pre-registered hypotheses are fixed at tag `env-hypotheses-v1`.
+
 ### Fixed
 - `validation/scripts/run_mag_validation.sh` looked for MAGs in `ghg/mags/`, but `DEREPLICATE_MAGS` publishes them in `ghg/mags/reps/`, so the script always stopped with "no dereplicated MAGs". It now reads `ghg/mags/reps/` and decompresses plain and gzipped bins alike; `score_mags.py` reads gzipped bins and names `m1.fa.gz` as `m1` (it was `m1.fa`, which never matched `mag_ghg_genes.tsv`).
 - Threads (R13, R14): `seqkit stats` after QC and host removal gets `-j ${task.cpus}`, `samtools fastq` gets `-@ ${task.cpus}` (was a fixed 2). G0 now checks `seqkit stats`, `samtools fastq`, `pigz` and `ghg_foldback.py`; G4 checks `seqkit stats`, `samtools fastq` and `pigz` at run time.
@@ -21,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `ghg/ghg_reads_indices.tsv` (R40): per sample, `CuMMO_pmoA_amoA_per_Gb`, `CH4_balance_index` and `N2O_reduction_index`, computed from unrounded per-Gb values by the new `bin/ghg_indices.py`, which `ghg_env_link.py` now also uses, so the table and the environment tests share one definition. G4 checks all three against values computed from `expected.json`.
 
 ### Changed
+- Version 0.6.0 in `nextflow.config` and `CITATION.cff`. README workflow figure and text diagram show the indices step and `ghg_reads_indices.tsv`; `FOLDBACK_READS` is no longer marked new.
 - `CH4_balance_index` is now log2((mcrA + 0.5) / (pmoA + amoA + 0.5)); it was log2((mcrA + 0.5) / (pmoA + 0.5)). Reads cannot split pmoA from amoA reliably, so the two count as one copper membrane monooxygenase family. The denominator therefore includes ammonia oxidisers' amoA; MAG roles separate them. This was changed before any `ENV_LINK` result was looked at; the definition is in `assets/env_hypotheses.tsv` and `bin/ghg_indices.py`.
 - README workflow figure redrawn as a top-down flow that shows each read-level step (DIAMOND, `FOLDBACK_READS`, `GHG_READ_TABLE`) and every output (`docs/images/make_workflow_figure.py`).
 - README workflow diagram is now plain text instead of Mermaid, with the same steps as the figure.

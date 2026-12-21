@@ -52,11 +52,11 @@ def line(xs, ys, color=MUTED, ls="-"):
 
 
 # ---------------------------------------------------------------- title and legend
-ax.text(2, 121.2, "ont-ghg-meta 0.5.0", fontsize=20, fontweight="bold", va="center")
+ax.text(2, 121.2, "ont-ghg-meta 0.6.0", fontsize=20, fontweight="bold", va="center")
 ax.text(29, 121.2, "ONT metagenomics for CH₄ and N₂O cycling genes", fontsize=12, color=INK2, va="center")
 for i, (f, e, t) in enumerate([(OURS_FILL, OURS_EDGE, "step in this repository"),
                                (NFC_FILL, NFC_EDGE, "nf-core pipeline it runs"),
-                               (NEW_FILL, NEW_EDGE, "new in 0.5.0"),
+                               (NEW_FILL, NEW_EDGE, "new in 0.6.0"),
                                (OUT_FILL, OUT_EDGE, "output")]):
     x = 2 + i * 24
     ax.add_patch(FancyBboxPatch((x, 116.6), 3.2, 1.9, boxstyle="round,pad=0.1,rounding_size=0.4", fc=f, ec=e,
@@ -109,16 +109,18 @@ box(58.5, 66.5, 37, 10.5, "MAKE_GHG_DB → DIAMOND_READS", ["NCycDB + MCycDB pro
     tsize=9.8, lsize=8.8)
 arrow(77, 66.1, 77, 61.9)
 ax.text(78, 64.0, "hits", fontsize=8.5, color=MUTED, style="italic", va="center")
-box(58.5, 42.4, 37, 19.2, "FOLDBACK_READS   ★ new", ["reads with hits on both strands", "→ aligned to their own reverse "
-                                                    "complement", "   (minimap2 via mappy)",
-                                                    "fold-back (one molecule read there and back)",
-                                                    "   → gene counted once",
-                                                    "inverted gene pair → both copies count",
-                                                    "   (if > ~500 bp apart)"],
-    fill=NEW_FILL, edge=NEW_EDGE, tsize=9.8, lsize=8.8, lw=2.0, bold_lines=(3, 5))
-arrow(77, 42.0, 77, 40.4)
-box(58.5, 30.8, 37, 9.4, "GHG_READ_TABLE", ["one copy = read region covering ≥ 50% of the gene",
-                                            "gene copies per Gb of clean reads"], tsize=9.8, lsize=8.8)
+box(58.5, 44.45, 37, 17.15, "FOLDBACK_READS", ["reads with hits on both strands",
+                                               "→ self vs reverse complement (minimap2/mappy)",
+                                               "fold-back (one molecule read there and back)",
+                                               "   → gene counted once",
+                                               "inverted gene pair → both copies count",
+                                               "   (if > ~500 bp apart)"],
+    tsize=9.8, lsize=8.8, bold_lines=(2, 4))
+arrow(77, 44.05, 77, 42.45)
+box(58.5, 30.8, 37, 11.45, "GHG_READ_TABLE   ★ new indices", ["one copy = read region covering ≥ 50% of the gene",
+                                                             "gene copies per Gb of clean reads",
+                                                             "CH₄ / N₂O indices per sample (pmoA + amoA)"],
+    fill=NEW_FILL, edge=NEW_EDGE, tsize=9.8, lsize=8.8, lw=2.0, bold_lines=(2,))
 
 # ---------------------------------------------------------------- 4c env link
 box(70, 13.5, 28, 14, "Environment link (optional)", ["gene per Gb vs fluxes, chemistry, qPCR",
@@ -131,7 +133,7 @@ arrow(88, 32.1, 88, 27.9)
 outs = [(2, 22, "Taxonomic profiles", ["taxprofiler/"]),
         (27, 26, "MAG × gene × role table", ["mag_ghg_genes.tsv", "community potential (%)"]),
         (56, 12.5, "Read-level genes", ["ghg_reads_per_Gb.tsv", "ghg_reads_counts.tsv",
-                                        "ghg_reads_calls.tsv.gz", "  (+ note column)", "ghg/foldback/*.tsv"]),
+                                        "ghg_reads_calls.tsv.gz", "ghg_reads_indices.tsv", "ghg/foldback/*.tsv"]),
         ]
 for x, w, t, ls in outs:
     box(x, 1.5, w, 14.5 if x == 56 else 10.5, t, ls, fill=OUT_FILL, edge=OUT_EDGE, tsize=9.8, lsize=8.6)
