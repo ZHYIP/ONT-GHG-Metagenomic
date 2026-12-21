@@ -77,15 +77,15 @@ validation/scripts/score_read_level.py \
 
 ## Still to build
 
-These parts of the protocol have no script yet:
+These parts of the protocol have no script yet (ticked: built since the protocol was written):
 
 - [ ] Placement-based gene annotation of reference genomes (`hmmsearch` → `hmmalign` → `epa-ng` → `gappa`), producing `genes.tsv`
 - [ ] Simulated community builder (per-genome `badread simulate` + pooling + CAMI gold standards)
-- [ ] MAG-level scorer (skani matching of MAGs to source genomes)
+- [x] MAG-level scorer: `scripts/score_mags.py` (minimap2 alignment of MAGs to the source genomes, not skani)
 - [ ] LOD fit (binomial GLM of detection on log carrier coverage) and abundance-error report
 - [ ] Ablation switches in `main.nf` (decoys off, overlap collapse off, dereplication off)
 - [ ] Read-level placement for paralogs (Experiment 5)
-- [ ] Role-accuracy scorer for the MAG table (methanogen vs ANME; methanotroph vs ammonia oxidiser)
+- [x] Role-accuracy scorer for the MAG table (methanogen vs ANME; methanotroph vs ammonia oxidiser): `scripts/check_roles.py`
 
 ## Results
 

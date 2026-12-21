@@ -478,14 +478,15 @@ process MAG_GHG_TABLE {
     path kofam
     path ghg_kos
     path coverm
-    path gtdb
+    path gtdb, stageAs: 'gtdb/*'
     path roles
 
     output:
     path 'mag_*.tsv'
 
     script:
-    def gtdb_arg = gtdb.name != 'NO_FILE' ? "--gtdbtk ${gtdb}" : ''
+    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> g.name != 'NO_FILE' }
+    def gtdb_arg = gtdbs ? "--gtdbtk ${gtdbs.join(' ')}" : ''
     """
     mag_ghg_table.py \\
         --kofam ${kofam} \\
@@ -532,7 +533,7 @@ workflow {
           --ghg_diamond_block ${params.ghg_diamond_block}   --ghg_diamond_chunks ${params.ghg_diamond_chunks}   (DIAMOND memory)
           --ghg_gene_lengths ${params.ghg_gene_lengths}   --ghg_min_gene_frac ${params.ghg_min_gene_frac}   --ghg_aliases ${params.ghg_aliases}
           --ghg_relabel ${params.ghg_relabel}
-          --bins --checkm2_report --gtdbtk_summary --kofam_profiles --kofam_ko_list
+          --bins --checkm2_report --gtdbtk_summary (comma-separated: bac120,ar53) --kofam_profiles --kofam_ko_list
           --env_metadata --env_hypotheses ${params.env_hypotheses}
           --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
         Docs: docs/usage.md
@@ -666,7 +667,9 @@ workflow {
                 KOFAMSCAN.out.collect(),
                 file(params.ghg_kos),
                 COVERM.out,
-                file(params.gtdbtk_summary ?: "${projectDir}/assets/NO_FILE"),
+                params.gtdbtk_summary   // one file, or several comma-separated (GTDB-Tk bac120 + ar53)
+                    ? params.gtdbtk_summary.toString().tokenize(',').collect { f -> file(f.trim(), checkIfExists: true) }
+                    : file("${projectDir}/assets/NO_FILE"),
                 file(params.lineage_roles, checkIfExists: true)
             )
         }

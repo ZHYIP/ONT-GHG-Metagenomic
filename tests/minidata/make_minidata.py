@@ -22,7 +22,8 @@ added; a separate seed keeps everything above byte-identical)
                      must keep M_methanogen), M_anme (ctgD, mcrA + mcrA2), M_denit (ctgB, nirK on - strand),
                      M_decoy (ctgC, mcrA homolog the KOfam threshold must reject), M_low (40% complete: dropped),
                      M_nogenes (stop codons in every frame: Prodigal calls no protein)
-  checkm2.tsv, gtdbtk_summary.tsv   CheckM2 / GTDB-Tk stand-ins for those bins
+  checkm2.tsv, gtdbtk.bac120.summary.tsv, gtdbtk.ar53.summary.tsv
+                     CheckM2 / GTDB-Tk stand-ins for those bins (GTDB-Tk writes one summary per domain)
   kofam/profiles/K00399.hmm, K00368.hmm, kofam/ko_list, ghg_kos.tsv
                      2-KO KOfam subset: single-sequence HMMs (hmmbuild) of mcrA and nirK; thresholds placed
                      between the scores of the true proteins and of the decoy (needs hmmbuild/hmmsearch)
@@ -123,8 +124,9 @@ def make_mag_data(out, contigs, prot, coverage):
     (out / "checkm2.tsv").write_text(
         "Name\tCompleteness\tContamination\tCompleteness_Model_Used\n"
         + "".join(f"{n}\t{c}\t{x}\tNeural Network (Specific Model)\n" for n, (_, c, x, *_r) in bins.items()))
-    (out / "gtdbtk_summary.tsv").write_text(
-        "user_genome\tclassification\n" + "".join(f"{n}\t{b[3]}\n" for n, b in bins.items()))
+    for summary, domain in (("gtdbtk.bac120.summary.tsv", "d__Bacteria"), ("gtdbtk.ar53.summary.tsv", "d__Archaea")):
+        (out / summary).write_text("user_genome\tclassification\n" + "".join(   # GTDB-Tk: one file per domain
+            f"{n}\t{b[3]}\n" for n, b in bins.items() if b[3].startswith(domain)))
 
     # KOfam subset: one single-sequence HMM per KO; threshold between true and decoy scores
     prof = out / "kofam" / "profiles"
@@ -165,6 +167,7 @@ def make_mag_data(out, contigs, prot, coverage):
         "reps": reps,
         "dropped": {"M_low": "completeness 40 < min_completeness", "M_methanogen_dup": "~99% ANI to M_methanogen, less complete"},
         "genes": genes,
+        "domain": {n: bins[n][3].split(";")[0] for n in reps},   # both GTDB-Tk summaries were read
         "role": {"M_anme": "anaerobic_methanotroph", "M_decoy": "", "M_denit": "", "M_methanogen": "",
                  "M_nogenes": ""},
         "no_proteins": ["M_nogenes"],

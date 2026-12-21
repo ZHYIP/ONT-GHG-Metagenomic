@@ -154,3 +154,73 @@ def test_check_contracts_values_and_inf(tmp_path):
     assert "counted" in problems and "'2'" in problems
     assert "note" in problems and "'maybe'" in problems
     assert "verdict" in problems and "'dunno'" in problems
+
+
+# ---------------------------------------------------------------- run_pipeline.sh
+
+def _run_pipeline(tmp_path, stage, **env):
+    """run_pipeline.sh with a stand-in nextflow that records its arguments, one per line."""
+    import os
+    fake = tmp_path / "fakebin"
+    fake.mkdir(exist_ok=True)
+    (fake / "nextflow").write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$FAKE_NF_LOG"\n')
+    (fake / "nextflow").chmod(0o755)
+    log = tmp_path / f"nf_{stage}.args"
+    e = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}", "FAKE_NF_LOG": str(log),
+         "OUT": str(tmp_path / "results"), "RUN_DIR": str(tmp_path / "runs"), "DB": str(tmp_path / "db"), **env}
+    res = subprocess.run(["bash", str(ROOT / "run_pipeline.sh"), stage], env=e, capture_output=True, text=True)
+    args = log.read_text().splitlines() if log.exists() else []
+    return res, args
+
+
+def _arg(args, flag):
+    return args[args.index(flag) + 1] if flag in args else None
+
+
+def _fake_mag_output(tmp_path):
+    mag = tmp_path / "results" / "mag"
+    bins = mag / "GenomeBinning" / "DASTool" / "bins"
+    bins.mkdir(parents=True)
+    (bins / "b1.fa.gz").write_text("x")
+    qc = mag / "GenomeBinning" / "QC"
+    qc.mkdir(parents=True)
+    (qc / "checkm2_summary.tsv").write_text("Name\tCompleteness\tContamination\n")
+    gt = mag / "Taxonomy" / "GTDB-Tk"
+    gt.mkdir(parents=True)
+    for f in ("gtdbtk.ar53.summary.tsv", "gtdbtk.bac120.summary.tsv"):   # GTDB-Tk run per domain
+        (gt / f).write_text("user_genome\tclassification\n")
+    return mag
+
+
+def test_run_pipeline_env_overrides_and_split_gtdbtk(tmp_path):
+    mag = _fake_mag_output(tmp_path)
+    res, args = _run_pipeline(tmp_path, "ghg", GHG_DMND=str(tmp_path / "db/ghg.dmnd"),
+                              ENV_METADATA=str(tmp_path / "env.csv"), GHG_DIAMOND_BLOCK="0.5")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert _arg(args, "--stage") == "ghg"
+    assert _arg(args, "--outdir") == str(tmp_path / "results")
+    assert _arg(args, "--ghg_dmnd") == str(tmp_path / "db/ghg.dmnd") and "--ghg_fasta" not in args
+    assert _arg(args, "--ghg_diamond_block") == "0.5"
+    assert _arg(args, "--env_metadata") == str(tmp_path / "env.csv")
+    assert _arg(args, "--bins") == str(tmp_path / "results/mag/GenomeBinning/DASTool/bins/*.fa*")
+    assert _arg(args, "--checkm2_report") == str(mag / "GenomeBinning/QC/checkm2_summary.tsv")
+    gt = mag / "Taxonomy/GTDB-Tk"
+    assert _arg(args, "--gtdbtk_summary") == f"{gt}/gtdbtk.bac120.summary.tsv,{gt}/gtdbtk.ar53.summary.tsv"
+    assert _arg(args, "--kofam_ko_list") == str(tmp_path / "db/kofam/ko_list")
+    assert (tmp_path / "runs" / "ghg").is_dir()          # launch dirs follow RUN_DIR, not the repo
+
+
+def test_run_pipeline_defaults_and_read_only_ghg(tmp_path):
+    # no overrides: DIAMOND db built from the FASTA under DB; no --env_metadata; ghg-reads skips the MAG level
+    res, args = _run_pipeline(tmp_path, "ghg-reads")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert _arg(args, "--ghg_fasta") == str(tmp_path / "db/ghg/NCyc_MCyc_combined.faa")
+    assert "--ghg_dmnd" not in args and "--env_metadata" not in args and "--ghg_diamond_block" not in args
+    assert not {"--bins", "--checkm2_report", "--kofam_profiles", "--gtdbtk_summary"} & set(args)
+    # ghg without any MAG output stops and points at ghg-reads
+    res, args = _run_pipeline(tmp_path, "ghg")
+    assert res.returncode != 0 and args == []
+    assert "ghg-reads" in res.stdout + res.stderr
+    # an unknown preset stops before anything runs
+    res, args = _run_pipeline(tmp_path, "validate", PRESET="no_such_preset")
+    assert res.returncode != 0 and "Unknown PRESET" in res.stdout + res.stderr and args == []

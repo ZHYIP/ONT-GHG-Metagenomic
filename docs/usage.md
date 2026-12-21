@@ -49,7 +49,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ## 4. Run
 
 1. Samplesheet: `sample,group,fastq,host`, one gzipped FASTQ per sample (`cat` multiple runs first). `group` is the co-binning group (integers), usually one per site or system.
-2. Edit the top of `run_pipeline.sh` (`PRESET`, paths), `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
+2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
 3. Set `resourceLimits` in `nextflow.config` to your machine.
 4. Run stage by stage or all at once:
 
@@ -60,6 +60,8 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ./run_pipeline.sh mag
 ./run_pipeline.sh ghg          # or: ./run_pipeline.sh all
 ```
+
+Without MAGs (for example a soil or sediment run where you skip the mag stage), `./run_pipeline.sh ghg-reads` runs the read-level genes, and `ENV_LINK` if `ENV_METADATA` is set. `ghg` finds the CheckM2 and GTDB-Tk summaries under `results/mag`; if GTDB-Tk was run on its own it takes `gtdbtk.bac120.summary.tsv` and `gtdbtk.ar53.summary.tsv` together.
 
 Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPMENT.md](DEVELOPMENT.md).
 

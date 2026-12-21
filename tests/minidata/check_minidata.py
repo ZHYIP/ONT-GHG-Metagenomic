@@ -126,6 +126,9 @@ for mag, gc in mx["genes"].items():                                             
     for gene, n in gc.items():
         got = int(g.at[mag, gene]) if mag in g.index and gene in g.columns else None
         check(got == n, f"{mag} {gene} copies {got} != {n}")
+for mag, dom in mx["domain"].items():          # taxonomy from both summaries (bac120 + ar53) reached the table
+    got = g.at[mag, "gtdb_classification"].split(";")[0] if mag in g.index else None
+    check(got == dom, f"{mag} GTDB domain '{got}' != '{dom}'")
 for mag, role in mx["role"].items():                                                       # R20
     got = g.at[mag, "role"] if mag in g.index else None
     check(got == role, f"{mag} role '{got}' != '{role}'")
