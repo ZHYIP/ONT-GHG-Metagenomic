@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""
+Read-level gene features and indices: one definition for ghg_read_counts.py (ghg_reads_indices.tsv)
+and ghg_env_link.py (the features it tests against environment metadata).
+
+  amoA                    amoA + amoA_A + amoA_B (NCycDB and MCycDB label it differently)
+  CuMMO_pmoA_amoA         pmoA + amoA: one copper membrane monooxygenase family, because the
+                          pmoA / amoA split is unreliable at read level (docs/validation_status.md)
+  CH4_balance_index       log2((mcrA + 0.5) / (pmoA + amoA + 0.5))
+                          methane production vs CuMMO potential. The denominator includes ammonia
+                          oxidisers' amoA, so in strongly nitrifying samples it overstates aerobic
+                          CH4 oxidation potential; MAG roles (mag_ghg_genes.tsv) separate the two.
+  N2O_reduction_index     log2((nosZ + 0.5) / (nirK + nirS + 0.5))
+                          N2O sink vs NO2- reduction potential
+Any other name is a gene label. Values are per Gb; the 0.5 pseudocount is in the same unit.
+"""
+import numpy as np
+import pandas as pd
+
+ALIASES = {"amoA": ["amoA", "amoA_A", "amoA_B"]}
+PARTS = {"CuMMO_pmoA_amoA": ["pmoA", "amoA"],
+         "CH4_balance_index": ["mcrA", "pmoA", "amoA"],
+         "N2O_reduction_index": ["nosZ", "nirK", "nirS"]}
+INDEX_COLUMNS = ["CuMMO_pmoA_amoA_per_Gb", "CH4_balance_index", "N2O_reduction_index"]
+
+
+def gene(table, name):
+    """Sum of a gene's rows (aliases merged) in a gene x sample table; 0 if absent."""
+    rows = [g for g in ALIASES.get(name, [name]) if g in table.index]
+    if not rows:
+        return pd.Series(0.0, index=table.columns)
+    return table.loc[rows].sum(axis=0)
+
+
+def feature(table, name):
+    if name == "CuMMO_pmoA_amoA":
+        return gene(table, "pmoA") + gene(table, "amoA")
+    if name == "CH4_balance_index":
+        return np.log2((gene(table, "mcrA") + 0.5) / (feature(table, "CuMMO_pmoA_amoA") + 0.5))
+    if name == "N2O_reduction_index":
+        return np.log2((gene(table, "nosZ") + 0.5) / (gene(table, "nirK") + gene(table, "nirS") + 0.5))
+    return gene(table, name)
+
+
+def parts(name):
+    """Genes a feature is built from (for detection checks)."""
+    return PARTS.get(name, [name])
+
+
+def indices(per_gb):
+    """sample x index table from a gene x sample per-Gb table (NaN columns stay NaN)."""
+    out = pd.DataFrame({
+        "CuMMO_pmoA_amoA_per_Gb": feature(per_gb, "CuMMO_pmoA_amoA"),
+        "CH4_balance_index": feature(per_gb, "CH4_balance_index"),
+        "N2O_reduction_index": feature(per_gb, "N2O_reduction_index"),
+    })
+    out[per_gb.isna().all(axis=0)] = np.nan      # undefined sample (0 bases): no index either
+    return out[INDEX_COLUMNS].rename_axis("sample")

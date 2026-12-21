@@ -10,9 +10,9 @@ Inputs
   --hypotheses  feature, variable, expected_sign (+/-), kind (ecological|qpcr), scope (all|<environment>)
   --criteria    validation/acceptance_criteria.yaml (qPCR thresholds under external_evidence)
 
-Features are gene labels or built-in indices. amoA merges amoA + amoA_A + amoA_B (NCycDB and
-MCycDB label it differently); the indices are
-  CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + 0.5))
+Features are gene labels or built-in indices, defined once in ghg_indices.py. amoA merges amoA +
+amoA_A + amoA_B (NCycDB and MCycDB label it differently); the indices are
+  CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + amoA + 0.5))   (pmoA and amoA: one CuMMO family)
   N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5))
 
 Each hypothesis with scope 'all' is tested in every environment and pooled ('all'). Pooled tests
@@ -39,33 +39,15 @@ import sys
 import numpy as np
 import pandas as pd
 import yaml
+from ghg_indices import feature as feature_values, gene, parts
 
-ALIASES = {"amoA": ["amoA", "amoA_A", "amoA_B"]}
 COLUMNS = ["environment", "feature", "variable", "kind", "expected_sign", "n", "n_sites", "rho",
            "ci_low", "ci_high", "p_perm", "q_bh", "verdict"]
 
 
-def gene(table, name):
-    rows = [g for g in ALIASES.get(name, [name]) if g in table.index]
-    if not rows:
-        return pd.Series(0.0, index=table.columns)
-    return table.loc[rows].sum(axis=0)
-
-
-def feature_values(table, name):
-    if name == "CH4_balance_index":
-        return np.log2((gene(table, "mcrA") + 0.5) / (gene(table, "pmoA") + 0.5))
-    if name == "N2O_reduction_index":
-        return np.log2((gene(table, "nosZ") + 0.5) /
-                       (gene(table, "nirK") + gene(table, "nirS") + 0.5))
-    return gene(table, name)
-
-
 def detected(table, name):
     """Fraction of samples in which the feature's genes were observed at all."""
-    parts = {"CH4_balance_index": ["mcrA", "pmoA"],
-             "N2O_reduction_index": ["nosZ", "nirK", "nirS"]}.get(name, [name])
-    return max((gene(table, p) > 0).mean() for p in parts)
+    return max((gene(table, p) > 0).mean() for p in parts(name))
 
 
 def spearman(x, y, groups):

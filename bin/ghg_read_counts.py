@@ -30,6 +30,8 @@ Outputs:
   <prefix>_counts.tsv   gene x sample, raw copy counts
   <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases
   <prefix>_summary.tsv  per-sample totals
+  <prefix>_indices.tsv  per sample: CuMMO (pmoA + amoA) per Gb, CH4_balance_index, N2O_reduction_index,
+                        from unrounded per-Gb values (formulas in ghg_indices.py)
   --per-read-out FILE   optional: every collapsed read region and its call
                         (sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted, note);
                         used by validation/scripts/score_read_level.py
@@ -40,6 +42,8 @@ import sys
 from collections import defaultdict
 
 import pandas as pd
+
+from ghg_indices import indices
 
 COLS = ["qseqid", "sseqid", "pident", "length", "qstart", "qend",
         "sstart", "send", "evalue", "bitscore", "slen"]
@@ -199,10 +203,12 @@ def main():
                  .sort_index().rename_axis("gene"))
     gb = pd.Series(gb_exact)
     gb = gb.where(gb > 0)              # 0 bases (an extraction blank): per-Gb is undefined, left empty, never inf
-    per_gb = counts_df.div(gb[counts_df.columns], axis=1).round(3)
+    per_gb_exact = counts_df.div(gb[counts_df.columns], axis=1)
+    per_gb = per_gb_exact.round(3)
 
     counts_df.to_csv(f"{a.out_prefix}_counts.tsv", sep="\t")
     per_gb.to_csv(f"{a.out_prefix}_per_Gb.tsv", sep="\t")
+    indices(per_gb_exact).round(4).to_csv(f"{a.out_prefix}_indices.tsv", sep="\t")
     pd.DataFrame(summary).to_csv(f"{a.out_prefix}_summary.tsv", sep="\t", index=False)
     if calls is not None:
         pd.DataFrame(calls, columns=["sample", "read_id", "qstart", "qend", "gene",

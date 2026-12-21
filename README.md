@@ -18,7 +18,7 @@ This pipeline is built to link the microbiome to the emission. From one ONT long
   DNA, with checks against database label errors and double-counted reads;
 - places the genes in genomes (MAGs) and uses taxonomy to give each gene its role. For example, mcrA in a
   methanogen makes CH₄, but in *Methanoperedens* it removes CH₄;
-- summarises production against consumption: a CH₄ balance index (mcrA vs pmoA) and an N₂O reduction index
+- summarises production against consumption: a CH₄ balance index (mcrA vs pmoA + amoA, one family at read level) and an N₂O reduction index
   (nosZ vs nirK + nirS);
 - tests these against measured CH₄/N₂O flux and same-extract qPCR, with expected directions fixed before
   the data are seen.
@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 34 of 39 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 35 of 40 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 

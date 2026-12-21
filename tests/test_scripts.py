@@ -102,6 +102,39 @@ def test_ghg_read_counts_deterministic_bitscore_ties(tmp_path):
         assert counts.loc["mcrA", "S1"] == 2 and "nirK" not in counts.index, order
 
 
+def test_ghg_indices_formulas():
+    # one definition for the table and for ENV_LINK: pmoA and amoA (all its labels) form one CuMMO family
+    import math
+    sys.path.insert(0, str(BIN))
+    import ghg_indices
+    table = pd.DataFrame({"S1": {"mcrA": 7.5, "pmoA": 1.0, "amoA": 1.5, "amoA_A": 0.5, "nosZ": 3.5, "nirK": 1.0, "nirS": 2.0},
+                          "S2": {"mcrA": 0.0, "pmoA": 0.0, "amoA": 0.0, "amoA_A": 0.0, "nosZ": 0.0, "nirK": 0.0, "nirS": 0.0}})
+    assert ghg_indices.feature(table, "CuMMO_pmoA_amoA").tolist() == [3.0, 0.0]
+    assert ghg_indices.feature(table, "CH4_balance_index").tolist() == [math.log2(8 / 3.5), 0.0]
+    assert ghg_indices.feature(table, "N2O_reduction_index").tolist() == [math.log2(4 / 3.5), 0.0]
+    assert ghg_indices.feature(table, "amoA").tolist() == [2.0, 0.0]               # amoA + amoA_A
+    assert ghg_indices.parts("CH4_balance_index") == ["mcrA", "pmoA", "amoA"]
+
+
+def test_ghg_read_counts_writes_indices(tmp_path):
+    # indices from unrounded per-Gb values: S1 has 1 mcrA and 1 amoA_A copy in 2 Gb; B is a 0-base blank
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "r1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"
+          "r2\tp2\t80\t300\t100\t1000\t1\t300\t1e-50\t600\t300\n")
+    write(tmp_path / "B.ghg_hits.tsv", "")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tamoA_A\n")
+    write(tmp_path / "alias.tsv", "from\tto\namoA_A\tamoA\n")
+    write(tmp_path / "stats.tsv", "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t10\t2000000000\nB\tx\t0\t0\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "B.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--aliases", "alias.tsv", "--read-stats", "stats.tsv", "--out-prefix", "out", cwd=tmp_path)
+    ix = pd.read_csv(tmp_path / "out_indices.tsv", sep="\t").set_index("sample")
+    assert list(ix.columns) == ["CuMMO_pmoA_amoA_per_Gb", "CH4_balance_index", "N2O_reduction_index"]
+    assert ix.loc["S1", "CuMMO_pmoA_amoA_per_Gb"] == 0.5
+    assert ix.loc["S1", "CH4_balance_index"] == 0.0                   # log2((0.5 + 0.5) / (0.5 + 0.5))
+    assert ix.loc["S1", "N2O_reduction_index"] == 0.0                 # no nosZ, nirK, nirS
+    assert ix.loc["B"].isna().all() and "inf" not in (tmp_path / "out_indices.tsv").read_text()
+
+
 # ---------------------------------------------------------------- bin/read_retention.py
 
 def test_read_retention_zero_read_blank(tmp_path):

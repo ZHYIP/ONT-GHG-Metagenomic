@@ -7,6 +7,7 @@ configured threads reached the multi-threaded tools (via each task's .command.sh
 """
 import gzip
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -44,6 +45,21 @@ for s, e in exp.items():
             check(abs(per_gb.loc[gene, s] - want) < 1e-3 * max(1, want),
                   f"{s} {gene} per_Gb {per_gb.loc[gene, s]} != {want} (host_removed denominator)")
 check("decoy" not in counts.index, "decoy appeared as a gene")
+
+# read-level indices (written out here, not imported from bin/ghg_indices.py): CuMMO = pmoA + amoA per Gb,
+# CH4 = log2((mcrA + 0.5) / (CuMMO + 0.5)), N2O = log2((nosZ + 0.5) / (nirK + nirS + 0.5)), all per Gb
+idx = pd.read_csv(res / "ghg/ghg_reads_indices.tsv", sep="\t", index_col=0)
+check(sorted(idx.index) == sorted(exp), f"indices samples {sorted(idx.index)} != {sorted(exp)}")
+for s, e in exp.items():
+    if s not in idx.index:
+        continue
+    g = {k: v / (e["host_removed_bases"] / 1e9) for k, v in e["genes"].items()}
+    cummo = g.get("pmoA", 0) + g.get("amoA", 0)
+    want = {"CuMMO_pmoA_amoA_per_Gb": cummo,
+            "CH4_balance_index": math.log2((g.get("mcrA", 0) + 0.5) / (cummo + 0.5)),
+            "N2O_reduction_index": math.log2((g.get("nosZ", 0) + 0.5) / (g.get("nirK", 0) + g.get("nirS", 0) + 0.5))}
+    for col, w in want.items():
+        check(abs(idx.loc[s, col] - round(w, 4)) < 1e-4, f"{s} {col} {idx.loc[s, col]} != {round(w, 4)}")
 calls = pd.read_csv(res / "ghg/ghg_reads_calls.tsv.gz", sep="\t")
 on_fb = (calls["sample"] == "S2") & (calls["read_id"] == "S2_m5")      # the fold-back read, checked below
 check((calls.loc[~on_fb, "gene"] == "non_target").sum() == 2, "expected 2 non_target (decoy) regions in S2")

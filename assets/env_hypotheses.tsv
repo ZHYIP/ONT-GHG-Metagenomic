@@ -1,7 +1,9 @@
 # Pre-registered expectations linking read-level gene abundance to environment metadata.
 # Fix this file (git tag) before looking at results; edit freely for your study, then tag again.
-# feature: a gene label (aliases merged, e.g. amoA = amoA + amoA_A + amoA_B) or a built-in index:
-#   CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + 0.5))          methane production vs aerobic oxidation potential
+# feature: a gene label (aliases merged, e.g. amoA = amoA + amoA_A + amoA_B) or a built-in index (bin/ghg_indices.py):
+#   CH4_balance_index   = log2((mcrA + 0.5) / (pmoA + amoA + 0.5))   methane production vs CuMMO (pmoA + amoA) potential;
+#                         pmoA and amoA count as one family because reads cannot split them reliably (changed
+#                         2026-12-21 from pmoA alone, before any ENV_LINK result was looked at)
 #   N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5))   N2O sink vs NO2- reduction potential
 # variable: a column in the metadata CSV
 # expected_sign: + or -

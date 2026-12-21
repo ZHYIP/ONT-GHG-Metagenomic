@@ -26,6 +26,11 @@ outputs:
     columns: [gene]
     sample_columns: true
     no_inf: true
+  ghg/ghg_reads_indices.tsv:
+    producer: GHG_READ_TABLE
+    built_from: unrounded ghg_reads_per_Gb; bin/ghg_indices.py (the same formulas ENV_LINK tests); CuMMO_pmoA_amoA_per_Gb = pmoA + amoA (amoA_A, amoA_B merged), CH4_balance_index = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5)); empty for a sample with 0 host_removed bases
+    columns: [sample, CuMMO_pmoA_amoA_per_Gb, CH4_balance_index, N2O_reduction_index]
+    no_inf: true
   ghg/ghg_reads_summary.tsv:
     producer: GHG_READ_TABLE
     columns: [sample, clean_reads, clean_bases, clean_Gb, target_gene_copies, non_target_regions]

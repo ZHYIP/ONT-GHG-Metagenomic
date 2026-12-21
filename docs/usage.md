@@ -75,6 +75,7 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `taxprofiler/` | Kraken2 reports, Krona, standardised taxon tables |
 | `mag/` | Assemblies, bins, CheckM2, GTDB-Tk, MultiQC |
 | `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample |
+| `ghg/ghg_reads_indices.tsv` | Per sample: `CuMMO_pmoA_amoA_per_Gb` (pmoA + amoA, one family at read level), `CH4_balance_index` = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), `N2O_reduction_index` = log2((nosZ + 0.5) / (nirK + nirS + 0.5)), all per Gb. The CH₄ denominator includes ammonia oxidisers' amoA; use MAG roles to separate them. Empty for a sample with 0 host_removed bases |
 | `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call, with `counted` and, for uncounted target regions, `note` = `partial` (below the counting unit) or `foldback` (the same copy on the other strand of a fold-back read); input for validation scoring |
 | `ghg/foldback/<sample>.foldback.tsv` | Reads with DIAMOND hits on both strands, each checked against its own reverse complement: `foldback` = 1 and `pal_start`..`pal_end` = the stretch that is its own reverse complement (one molecule read there and back); 0 = e.g. an inverted pair of gene copies, which all count |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
