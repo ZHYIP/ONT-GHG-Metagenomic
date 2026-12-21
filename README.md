@@ -41,56 +41,60 @@ It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://n
 The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs/images/workflow.svg) and [PDF](docs/images/workflow.pdf)). The same flow as text:
 
 ```text
-                      Preset per environment (soil, paddy, sediment, water,
-                      wastewater, digester, compost, manure)
-                                       ┆
- Raw ONT reads (R10.4.1 FASTQ)         ▼
-        │     ┌─────────────────────────────────────────────────┐
-        └────▶│ 0 VALIDATE   samplesheet + hosts, all errors    │
-              └─────────────────────────────────────────────────┘
-                                       ▼
-              ┌─────────────────────────────────────────────────┐
-              │ 1 PREPROCESS  chopper QC (Q≥10, ≥1 kb)          │
-              │   host removal (minimap2, per sample)           │
-              │   raw → qc_pass → host_removed                  │
-              └─────────────────────────────────────────────────┘
-                                       │ clean reads + auto samplesheets
-          ┌────────────────────────────┼─────────────────────────────────────┐
-          ▼                            ▼                                     ▼
- ┌──────────────────┐   ┌─────────────────────────────┐   ┌───────────────────────────────────────┐
- │ 2 nf-core/       │   │ 3 nf-core/mag 5.5.0         │   │ 4a GHG genes: read level              │
- │   taxprofiler    │   │   metaMDBG assembly         │   │   MAKE_GHG_DB  NCycDB+MCycDB+decoys   │
- │   Kraken2, Krona │   │   MetaBAT2 + SemiBin2       │   │   DIAMOND_READS  blastx --long-reads  │
- └──────────────────┘   │   → DAS Tool                │   │        │ hits                         │
-          │             │   CheckM2, GTDB-Tk          │   │        ▼                              │
-          │             └─────────────────────────────┘   │   FOLDBACK_READS                      │
-          │                            ▼                  │   reads with hits on both strands     │
-          │             ┌─────────────────────────────┐   │   → self vs reverse complement        │
-          │             │ 4b GHG genes: MAG level     │   │     (minimap2/mappy)                  │
-          │             │   galah dereplication       │   │   fold-back → count once              │
-          │             │   Prodigal → KofamScan      │   │   inverted pair > ~500 bp apart       │
-          │             │   CoverM abundance          │   │     → both count                      │
-          │             │   lineage role (GTDB):      │   │        │                              │
-          │             │   methanogen vs ANME,       │   │        ▼                              │
-          │             │   methanotroph vs ammonia   │   │   GHG_READ_TABLE                      │
-          │             │   oxidiser                  │   │   copy = region ≥50% of gene          │
-          │             └─────────────────────────────┘   │   copies per Gb of clean reads        │
-          │                            │                  │   CH4/N2O indices (pmoA + amoA), new  │
-          │                            │                  └───────────────────────────────────────┘
-          │                            │                                     │
-          │                            │                                     ├──────────────────┐
-          │                            │                                     │                  ▼
-          │                            │                                     │      ┌─────────────────────────┐
-          │                            │                                     │      │ 4c ENV_LINK (optional)  │
-          │                            │                                     │      │   gene/Gb vs fluxes,    │
-          │                            │                                     │      │   chemistry, qPCR;      │
-          │                            │                                     │      │   pre-registered tests  │
-          │                            │                                     │      └─────────────────────────┘
-          │                            │                                     │                  │
-          ▼                            ▼                                     ▼                  ▼
- (Taxonomic profiles)   (MAG × gene × role table,         (ghg_reads_per_Gb.tsv,    (env_associations.tsv:
-                         community potential)              counts, calls, indices,   supported / contradicted
-                                                           ghg/foldback/*.tsv)       / below detection)
+ Raw ONT reads (R10.4.1 FASTQ, samplesheet.csv)        Preset per environment (soil, paddy,
+        │                                              sediment, water, wastewater, digester,
+        │      ┌───────────────────────────────────────────┐   compost, manure)
+        └─────▶│ 0 VALIDATE  [validate]                    │            ┆
+               │   samplesheet + hosts, all errors at once │            ┆
+               └───────────────────────────────────────────┘            ┆
+                                     ▼                                  ┆ preset
+               ┌───────────────────────────────────────────┐            ┆
+               │ 1 PREPROCESS  [preprocess]                │◀┄┄┄┄┄┄┄┄┄┄┄┘
+               │   chopper QC (mean Q ≥ 10, length ≥ 1 kb) │
+               │   host removal (minimap2, per sample)     │
+               │   raw → qc_pass → host_removed            │
+               └───────────────────────────────────────────┘
+                                     │ clean reads + auto-generated samplesheets
+          ┌──────────────────────────┼───────────────────────────────────────┐
+          ▼                          ▼                                       ▼
+ ┌───────────────────┐  ┌──────────────────────────────┐  ┌─────────────────────────────────────────┐
+ │ 2 nf-core/        │  │ 3 nf-core/mag 5.5.0  [mag]   │  │ 4a GHG genes: read level                │
+ │   taxprofiler     │  │   metaMDBG assembly          │  │    [ghg]  [ghg-reads ★ new]             │
+ │   [taxprofiler]   │  │   MetaBAT2 + SemiBin2        │  │   MAKE_GHG_DB  NCycDB+MCycDB+decoys     │
+ │   Kraken2, Krona  │  │   → DAS Tool                 │  │   DIAMOND_READS  blastx --long-reads    │
+ └───────────────────┘  │   CheckM2, GTDB-Tk           │  │        │ hits                           │
+           │            └──────────────────────────────┘  │        ▼                                │
+           │                           ▼                  │   FOLDBACK_READS                        │
+           │            ┌──────────────────────────────┐  │   hits on both strands vs own rev-comp  │
+           │            │ 4b GHG genes: MAG level [ghg]│  │   fold-back → count once                │
+           │            │   galah dereplication        │  │   inverted pair > ~500 bp → both count  │
+           │            │   Prodigal → KofamScan       │  │        │                                │
+           │            │   CoverM abundance           │  │        ▼                                │
+           │            │   lineage role (GTDB):       │  │   GHG_READ_TABLE                        │
+           │            │   methanogen vs ANME,        │  │   copy = region ≥ 50% of gene           │
+           │            │   methanotroph vs ammonia    │  │   copies per Gb of clean reads          │
+           │            │   oxidiser; methanogen       │  │   CH4 & N2O indices (pmoA+amoA) ★ new   │
+           │            │   needs d__Archaea           │  └─────────────────────────────────────────┘
+           │            └──────────────────────────────┘            │                   │ per Gb +
+           │                           │                            │                   │ indices
+           │                           │                            │                   ▼
+           │                           │                            │    ┌──────────────────────────┐
+           │                           │                            │    │ 4c ENV_LINK (optional)   │
+           │                           │                            │    │    [ghg]                 │
+           │                           │                            │    │   genes/Gb + indices vs  │
+           │                           │                            │    │   fluxes, chemistry,     │
+           │                           │                            │    │   qPCR; within-env       │
+           │                           │                            │    │   Spearman, bootstrap,   │
+           │                           │                            │    │   BH q vs expectations   │
+           │                           │                            │    └──────────────────────────┘
+           │                           │                            │                   │
+           ▼                           ▼                            ▼                   ▼
+ (Taxonomic profiles:   (MAG × gene × role table:       (Read-level genes:      (Gene ↔ environment:
+  taxprofiler/)          mag_ghg_genes.tsv,              ghg_reads_per_Gb.tsv,   env_associations.tsv:
+                         mag_abundance.tsv,              ghg_reads_counts.tsv,   supported /
+                         mag_ghg_sample_potential.tsv,   ghg_reads_calls.tsv.gz, contradicted /
+                         community potential %)          ghg_reads_indices.tsv★, below detection /
+                                                         ghg/foldback/*.tsv)     not measured)
 ```
 
 | Stage | Command | Output |

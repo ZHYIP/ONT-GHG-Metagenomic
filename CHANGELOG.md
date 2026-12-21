@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Changed
+- Redesigned the 0.6.0 README workflow figure (`docs/images/make_workflow_figure.py` and `workflow.{png,svg,pdf}`) and matching plain-text diagram in `README.md` with balanced box heights, `./run_pipeline.sh` stage badges (including `ghg-reads`), colour-blind-friendly styling, the `d__Archaea` methanogen rule, all MAG and environment-link outputs, and explicit `per Gb + indices` flow into `ENV_LINK`.
+
 ## [0.6.0] - 2026-12-21
 
 Re-run any ENV_LINK or read-level result from 0.5.0 that uses `CH4_balance_index` (its denominator is now pmoA + amoA) or that had overlapping hits with equal bitscore (new tie rule). The pre-registered hypotheses are fixed at tag `env-hypotheses-v1`.
