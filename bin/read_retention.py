@@ -39,8 +39,9 @@ def main():
     out = out.merge(hosts, on="sample", how="left")
     out = out.rename(columns={"num_seqs": "reads", "sum_len": "bases"})
     raw = out[out.stage == "raw"].set_index("sample")
-    out["reads_frac_raw"] = (out["reads"] / out["sample"].map(raw["reads"])).round(4)
-    out["bases_frac_raw"] = (out["bases"] / out["sample"].map(raw["bases"])).round(4)
+    for col in ("reads", "bases"):   # a sample with no raw reads (an empty blank) gets 0.0, not NaN
+        denom = out["sample"].map(raw[col])
+        out[f"{col}_frac_raw"] = (out[col] / denom.where(denom > 0)).mask(denom == 0, 0.0).round(4)
     out["stage"] = pd.Categorical(out["stage"], STAGES, ordered=True)
     out = out.sort_values(["sample", "stage"])[
         ["sample", "host", "stage", "reads", "bases", "reads_frac_raw", "bases_frac_raw"]]

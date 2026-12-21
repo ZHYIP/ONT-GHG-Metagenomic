@@ -71,6 +71,10 @@ THREADED = {
     "galah cluster": r"--threads \$\{task\.cpus\}",
     "coverm genome": r"-t \$\{task\.cpus\}",
     "exec_annotation": r"--cpu \$\{task\.cpus\}",
+    "seqkit stats": r"-j \$\{task\.cpus\}",
+    "samtools fastq": r"-@ \$\{task\.cpus\}",
+    "pigz": r"pigz -p \$\{task\.cpus\}",
+    "ghg_foldback.py": r"--threads \$\{task\.cpus\}",
 }
 
 
@@ -90,7 +94,7 @@ def test_every_threaded_tool_receives_task_cpus():
                 if tool in line and not line.strip().startswith("//"):
                     checked += 1
                     assert re.search(pat, line), f"{name}: '{tool}' does not get task.cpus: {line.strip()}"
-    assert checked >= 7
+    assert checked >= 14
 
 
 # ---------------------------------------------------------------- audit integrity
@@ -109,3 +113,44 @@ def test_audit_rows_point_at_existing_tests():
                 assert f.exists(), f"audit test file missing: {path} ({r['id']})"
                 if func:
                     assert f"def {func}(" in f.read_text(), f"audit test missing: {t.strip()} ({r['id']})"
+
+
+# ---------------------------------------------------------------- tests/check_contracts.py
+
+def _check_contracts(tmp_path, files):
+    sys.path.insert(0, str(ROOT / "tests"))
+    import check_contracts
+    import yaml
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        if rel.endswith(".gz"):
+            import gzip
+            with gzip.open(tmp_path / rel, "wt") as fh:
+                fh.write(text)
+        else:
+            (tmp_path / rel).write_text(text)
+    contracts = yaml.safe_load(open(ROOT / "assets" / "contracts.yaml"))
+    return check_contracts.check(tmp_path, contracts, only=list(files), samples=["S1", "B"])
+
+
+def test_check_contracts_values_and_inf(tmp_path):
+    calls = "sample\tread_id\tqstart\tqend\tgene\tsseqid\tpident\tbitscore\tcounted\tnote\n"
+    good = {
+        "ghg/ghg_reads_per_Gb.tsv": "gene\tS1\tB\nmcrA\t0.5\t\n",
+        "ghg/ghg_reads_calls.tsv.gz": calls + "S1\tr1\t1\t900\tmcrA\tp\t80\t500\t1\t\n"
+                                         "S1\tr2\t1\t300\tnirK\tp\t80\t200\t0\tpartial\n",
+        "ghg/env_associations.tsv": "environment\tfeature\tvariable\tkind\texpected_sign\tn\tn_sites\trho\t"
+                                    "ci_low\tci_high\tp_perm\tq_bh\tverdict\n"
+                                    "all\tmcrA\tqpcr_mcrA\tqpcr\t+\t0\t0\t\t\t\t\t\tnot_measured\n",
+    }
+    assert _check_contracts(tmp_path / "good", good) == []
+    bad = {
+        "ghg/ghg_reads_per_Gb.tsv": "gene\tS1\tB\nmcrA\t0.5\tinf\n",
+        "ghg/ghg_reads_calls.tsv.gz": calls + "S1\tr1\t1\t900\tmcrA\tp\t80\t500\t2\tmaybe\n",
+        "ghg/env_associations.tsv": good["ghg/env_associations.tsv"].replace("not_measured", "dunno"),
+    }
+    problems = "\n".join(_check_contracts(tmp_path / "bad", bad))
+    assert "ghg_reads_per_Gb.tsv: infinite" in problems
+    assert "counted" in problems and "'2'" in problems
+    assert "note" in problems and "'maybe'" in problems
+    assert "verdict" in problems and "'dunno'" in problems

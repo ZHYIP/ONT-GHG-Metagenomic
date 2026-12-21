@@ -51,6 +51,77 @@ def test_ghg_read_counts_collapses_overlaps_and_drops_decoys(tmp_path):
     assert sorted(calls["gene"]) == ["mcrA", "non_target", "nosZ"]
 
 
+def test_ghg_read_counts_fails_on_missing_read_stats(tmp_path):
+    # a sample with hits but no read stats must stop the run, not write NaN per Gb (R09)
+    hit = "r1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"
+    write(tmp_path / "S1.ghg_hits.tsv", hit)
+    write(tmp_path / "S3.ghg_hits.tsv", hit)
+    write(tmp_path / "id2gene.map", "p1\tmcrA\n")
+    write(tmp_path / "stats.tsv", "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t1000\t2000000000\n")
+    res = subprocess.run([sys.executable, str(BIN / "ghg_read_counts.py"), "--hits", "S1.ghg_hits.tsv",
+                          "S3.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats", "stats.tsv",
+                          "--out-prefix", "out"], cwd=tmp_path, capture_output=True, text=True)
+    assert res.returncode != 0
+    assert "S3" in res.stderr and "S1" not in res.stderr.split(":", 1)[-1]
+    assert not (tmp_path / "out_per_Gb.tsv").exists()
+
+
+def test_ghg_read_counts_zero_base_blank(tmp_path):
+    # extraction blank: 0 host_removed bases, no hits -> per-Gb is empty (undefined), never inf (R09)
+    write(tmp_path / "S1.ghg_hits.tsv", "r1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n")
+    write(tmp_path / "B.ghg_hits.tsv", "")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\n")
+    write(tmp_path / "rr.tsv", "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
+          "B\tnone\thost_removed\t0\t0\t0.0\t0.0\nS1\tnone\thost_removed\t1000\t2000000000\t1.0\t1.0\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "B.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--read-stats", "rr.tsv", "--out-prefix", "out", cwd=tmp_path)
+    counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)
+    assert counts.loc["mcrA", "B"] == 0 and counts.loc["mcrA", "S1"] == 1
+    text = (tmp_path / "out_per_Gb.tsv").read_text()
+    assert "inf" not in text
+    per_gb = pd.read_csv(tmp_path / "out_per_Gb.tsv", sep="\t", index_col=0)
+    assert pd.isna(per_gb.loc["mcrA", "B"]) and per_gb.loc["mcrA", "S1"] == 0.5
+    summ = pd.read_csv(tmp_path / "out_summary.tsv", sep="\t").set_index("sample")
+    assert summ.loc["B", "clean_bases"] == 0 and summ.loc["B", "clean_Gb"] == 0.0
+
+
+def test_ghg_read_counts_deterministic_bitscore_ties(tmp_path):
+    # two overlapping hits with the same bitscore: the higher pident wins, then sseqid, whatever the
+    # order DIAMOND wrote them in (R09: the call must not depend on thread scheduling)
+    a = "r1\tpA\t70\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"      # nirK, pident 70
+    b = "r1\tpB\t80\t500\t120\t1620\t1\t500\t1e-50\t900\t550\n"      # mcrA, pident 80
+    c = "r2\tpD\t75\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"      # nirK, sseqid pD
+    d = "r2\tpC\t75\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"      # mcrA, sseqid pC
+    write(tmp_path / "id2gene.map", "pA\tnirK\npB\tmcrA\npC\tmcrA\npD\tnirK\n")
+    write(tmp_path / "stats.tsv", "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t10\t1000000000\n")
+    for order in ((a, b, c, d), (b, a, d, c)):
+        write(tmp_path / "S1.ghg_hits.tsv", "".join(order))
+        run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+            "--read-stats", "stats.tsv", "--out-prefix", "out", cwd=tmp_path)
+        counts = pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0)
+        assert counts.loc["mcrA", "S1"] == 2 and "nirK" not in counts.index, order
+
+
+# ---------------------------------------------------------------- bin/read_retention.py
+
+def test_read_retention_zero_read_blank(tmp_path):
+    # an extraction blank with no reads keeps all three stages, with fractions 0.0 (not NaN) (R06)
+    hdr = "sample\tfile\tformat\ttype\tnum_seqs\tsum_len\n"
+    write(tmp_path / "raw.tsv", hdr + "S1\ta\tFASTQ\tDNA\t10\t1000\nB\tb\t\t\t0\t0\n")
+    write(tmp_path / "qc.tsv", hdr + "S1\ta\tFASTQ\tDNA\t8\t900\nB\tb\t\t\t0\t0\n")
+    write(tmp_path / "host.tsv", "sample\thost\tfile\tformat\ttype\tnum_seqs\tsum_len\n"
+          "S1\tcow\ta\tFASTQ\tDNA\t6\t600\nB\tnone\tb\t\t\t0\t0\n")
+    run(BIN / "read_retention.py", "--raw", "raw.tsv", "--qc-pass", "qc.tsv", "--host-removed", "host.tsv",
+        "--out", "rr.tsv", cwd=tmp_path)
+    rr = pd.read_csv(tmp_path / "rr.tsv", sep="\t")
+    b = rr[rr["sample"] == "B"]
+    assert b["stage"].tolist() == ["raw", "qc_pass", "host_removed"]
+    assert b["host"].tolist() == ["none"] * 3
+    assert b["reads_frac_raw"].tolist() == [0.0] * 3 and b["bases_frac_raw"].tolist() == [0.0] * 3
+    s1 = rr[rr["sample"] == "S1"].set_index("stage")
+    assert s1.loc["qc_pass", "reads_frac_raw"] == 0.8 and s1.loc["host_removed", "bases_frac_raw"] == 0.6
+
+
 # ---------------------------------------------------------------- bin/select_mags.py
 
 def test_select_mags_filters_on_checkm2(tmp_path):
@@ -111,6 +182,50 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
     assert g.loc["M4", "CuMMO_unresolved"] == 1
 
 
+def test_mag_ghg_table_methanogen_needs_archaea(tmp_path):
+    # mcrA in an unclassified or bacterial bin is a carrier but not a methanogen (decision 4)
+    for m in ("A1", "B1", "U1"):
+        write(tmp_path / f"{m}.kofam.tsv", "g1\tK00399\n")             # mcrA
+    write(tmp_path / "coverm.tsv", "Genome\tS1 Relative Abundance (%)\nA1\t10\nB1\t5\nU1\t1\n")
+    write(tmp_path / "gtdb.tsv", "user_genome\tclassification\n"
+          "A1\td__Archaea;p__Halobacteriota;g__Methanosarcina\n"
+          "B1\td__Bacteria;p__Firmicutes;g__X\n")                      # U1: no GTDB-Tk row
+    run(BIN / "mag_ghg_table.py", "--kofam", "A1.kofam.tsv", "B1.kofam.tsv", "U1.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv", "--gtdbtk", "gtdb.tsv",
+        "--roles", ROOT / "assets" / "lineage_roles.tsv", "--out-prefix", "mag", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0)
+    assert g["mcr_carrier"].to_dict() == {"A1": 1, "B1": 1, "U1": 1}
+    assert g["methanogen"].to_dict() == {"A1": 1, "B1": 0, "U1": 0}
+    pot = pd.read_csv(tmp_path / "mag_ghg_sample_potential.tsv", sep="\t", index_col=0)
+    assert pot.loc["methanogen", "S1"] == 10 and pot.loc["mcr_carrier", "S1"] == 16
+
+
+def test_mag_ghg_table_strips_extensions_and_merges_bac_ar_gtdbtk(tmp_path):
+    # GTDB-Tk run separately for bacteria and archaea (two summaries), genome names with extensions,
+    # and CoverM column names in several forms: every join must still hit (R19, R20)
+    write(tmp_path / "M1.kofam.tsv", "g1\tK00399\n")                    # mcrA
+    write(tmp_path / "N1.kofam.tsv", "g1\tK10944\n")                    # pmoA-amoA
+    write(tmp_path / "coverm.tsv",
+          "Genome\tS1.clean.fastq.gz Relative Abundance (%)\tS2.fq Relative Abundance (%)\t"
+          "S3.fastq Relative Abundance (%)\n"
+          "unmapped\t50\t50\t50\nM1.fna\t30\t10\t5\nN1.fa.gz\t20\t40\t45\n")
+    write(tmp_path / "gtdbtk.ar53.summary.tsv", "user_genome\tclassification\n"
+          "M1.fa\td__Archaea;p__Halobacteriota;g__Methanosarcina\n")
+    write(tmp_path / "gtdbtk.bac120.summary.tsv", "user_genome\tclassification\n"
+          "N1.fasta.gz\td__Bacteria;f__Nitrosomonadaceae;g__Nitrosomonas\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "M1.kofam.tsv", "N1.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv",
+        "--gtdbtk", "gtdbtk.bac120.summary.tsv", "gtdbtk.ar53.summary.tsv",
+        "--roles", ROOT / "assets" / "lineage_roles.tsv", "--out-prefix", "mag", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0)
+    assert g.loc["M1", "gtdb_classification"].startswith("d__Archaea") and g.loc["M1", "methanogen"] == 1
+    assert g.loc["N1", "role"] == "ammonia_oxidiser_AOB" and g.loc["N1", "ammonia_oxidiser"] == 1
+    ab = pd.read_csv(tmp_path / "mag_abundance.tsv", sep="\t", index_col=0)
+    assert list(ab.columns) == ["gtdb_classification", "S1", "S2", "S3"]
+    assert ab.loc["M1", ["S1", "S2", "S3"]].tolist() == [30, 10, 5]
+    assert ab.loc["N1", ["S1", "S2", "S3"]].tolist() == [20, 40, 45]
+
+
 def test_mag_roles_cover_methylocapsa_and_nitrosococcus(tmp_path):
     # pMMO/AMO lineages outside the original patterns: alphaproteobacterial Methylocapsa (its GTDB family
     # Beijerinckiaceae also holds non-methanotrophs) and gammaproteobacterial AOB Nitrosococcus
@@ -154,6 +269,32 @@ def test_score_mags_completeness_contamination_and_carriers(tmp_path):
     assert c.loc["A", "best_mag"] == "m1" and c.loc["A", "mag_passes"] and c.loc["A", "gene_called"] == 1
     assert c.loc["B", "best_mag"] == "m2" and not c.loc["B", "mag_passes"] and c.loc["B", "gene_called"] == 0
     assert pd.isna(c.loc["C", "best_mag"]) and not c.loc["C", "mag_passes"]      # no MAG for C
+
+
+def test_score_mags_reads_gzipped_bins(tmp_path):
+    # dereplicated MAGs are often .fa.gz: contig names must still be read
+    import gzip
+    with gzip.open(tmp_path / "m1.fa.gz", "wt") as fh:
+        fh.write(">x1\nACGT\n>x2\nACGT\n")
+    write(tmp_path / "sizes.tsv", "A\t1000\n")
+    write(tmp_path / "mags.paf",
+          "x1\t600\t0\t600\t+\tA__c1\t1000\t0\t600\t600\t600\t60\n"
+          "x2\t400\t0\t400\t+\tA__c1\t1000\t500\t900\t400\t400\t60\n")
+    write(tmp_path / "expected.tsv", "genome\tgene\nA\tmcrA\n")
+    write(tmp_path / "genes.tsv", "mag\tmcrA\nm1\t1\n")
+    run(VAL / "score_mags.py", "--paf", "mags.paf", "--bins", "m1.fa.gz", "--ref-sizes", "sizes.tsv",
+        "--expected", "expected.tsv", "--mag-genes", "genes.tsv", "--out", "s", cwd=tmp_path)
+    m = pd.read_csv(tmp_path / "s_mags.tsv", sep="\t").set_index("mag")
+    assert m.loc["m1", "genome"] == "A" and m.loc["m1", "completeness"] == 90
+
+
+def test_run_mag_validation_reads_published_reps():
+    # DEREPLICATE_MAGS publishes its 'reps/*' output under ghg/mags/reps/; the validation script must look there
+    nf = (ROOT / "main.nf").read_text()
+    assert "path 'reps/*', emit: reps" in nf and "publishDir \"${params.outdir}/ghg/mags\"" in nf
+    sh = (VAL / "run_mag_validation.sh").read_text()
+    assert 'MAGS=("$RES"/ghg/mags/reps/*.fa*)' in sh
+    assert 'gzip -cdf "${MAGS[@]}"' in sh                     # plain and gzipped bins mixed
 
 
 def test_check_roles_accuracy(tmp_path):
@@ -609,6 +750,48 @@ def test_env_link_reports_all_metadata_problems(tmp_path):
                           "--out", "env.tsv"], cwd=tmp_path, capture_output=True, text=True)
     assert res.returncode != 0
     assert "environment" in res.stderr and "paddy_0" in res.stderr   # both problems in one report
+
+
+def test_env_link_unmeasured_variables_and_constant_input(tmp_path):
+    # metadata without the qPCR columns: those hypotheses are reported not_measured, the rest run (decision 3);
+    # a constant variable gives no rho and is reported constant, not weak or not_supported
+    _env_fixture(tmp_path)
+    meta = pd.read_csv(tmp_path / "meta.csv").drop(columns=["qpcr_mcrA", "qpcr_nirS", "qpcr_nirK", "qpcr_nosZ"])
+    meta["flat"] = 1.0
+    meta.to_csv(tmp_path / "meta2.csv", index=False)
+    with open(tmp_path / "hyp.tsv", "a") as fh:
+        fh.write("mcrA\tflat\t+\tqpcr\tpaddy\tconstant on purpose\n"
+                 "mcrA\tflat\t+\tecological\tpaddy\tconstant on purpose\n")
+    run(BIN / "ghg_env_link.py", "--genes", "per_Gb.tsv", "--metadata", "meta2.csv",
+        "--hypotheses", "hyp.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--min-samples", "8", "--n-perm", "99", "--n-boot", "20", "--seed", "1",
+        "--out", "env.tsv", cwd=tmp_path)
+    df = pd.read_csv(tmp_path / "env.tsv", sep="\t")
+    v = {(r.environment, r.feature, r.variable, r.kind, r.expected_sign): r for r in df.itertuples()}
+    for env in ("paddy", "wastewater", "manure", "marine", "all"):
+        r = v[(env, "mcrA", "qpcr_mcrA", "qpcr", "+")]
+        assert r.verdict == "not_measured" and r.n == 0
+    assert v[("paddy", "nirS", "qpcr_nirS", "qpcr", "+")].verdict == "not_measured"
+    assert v[("paddy", "mcrA", "CH4_flux", "ecological", "+")].verdict == "supported"   # measured ones still run
+    for kind in ("qpcr", "ecological"):
+        r = v[("paddy", "mcrA", "flat", kind, "+")]
+        assert r.verdict == "constant" and pd.isna(r.rho) and r.n == 12
+    assert list(df.columns) == ["environment", "feature", "variable", "kind", "expected_sign", "n",
+                                "n_sites", "rho", "ci_low", "ci_high", "p_perm", "q_bh", "verdict"]
+
+
+def test_env_link_zero_matching_variables_fails(tmp_path):
+    # no hypothesis variable is a metadata column: a wrong file or a typo, so stop with a clear message
+    _env_fixture(tmp_path)
+    meta = pd.read_csv(tmp_path / "meta.csv")[["sample", "environment", "site"]]
+    meta["ch4_flx"] = 1.0
+    meta.to_csv(tmp_path / "meta3.csv", index=False)
+    res = subprocess.run([sys.executable, str(BIN / "ghg_env_link.py"), "--genes", "per_Gb.tsv",
+                          "--metadata", "meta3.csv", "--hypotheses", "hyp.tsv",
+                          "--criteria", str(ROOT / "validation" / "acceptance_criteria.yaml"),
+                          "--out", "env.tsv"], cwd=tmp_path, capture_output=True, text=True)
+    assert res.returncode != 0
+    assert "none of the hypothesis variables" in res.stderr and "CH4_flux" in res.stderr
 
 
 # ---------------------------------------------------------------- validation scripts

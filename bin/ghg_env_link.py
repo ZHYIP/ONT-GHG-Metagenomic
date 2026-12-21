@@ -26,6 +26,9 @@ Verdicts
               (DNA is potential, not activity: a null result does not falsify the pipeline)
   qpcr:       insufficient_n | below_detection | concordant (rho >= qpcr_spearman_min) |
               pipeline_falsified (rho < falsified_if_spearman_below) | weak
+  both:       not_measured (the variable is not a metadata column; n = 0) |
+              constant (the feature or the variable does not vary, so rho is undefined)
+A hypothesis file whose variables are all absent from the metadata stops the run (wrong file or typo).
 
 Output (--out): environment, feature, variable, kind, expected_sign, n, n_sites, rho, ci_low,
 ci_high, p_perm, q_bh, verdict
@@ -136,9 +139,10 @@ def check_inputs(table, meta, hyp):
         dup = meta["sample"][meta["sample"].duplicated()].tolist()
         if dup:
             problems.append(f"duplicated metadata samples: {', '.join(map(str, dup))}")
+    if not set(hyp["variable"]) & set(meta.columns):
+        problems.append("none of the hypothesis variables is a metadata column: "
+                        + ", ".join(dict.fromkeys(hyp["variable"])))
     for r in hyp.itertuples():
-        if r.variable not in meta.columns:
-            problems.append(f"hypothesis variable '{r.variable}' is not a metadata column")
         if r.expected_sign not in ("+", "-"):
             problems.append(f"expected_sign must be + or -, got '{r.expected_sign}'")
         if r.kind not in ("ecological", "qpcr"):
@@ -184,6 +188,12 @@ def main():
         scopes = envs + ["all"] if h.scope == "all" else [h.scope]
         for env in scopes:
             m = meta if env == "all" else meta[meta["environment"].astype(str) == env]
+            if h.variable not in m.columns:   # e.g. no qPCR done: reported, not an error
+                rows.append({"environment": env, "feature": h.feature, "variable": h.variable,
+                             "kind": h.kind, "expected_sign": h.expected_sign, "n": 0, "n_sites": 0,
+                             "rho": np.nan, "ci_low": np.nan, "ci_high": np.nan, "p_perm": np.nan,
+                             "verdict": "not_measured"})
+                continue
             m = m[pd.to_numeric(m[h.variable], errors="coerce").notna()]
             sub = table[m.index]
             row = {"environment": env, "feature": h.feature, "variable": h.variable, "kind": h.kind,
@@ -213,7 +223,9 @@ def main():
         if pd.notna(r["verdict"]):   # pandas >= 3 stores the None placeholder as NaN
             continue
         sign_ok = (r["rho"] > 0) == (r["expected_sign"] == "+")
-        if r["kind"] == "qpcr":
+        if pd.isna(r["rho"]):   # x or y constant: no rank correlation exists
+            v = "constant"
+        elif r["kind"] == "qpcr":
             rho_dir = r["rho"] if r["expected_sign"] == "+" else -r["rho"]
             v = "concordant" if rho_dir >= q_pass else ("pipeline_falsified" if rho_dir < q_fail else "weak")
         elif r["q_bh"] < a.alpha:

@@ -35,7 +35,7 @@ def check_file(path, rel, c, samples):
     if not path.exists():
         return [f"{rel}: missing"]
     sep = "," if rel.endswith(".csv") else "\t"
-    df = pd.read_csv(path, sep=sep)
+    df = pd.read_csv(path, sep=sep, keep_default_na=False, dtype=str)   # values as written
     cols = list(df.columns)
     lacking = [x for x in c.get("columns", []) if x not in cols]
     if lacking:
@@ -44,6 +44,19 @@ def check_file(path, rel, c, samples):
         got = list(dict.fromkeys(df["stage"]))
         if got != c["stages"]:
             problems.append(f"{rel}: stages {got} != contract {c['stages']}")
+    for col, allowed in (c.get("values") or {}).items():
+        if col in cols:
+            bad = sorted(set(df[col]) - set(map(str, allowed)))
+            if bad:
+                problems.append(f"{rel}: column {col} has values {bad} outside contract {allowed}")
+    num = lambda col: pd.to_numeric(df[col].replace("", "nan"), errors="coerce")
+    for col in (cols[1:] if c.get("no_inf") else []):        # empty allowed (undefined), inf never
+        if (num(col).abs() == float("inf")).any():
+            problems.append(f"{rel}: infinite values in column {col}")
+    for col in [x for x in c.get("finite") or [] if x in cols]:   # must be a finite number
+        v = num(col)
+        if (v.isna() | (v.abs() == float("inf"))).any():
+            problems.append(f"{rel}: missing or infinite values in column {col}")
     if c.get("sample_columns") and samples:
         missing_s = [s for s in samples if s not in cols]
         if missing_s:

@@ -104,7 +104,7 @@ NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled 
 
 ### Linking genes to environment data
 
-Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once.
+Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once. A hypothesis whose variable you did not measure (for example no qPCR) is reported as `not_measured`; if none of the hypothesis variables is a metadata column, the run stops (wrong file or a typo).
 
 Expectations are pre-registered in [assets/env_hypotheses.tsv](../assets/env_hypotheses.tsv): edit and tag that file **before** looking at results. Verdicts:
 
@@ -112,7 +112,8 @@ Expectations are pre-registered in [assets/env_hypotheses.tsv](../assets/env_hyp
 | --- | --- | --- |
 | ecological | supported / contradicted / not_supported | DNA is potential, not activity: `not_supported` does not falsify the pipeline |
 | qpcr | concordant (ρ ≥ 0.80) / weak / pipeline_falsified (ρ < 0.60) | thresholds from `validation/acceptance_criteria.yaml` `external_evidence` |
-| both | insufficient_n (< 8 samples) / below_detection (gene seen in < 50% of samples) | not tested |
+| both | not_measured (variable not in the metadata) / insufficient_n (< 8 samples) / below_detection (gene seen in < 50% of samples) | not tested |
+| both | constant | the gene feature or the variable does not vary, so no rank correlation exists |
 
 Pooled rows rank and permute within each environment, so a manure-vs-soil difference cannot create an association; compare environments by their own rows. Read-level counts are per Gb of clean reads, not per gram: for absolute links (copies per g, flux per m²) add a spike-in.
 

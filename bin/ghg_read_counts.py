@@ -36,6 +36,7 @@ Outputs:
 """
 import argparse
 import os
+import sys
 from collections import defaultdict
 
 import pandas as pd
@@ -97,7 +98,10 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
     df["lo"] = df[["qstart", "qend"]].min(axis=1)
     df["hi"] = df[["qstart", "qend"]].max(axis=1)
     df["strand"] = (df["qend"] < df["qstart"]).map({True: "-", False: "+"})
-    df = df.sort_values(["qseqid", "bitscore"], ascending=[True, False])
+    # strongest hit first; equal bitscores are broken by identity, then DB id and position, so the call
+    # never depends on the order DIAMOND wrote the hits in
+    df = df.sort_values(["qseqid", "bitscore", "pident", "sseqid", "lo", "hi"],
+                        ascending=[True, False, False, True, True, True])
 
     for read, grp in df.groupby("qseqid", sort=False):
         kept, regions = [], []
@@ -167,6 +171,10 @@ def main():
         stats = stats[stats["stage"] == "host_removed"].rename(
             columns={"reads": "num_seqs", "bases": "sum_len"})
     stats = stats.set_index("sample")
+    samples = [os.path.basename(f).replace(".ghg_hits.tsv", "") for f in a.hits]
+    missing = [s for s in samples if s not in stats.index]
+    if missing:   # per-Gb needs every sample's host_removed bases: never write NaN silently
+        sys.exit(f"ghg_read_counts.py: no read stats in {a.read_stats} for sample(s): {', '.join(missing)}")
 
     foldback = load_foldback(a.foldback)
     all_counts, summary, gb_exact = {}, [], {}
@@ -176,12 +184,12 @@ def main():
         counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
                                         a.min_gene_frac, aliases, dropped, foldback)
         all_counts[sample] = counts
-        gb = stats.loc[sample, "sum_len"] / 1e9 if sample in stats.index else float("nan")
+        gb = stats.loc[sample, "sum_len"] / 1e9
         gb_exact[sample] = gb          # unrounded: the per-Gb denominator
         summary.append({
             "sample": sample,
-            "clean_reads": stats.loc[sample, "num_seqs"] if sample in stats.index else None,
-            "clean_bases": stats.loc[sample, "sum_len"] if sample in stats.index else None,
+            "clean_reads": stats.loc[sample, "num_seqs"],
+            "clean_bases": stats.loc[sample, "sum_len"],
             "clean_Gb": round(gb, 4),
             "target_gene_copies": sum(counts.values()),
             "non_target_regions": non_target,
@@ -190,6 +198,7 @@ def main():
     counts_df = (pd.DataFrame(all_counts).fillna(0).astype(int)
                  .sort_index().rename_axis("gene"))
     gb = pd.Series(gb_exact)
+    gb = gb.where(gb > 0)              # 0 bases (an extraction blank): per-Gb is undefined, left empty, never inf
     per_gb = counts_df.div(gb[counts_df.columns], axis=1).round(3)
 
     counts_df.to_csv(f"{a.out_prefix}_counts.tsv", sep="\t")

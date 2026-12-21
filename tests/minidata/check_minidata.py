@@ -92,14 +92,15 @@ if "S2" in fbt:   # whenever the fold-back read shows hits on both strands, it m
           f"fold-back read S2_m5 checked but not flagged: {row.to_dict('records')}")
 
 # thread propagation: every real command of these tools must carry the configured cpus
-patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b"}
+patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b",
+            "seqkit stats": rf"-j {cpus}\b", "samtools fastq": rf"-@ {cpus}\b", "pigz": rf"pigz -p {cpus}\b"}
 seen = {k: 0 for k in patterns}
 for sh in Path(workdir).rglob(".command.sh"):
     text = sh.read_text()
     for tool, pat in patterns.items():
         for line in [l for l in text.splitlines() if tool in l]:
             seen[tool] += 1
-            if tool == "minimap2 -ax" or tool == "chopper":
+            if tool != "diamond blastx":
                 check(re.search(pat, line), f"{tool} not run with {cpus} threads: {line.strip()[:120]}")
         if tool == "diamond blastx" and tool in text:
             check(re.search(pat, text), f"diamond not run with {cpus} threads")

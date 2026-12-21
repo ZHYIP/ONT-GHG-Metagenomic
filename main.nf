@@ -69,7 +69,7 @@ process QC_FILTER {
         | chopper -q ${params.min_q} -l ${params.min_len} --headcrop ${params.headcrop} -t ${task.cpus} \\
         | pigz -p ${task.cpus} > ${sample}.filt.fastq.gz
 
-    seqkit stats -T -a ${sample}.filt.fastq.gz \\
+    seqkit stats -T -a -j ${task.cpus} ${sample}.filt.fastq.gz \\
         | awk -v s=${sample} 'BEGIN{OFS="\\t"} NR==1{print "sample",\$0; next}{print s,\$0}' \\
         > ${sample}.filt_stats.tsv
     """
@@ -99,11 +99,11 @@ process HOST_REMOVAL {
     // host 'none' (soil, sediment, water...): reads pass through unchanged
     def remove = host == 'none'
         ? "cat ${reads} > ${sample}.clean.fastq.gz"
-        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ 2 -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
+        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ ${task.cpus} -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
     """
     ${remove}
 
-    seqkit stats -T -a ${sample}.clean.fastq.gz \\
+    seqkit stats -T -a -j ${task.cpus} ${sample}.clean.fastq.gz \\
         | awk -v s=${sample} -v h=${host} 'BEGIN{OFS="\\t"} NR==1{print "sample","host",\$0; next}{print s,h,\$0}' \\
         > ${sample}.clean_stats.tsv
     """

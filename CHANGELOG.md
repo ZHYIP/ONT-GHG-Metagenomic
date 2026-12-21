@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Fixed
+- `validation/scripts/run_mag_validation.sh` looked for MAGs in `ghg/mags/`, but `DEREPLICATE_MAGS` publishes them in `ghg/mags/reps/`, so the script always stopped with "no dereplicated MAGs". It now reads `ghg/mags/reps/` and decompresses plain and gzipped bins alike; `score_mags.py` reads gzipped bins and names `m1.fa.gz` as `m1` (it was `m1.fa`, which never matched `mag_ghg_genes.tsv`).
+- Threads (R13, R14): `seqkit stats` after QC and host removal gets `-j ${task.cpus}`, `samtools fastq` gets `-@ ${task.cpus}` (was a fixed 2). G0 now checks `seqkit stats`, `samtools fastq`, `pigz` and `ghg_foldback.py`; G4 checks `seqkit stats`, `samtools fastq` and `pigz` at run time.
+- `ghg_read_counts.py` (R09): a sample with hits but no read stats stops the run with its name (it wrote NaN per Gb); a sample with 0 host_removed bases, such as an extraction blank, gets an empty per-Gb value, never inf; overlapping hits with equal bitscore are broken by identity, then DB id and position, so the call no longer depends on the order DIAMOND wrote them in. Validation results from earlier versions were not re-run with this tie rule.
+- `read_retention.py` (R06): a sample with no raw reads gets fractions 0.0 instead of NaN. (seqkit 2.8.2 writes a row of zeros for an empty file, so such a sample already kept all three stages.)
+- `mag_ghg_table.py` (R19, R20): `methanogen = 1` now needs a `d__Archaea` GTDB lineage; an unclassified or bacterial bin with mcrA stays `mcr_carrier = 1` only. `--gtdbtk` takes several summaries (`gtdbtk.bac120.summary.tsv gtdbtk.ar53.summary.tsv`); genome names lose `.fa`/`.fna`/`.fasta`/`.gz` before joining; CoverM sample columns lose `.fastq`/`.fq`(`.gz`) and `.clean`. The pipeline still passes one `--gtdbtk_summary` file (nf-core/mag writes a merged one).
+- `ghg_env_link.py` (R30): a hypothesis whose variable is not in the metadata (for example no qPCR) is reported `not_measured` with n = 0 instead of stopping the run; the run stops only if none of the hypothesis variables is a metadata column. A constant feature or variable (no rho) is reported `constant`; it was `weak` (qpcr) or `not_supported` (ecological).
+
+### Added
+- Contracts carry value rules (`assets/contracts.yaml`, checked by `tests/check_contracts.py`, R16): `counted` in {0, 1} and `note` in {"", partial, foldback} in the calls table, no inf in `ghg_reads_per_Gb.tsv`, finite retention fractions, and the `env_associations.tsv` verdict vocabulary.
+
 ### Changed
 - README workflow figure redrawn as a top-down flow that shows each read-level step (DIAMOND, `FOLDBACK_READS`, `GHG_READ_TABLE`) and every output (`docs/images/make_workflow_figure.py`).
 - README workflow diagram is now plain text instead of Mermaid, with the same steps as the figure.
