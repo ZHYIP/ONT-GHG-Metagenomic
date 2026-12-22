@@ -162,7 +162,7 @@ def main():
 
     table = pd.read_csv(a.genes, sep="\t", index_col=0)
     table.columns = table.columns.astype(str)
-    meta = pd.read_csv(a.metadata)
+    meta = pd.read_csv(a.metadata, dtype={"sample": str})   # sample "01" stays "01", as in the gene table
     hyp = pd.read_csv(a.hypotheses, sep="\t", comment="#", dtype=str)
     check_inputs(table, meta, hyp)
     ext = yaml.safe_load(open(a.criteria)).get("external_evidence", {})

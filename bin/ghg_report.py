@@ -55,7 +55,7 @@ def esc(val):
 def read_tsv(path):
     if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
         return None
-    return pd.read_csv(path, sep="\t")
+    return pd.read_csv(path, sep="\t", dtype={"sample": str})   # sample "01" stays "01"
 
 
 def render_table(df, right_cols=None, badge_col=None):

@@ -1015,6 +1015,43 @@ def test_env_link_stratified_pooled_bootstrap(tmp_path):
     assert df.loc["all", "ci_low"] == 1.0 and df.loc["all", "ci_high"] == 1.0
 
 
+def test_env_link_bootstrap_resamples_sites_within_each_environment(monkeypatch):
+    # every pooled bootstrap replicate keeps every environment with its own number of sites.
+    # Unstratified resampling of 12 sites drops the 2-site environment in ~11% of replicates.
+    import numpy as np
+    sys.path.insert(0, str(BIN))
+    import ghg_env_link
+    groups = pd.Series(["small"] * 2 + ["big"] * 20)                     # 2 + 10 sites, 2 samples each
+    sites = pd.Series(["s0", "s1"] + [f"b{i // 2}" for i in range(20)])
+    x = pd.Series(np.arange(22, dtype=float))
+    seen = []
+
+    def record(sx, sy, sg):
+        seen.append(sg.value_counts().to_dict())
+        return 1.0
+    monkeypatch.setattr(ghg_env_link, "spearman", record)
+    ghg_env_link.bootstrap_ci(x, x, groups, sites, 200, np.random.default_rng(1))
+    assert len(seen) == 200
+    assert all(c == {"small": 2, "big": 20} for c in seen)
+
+
+def test_env_link_numeric_sample_ids(tmp_path):
+    # samples named 01..08 match the gene table columns (metadata sample read as text, not 1..8)
+    ids = [f"{i:02d}" for i in range(1, 9)]
+    pd.DataFrame({s: {"mcrA": 10.0 * (i + 1)} for i, s in enumerate(ids)}).rename_axis("gene").to_csv(
+        tmp_path / "per_Gb.tsv", sep="\t")
+    write(tmp_path / "meta.csv", "sample,environment,site,CH4_flux\n" +
+          "".join(f"{s},paddy,{s},{i + 1}\n" for i, s in enumerate(ids)))
+    write(tmp_path / "hyp.tsv", "feature\tvariable\texpected_sign\tkind\tscope\trationale\n"
+                                "mcrA\tCH4_flux\t+\tecological\tpaddy\tx\n")
+    run(BIN / "ghg_env_link.py", "--genes", "per_Gb.tsv", "--metadata", "meta.csv",
+        "--hypotheses", "hyp.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--min-samples", "8", "--n-perm", "199", "--n-boot", "50", "--seed", "1",
+        "--out", "env.tsv", cwd=tmp_path)
+    r = pd.read_csv(tmp_path / "env.tsv", sep="\t").iloc[0]
+    assert (r.environment, r.n, r.n_sites, r.rho, r.verdict) == ("paddy", 8, 8, 1.0, "supported")
+
+
 def test_ghg_report_renders_read_mag_and_env_sections(tmp_path):
     rdir, mdir = tmp_path / "read", tmp_path / "mag"
     rdir.mkdir()
@@ -1055,4 +1092,19 @@ def test_ghg_report_renders_read_mag_and_env_sections(tmp_path):
         "--foldback", "S1.foldback.tsv", "--out", "report_reads.html", cwd=tmp_path)
     ro = (tmp_path / "report_reads.html").read_text(encoding="utf-8")
     assert "Read-level GHG genes" in ro and "MAG-level GHG genes" not in ro and "Environment associations" not in ro
+
+
+def test_ghg_report_keeps_numeric_sample_ids(tmp_path):
+    # sample "01" is shown as 01 in every table and chart label, never as 1
+    (tmp_path / "read").mkdir()
+    write(tmp_path / "rr.tsv", "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
+                               "01\tnone\thost_removed\t80\t160000\t0.8\t0.8\n")
+    write(tmp_path / "read" / "ghg_reads_summary.tsv",
+          "sample\tclean_reads\tclean_bases\tclean_Gb\ttarget_gene_copies\tnon_target_regions\n"
+          "01\t80\t160000\t0.0002\t5\t2\n")
+    run(BIN / "ghg_report.py", "--read-retention", "rr.tsv", "--read-dir", "read",
+        "--out", "report.html", cwd=tmp_path)
+    html = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert html.count('<td class="">01</td>') == 2 and '<td class="">1</td>' not in html
+    assert 'text-anchor="end" font-size="11" fill="#43464b">01</text>' in html
 

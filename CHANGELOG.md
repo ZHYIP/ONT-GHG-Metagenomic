@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Fixed
 - `ghg_indices.py` / `ghg_read_counts.py` (R09, R40): fixed a vacuous `.all()` bug on 0-gene runs that left `ghg_reads_indices.tsv` empty (`NaN`) for clean samples with 0 target hits instead of `0.0`; `--read-stats` now keeps `sample` as string so numeric sample IDs (`01`, `100`) match cleanly; `--hits` files are sorted by sample name for deterministic column/row order.
 - `ghg_env_link.py` (R30): site bootstrap in pooled (`all`) mode now resamples sites within each environment so no bootstrap replicate drops an environment.
+- `ghg_env_link.py` (R30): `--metadata` keeps `sample` as text, so numeric sample IDs (`01`) match the gene table; before, such a run stopped with "samples in the gene table without metadata". The stratified bootstrap was changed before any ENV_LINK result was recorded; a new test checks that every replicate keeps every environment with its own number of sites.
+- `ghg_report.py` (R42): sample IDs stay text, so `01` is shown as `01`, not `1`.
 
 ### Added
 - `ghg/mag_mapping_summary.tsv` (R41): `MAG_GHG_TABLE` / `bin/mag_ghg_table.py` preserves CoverM's `unmapped` row and reports per-sample `binned_pct`, `unmapped_pct`, and `n_mags_detected` so MAG potential is read alongside the binned read fraction.
