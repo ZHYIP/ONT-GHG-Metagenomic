@@ -45,6 +45,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/check_roles.py` | MAG roles and flags from `ghg/mag_ghg_genes.tsv` vs `expected/role_panel_expected.tsv` (24 genomes of known lineage); prints mcr and CuMMO role accuracy |
 | `scripts/run_mag_validation.sh` | Full MAG-level validation with the real databases (KofamScan, GTDB-Tk, CheckM2): D6331 MAG recovery and the role panel. Run on a machine with those databases |
 | `scripts/score_read_level.py` | Per-gene precision, recall, F1 with bootstrap CIs; pass/fail against the criteria |
+| `scripts/benchmark_read_level.py` | The pipeline, each counting component switched off, and per-read best hit (NCycDB/MCycDB standard practice), all from the same DIAMOND hits and scored on the same truth; also called vs true copies per gene |
 
 ## Worked example: scoring the public mock
 
@@ -83,7 +84,7 @@ These parts of the protocol have no script yet (ticked: built since the protocol
 - [ ] Simulated community builder (per-genome `badread simulate` + pooling + CAMI gold standards)
 - [x] MAG-level scorer: `scripts/score_mags.py` (minimap2 alignment of MAGs to the source genomes, not skani)
 - [ ] LOD fit (binomial GLM of detection on log carrier coverage) and abundance-error report
-- [ ] Ablation switches in `main.nf` (decoys off, overlap collapse off, dereplication off)
+- [ ] Ablation switches in `main.nf` (decoys off, overlap collapse off, dereplication off). Read-level counting ablations (curation, counting unit, fold-back rule) and the per-read best-hit baseline are in `scripts/benchmark_read_level.py`
 - [ ] Read-level placement for paralogs (Experiment 5)
 - [x] Role-accuracy scorer for the MAG table (methanogen vs ANME; methanotroph vs ammonia oxidiser): `scripts/check_roles.py`
 

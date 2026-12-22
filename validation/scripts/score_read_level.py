@@ -50,32 +50,25 @@ def bootstrap(sub, n_boot, rng):
             np.nanpercentile(r, 2.5), np.nanpercentile(r, 97.5))
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--calls", required=True)
-    ap.add_argument("--truth", required=True)
-    ap.add_argument("--criteria", required=True)
-    ap.add_argument("--n-boot", type=int, default=1000)
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--out", required=True)
-    a = ap.parse_args()
-
-    calls = pd.read_csv(a.calls, sep="\t", dtype=str)
+def load_calls(path):
+    """Counted target calls only: non-target regions and regions below the counting unit are dropped."""
+    calls = pd.read_csv(path, sep="\t", dtype=str)
     calls = calls[calls["gene"] != "non_target"]
     if "counted" in calls.columns:      # regions below the counting unit are reported, not counted
         calls = calls[calls["counted"] == "1"]
-    truth = pd.read_csv(a.truth, sep="\t", dtype=str)
-    crit = yaml.safe_load(open(a.criteria))["read_level"]
-    rng = np.random.default_rng(a.seed)
+    return calls
 
+
+def score(calls, truth, crit, n_boot=1000, rng=None):
+    """Per-gene TP/FP/FN, precision, recall, F1, bootstrap CIs and verdict against the criteria."""
+    rng = rng if rng is not None else np.random.default_rng(1)
     df = tally(calls, truth)
     rows = []
     for gene in sorted(set(df["gene"]) | set(crit)):
         sub = df[df["gene"] == gene]
         tp, fp, fn = (int(sub[k].sum()) for k in ("tp", "fp", "fn"))
         p, r, f = prf(tp, fp, fn)
-        p_lo, p_hi, r_lo, r_hi = bootstrap(sub, a.n_boot, rng)
+        p_lo, p_hi, r_lo, r_hi = bootstrap(sub, n_boot, rng)
         c = crit.get(gene, {})
         p_min, r_min = c.get("precision_min"), c.get("recall_min")
         verdict = "no_criterion"
@@ -90,7 +83,24 @@ def main():
                          precision=p, precision_ci=f"{p_lo:.3f}-{p_hi:.3f}",
                          recall=r, recall_ci=f"{r_lo:.3f}-{r_hi:.3f}", f1=f,
                          precision_min=p_min, recall_min=r_min, verdict=verdict))
-    out = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--calls", required=True)
+    ap.add_argument("--truth", required=True)
+    ap.add_argument("--criteria", required=True)
+    ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+
+    calls = load_calls(a.calls)
+    truth = pd.read_csv(a.truth, sep="\t", dtype=str)
+    crit = yaml.safe_load(open(a.criteria))["read_level"]
+    out = score(calls, truth, crit, a.n_boot, np.random.default_rng(a.seed))
     out.to_csv(a.out, sep="\t", index=False, float_format="%.4f")
     print(out[["gene", "tp", "fp", "fn", "precision", "recall", "verdict"]].to_string(index=False),
           file=sys.stderr)

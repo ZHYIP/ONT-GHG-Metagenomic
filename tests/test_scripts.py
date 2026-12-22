@@ -829,6 +829,58 @@ def test_env_link_zero_matching_variables_fails(tmp_path):
 
 # ---------------------------------------------------------------- validation scripts
 
+def test_benchmark_read_level_methods(tmp_path):
+    # one sample, six reads; each pipeline component changes exactly the calls it is built for
+    #   r1 mcrA full length            all methods count it (truth 1)
+    #   r2 fold-back nosZ, + and - copy inside the palindrome   pipeline 1, no fold-back rule 2 (truth 1)
+    #   r3 nirS fragment, 100 of 560 aa   counted only without the counting unit (truth 0)
+    #   r4 full-length hit to an entry the curation makes non-target   counted only without curation (truth 0)
+    #   r5 nirK and norB on one read     regions count both; per-read best hit only nirK (truth both)
+    #   r6 decoy hit                     never counted
+    write(tmp_path / "id2gene.map", "e_mcrA\tmcrA\ne_nosZ\tnosZ\ne_nirS_frag\tnirS\ne_bad\tnirS\n"
+                                    "e_nirK\tnirK\ne_norB\tnorB\n")
+    write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t550\nnosZ\t630\nnirS\t560\nnirK\t380\nnorB\t450\n")
+    write(tmp_path / "relabel.tsv", "id\taction\treason\ne_bad\tnon_target\tnot a NirS\n")
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "r1\te_mcrA\t90\t550\t1\t1650\t1\t550\t1e-100\t900\t550\n"
+          "r2\te_nosZ\t90\t630\t100\t1990\t1\t630\t1e-100\t1000\t630\n"
+          "r2\te_nosZ\t89\t630\t5990\t4100\t1\t630\t1e-100\t990\t630\n"
+          "r3\te_nirS_frag\t80\t100\t10\t310\t1\t100\t1e-20\t150\t100\n"
+          "r4\te_bad\t85\t560\t1\t1680\t1\t560\t1e-90\t800\t560\n"
+          "r5\te_nirK\t88\t380\t1\t1140\t1\t380\t1e-90\t700\t380\n"
+          "r5\te_norB\t87\t450\t3001\t4350\t1\t450\t1e-90\t650\t450\n"
+          "r6\td1\t70\t500\t1\t1500\t1\t500\t1e-50\t500\t500\n")
+    write(tmp_path / "S1.foldback.tsv", "sample\tread_id\tread_len\tfoldback\tpal_start\tpal_end\n"
+                                        "S1\tr2\t6000\t1\t1\t6000\n")
+    write(tmp_path / "truth.tsv", "sample\tread_id\tgene\nS1\tr1\tmcrA\nS1\tr2\tnosZ\nS1\tr5\tnirK\nS1\tr5\tnorB\n")
+    run(VAL / "benchmark_read_level.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--gene-lengths", "len.tsv", "--relabel", "relabel.tsv", "--foldback", "S1.foldback.tsv",
+        "--truth", "truth.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--n-boot", "20", "--out-dir", "bench", cwd=tmp_path)
+    s = pd.read_csv(tmp_path / "bench" / "benchmark_scores.tsv", sep="\t")
+    got = {(r.method, r.gene): (r.tp, r.fp, r.fn) for r in s.itertuples() if r.tp + r.fp + r.fn}
+    exact = {("mcrA", (1, 0, 0)), ("nirK", (1, 0, 0)), ("norB", (1, 0, 0)), ("nosZ", (1, 0, 0))}
+    want = {
+        "ont_ghg_meta": dict(exact),
+        "no_curation": {**dict(exact), "nirS": (0, 1, 0)},
+        "no_counting_unit": {**dict(exact), "nirS": (0, 1, 0)},
+        "no_foldback": {**dict(exact), "nosZ": (1, 1, 0)},
+        "regions_raw": {**dict(exact), "nirS": (0, 2, 0), "nosZ": (1, 1, 0)},
+        "per_read_best_hit": {**dict(exact), "nirS": (0, 2, 0), "norB": (0, 0, 1)},
+    }
+    for method, genes in want.items():
+        assert {g: v for (m, g), v in got.items() if m == method} == genes, method
+    v = {(r.method, r.gene): r.verdict for r in s.itertuples()}
+    assert v[("ont_ghg_meta", "nirS")] == "no_data" and v[("no_curation", "nirS")] == "fail"
+    assert v[("ont_ghg_meta", "nosZ")] == "pass" and v[("no_foldback", "nosZ")] == "fail"
+    c = pd.read_csv(tmp_path / "bench" / "benchmark_copies.tsv", sep="\t").set_index(["method", "gene"])
+    assert c.loc[("no_foldback", "nosZ"), ["called_copies", "true_copies", "ratio"]].tolist() == [2, 1, 2.0]
+    assert c.loc[("per_read_best_hit", "norB"), "ratio"] == 0.0
+    assert c.loc[("regions_raw", "nirS"), "called_copies"] == 2 and pd.isna(c.loc[("regions_raw", "nirS"), "ratio"])
+    calls = pd.read_csv(tmp_path / "bench" / "calls" / "per_read_best_hit.tsv", sep="\t")
+    assert sorted(calls.read_id) == ["r1", "r2", "r3", "r4", "r5"]
+
+
 def test_truth_badread_and_scoring(tmp_path):
     write(tmp_path / "genes.tsv",
           "contig\tstart\tend\tgene\nctg1\t1001\t2000\tmcrA\nctg1\t5001\t6000\tnirK\n")

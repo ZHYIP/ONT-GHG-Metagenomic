@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Added
+- `validation/scripts/benchmark_read_level.py` (R43): read-level benchmark for the publication plan. From the same DIAMOND hits and truth it scores the pipeline, the pipeline with DB curation, counting unit or fold-back rule switched off, all three off, and per-read best hit (the usual NCycDB/MCycDB practice), and reports called vs true copies per gene. `score_read_level.py` exposes its scoring as `score()` for this; its command line is unchanged.
+- `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
+
 ## [0.6.1] - 2026-12-22
 
 Values from 0.6.0 change in two places only: a clean sample with no target hits now gets 0 indices in `ghg_reads_indices.tsv` (it was blank), and pooled (`all`) ENV_LINK confidence intervals change because the site bootstrap is now stratified by environment. Read-level tables now list samples sorted by name. Runs with numeric sample IDs such as `01`, which stopped with an error in 0.6.0, now run. New outputs: `ghg/mag_mapping_summary.tsv` and `ghg/report.html`.
