@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Added
 - `validation/scripts/benchmark_read_level.py` (R43): read-level benchmark for the publication plan. From the same DIAMOND hits and truth it scores the pipeline, the pipeline with DB curation, counting unit or fold-back rule switched off, all three off, and per-read best hit (the NCycDB/MCycDB profilers' counting rule), and reports called vs true copies per gene. With `--profiler-hits` it also scores the two published profilers end to end (`diamond blastx -k 1 -e 1e-4`). `score_read_level.py` exposes its scoring as `score()` for this; its command line is unchanged.
 - `validation/scripts/run_benchmark_d6331.sh`: that benchmark on real D6331 R10.4.1 reads in one command, with KOfam truth genes and the scoring rules fixed in its header before any read was scored.
+- `validation/scripts/build_sim_panel.py`, `validation/panels/kofam_truth_v1.tsv` and `run_benchmark_panel.sh` (R44): a simulated panel rebuilt from NCBI accessions by one command. Truth comes from KOfam, not from the NCycDB/MCycDB labels under test, and whole genomes are read evenly, look-alike genes included.
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
 
 ### Fixed

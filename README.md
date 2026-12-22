@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 38 of 43 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 39 of 44 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 

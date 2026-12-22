@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Rebuild a simulated read panel from a table of accessions, with truth independent of the pipeline's DB.
+
+Panel table (validation/panels/*.tsv): genome, accessions (comma-separated NCBI nuccore), cumo, why.
+KOfam's K10944 covers pmoA and amoA together, so `cumo` says which one the organism has ('-' = neither;
+the build stops if KofamScan then finds a copy, rather than guess).
+
+  1. genomes from NCBI by accession.version          refs/<genome>.fasta, refs/refs.tsv (md5 per genome)
+  2. truth genes: pyrodigal + KofamScan above the KO's own threshold (annotate_mock_refs.py)   genes.tsv
+  3. whole genomes simulated with Badread at one depth, so every look-alike gene is read as often as a
+     real one and nobody chooses which to include                                    reads.fastq.gz
+
+Same table, seed and tool versions give the same reads. Run where badread, exec_annotation and a python
+with pyrodigal are installed.
+
+The read model is Badread's nanopore2023 (R10.4.1) with --identity as given: it is not fitted to any real
+run, so use real mocks for claims about real error profiles.
+"""
+import argparse
+import csv
+import gzip
+import hashlib
+import subprocess
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotate_mock_refs as amr       # noqa: E402
+
+EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&rettype=fasta&retmode=text&id="
+
+
+def read_panel(path):
+    with open(path) as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    seen = set()
+    for r in rows:
+        g = r["genome"]
+        if g in seen or "." in g or " " in g or "__" in g:
+            sys.exit(f"{path}: genome name '{g}' is repeated or holds a dot, space or double underscore")
+        if r["cumo"] not in ("pmoA", "amoA", "-"):
+            sys.exit(f"{path}: {g}: cumo must be pmoA, amoA or -")
+        seen.add(g)
+    return rows
+
+
+def prefixed(genome, fasta_text, accessions):
+    """FASTA text with <genome>__<accession.version> headers; every requested accession must be there."""
+    lines, got = [], []
+    for line in fasta_text.splitlines():
+        if line.startswith(">"):
+            got.append(line[1:].split()[0])
+            line = f">{genome}__{got[-1]}"
+        if line:
+            lines.append(line)
+    if sorted(got) != sorted(accessions):
+        sys.exit(f"{genome}: asked NCBI for {accessions}, got {got}")
+    return "\n".join(lines) + "\n"
+
+
+def fetch(row, refs):
+    out = refs / f"{row['genome']}.fasta"
+    if not out.exists():
+        acc = row["accessions"].split(",")
+        for i in range(5):
+            try:
+                with urllib.request.urlopen(EFETCH + ",".join(acc), timeout=180) as r:
+                    text = r.read().decode()
+                break
+            except OSError:
+                if i == 4:
+                    raise
+                time.sleep(3 * (i + 1))
+        out.write_text(prefixed(row["genome"], text, acc))
+        time.sleep(0.4)                 # NCBI allows 3 requests a second
+    return out
+
+
+def resolve_cumo(genes_in, genes_out, panel):
+    """pmoA_amoA -> the gene the panel names for that genome."""
+    cumo = {r["genome"]: r["cumo"] for r in panel}
+    with open(genes_in) as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    with open(genes_out, "w", newline="") as o:
+        w = csv.DictWriter(o, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            if r["gene"] == "pmoA_amoA":
+                r["gene"] = cumo[r["genome"]]
+                if r["gene"] == "-":
+                    sys.exit(f"{r['genome']}: K10944 found ({r['protein']}) but the panel says it has neither pmoA nor amoA")
+            w.writerow(r)
+    return len(rows)
+
+
+def simulate(job):
+    genome, fasta, out, seed, a = job
+    cmd = [a.badread, "simulate", "--reference", str(fasta), "--quantity", f"{a.depth}x", "--seed", str(seed),
+           "--error_model", "nanopore2023", "--qscore_model", "nanopore2023",
+           "--identity", a.identity, "--length", a.length]
+    with gzip.open(out, "wb", compresslevel=1) as o, open(str(out) + ".log", "w") as log:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log)
+        for chunk in iter(lambda: p.stdout.read(1 << 20), b""):
+            o.write(chunk)
+        if p.wait():
+            sys.exit(f"badread failed for {genome}; see {out}.log")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--panel", required=True)
+    ap.add_argument("--kofam-profiles", required=True)
+    ap.add_argument("--ko-list", required=True)
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--depth", type=float, default=5)
+    ap.add_argument("--identity", default="98,99.9,2", help="badread --identity (mean,max,stdev)")
+    ap.add_argument("--length", default="8000,7000", help="badread --length (mean,stdev)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--badread", default="badread")
+    a = ap.parse_args()
+    out = Path(a.out_dir)
+    refs, sim = out / "refs", out / "sim"
+    for d in (refs, sim):
+        d.mkdir(parents=True, exist_ok=True)
+    panel = read_panel(a.panel)
+
+    fastas = [fetch(r, refs) for r in panel]
+    with open(refs / "refs.tsv", "w") as o:
+        o.write("genome\taccessions\tmd5\n")
+        for r, f in zip(panel, fastas):
+            o.write(f"{r['genome']}\t{r['accessions']}\t{hashlib.md5(f.read_bytes()).hexdigest()}\n")
+    (out / "refs.fasta").write_text("".join(f.read_text() for f in fastas))
+
+    amr.proteins([str(f) for f in fastas], str(out / "refs.faa"), str(out / "refs.coords.tsv"))
+    subprocess.run(["exec_annotation", "-p", a.kofam_profiles, "-k", a.ko_list, "--cpu", str(a.threads),
+                    "--tmp-dir", str(out / "kofam_tmp"), "-f", "detail-tsv", "-o", str(out / "refs.kofam.tsv"),
+                    str(out / "refs.faa")], check=True)
+    amr.genes(str(out / "refs.coords.tsv"), str(out / "refs.kofam.tsv"), str(out / "genes.raw.tsv"))
+    n = resolve_cumo(out / "genes.raw.tsv", out / "genes.tsv", panel)
+
+    jobs = [(r["genome"], f, sim / f"{r['genome']}.fastq.gz", a.seed + i, a)
+            for i, (r, f) in enumerate(zip(panel, fastas))]
+    with ThreadPoolExecutor(a.threads) as ex:
+        list(ex.map(simulate, jobs))
+    with open(out / "reads.fastq.gz", "wb") as o:      # gzip members can be joined
+        for j in jobs:
+            o.write(j[2].read_bytes())
+    print(f"{len(panel)} genomes, {n} true gene copies, reads in {out / 'reads.fastq.gz'}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

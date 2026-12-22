@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / "bin"
@@ -902,6 +903,26 @@ def test_benchmark_read_level_methods(tmp_path):
     assert s.loc["nirS", ["tp", "fp", "fn"]].tolist() == [0, 1, 0]      # r3 only
     u = pd.read_csv(tmp_path / "bench2" / "benchmark_unscored.tsv", sep="\t")
     assert u.values.tolist() == [["regions_raw", "nirS", 1]]
+
+
+def test_sim_panel_builder_pure_steps(tmp_path):
+    sys.path.insert(0, str(VAL))
+    import build_sim_panel as b
+    # the shipped panel is valid, and its table is what the builder reads
+    panel = b.read_panel(ROOT / "validation" / "panels" / "kofam_truth_v1.tsv")
+    assert len(panel) == 30 and {r["cumo"] for r in panel} == {"pmoA", "amoA", "-"}
+    # headers get the genome prefix; a missing accession stops the build
+    assert b.prefixed("Gx", ">A.1 some title\nACGT\n\n>B.2 plasmid\nGG\n", ["B.2", "A.1"]) == ">Gx__A.1\nACGT\n>Gx__B.2\nGG\n"
+    with pytest.raises(SystemExit, match="asked NCBI for"):
+        b.prefixed("Gx", ">A.1 some title\nACGT\n", ["A.1", "B.2"])
+    # K10944 becomes the panel's gene for that genome, never a guess
+    head = "contig\tstart\tend\tgene\tgenome\tprotein\n"
+    write(tmp_path / "raw.tsv", head + "M__1\t1\t750\tpmoA_amoA\tM\tM|1\nN__1\t1\t750\tpmoA_amoA\tN\tN|1\nN__1\t900\t2000\tnirK\tN\tN|2\n")
+    who = [{"genome": "M", "cumo": "pmoA"}, {"genome": "N", "cumo": "amoA"}]
+    assert b.resolve_cumo(tmp_path / "raw.tsv", tmp_path / "g.tsv", who) == 3
+    assert pd.read_csv(tmp_path / "g.tsv", sep="\t").gene.tolist() == ["pmoA", "amoA", "nirK"]
+    with pytest.raises(SystemExit, match="neither pmoA nor amoA"):
+        b.resolve_cumo(tmp_path / "raw.tsv", tmp_path / "g.tsv", [{"genome": "M", "cumo": "-"}, {"genome": "N", "cumo": "amoA"}])
 
 
 def test_mock_truth_contig_names_match_the_references():

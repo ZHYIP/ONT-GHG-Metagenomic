@@ -47,6 +47,8 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/score_read_level.py` | Per-gene precision, recall, F1 with bootstrap CIs; pass/fail against the criteria |
 | `scripts/benchmark_read_level.py` | The pipeline, each counting component switched off, and per-read best hit (the NCycDB/MCycDB profilers' counting rule), all from the same DIAMOND hits and scored on the same truth; optionally the published profilers end to end; also called vs true copies per gene |
 | `scripts/run_benchmark_d6331.sh` | That benchmark on real D6331 reads, one command from download to table; rules fixed in its header |
+| `scripts/build_sim_panel.py` | Simulated panel from a table of NCBI accessions (`panels/*.tsv`): genomes, KOfam truth genes, Badread reads |
+| `scripts/run_benchmark_panel.sh` | The benchmark on such a panel, one command from accessions to table; rules fixed in its header |
 
 ## Worked example: scoring the public mock
 
@@ -82,7 +84,8 @@ validation/scripts/score_read_level.py \
 These parts of the protocol have no script yet (ticked: built since the protocol was written):
 
 - [ ] Placement-based gene annotation of reference genomes (`hmmsearch` → `hmmalign` → `epa-ng` → `gappa`), producing `genes.tsv`
-- [ ] Simulated community builder (per-genome `badread simulate` + pooling + CAMI gold standards)
+- [x] Simulated read panel builder (per-genome `badread simulate` + pooling, KOfam truth): `scripts/build_sim_panel.py`
+- [ ] Per-environment communities with uneven abundance, host reads and CAMI gold standards (`communities/`)
 - [x] MAG-level scorer: `scripts/score_mags.py` (minimap2 alignment of MAGs to the source genomes, not skani)
 - [ ] LOD fit (binomial GLM of detection on log carrier coverage) and abundance-error report
 - [ ] Ablation switches in `main.nf` (decoys off, overlap collapse off, dereplication off). Read-level counting ablations (curation, counting unit, fold-back rule) and the per-read best-hit baseline are in `scripts/benchmark_read_level.py`
