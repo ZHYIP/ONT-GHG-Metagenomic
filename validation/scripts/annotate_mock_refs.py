@@ -36,6 +36,11 @@ def read_fasta(path):
         yield name, "".join(seq)
 
 
+def contig_name(genome, contig):
+    """<genome>__<contig>; references already written that way (fetch_mock_refs.py) keep their name."""
+    return contig if contig.startswith(genome + "__") else f"{genome}__{contig}"
+
+
 def proteins(genomes, out_faa, out_coords):
     import pyrodigal
     with open(out_faa, "w") as fa, open(out_coords, "w") as co:
@@ -53,7 +58,7 @@ def proteins(genomes, out_faa, out_coords):
                     pid = f"{genome}|{n}"
                     prot = g.translate().rstrip("*")
                     fa.write(f">{pid}\n{prot}\n")
-                    co.write(f"{pid}\t{genome}\t{genome}__{contig}\t{g.begin}\t{g.end}\t"
+                    co.write(f"{pid}\t{genome}\t{contig_name(genome, contig)}\t{g.begin}\t{g.end}\t"
                              f"{'+' if g.strand == 1 else '-'}\t{len(prot)}\n")
 
 

@@ -837,6 +837,8 @@ def test_benchmark_read_level_methods(tmp_path):
     #   r4 full-length hit to an entry the curation makes non-target   counted only without curation (truth 0)
     #   r5 nirK and norB on one read     regions count both; per-read best hit only nirK (truth both)
     #   r6 decoy hit                     never counted
+    # published_profiler reads its own -k 1 hits, one per read and DB: r3 is nirS in both DBs (one call),
+    # r5 is nirK in NCyc and mcrA in MCyc (two calls), r1 is missed
     write(tmp_path / "id2gene.map", "e_mcrA\tmcrA\ne_nosZ\tnosZ\ne_nirS_frag\tnirS\ne_bad\tnirS\n"
                                     "e_nirK\tnirK\ne_norB\tnorB\n")
     write(tmp_path / "len.tsv", "gene\taa_length\nmcrA\t550\nnosZ\t630\nnirS\t560\nnirK\t380\nnorB\t450\n")
@@ -853,7 +855,16 @@ def test_benchmark_read_level_methods(tmp_path):
     write(tmp_path / "S1.foldback.tsv", "sample\tread_id\tread_len\tfoldback\tpal_start\tpal_end\n"
                                         "S1\tr2\t6000\t1\t1\t6000\n")
     write(tmp_path / "truth.tsv", "sample\tread_id\tgene\nS1\tr1\tmcrA\nS1\tr2\tnosZ\nS1\tr5\tnirK\nS1\tr5\tnorB\n")
+    write(tmp_path / "S1.ncyc_k1.tsv",
+          "r2\te_nosZ\t90\t630\t100\t1990\t1\t630\t1e-100\t1000\t630\n"
+          "r3\te_nirS_frag\t80\t100\t10\t310\t1\t100\t1e-20\t150\t100\n"
+          "r5\te_nirK\t88\t380\t1\t1140\t1\t380\t1e-90\t700\t380\n")
+    write(tmp_path / "S1.mcyc_k1.tsv",
+          "r3\te_bad\t70\t90\t10\t280\t1\t90\t1e-9\t100\t560\n"
+          "r5\te_mcrA\t40\t60\t2000\t2180\t1\t60\t1e-5\t50\t550\n"
+          "r6\td1\t70\t500\t1\t1500\t1\t500\t1e-50\t500\t500\n")
     run(VAL / "benchmark_read_level.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--profiler-hits", "S1.ncyc_k1.tsv", "S1.mcyc_k1.tsv",
         "--gene-lengths", "len.tsv", "--relabel", "relabel.tsv", "--foldback", "S1.foldback.tsv",
         "--truth", "truth.tsv", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
         "--n-boot", "20", "--out-dir", "bench", cwd=tmp_path)
@@ -867,6 +878,8 @@ def test_benchmark_read_level_methods(tmp_path):
         "no_foldback": {**dict(exact), "nosZ": (1, 1, 0)},
         "regions_raw": {**dict(exact), "nirS": (0, 2, 0), "nosZ": (1, 1, 0)},
         "per_read_best_hit": {**dict(exact), "nirS": (0, 2, 0), "norB": (0, 0, 1)},
+        "published_profiler": {"mcrA": (0, 1, 1), "nirK": (1, 0, 0), "nirS": (0, 1, 0),
+                               "norB": (0, 0, 1), "nosZ": (1, 0, 0)},
     }
     for method, genes in want.items():
         assert {g: v for (m, g), v in got.items() if m == method} == genes, method
@@ -879,6 +892,24 @@ def test_benchmark_read_level_methods(tmp_path):
     assert c.loc[("regions_raw", "nirS"), "called_copies"] == 2 and pd.isna(c.loc[("regions_raw", "nirS"), "ratio"])
     calls = pd.read_csv(tmp_path / "bench" / "calls" / "per_read_best_hit.tsv", sep="\t")
     assert sorted(calls.read_id) == ["r1", "r2", "r3", "r4", "r5"]
+    # r4 aligns to no reference: its call is left out of the scores and counted apart
+    write(tmp_path / "scored.txt", "r1\nr2\nr3\nr5\nr6\n")
+    run(VAL / "benchmark_read_level.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--gene-lengths", "len.tsv", "--truth", "truth.tsv", "--scored-reads", "scored.txt",
+        "--criteria", ROOT / "validation" / "acceptance_criteria.yaml",
+        "--methods", "regions_raw", "--n-boot", "20", "--out-dir", "bench2", cwd=tmp_path)
+    s = pd.read_csv(tmp_path / "bench2" / "benchmark_scores.tsv", sep="\t").set_index("gene")
+    assert s.loc["nirS", ["tp", "fp", "fn"]].tolist() == [0, 1, 0]      # r3 only
+    u = pd.read_csv(tmp_path / "bench2" / "benchmark_unscored.tsv", sep="\t")
+    assert u.values.tolist() == [["regions_raw", "nirS", 1]]
+
+
+def test_mock_truth_contig_names_match_the_references():
+    # fetch_mock_refs.py already writes >Genus_species__contig; a second prefix would match no alignment
+    sys.path.insert(0, str(VAL))
+    from annotate_mock_refs import contig_name
+    assert contig_name("Lf", "chr1") == "Lf__chr1"
+    assert contig_name("Lf", "Lf__chr1") == "Lf__chr1"
 
 
 def test_truth_badread_and_scoring(tmp_path):

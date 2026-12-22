@@ -5,8 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ## [Unreleased]
 
 ### Added
-- `validation/scripts/benchmark_read_level.py` (R43): read-level benchmark for the publication plan. From the same DIAMOND hits and truth it scores the pipeline, the pipeline with DB curation, counting unit or fold-back rule switched off, all three off, and per-read best hit (the usual NCycDB/MCycDB practice), and reports called vs true copies per gene. `score_read_level.py` exposes its scoring as `score()` for this; its command line is unchanged.
+- `validation/scripts/benchmark_read_level.py` (R43): read-level benchmark for the publication plan. From the same DIAMOND hits and truth it scores the pipeline, the pipeline with DB curation, counting unit or fold-back rule switched off, all three off, and per-read best hit (the NCycDB/MCycDB profilers' counting rule), and reports called vs true copies per gene. With `--profiler-hits` it also scores the two published profilers end to end (`diamond blastx -k 1 -e 1e-4`). `score_read_level.py` exposes its scoring as `score()` for this; its command line is unchanged.
+- `validation/scripts/run_benchmark_d6331.sh`: that benchmark on real D6331 R10.4.1 reads in one command, with KOfam truth genes and the scoring rules fixed in its header before any read was scored.
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
+
+### Fixed
+- `annotate_mock_refs.py` prefixed contig names that `fetch_mock_refs.py` had already prefixed (`X__X__contig`), so no truth gene of a public mock would have matched a read. No mock had been scored yet.
 
 ## [0.6.1] - 2026-12-22
 

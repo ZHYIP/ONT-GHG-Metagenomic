@@ -45,7 +45,8 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/check_roles.py` | MAG roles and flags from `ghg/mag_ghg_genes.tsv` vs `expected/role_panel_expected.tsv` (24 genomes of known lineage); prints mcr and CuMMO role accuracy |
 | `scripts/run_mag_validation.sh` | Full MAG-level validation with the real databases (KofamScan, GTDB-Tk, CheckM2): D6331 MAG recovery and the role panel. Run on a machine with those databases |
 | `scripts/score_read_level.py` | Per-gene precision, recall, F1 with bootstrap CIs; pass/fail against the criteria |
-| `scripts/benchmark_read_level.py` | The pipeline, each counting component switched off, and per-read best hit (NCycDB/MCycDB standard practice), all from the same DIAMOND hits and scored on the same truth; also called vs true copies per gene |
+| `scripts/benchmark_read_level.py` | The pipeline, each counting component switched off, and per-read best hit (the NCycDB/MCycDB profilers' counting rule), all from the same DIAMOND hits and scored on the same truth; optionally the published profilers end to end; also called vs true copies per gene |
+| `scripts/run_benchmark_d6331.sh` | That benchmark on real D6331 reads, one command from download to table; rules fixed in its header |
 
 ## Worked example: scoring the public mock
 

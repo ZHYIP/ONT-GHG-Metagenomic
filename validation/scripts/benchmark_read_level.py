@@ -2,8 +2,8 @@
 """
 Read-level benchmark: the pipeline, its ablations and standard practice, scored on the same truth.
 
-Every method starts from the same DIAMOND --long-reads hits (one <sample>.ghg_hits.tsv per sample,
-as DIAMOND_READS writes them), so differences come from counting alone:
+The first six methods start from the same DIAMOND --long-reads hits (one <sample>.ghg_hits.tsv per
+sample, as DIAMOND_READS writes them), so differences between them come from counting alone:
 
   ont_ghg_meta        the pipeline's counting (bin/ghg_read_counts.py): best hit per read region,
                       DB curation (--relabel), counting unit (--min-gene-frac of the canonical
@@ -12,8 +12,22 @@ as DIAMOND_READS writes them), so differences come from counting alone:
   no_counting_unit    as ont_ghg_meta with --min-gene-frac 0 (any target fragment counts)
   no_foldback         as ont_ghg_meta without the fold-back rule
   regions_raw         all three off: every best-hit target region counts
-  per_read_best_hit   standard practice for NCycDB/MCycDB: one call per read from its single best
-                      hit, raw DB labels, no length unit (a read with two genes counts once)
+  per_read_best_hit   the counting rule of the NCycDB/MCycDB profilers on the pipeline's hits: one call
+                      per read from its single best hit, raw DB labels, no length unit (a read with
+                      two genes counts once)
+
+With --profiler-hits, published practice end to end, alignment included:
+
+  published_profiler  NCycProfiler.PL and MCycDB_FunctionProfiler.PL as their authors run them:
+                      `diamond blastx -k 1 -e 1e-4` (no --long-reads, no identity or coverage filter)
+                      against each DB on its own, then one call per read and DB from its hit. A read
+                      given the same gene by both DBs counts once. Files are named
+                      <sample>.ncyc_k1.tsv and <sample>.mcyc_k1.tsv, with DIAMOND_READS' columns.
+                      The profilers' random subsampling to equal depth is left out: it adds noise only.
+
+With --scored-reads (one read id per line) only those reads are scored: on real mock reads, the reads
+that align to a reference, since a call on any other read cannot be judged. Copies follow the same rule;
+the calls left out are counted in benchmark_unscored.tsv.
 
 Truth : make_read_truth.py output (sample, read_id, gene). Criteria : acceptance_criteria.yaml.
 
@@ -25,6 +39,7 @@ Outputs in --out-dir:
 """
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +55,8 @@ from score_read_level import score     # noqa: E402
 
 METHODS = ["ont_ghg_meta", "no_curation", "no_counting_unit", "no_foldback", "regions_raw",
            "per_read_best_hit"]
+PROFILER = "published_profiler"
+PROFILER_FILE = re.compile(r"^(.+)\.(ncyc|mcyc)_k1\.tsv$")
 SETTINGS = {   # method: (use curation, use counting unit, use fold-back rule)
     "ont_ghg_meta": (True, True, True),
     "no_curation": (False, True, True),
@@ -79,8 +96,15 @@ def pipeline_calls(hits, id2gene, relabel, gene_len, aliases, foldback, min_frac
     return pd.DataFrame(rows, columns=CALL_COLS)
 
 
-def best_hit_calls(hits, id2gene, aliases):
-    """One call per read: the label of its strongest hit (same tie rule as the pipeline)."""
+def profiler_sample(path):
+    m = PROFILER_FILE.match(os.path.basename(path))
+    if not m:
+        sys.exit(f"--profiler-hits: {path} is not named <sample>.ncyc_k1.tsv or <sample>.mcyc_k1.tsv")
+    return m.group(1)
+
+
+def best_hit_calls(hits, id2gene, aliases, name=sample_of):
+    """One call per read and file: the label of its strongest hit (same tie rule as the pipeline)."""
     rows = []
     for f in hits:
         if os.path.getsize(f) == 0:
@@ -94,7 +118,7 @@ def best_hit_calls(hits, id2gene, aliases):
         for r in top.itertuples(index=False):
             gene = id2gene.get(r.sseqid)
             if gene is not None:
-                rows.append((sample_of(f), r.qseqid, aliases.get(gene, gene)))
+                rows.append((name(f), r.qseqid, aliases.get(gene, gene)))
     return pd.DataFrame(rows, columns=CALL_COLS)
 
 
@@ -114,12 +138,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hits", nargs="+", required=True, help="<sample>.ghg_hits.tsv files")
+    ap.add_argument("--profiler-hits", nargs="*", default=[],
+                    help="<sample>.ncyc_k1.tsv and <sample>.mcyc_k1.tsv; adds the published_profiler method")
     ap.add_argument("--id2gene", required=True)
     ap.add_argument("--gene-lengths", required=True)
     ap.add_argument("--aliases")
     ap.add_argument("--relabel", help="DB curation table (assets/ghg_db_relabel.tsv)")
     ap.add_argument("--foldback", nargs="*", default=[], help="<sample>.foldback.tsv files")
     ap.add_argument("--truth", required=True)
+    ap.add_argument("--scored-reads", help="read ids that can be judged; calls on other reads are not scored")
     ap.add_argument("--criteria", required=True)
     ap.add_argument("--min-gene-frac", type=float, default=0.5)
     ap.add_argument("--max-overlap", type=float, default=0.5)
@@ -139,14 +166,22 @@ def main():
 
     out = Path(a.out_dir)
     (out / "calls").mkdir(parents=True, exist_ok=True)
-    scores, cps = [], []
-    for method in a.methods:
-        if method == "per_read_best_hit":
+    scored = set(Path(a.scored_reads).read_text().split()) if a.scored_reads else None
+    methods = a.methods + ([PROFILER] if a.profiler_hits else [])
+    scores, cps, unscored = [], [], []
+    for method in methods:
+        if method == PROFILER:
+            calls = best_hit_calls(a.profiler_hits, id2gene, aliases, profiler_sample).drop_duplicates()
+        elif method == "per_read_best_hit":
             calls = best_hit_calls(a.hits, id2gene, aliases)
         else:
             calls = pipeline_calls(a.hits, id2gene, relabel, gene_len, aliases, foldback,
                                    a.min_gene_frac, a.max_overlap, SETTINGS[method])
         calls.to_csv(out / "calls" / f"{method}.tsv", sep="\t", index=False)
+        if scored is not None:
+            keep = calls["read_id"].isin(scored)
+            unscored.append(calls[~keep].groupby("gene").size().rename("calls").reset_index().assign(method=method))
+            calls = calls[keep]
         s = score(calls, truth, crit, a.n_boot, np.random.default_rng(a.seed))
         s.insert(0, "method", method)
         scores.append(s)
@@ -155,7 +190,10 @@ def main():
     cps = pd.concat(cps, ignore_index=True)
     scores.to_csv(out / "benchmark_scores.tsv", sep="\t", index=False, float_format="%.4f")
     cps.to_csv(out / "benchmark_copies.tsv", sep="\t", index=False, float_format="%.4f")
-    print(scores.pivot(index="gene", columns="method", values="verdict")[a.methods].to_string(),
+    if scored is not None:
+        pd.concat(unscored, ignore_index=True)[["method", "gene", "calls"]].to_csv(
+            out / "benchmark_unscored.tsv", sep="\t", index=False)
+    print(scores.pivot(index="gene", columns="method", values="verdict")[methods].to_string(),
           file=sys.stderr)
 
 
