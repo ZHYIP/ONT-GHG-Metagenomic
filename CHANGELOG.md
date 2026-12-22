@@ -9,8 +9,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `validation/scripts/run_benchmark_d6331.sh`: that benchmark on real D6331 R10.4.1 reads in one command, with KOfam truth genes and the scoring rules fixed in its header before any read was scored.
 - `validation/scripts/build_sim_panel.py`, `validation/panels/kofam_truth_v1.tsv` and `run_benchmark_panel.sh` (R44): a simulated panel rebuilt from NCBI accessions by one command. Truth comes from KOfam, not from the NCycDB/MCycDB labels under test, and whole genomes are read evenly, look-alike genes included.
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
+- `validation/PROTOCOL.md`: the validation protocol of 2026-10-30, word for word apart from the marked omissions, with what its dates can prove and a table of what was done differently. It replaces a placeholder.
 
 ### Fixed
+- The pre-registration steps tagged the latest commit as `criteria-v1`; they now tag the commit that fixed the criteria and say when the tag was made.
 - `annotate_mock_refs.py` prefixed contig names that `fetch_mock_refs.py` had already prefixed (`X__X__contig`), so no truth gene of a public mock would have matched a read. No mock had been scored yet.
 
 ## [0.6.1] - 2026-12-22

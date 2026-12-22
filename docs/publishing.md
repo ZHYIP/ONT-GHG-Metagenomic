@@ -4,7 +4,7 @@
 
 - [ ] Replace `YOUR_GITHUB_USERNAME` everywhere: `grep -rl YOUR_GITHUB_USERNAME . | xargs sed -i 's/YOUR_GITHUB_USERNAME/<you>/g'`
 - [ ] Check name, affiliation and ORCID in `CITATION.cff` and `LICENSE`
-- [ ] Save the full protocol as `validation/PROTOCOL.md`
+- [x] Save the protocol as `validation/PROTOCOL.md`
 - [ ] Confirm no reads, databases or unpublished results are in the folder: `git status --ignored`
 - [ ] Run `pytest -q tests` and `bash tests/stub/run_stub_tests.sh`
 
@@ -23,7 +23,7 @@ Then check the Actions tab: both CI jobs should be green.
 ## Pre-register the criteria
 
 ```bash
-git tag -a criteria-v1 -m "Validation criteria fixed before any validation run"
+git tag -a criteria-v1 1bc1bf4 -m "Acceptance criteria v1, committed 2026-10-30 08:23 UTC. This tag was made in December 2026, after results existed; see validation/PROTOCOL.md for what the dates show."
 git push origin criteria-v1
 ```
 

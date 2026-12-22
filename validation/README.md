@@ -8,12 +8,10 @@ The full protocol is in [PROTOCOL.md](PROTOCOL.md). This folder holds the machin
 
 ## Pre-registration
 
-The criteria in [acceptance_criteria.yaml](acceptance_criteria.yaml) are fixed before any validation data are run. Git makes this verifiable:
+The criteria in [acceptance_criteria.yaml](acceptance_criteria.yaml) have not changed since commit `1bc1bf4` (2026-10-30). The tag goes on that commit, not on the latest one, and says when it was made. What the dates can and cannot prove is in [PROTOCOL.md](PROTOCOL.md):
 
 ```bash
-git add validation/acceptance_criteria.yaml validation/PROTOCOL.md
-git commit -m "Pre-register validation criteria v1"
-git tag -a criteria-v1 -m "Criteria fixed before any validation run"
+git tag -a criteria-v1 1bc1bf4 -m "Acceptance criteria v1, committed 2026-10-30 08:23 UTC. This tag was made in December 2026, after results existed; see validation/PROTOCOL.md for what the dates show."
 git push origin criteria-v1
 ```
 
