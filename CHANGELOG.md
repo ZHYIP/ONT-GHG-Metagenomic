@@ -4,11 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-22
+
+Values from 0.6.0 change in two places only: a clean sample with no target hits now gets 0 indices in `ghg_reads_indices.tsv` (it was blank), and pooled (`all`) ENV_LINK confidence intervals change because the site bootstrap is now stratified by environment. Read-level tables now list samples sorted by name. Runs with numeric sample IDs such as `01`, which stopped with an error in 0.6.0, now run. New outputs: `ghg/mag_mapping_summary.tsv` and `ghg/report.html`.
+
 ### Fixed
 - `ghg_indices.py` / `ghg_read_counts.py` (R09, R40): fixed a vacuous `.all()` bug on 0-gene runs that left `ghg_reads_indices.tsv` empty (`NaN`) for clean samples with 0 target hits instead of `0.0`; `--read-stats` now keeps `sample` as string so numeric sample IDs (`01`, `100`) match cleanly; `--hits` files are sorted by sample name for deterministic column/row order.
 - `ghg_env_link.py` (R30): site bootstrap in pooled (`all`) mode now resamples sites within each environment so no bootstrap replicate drops an environment.
 - `ghg_env_link.py` (R30): `--metadata` keeps `sample` as text, so numeric sample IDs (`01`) match the gene table; before, such a run stopped with "samples in the gene table without metadata". The stratified bootstrap was changed before any ENV_LINK result was recorded; a new test checks that every replicate keeps every environment with its own number of sites.
-- `ghg_report.py` (R42): sample IDs stay text, so `01` is shown as `01`, not `1`.
+- `ghg_report.py` (R42): sample IDs stay text, so `01` is shown as `01`, not `1`. Without `--version` the title shows no version (it showed a fixed 0.6.0).
 
 ### Added
 - `ghg/mag_mapping_summary.tsv` (R41): `MAG_GHG_TABLE` / `bin/mag_ghg_table.py` preserves CoverM's `unmapped` row and reports per-sample `binned_pct`, `unmapped_pct`, and `n_mags_detected` so MAG potential is read alongside the binned read fraction.
@@ -17,6 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Changed
 - Redesigned the 0.6.0 README workflow figure (`docs/images/make_workflow_figure.py` and `workflow.{png,svg,pdf}`) and matching plain-text diagram in `README.md` with balanced box heights, `./run_pipeline.sh` stage badges (including `ghg-reads`), colour-blind-friendly styling, the `d__Archaea` methanogen rule, all MAG and environment-link outputs, and explicit `per Gb + indices` flow into `ENV_LINK`.
 - Workflow figure and text diagram: the environment link (4c) shows both stages that run it, `ghg` and `ghg-reads` (it showed `ghg` only; `run_pipeline.sh` passes `ENV_METADATA` to both).
+- Version 0.6.1 in `nextflow.config` and `CITATION.cff`. Workflow figure title 0.6.1; it and the text diagram mark `mag_mapping_summary.tsv` and `report.html` as new, and the legend reads "new in 0.6" (0.6.0 and 0.6.1 additions).
 
 ## [0.6.0] - 2026-12-21
 

@@ -135,10 +135,11 @@ def main():
     ap.add_argument("--foldback", nargs="*", default=[])
     ap.add_argument("--mag-dir", help="optional folder with mag_*.tsv files")
     ap.add_argument("--env-assoc", help="optional env_associations.tsv")
-    ap.add_argument("--version", default="0.6.0")
+    ap.add_argument("--version", default="", help="pipeline version shown in the title (main.nf passes it)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
+    name = f"ont-ghg-meta {a.version}".strip()   # no stale default version in the title
     rr = read_tsv(a.read_retention)
     rs = read_tsv(os.path.join(a.read_dir, "ghg_reads_summary.tsv"))
     pg = read_tsv(os.path.join(a.read_dir, "ghg_reads_per_Gb.tsv"))
@@ -246,12 +247,12 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ont-ghg-meta {esc(a.version)} — Run Report</title>
+<title>{esc(name)} — Run Report</title>
 <style>{CSS}</style>
 </head>
 <body>
 <main>
-  <h1>ont-ghg-meta {esc(a.version)}</h1>
+  <h1>{esc(name)}</h1>
   <p class="subtitle">ONT long-read metagenomics summary for CH&#8324; and N&#8322;O cycling genes</p>
   <div class="banner">
     <strong>Scope reminder:</strong> DNA counts measure genetic potential, not gas flux or activity.
