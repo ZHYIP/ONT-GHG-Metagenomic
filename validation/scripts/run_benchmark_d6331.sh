@@ -14,7 +14,11 @@
 #    (annotate_mock_refs.py). Shares nothing with NCycDB/MCycDB. D6331 should carry no pmoA/amoA; the run
 #    stops if one is found, since K10944 cannot tell the two apart.
 #  - Read truth: primary alignments with MAPQ >= 20 covering >= 50% of the gene, once per read and copy.
-#  - Only reads with such an alignment are scored. Calls on other reads are counted in benchmark_unscored.tsv.
+#  - Scored reads: a primary alignment with MAPQ >= 20, or a primary alignment to any of the five E. coli strains at
+#    any MAPQ. The strains share most of their sequence, so MAPQ alone would drop their reads, and with them false
+#    calls on their copper oxidases; the protocol scores them at species level. The run stops if an E. coli genome
+#    carries a target gene, since truth on such reads would need its own rule.
+#    Calls on all other reads are counted in benchmark_unscored.tsv.
 #  - All methods of benchmark_read_level.py are reported for every gene, whichever does best.
 #  - What this mock can show: norB recall and precision, and false calls of nirK, nirS, nosZ, pmoA and amoA,
 #    which have no true copy here. It cannot show their recall, and mcrA has too few reads for a rate.
@@ -51,9 +55,10 @@ if ! done_ truth/genes.tsv; then
   python3 "$S/annotate_mock_refs.py" genes --coords truth/refs.coords.tsv --kofam truth/refs.kofam.tsv --out truth/genes.tsv
 fi
 if grep -q pmoA_amoA truth/genes.tsv; then echo "K10944 found in D6331: pmoA/amoA truth needs a rule first" >&2; exit 1; fi
+if grep -q '^Escherichia_coli_' truth/genes.tsv; then echo "target gene found in E. coli: its reads need a truth rule first" >&2; exit 1; fi
 done_ truth/reads.paf || { minimap2 -c -x map-ont --secondary=no -t "$CPUS" refs/all.fasta reads/clean.fastq.gz > truth/paf.tmp && mv truth/paf.tmp truth/reads.paf; }
 python3 "$S/make_read_truth.py" --mode paf --input truth/reads.paf --genes truth/genes.tsv --sample D6331 --min-mapq 20 --out truth/truth.tsv
-awk -F'\t' '$12>=20 && /tp:A:P/{print $1}' truth/reads.paf | sort -u > truth/scored_reads.txt
+awk -F'\t' '/tp:A:P/ && ($12>=20 || $6 ~ /^Escherichia_coli_/){print $1}' truth/reads.paf | sort -u > truth/scored_reads.txt
 
 # 3. hits: the pipeline's DIAMOND command on both DBs, then each profiler's own command on its own DB
 cat "$NMAP" "$MMAP" > db/id2gene.map
