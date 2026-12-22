@@ -142,18 +142,24 @@ def test_check_contracts_values_and_inf(tmp_path):
         "ghg/env_associations.tsv": "environment\tfeature\tvariable\tkind\texpected_sign\tn\tn_sites\trho\t"
                                     "ci_low\tci_high\tp_perm\tq_bh\tverdict\n"
                                     "all\tmcrA\tqpcr_mcrA\tqpcr\t+\t0\t0\t\t\t\t\t\tnot_measured\n",
+        "ghg/mag_mapping_summary.tsv": "sample\tbinned_pct\tunmapped_pct\tn_mags_detected\nS1\t40.0\t60.0\t2\n",
+        "ghg/report.html": "<!DOCTYPE html><html><body>ont-ghg-meta Read retention Read-level GHG genes</body></html>",
     }
     assert _check_contracts(tmp_path / "good", good) == []
     bad = {
         "ghg/ghg_reads_per_Gb.tsv": "gene\tS1\tB\nmcrA\t0.5\tinf\n",
         "ghg/ghg_reads_calls.tsv.gz": calls + "S1\tr1\t1\t900\tmcrA\tp\t80\t500\t2\tmaybe\n",
         "ghg/env_associations.tsv": good["ghg/env_associations.tsv"].replace("not_measured", "dunno"),
+        "ghg/mag_mapping_summary.tsv": "sample\tbinned_pct\tunmapped_pct\tn_mags_detected\nS1\tinf\t60.0\t2\n",
+        "ghg/report.html": "<html><body>incomplete</body></html>",
     }
     problems = "\n".join(_check_contracts(tmp_path / "bad", bad))
     assert "ghg_reads_per_Gb.tsv: infinite" in problems
     assert "counted" in problems and "'2'" in problems
     assert "note" in problems and "'maybe'" in problems
     assert "verdict" in problems and "'dunno'" in problems
+    assert "mag_mapping_summary.tsv: missing or infinite values in column binned_pct" in problems
+    assert "report.html: missing expected section/marker 'ont-ghg-meta'" in problems
 
 
 # ---------------------------------------------------------------- run_pipeline.sh

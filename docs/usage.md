@@ -80,8 +80,10 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `ghg/foldback/<sample>.foldback.tsv` | Reads with DIAMOND hits on both strands, each checked against its own reverse complement: `foldback` = 1 and `pal_start`..`pal_end` = the stretch that is its own reverse complement (one molecule read there and back); 0 = e.g. an inverted pair of gene copies, which all count |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
 | `ghg/mag_abundance.tsv` | MAG relative abundance (%) per sample |
-| `ghg/mag_ghg_sample_potential.tsv` | % of the community (by MAG abundance) carrying each gene or flag, per sample |
-| `ghg/env_associations.tsv` | With `--env_metadata`: each pre-registered expectation tested per environment and pooled (Spearman, site-bootstrap CI, within-environment permutation p, BH q, verdict) |
+| `ghg/mag_ghg_sample_potential.tsv` | % of clean reads (by MAG abundance) carrying each gene or flag, per sample; read alongside `mag_mapping_summary.tsv` |
+| `ghg/mag_mapping_summary.tsv` | Per-sample `binned_pct` (summed MAG abundance), `unmapped_pct`, and `n_mags_detected` from CoverM |
+| `ghg/env_associations.tsv` | With `--env_metadata`: each pre-registered expectation tested per environment and pooled (Spearman, within-environment site-bootstrap CI, within-environment permutation p, BH q, verdict) |
+| `ghg/report.html` | Self-contained offline HTML run summary (read retention, read-level GHG genes & indices, fold-backs, and optional MAG & environment sections) |
 
 ## 6. Reading the genes across environments
 

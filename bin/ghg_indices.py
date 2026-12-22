@@ -47,12 +47,17 @@ def parts(name):
     return PARTS.get(name, [name])
 
 
-def indices(per_gb):
-    """sample x index table from a gene x sample per-Gb table (NaN columns stay NaN)."""
+def indices(per_gb, undefined=None):
+    """sample x index table from a gene x sample per-Gb table (undefined samples stay NaN)."""
     out = pd.DataFrame({
         "CuMMO_pmoA_amoA_per_Gb": feature(per_gb, "CuMMO_pmoA_amoA"),
         "CH4_balance_index": feature(per_gb, "CH4_balance_index"),
         "N2O_reduction_index": feature(per_gb, "N2O_reduction_index"),
     })
-    out[per_gb.isna().all(axis=0)] = np.nan      # undefined sample (0 bases): no index either
+    if undefined is None:
+        # Guard empty (0-gene) table: .all() on 0 rows is vacuously True and would blank valid 0.0 samples
+        undef = per_gb.isna().all(axis=0) if len(per_gb) > 0 else pd.Series(False, index=per_gb.columns)
+    else:
+        undef = pd.Series(undefined).reindex(per_gb.columns, fill_value=False).astype(bool)
+    out[undef] = np.nan
     return out[INDEX_COLUMNS].rename_axis("sample")
