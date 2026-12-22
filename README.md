@@ -93,8 +93,9 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
   taxprofiler/)          mag_ghg_genes.tsv,              ghg_reads_per_Gb.tsv,   env_associations.tsv:
                          mag_abundance.tsv,              ghg_reads_counts.tsv,   supported /
                          mag_ghg_sample_potential.tsv,   ghg_reads_calls.tsv.gz, contradicted /
-                         community potential %)          ghg_reads_indices.tsv★, below detection /
-                                                         ghg/foldback/*.tsv)     not measured)
+                         mag_mapping_summary.tsv★,       ghg_reads_indices.tsv★, below detection /
+                         community potential %)          ghg/foldback/*.tsv,     not measured)
+                                                         report.html★)
 ```
 
 | Stage | Command | Output |

@@ -13,7 +13,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 # Colour-blind-friendly semantic palette:
 #   blue       = step in this repository
 #   grey       = nf-core pipeline it runs
-#   teal-green = new in 0.6.0
+#   teal-green = new in 0.6 (0.6.0: ghg-reads, indices; 0.6.1: mapping summary, report)
 #   amber      = output
 INK, INK2, MUTED, SURFACE = "#111315", "#43464b", "#6e7278", "#fcfcfb"
 OURS_FILL, OURS_EDGE, OURS_BG = "#ebf3fc", "#1d6fd6", "#f5f9fe"
@@ -89,13 +89,13 @@ def line(xs, ys, color=MUTED, ls="-"):
 
 
 # ---------------------------------------------------------------- title and legend
-ax.text(2.0, 125.0, "ont-ghg-meta 0.6.0", fontsize=20, fontweight="bold", va="center")
+ax.text(2.0, 125.0, "ont-ghg-meta 0.6.1", fontsize=20, fontweight="bold", va="center")
 ax.text(29.5, 125.0, "ONT metagenomics for CH₄ and N₂O cycling genes", fontsize=12, color=INK2, va="center")
 
 legend_items = [
     (2.0,  OURS_FILL, OURS_EDGE, "step in this repository"),
     (24.0, NFC_FILL,  NFC_EDGE,  "nf-core pipeline it runs"),
-    (46.5, NEW_FILL,  NEW_EDGE,  "new in 0.6.0"),
+    (46.5, NEW_FILL,  NEW_EDGE,  "new in 0.6"),
     (62.0, OUT_FILL,  OUT_EDGE,  "output"),
 ]
 for lx, f, e, label in legend_items:
@@ -240,17 +240,20 @@ box(22.5, OUT_Y, 25.0, OUT_H, "MAG × gene × role table",
     ["mag_ghg_genes.tsv",
      "mag_abundance.tsv",
      "mag_ghg_sample_potential.tsv",
+     "mag_mapping_summary.tsv  ★",
      "(community potential, %)"],
-    fill=OUT_FILL, edge=OUT_EDGE, tsize=10.0, lsize=8.9, line_spacing=2.35, top_pad=5.15)
+    fill=OUT_FILL, edge=OUT_EDGE, tsize=10.0, lsize=8.9, line_spacing=2.25, top_pad=5.05,
+    highlight_rows={3: (NEW_FILL, NEW_EDGE, NEW_INK)})
 
 box(49.5, OUT_Y, 24.5, OUT_H, "Read-level genes",
     ["ghg_reads_per_Gb.tsv",
      "ghg_reads_counts.tsv",
      "ghg_reads_calls.tsv.gz",
      "ghg_reads_indices.tsv  ★",
-     "ghg/foldback/*.tsv"],
-    fill=OUT_FILL, edge=OUT_EDGE, tsize=10.0, lsize=8.9, line_spacing=2.25, top_pad=5.05,
-    highlight_rows={3: (NEW_FILL, NEW_EDGE, NEW_INK)})
+     "ghg/foldback/*.tsv",
+     "report.html  ★ (all of ghg/)"],
+    fill=OUT_FILL, edge=OUT_EDGE, tsize=10.0, lsize=8.6, line_spacing=1.95, top_pad=4.75,
+    highlight_rows={3: (NEW_FILL, NEW_EDGE, NEW_INK), 5: (NEW_FILL, NEW_EDGE, NEW_INK)})
 
 box(76.0, OUT_Y, 22.0, OUT_H, "Gene ↔ environment",
     ["env_associations.tsv",
