@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `validation/scripts/build_sim_panel.py`, `validation/panels/kofam_truth_v1.tsv` and `run_benchmark_panel.sh` (R44): a simulated panel rebuilt from NCBI accessions by one command. Truth comes from KOfam, not from the NCycDB/MCycDB labels under test, and whole genomes are read evenly, look-alike genes included.
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
 - `validation/PROTOCOL.md`: the validation protocol of 2026-10-30, word for word apart from the marked omissions, with what its dates can prove and a table of what was done differently. It replaces a placeholder.
+- `docs/validation_status.md` section 11: first benchmark against the published NCycDB/MCycDB profilers, on a simulated panel with KOfam truth. The pipeline passes 6 of 7 genes (nirK fails), the profilers none.
+
+### Known problem
+- DB curation rule B (`audit_ghg_db.py`) drops 160 entries for their length, and KofamScan confirms 152 of them as real genes. It lowers nirK and nosZ recall where the carrier has a long form of the gene. Not changed yet.
 
 ### Fixed
 - `make_read_truth.py` placed every `-strand` read of Badread 0.6.0 on the wrong strand: that release changed what the coordinates in read names mean. The script now compares the reads with the reference to tell which system a file uses, and stops if it cannot (`--minus-coords` overrides).

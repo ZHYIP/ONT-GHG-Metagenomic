@@ -210,3 +210,40 @@ assigned from its own genome.
    Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
    used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
    validation host.
+
+## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
+
+`validation/scripts/run_benchmark_panel.sh` on `validation/panels/kofam_truth_v1.tsv`: 30 whole genomes at 5x, Badread
+nanopore2023, 74,117 clean reads (638 Mb), 368 true gene copies on reads. Truth genes come from KofamScan, which shares
+nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfiler as their authors run them.
+
+| Gene (criterion P / R) | True copies | Pipeline P / R | Published P / R | Called / true: pipeline, published |
+| --- | --- | --- | --- | --- |
+| mcrA (0.98 / 0.90) | 26 | 1.00 / 1.00 pass | 1.00 / 0.50 fail | 1.00, 0.50 |
+| pmoA (0.95 / 0.85) | 46 | 1.00 / 1.00 pass | 1.00 / 0.17 fail | 1.00, 0.17 |
+| amoA (0.95 / 0.85) | 42 | 0.95 / 1.00 pass | 0.90 / 0.45 fail | 1.05, 0.50 |
+| nirK (0.90 / 0.85) | 102 | 0.88 / 0.82 **fail** | 0.47 / 0.86 fail | 0.94, 1.85 |
+| nirS (0.95 / 0.90) | 23 | 1.00 / 1.00 pass | 0.22 / 0.87 fail | 1.00, 4.04 |
+| norB (0.90 / 0.85) | 79 | 1.00 / 0.96 pass | 0.83 / 0.91 fail | 0.96, 1.10 |
+| nosZ (0.95 / 0.80) | 50 | 1.00 / 0.84 pass | 0.64 / 0.94 fail | 0.84, 1.48 |
+
+- **Why the published profilers lose genes:** they give each read one gene per database, and an 8 kb read often holds several.
+- **What each part adds here:** DB curation takes nirS precision from 0.51 to 1.00; the counting unit takes amoA from 0.91 to
+  0.95 and nirS from 0.96 to 1.00; the fold-back rule changes nothing (these reads are simulated without that artefact).
+- **What curation costs:** nirK recall falls from 0.91 to 0.82 and nosZ from 0.94 to 0.84. Rule B of `audit_ghg_db.py` drops
+  entries longer than 1.5x the usual gene. All 9 nirK copies missed in *Rhodanobacter denitrificans* (a 659-aa nirK) and all
+  5 nosZ copies missed in *Pseudomonas aeruginosa* follow from it. KofamScan confirms 152 of the 160 entries it drops
+  (nirK 144/151, norB 6/6, nosZ 2/2, nirS 0/1). The rule is wrong and is **not** changed yet: a fix must be judged on data
+  other than this panel.
+- **nirK without curation** also fails (0.89 / 0.91): 7 of its 12 false calls are on reads with a *Nitrosopumilus* protein
+  that KOfam scores at 184.1, just under its threshold of 187.87.
+- **amoA:** both false calls are the real amoA of *Nitrososphaera viennensis*, which KOfam scores under its threshold
+  (260.0 against 273.23). By the rule fixed before scoring, KOfam's truth stays as it is.
+
+**Limits.** Simulated reads; several species were in earlier panels, so the genomes are not unseen; intervals are wide for
+genes with few copies (amoA precision 0.89 to 1.00, mcrA has 26 copies); one outside method only, and it searches the
+same databases as the pipeline.
+
+**The truth was corrected once after a first scoring** in which every method failed every gene: reads on the minus strand
+were misplaced (Badread 0.6.0 changed its coordinates) and amoA was absent (KOfam moved it to K28504). The corrected
+places agree with minimap2 for 324 of the 326 copies checked, against 154 of 313 before. No method, threshold or read changed.
