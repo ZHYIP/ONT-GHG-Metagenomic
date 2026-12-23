@@ -28,6 +28,7 @@ process BUILD_HOST_INDEX {
     label 'high'
     storeDir "${params.outdir}/reference/hosts"
     conda 'bioconda::minimap2=2.28'
+    container 'quay.io/biocontainers/minimap2:2.28--h577a1d6_4'
 
     input:
     tuple val(host), path(host_fasta)
@@ -50,6 +51,7 @@ process QC_FILTER {
     tag "${sample}"
     label 'medium'
     conda 'bioconda::chopper=0.9.0 bioconda::seqkit=2.8.2 conda-forge::pigz=2.8'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     tuple val(sample), val(group), val(host), path(reads, stageAs: 'raw/*')
@@ -87,6 +89,7 @@ process HOST_REMOVAL {
     label 'high'
     publishDir "${params.outdir}/preprocess/clean_reads", mode: 'copy', pattern: '*.clean.fastq.gz'
     conda 'bioconda::minimap2=2.28 bioconda::samtools=1.21 bioconda::seqkit=2.8.2 conda-forge::pigz=2.8'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     tuple val(sample), val(group), val(host), path(reads), path(host_index)
@@ -118,6 +121,7 @@ process HOST_REMOVAL {
 process VALIDATE_INPUT {
     publishDir "${params.outdir}/pipeline_info", mode: 'copy'
     conda 'conda-forge::python=3.11'
+    container 'quay.io/biocontainers/python:3.11'
 
     input:
     path samplesheet
@@ -145,6 +149,7 @@ process VALIDATE_INPUT {
 process READ_RETENTION {
     publishDir "${params.outdir}/preprocess", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path raw
@@ -169,6 +174,7 @@ process MAKE_GHG_DB {
     label 'medium'
     storeDir "${params.outdir}/reference"
     conda 'bioconda::diamond=2.1.10'
+    container 'quay.io/biocontainers/diamond:2.1.10--h5ca1c30_3'
 
     input:
     path fasta
@@ -192,6 +198,7 @@ process DIAMOND_READS {
     label 'high'
     publishDir "${params.outdir}/ghg/diamond_hits", mode: 'copy'
     conda 'bioconda::diamond=2.1.10'
+    container 'quay.io/biocontainers/diamond:2.1.10--h5ca1c30_3'
 
     input:
     tuple val(sample), path(reads)
@@ -226,6 +233,7 @@ process FOLDBACK_READS {
     tag "${sample}"
     publishDir "${params.outdir}/ghg/foldback", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 bioconda::mappy=2.28 bioconda::seqkit=2.8.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     tuple val(sample), path(reads), path(hits)
@@ -248,6 +256,7 @@ process FOLDBACK_READS {
 process GHG_READ_TABLE {
     publishDir "${params.outdir}/ghg", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path hits
@@ -280,7 +289,8 @@ process GHG_READ_TABLE {
 
 process ENV_LINK {
     publishDir "${params.outdir}/ghg", mode: 'copy'
-    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 conda-forge::numpy conda-forge::pyyaml'
+    conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 conda-forge::numpy=2.4.6 conda-forge::pyyaml=6.0.5'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path per_gb
@@ -311,6 +321,7 @@ process DEREPLICATE_MAGS {
     label 'high'
     publishDir "${params.outdir}/ghg/mags", mode: 'copy'
     conda 'bioconda::galah=0.4.2 bioconda::skani=0.4.0 conda-forge::python=3.11 conda-forge::pandas=2.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path bins, stageAs: 'bins/*'
@@ -353,6 +364,7 @@ process DEREPLICATE_MAGS {
 process PRODIGAL {
     tag "${id}"
     conda 'bioconda::prodigal=2.6.3'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     tuple val(id), path(mag)
@@ -373,7 +385,8 @@ process PRODIGAL {
 }
 
 process PREP_KOFAM_SUBSET {
-    conda 'conda-forge::coreutils conda-forge::gawk'
+    conda 'conda-forge::gawk=5.3.1'
+    container 'quay.io/biocontainers/gawk:5.3.1'
 
     input:
     path ghg_kos
@@ -398,6 +411,7 @@ process KOFAMSCAN {
     tag "${id}"
     label 'medium'
     conda 'bioconda::kofamscan=1.3.0'
+    container 'quay.io/biocontainers/kofamscan:1.3.0--hdfd78af_2'
 
     input:
     tuple val(id), path(faa)
@@ -434,6 +448,7 @@ process COVERM {
     label 'high'
     publishDir "${params.outdir}/ghg/mags", mode: 'copy'
     conda 'bioconda::coverm=0.7.0'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path mags, stageAs: 'mags_in/*'
@@ -468,6 +483,7 @@ process COVERM {
 process MAG_GHG_TABLE {
     publishDir "${params.outdir}/ghg", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path kofam
@@ -501,6 +517,7 @@ process MAG_GHG_TABLE {
 process GHG_REPORT {
     publishDir "${params.outdir}/ghg", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2'
+    container 'ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0'
 
     input:
     path read_stats
