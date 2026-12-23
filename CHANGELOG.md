@@ -13,7 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Fixed
 - `make_read_truth.py` placed every `-strand` read of Badread 0.6.0 on the wrong strand: that release changed what the coordinates in read names mean. The script now compares the reads with the reference to tell which system a file uses, and stops if it cannot (`--minus-coords` overrides).
-- KOfam truth had no amoA: KOfam of 2026-11-30 gives amoA its own KO, K28504, and K10944 is now pmoA alone. Truth tables use both, and `build_sim_panel.py` stops when KOfam misses a known pmoA or amoA carrier.
+- KOfam truth had no amoA: KOfam of 2026-11-30 gives amoA its own KO, K28504, and K10944 is now pmoA alone. Truth tables use both, and `build_sim_panel.py` stops when KOfam misses a known pmoA or amoA carrier, unless the panel table lists the miss (`kofam_miss`; one case, *Nitrososphaera viennensis* amoA).
 - The pre-registration steps tagged the latest commit as `criteria-v1`; they now tag the commit that fixed the criteria and say when the tag was made.
 - `annotate_mock_refs.py` prefixed contig names that `fetch_mock_refs.py` had already prefixed (`X__X__contig`), so no truth gene of a public mock would have matched a read. No mock had been scored yet.
 

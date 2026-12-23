@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild a simulated read panel from a table of accessions, with truth independent of the pipeline's DB.
 
-Panel table (validation/panels/*.tsv): genome, accessions (comma-separated NCBI nuccore), cumo, why.
+Panel table (validation/panels/*.tsv): genome, accessions (comma-separated NCBI nuccore), cumo, kofam_miss, why.
 `cumo` says whether the organism is known to have pmoA, amoA or neither ('-'). It never sets the truth: it checks
 KOfam's, and the build stops when the two disagree, because a truth table that misses a known gene would score
-every correct call of it as false.
+every correct call of it as false. `kofam_miss` names a known gene that KOfam scores below its own threshold:
+the truth stays KOfam's, so calls of that gene there count as false, and the table shows the case.
 
   1. genomes from NCBI by accession.version          refs/<genome>.fasta, refs/refs.tsv (md5 per genome)
   2. truth genes: pyrodigal + KofamScan above the KO's own threshold (annotate_mock_refs.py)   genes.tsv
@@ -87,8 +88,9 @@ def check_cumo(genes_tsv, panel):
     wrong = []
     for r in panel:
         found = {g["gene"] for g in rows if g["genome"] == r["genome"]} & {"pmoA", "amoA"}
-        if found != {r["cumo"]} - {"-"}:
-            wrong.append(f"{r['genome']}: panel says {r['cumo']}, KOfam finds {'+'.join(sorted(found)) or 'neither'}")
+        miss = r.get("kofam_miss", "-")
+        if found != {r["cumo"]} - {"-", miss}:
+            wrong.append(f"{r['genome']}: panel says {r['cumo']} (kofam_miss {miss}), KOfam finds {'+'.join(sorted(found)) or 'neither'}")
     if wrong:
         sys.exit("pmoA/amoA truth does not match the panel:\n  " + "\n  ".join(wrong))
     return len(rows)

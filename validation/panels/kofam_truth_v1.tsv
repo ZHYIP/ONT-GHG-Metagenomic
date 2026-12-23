@@ -1,31 +1,31 @@
-genome	accessions	cumo	why
-Paracoccus_denitrificans	NC_008686.1,NC_008687.1,NC_008688.1	-	denitrifier with nirS, norB and nosZ
-Pseudomonas_aeruginosa	NC_002516.2	-	denitrifier; nirF, nirN and other nir operon look-alikes beside nirS
-Thauera_aminoaromatica	NC_011662.2	-	wastewater denitrifier
-Dechloromonas_aromatica	NC_007298.1	-	wastewater denitrifier; clade II nosZ
-Cupriavidus_necator	NZ_CP196507.1,NZ_CP196508.1,NZ_CP196509.1	-	denitrifier; quinol norB and copper oxidases
-Bradyrhizobium_diazoefficiens	NC_004463.1	-	soil denitrifier with nirK
-Rhodanobacter_denitrificans	NZ_CP088919.1	-	soil denitrifier with nirK
-Anaeromyxobacter_dehalogenans	NC_007760.1	-	clade II nosZ
-Gemmatimonas_aurantiaca	NC_012489.1	-	clade II nosZ without nir genes
-Nitrosomonas_europaea	NC_004757.1	amoA	ammonia-oxidising bacterium; nirK and norB
-Nitrosospira_multiformis	NC_007614.1	amoA	ammonia-oxidising bacterium
-Nitrososphaera_viennensis	NZ_CP007536.1	amoA	ammonia-oxidising archaeon; divergent nirK
-Nitrosopumilus_maritimus	NC_010085.1	amoA	ammonia-oxidising archaeon; many copper oxidases
-Nitrospira_inopinata	NZ_LN885086.1	amoA	complete ammonia oxidiser
-Nitrospira_moscoviensis	NZ_CP011801.1	-	nitrite oxidiser; inverted nirK pair
-Methylococcus_capsulatus	NC_002977.6	pmoA	methanotroph, Gammaproteobacteria
-Methylomonas_methanica	NC_015572.1	pmoA	methanotroph, Gammaproteobacteria
-Methylocystis_hydrogenophila	NC_018485.1	pmoA	methanotroph, Alphaproteobacteria
-Methylosinus_trichosporium	NZ_CP119869.1,NZ_CP119870.1,NZ_CP119871.1,NZ_CP119872.1	pmoA	methanotroph, Alphaproteobacteria
-Methylomirabilis_oxygeniifera	NC_013260.1	pmoA	nitrite-dependent methanotroph; nod looks like norB
-Methanosarcina_mazei	NC_003901.1	-	methanogen
-Methanocella_arvoryzae	NC_009464.1	-	paddy methanogen
-Methanobrevibacter_ruminantium	NC_013790.1	-	rumen methanogen
-Methanothermobacter_thermautotrophicus	NC_000916.1	-	methanogen with mcrA and mrtA
-Bacillus_subtilis	NC_000964.3	-	no target expected; CotA laccase looks like nirK
-Escherichia_coli	NC_000913.3	-	no target expected; CueO copper oxidase looks like nirK
-Deinococcus_radiodurans	NZ_CP150840.1,NZ_CP150841.1	-	nirK label in question (docs/validation_status.md, open item 2)
-Streptomyces_coelicolor	NC_003888.3	-	small laccase looks like nirK
-Corynebacterium_glutamicum	NC_003450.3	-	nirK label in question (open item 2)
-Nitratidesulfovibrio_vulgaris	NC_002937.3	-	sulfate reducer; no target expected
+genome	accessions	cumo	kofam_miss	why
+Paracoccus_denitrificans	NC_008686.1,NC_008687.1,NC_008688.1	-	-	denitrifier with nirS, norB and nosZ
+Pseudomonas_aeruginosa	NC_002516.2	-	-	denitrifier; nirF, nirN and other nir operon look-alikes beside nirS
+Thauera_aminoaromatica	NC_011662.2	-	-	wastewater denitrifier
+Dechloromonas_aromatica	NC_007298.1	-	-	wastewater denitrifier; clade II nosZ
+Cupriavidus_necator	NZ_CP196507.1,NZ_CP196508.1,NZ_CP196509.1	-	-	denitrifier; quinol norB and copper oxidases
+Bradyrhizobium_diazoefficiens	NC_004463.1	-	-	soil denitrifier with nirK
+Rhodanobacter_denitrificans	NZ_CP088919.1	-	-	soil denitrifier with nirK
+Anaeromyxobacter_dehalogenans	NC_007760.1	-	-	clade II nosZ
+Gemmatimonas_aurantiaca	NC_012489.1	-	-	clade II nosZ without nir genes
+Nitrosomonas_europaea	NC_004757.1	amoA	-	ammonia-oxidising bacterium; nirK and norB
+Nitrosospira_multiformis	NC_007614.1	amoA	-	ammonia-oxidising bacterium
+Nitrososphaera_viennensis	NZ_CP007536.1	amoA	amoA	ammonia-oxidising archaeon; divergent nirK; its amoA scores 260.0, under K28504's 273.23, so KOfam truth leaves it out
+Nitrosopumilus_maritimus	NC_010085.1	amoA	-	ammonia-oxidising archaeon; many copper oxidases
+Nitrospira_inopinata	NZ_LN885086.1	amoA	-	complete ammonia oxidiser
+Nitrospira_moscoviensis	NZ_CP011801.1	-	-	nitrite oxidiser; inverted nirK pair
+Methylococcus_capsulatus	NC_002977.6	pmoA	-	methanotroph, Gammaproteobacteria
+Methylomonas_methanica	NC_015572.1	pmoA	-	methanotroph, Gammaproteobacteria
+Methylocystis_hydrogenophila	NC_018485.1	pmoA	-	methanotroph, Alphaproteobacteria
+Methylosinus_trichosporium	NZ_CP119869.1,NZ_CP119870.1,NZ_CP119871.1,NZ_CP119872.1	pmoA	-	methanotroph, Alphaproteobacteria
+Methylomirabilis_oxygeniifera	NC_013260.1	pmoA	-	nitrite-dependent methanotroph; nod looks like norB
+Methanosarcina_mazei	NC_003901.1	-	-	methanogen
+Methanocella_arvoryzae	NC_009464.1	-	-	paddy methanogen
+Methanobrevibacter_ruminantium	NC_013790.1	-	-	rumen methanogen
+Methanothermobacter_thermautotrophicus	NC_000916.1	-	-	methanogen with mcrA and mrtA
+Bacillus_subtilis	NC_000964.3	-	-	no target expected; CotA laccase looks like nirK
+Escherichia_coli	NC_000913.3	-	-	no target expected; CueO copper oxidase looks like nirK
+Deinococcus_radiodurans	NZ_CP150840.1,NZ_CP150841.1	-	-	nirK label in question (docs/validation_status.md, open item 2)
+Streptomyces_coelicolor	NC_003888.3	-	-	small laccase looks like nirK
+Corynebacterium_glutamicum	NC_003450.3	-	-	nirK label in question (open item 2)
+Nitratidesulfovibrio_vulgaris	NC_002937.3	-	-	sulfate reducer; no target expected

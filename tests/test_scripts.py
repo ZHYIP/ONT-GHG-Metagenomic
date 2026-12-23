@@ -914,6 +914,7 @@ def test_sim_panel_builder_pure_steps(tmp_path):
     # the shipped panel is valid, and its table is what the builder reads
     panel = b.read_panel(ROOT / "validation" / "panels" / "kofam_truth_v1.tsv")
     assert len(panel) == 30 and {r["cumo"] for r in panel} == {"pmoA", "amoA", "-"}
+    assert [(r["genome"], r["kofam_miss"]) for r in panel if r["kofam_miss"] != "-"] == [("Nitrososphaera_viennensis", "amoA")]
     # headers get the genome prefix; a missing accession stops the build
     assert b.prefixed("Gx", ">A.1 some title\nACGT\n\n>B.2 plasmid\nGG\n", ["B.2", "A.1"]) == ">Gx__A.1\nACGT\n>Gx__B.2\nGG\n"
     with pytest.raises(SystemExit, match="asked NCBI for"):
@@ -923,11 +924,15 @@ def test_sim_panel_builder_pure_steps(tmp_path):
     write(tmp_path / "g.tsv", head + "M__1\t1\t750\tpmoA\tM\tM|1\nN__1\t1\t750\tamoA\tN\tN|1\nN__1\t900\t2000\tnirK\tN\tN|2\n")
     who = [{"genome": "M", "cumo": "pmoA"}, {"genome": "N", "cumo": "amoA"}, {"genome": "Z", "cumo": "-"}]
     assert b.check_cumo(tmp_path / "g.tsv", who) == 3
-    for i, cumo, message in [(0, "-", "M: panel says -, KOfam finds pmoA"), (1, "pmoA", "N: panel says pmoA, KOfam finds amoA"),
-                             (2, "amoA", "Z: panel says amoA, KOfam finds neither")]:
+    for i, cumo, message in [(0, "-", r"M: panel says - \(kofam_miss -\), KOfam finds pmoA"), (1, "pmoA", r"N: panel says pmoA \(kofam_miss -\), KOfam finds amoA"),
+                             (2, "amoA", r"Z: panel says amoA \(kofam_miss -\), KOfam finds neither")]:
         bad = [dict(r, cumo=cumo) if n == i else r for n, r in enumerate(who)]
         with pytest.raises(SystemExit, match=message):
             b.check_cumo(tmp_path / "g.tsv", bad)
+    # a listed KOfam miss passes, and stops the build once KOfam does find the gene
+    assert b.check_cumo(tmp_path / "g.tsv", who[:2] + [{"genome": "Z", "cumo": "amoA", "kofam_miss": "amoA"}]) == 3
+    with pytest.raises(SystemExit, match="kofam_miss amoA"):
+        b.check_cumo(tmp_path / "g.tsv", [dict(who[0]), dict(who[1], kofam_miss="amoA"), who[2]])
 
 
 def test_mock_truth_contig_names_match_the_references():

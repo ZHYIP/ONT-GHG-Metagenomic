@@ -37,7 +37,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | --- | --- |
 | `scripts/download_public_data.sh <dir> [mock\|digester\|soil\|sludge\|all]` | Fetch the mock and its references, and the run lists for the digester, soil and sludge datasets from ENA |
 | `scripts/subsample_depths.sh <reads> <dir>` | Experiment 1 depth series with `rasusa` (0.5–10 Gb × 10 seeds) |
-| `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers (needs `--reference`, the FASTA given to Badread: `-strand` intervals are reverse-complement coordinates) or minimap2 PAF |
+| `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers (needs `--reference`, the FASTA given to Badread; works out from the reads which strand `-strand` intervals are counted on, since Badread 0.6.0 changed it) or minimap2 PAF |
 | `scripts/audit_ghg_db.py` | Audit NCycDB + MCycDB target labels against curated SwissProt names and DB neighbours; writes the `--ghg_relabel` table (`assets/ghg_db_relabel.tsv`). Run once per DB release. Independent evidence only |
 | `scripts/score_mags.py` | MAGs of a mock vs its references: completeness, contamination, and whether each expected gene carrier (`expected/d6331_carriers.tsv`) is a passing MAG carrying its gene |
 | `scripts/check_roles.py` | MAG roles and flags from `ghg/mag_ghg_genes.tsv` vs `expected/role_panel_expected.tsv` (24 genomes of known lineage); prints mcr and CuMMO role accuracy |
