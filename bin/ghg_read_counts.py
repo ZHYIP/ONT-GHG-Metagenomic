@@ -24,7 +24,11 @@ Labels are then renamed with --aliases (e.g. amoA_A/amoA_B -> amoA).
 
 --relabel applies a curation table (id, action[, reason]) on top of id2gene, built once per
 database release (validation/scripts/audit_ghg_db.py): action 'non_target' turns an entry
-into a decoy, 'drop' removes its hits before collapsing, any other value relabels it.
+into a decoy, 'drop' removes its hits before collapsing, 'min_aa:<N>' removes its hits whose aligned
+read span is shorter than N aa, any other value relabels it. min_aa is for entries that fuse a marker
+gene to other domains: N = the other domains + half the gene, so a hit that long holds at least half
+of the gene wherever it starts. The span is used because DIAMOND 2.1.10 does not report sstart/send
+with --long-reads (always 1 and 0).
 
 Outputs:
   <prefix>_counts.tsv   gene x sample, raw copy counts
@@ -67,6 +71,21 @@ def load_table(path, key, value, cast=str):
     return {r[key]: cast(r[value]) for _, r in t.iterrows()}
 
 
+def curate(id2gene, relabel):
+    """Apply {id: action} to id2gene: (new id2gene, dropped ids, {fused id: minimum aligned aa})."""
+    labels, dropped, min_aa = dict(id2gene), set(), {}
+    for i, action in relabel.items():
+        if action == "drop":
+            dropped.add(i)
+        elif action == "non_target":
+            labels.pop(i, None)
+        elif action.startswith("min_aa:"):
+            min_aa[i] = int(action.split(":")[1])
+        else:
+            labels[i] = action
+    return labels, dropped, min_aa
+
+
 def overlap_frac(a, b):
     lo, hi = max(a[0], b[0]), min(a[1], b[1])
     ov = max(0, hi - lo + 1)
@@ -89,7 +108,7 @@ def inside(lo, hi, seg):
 
 
 def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=None, min_frac=0.5,
-               aliases=None, dropped=None, foldback=None):
+               aliases=None, dropped=None, foldback=None, min_aa=None):
     gene_len, aliases, dropped, foldback = gene_len or {}, aliases or {}, dropped or set(), foldback or {}
     counts = defaultdict(int)
     non_target = 0
@@ -101,6 +120,7 @@ def count_file(path, id2gene, max_overlap, calls=None, sample=None, gene_len=Non
     df["gene"] = df["sseqid"].map(id2gene).fillna(NON_TARGET)
     df["lo"] = df[["qstart", "qend"]].min(axis=1)
     df["hi"] = df[["qstart", "qend"]].max(axis=1)
+    df = df[(df["hi"] - df["lo"] + 1) / 3 >= df["sseqid"].map(min_aa or {}).fillna(0)]
     df["strand"] = (df["qend"] < df["qstart"]).map({True: "-", False: "+"})
     # strongest hit first; equal bitscores are broken by identity, then DB id and position, so the call
     # never depends on the order DIAMOND wrote the hits in
@@ -152,7 +172,7 @@ def main():
     ap.add_argument("--min-gene-frac", type=float, default=0.5,
                     help="aligned read span must cover this fraction of the canonical length")
     ap.add_argument("--aliases", help="TSV from, to: rename DB gene labels in the outputs")
-    ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | <gene>)")
+    ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | min_aa:<N> | <gene>)")
     ap.add_argument("--out-prefix", default="ghg_reads")
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
     ap.add_argument("--foldback", nargs="*", default=[],
@@ -162,14 +182,7 @@ def main():
     id2gene = load_id2gene(a.id2gene)
     gene_len = load_table(a.gene_lengths, "gene", "aa_length", float)
     aliases = load_table(a.aliases, "from", "to")
-    dropped = set()
-    for i, action in load_table(a.relabel, "id", "action").items():
-        if action == "drop":
-            dropped.add(i)
-        elif action == "non_target":
-            id2gene.pop(i, None)
-        else:
-            id2gene[i] = action
+    id2gene, dropped, min_aa = curate(id2gene, load_table(a.relabel, "id", "action"))
     stats = pd.read_csv(a.read_stats, sep="\t", dtype={"sample": str})
     if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases
         stats = stats[stats["stage"] == "host_removed"].rename(
@@ -187,7 +200,7 @@ def main():
     for f in hit_files:
         sample = os.path.basename(f).replace(".ghg_hits.tsv", "")
         counts, non_target = count_file(f, id2gene, a.max_overlap, calls, sample, gene_len,
-                                        a.min_gene_frac, aliases, dropped, foldback)
+                                        a.min_gene_frac, aliases, dropped, foldback, min_aa)
         all_counts[sample] = counts
         gb = stats.loc[sample, "sum_len"] / 1e9
         gb_exact[sample] = gb          # unrounded: the per-Gb denominator

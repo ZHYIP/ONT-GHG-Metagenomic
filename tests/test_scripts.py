@@ -664,6 +664,32 @@ def test_ghg_read_counts_relabel(tmp_path):
     assert calls.loc["r1", "gene"] == "non_target" and calls.loc["r2", "sseqid"] == "nirS_ok"
 
 
+def test_ghg_read_counts_fused_entry_needs_its_gene(tmp_path):
+    # 'fused' = 398 aa of other domains + a nirK of 261 aa; min_aa = 398 + 180 = 578
+    # r1 aligns all 659 aa, on the - strand                    -> nirK
+    # r2 aligns 400 aa: could be the other domains only        -> hit removed, no region left
+    # r3 same, and a weaker hit to a normal nirK entry remains -> nirK from that entry
+    # r4 aligns exactly 578 aa / r5 577 aa                     -> counted / removed
+    write(tmp_path / "S1.ghg_hits.tsv",
+          "r1\tfused\t95\t659\t2977\t1001\t1\t0\t1e-99\t1200\t659\n"
+          "r2\tfused\t95\t400\t1\t1200\t1\t0\t1e-99\t700\t659\n"
+          "r3\tfused\t95\t400\t1\t1200\t1\t0\t1e-99\t700\t659\n"
+          "r3\tplain\t80\t360\t100\t1179\t1\t0\t1e-80\t500\t360\n"
+          "r4\tfused\t95\t578\t1\t1734\t1\t0\t1e-99\t1000\t659\n"
+          "r5\tfused\t95\t577\t1\t1731\t1\t0\t1e-99\t1000\t659\n")
+    write(tmp_path / "id2gene.map", "fused\tnirK\nplain\tnirK\n")
+    write(tmp_path / "len.tsv", "gene\taa_length\nnirK\t360\n")
+    write(tmp_path / "relabel.tsv", "# curation\nid\taction\treason\nfused\tmin_aa:578\tnirK: B oversize\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t5\t1000000000\n")
+    run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
+        "--read-stats", "stats.tsv", "--relabel", "relabel.tsv", "--gene-lengths", "len.tsv",
+        "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
+    calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t")
+    assert dict(zip(calls.read_id, calls.sseqid)) == {"r1": "fused", "r3": "plain", "r4": "fused"}
+    assert calls.gene.eq("nirK").all() and calls.counted.eq(1).all()
+    assert pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0).loc["nirK", "S1"] == 3
+
+
 def test_diamond_strand_convention_and_foldback(tmp_path):
     # R37 rests on DIAMOND reporting a minus-strand hit with qstart > qend. Check that with the
     # pipeline's own DIAMOND flags, then run ghg_foldback.py and count, against a DB holding the gene
@@ -747,13 +773,21 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
     # e4: NCycDB amoA_B whose SwissProt match is labelled amoA_bact by another tool (kept);
     # e5: MCycDB 'amoA' whose neighbours are all NCycDB amoA_B, the same gene under --aliases (kept);
     # e6: SwissProt-supported norB whose DB neighbours are all decoys (kept: curated evidence wins);
-    # u1: unlabelled real nirS (-> nirS); u2: unlabelled NirF (stays a decoy)
+    # u1: unlabelled real nirS (-> nirS); u2: unlabelled NirF (stays a decoy);
+    # f1: nirS (560 aa) behind 500 aa of another domain (kept, but a hit must align >= 500 + 280 aa);
+    # f2: the same with NirF instead of nirS (-> non_target: length does not hide a decoy);
+    # f3-f9: as f1 but the nirS part is far below MIN_ID (as NirN is) -> drop, although all are labelled nirS and
+    # are each other's nearest neighbours: a shared label does not prove a fused entry
     amob = "".join(f">b{i}\n{mutate(amo, 0.1)}\n" for i in range(6))
     amob += f">e6\n{mutate(norb, 0.02)}\n" + "".join(f">d{i}\n{mutate(norb, 0.08)}\n" for i in range(6))
     amob += f">u1\n{mutate(nirs, 0.3)}\n>u2\n{mutate(nirf, 0.05)}\n"
+    amob += f">f1\n{prot(500)}{nirs}\n>f2\n{prot(500)}{nirf}\n"
+    weak = mutate(nirs, 0.68)
+    amob += "".join(f">f{i}\n{prot(500)}{mutate(weak, 0.05)}\n" for i in range(3, 10))
     write(tmp_path / "db.faa", f">e1\n{mutate(nirs, 0.05)}\n>e2\n{mutate(nirf, 0.05)}\n>e3\n{prot(1100)}\n"
           f">e4\n{mutate(amo, 0.1)}\n>e5\n{mutate(amo, 0.1)}\n{amob}")
     write(tmp_path / "id2gene.map", "e1\tnirS\ne2\tnirS\ne3\tnosZ\ne4\tamoA_B\ne5\tamoA\ne6\tnorB\n"
+          + "".join(f"f{i}\tnirS\n" for i in range(1, 10))
           + "".join(f"b{i}\tamoA_B\n" for i in range(6)))
     write(tmp_path / "aliases.tsv", "from\tto\namoA_A\tamoA\namoA_B\tamoA\n")
     subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
@@ -762,7 +796,12 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
         "--chunk-size", "4", "--aliases", "aliases.tsv", "--out", "relabel.tsv",
         cwd=tmp_path)                                                   # 3 chunks: exercises chunking
     rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")["action"].to_dict()
-    assert rel == {"e2": "non_target", "e3": "drop", "u1": "nirS"}
+    assert rel == {"e2": "non_target", "e3": "drop", "u1": "nirS", "f1": "min_aa:780", "f2": "non_target",
+                   **{f"f{i}": "drop" for i in range(3, 10)}}
+    hits = (tmp_path / "w.vs_sprot.tsv").read_text()
+    assert "f3\tsprot|NIRS" in hits          # f3 is dropped for its weak evidence, not for having none
+    near = [x.split("\t")[1] for x in (tmp_path / "w.c_cand.vs_db.tsv").read_text().splitlines() if x.startswith("f3\t")]
+    assert len({x for x in near if x[0] == "f" and x != "f3"}) >= 5    # and rule C's neighbour test would keep it
 
 
 # ---------------------------------------------------------------- bin/ghg_env_link.py

@@ -38,7 +38,7 @@ def main():
         i, action = l.rstrip("\n").split("\t")[:2]
         if action in ("drop", "non_target"):
             label.pop(i, None)
-        else:
+        elif not action.startswith("min_aa:"):          # a fused entry keeps its own label
             label[i] = action
     hit = {l.split("\t", 1)[0] for l in open(a.vs_sprot) if l.strip()}
     lengths = read_fasta_lengths(a.targets_faa)

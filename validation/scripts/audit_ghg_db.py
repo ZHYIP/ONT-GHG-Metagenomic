@@ -9,8 +9,16 @@ Never use validation genomes or validation reads to build this table.
 Rules for each entry labelled with a scored gene (first rule that fires):
   A decoy_wins   best SwissProt hit is a named decoy (NirF, heme-copper oxidase subunit I,
                  multicopper oxidase) outscoring every SwissProt target            -> non_target
-  B oversize     longer than 1.5 x the gene's canonical length (norB: 900 aa)       -> drop
-  C low_identity no same-gene SwissProt hit >= MIN_ID % over >= 50% of the entry, and fewer
+  B oversize     longer than 1.5 x the gene's canonical length (norB: 900 aa). Length does not make a
+                 label wrong: many of these are real genes fused to other domains (NirK-cytochrome c,
+                 a NosZ-NosD entry). If the best SwissProt target hit is the entry's own gene over
+                 >= 50% of the gene's canonical length, at >= MIN_ID % (nirS, nirK, nosZ, mcrA),
+                 the entry stays, but only hits that must include half of the gene count: aligned
+                 aa >= (entry - gene part) + 50% of the canonical length             -> min_aa:<N>
+                 otherwise -> drop. DB neighbours are no evidence here: they can match the other
+                 domain, and mislabelled look-alikes (NirN as nirS) vouch for each other.
+  C low_identity no same-gene SwissProt hit >= MIN_ID % over >= 50% of the entry (oversize entries:
+                 of the canonical length, as most of the entry is not the gene), and fewer
                  than 5 of its 10 nearest DB neighbours carry the same label        -> non_target
                  (only nirS, nirK, nosZ, mcrA: SwissProt covers their known clades)
   D cross_gene   best SwissProt target hit is another scored gene (pmoA/amoA excluded) -> non_target
@@ -26,16 +34,17 @@ And for each unlabelled (non-target) entry of 0.5-1.5 x a gene's canonical lengt
 Labels are compared after --aliases (assets/ghg_gene_aliases.tsv), so NCycDB amoA_B and MCycDB amoA
 count as the same gene, as they do in the counts.
 
-Neighbour searches: every entry vs the DB in DIAMOND --fast mode, in --chunk-size query chunks
-(NCyc_100 is redundant, so a sensitive self-search of all targets needs hours and tens of GB of temp
-space); rule C entries are searched again with --more-sensitive so divergent true clades keep their
-distant same-label neighbours.
+Neighbour searches: only the entries whose outcome can depend on them (rules C and E; about 1 in 6 of
+NCyc_100 + MCycDB_2021), in --chunk-size query chunks (NCyc_100 is redundant: one search with 20,000
+queries needs > 15 GB of memory). Entries rule C can reach are searched with --more-sensitive so
+divergent true clades keep their distant same-label neighbours, the others with --fast.
 
 SwissProt input: either --swissprot <BLAST db prefix> (blastdbcmd on PATH) or a pre-extracted
 --sprot-faa plus --sprot-labels (id, class, gene) table.
 Output TSV: id, action, reason
 """
 import argparse
+import math
 import os
 import re
 import subprocess
@@ -147,8 +156,8 @@ def main():
     ap.add_argument("--block-size", type=float, default=2.0,
                     help="DIAMOND -b; lower it when temporary disk space is short")
     ap.add_argument("--aliases", help="TSV from, to: DB labels that name the same gene (as in the counts)")
-    ap.add_argument("--chunk-size", type=int, default=20000,
-                    help="queries per DB neighbour search run (bounds DIAMOND temp space)")
+    ap.add_argument("--chunk-size", type=int, default=5000,
+                    help="queries per DB neighbour search run (bounds DIAMOND memory and temp space)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.swissprot:
@@ -185,8 +194,6 @@ def main():
         subprocess.run(["diamond", "makedb", "--in", a.sprot_faa, "-d", a.work + ".sprot", "--quiet"],
                        check=True)
     blastp(a.work + ".targets.faa", a.work + ".sprot", a.work + ".vs_sprot.tsv", a.threads, 25, a.block_size)
-    blastp(a.work + ".targets.faa", a.dmnd, a.work + ".vs_db.tsv", a.threads, 11, a.block_size, "--fast",
-           a.chunk_size)
     if ulen:
         blastp(a.work + ".unlabelled.faa", a.work + ".sprot", a.work + ".unlabelled.vs_sprot.tsv", a.threads, 5,
                a.block_size)
@@ -199,28 +206,28 @@ def main():
         if q not in best_any or bs > best_any[q][0]:
             best_any[q] = (bs, cls, gene)
         if cls == "target":
+            qg, span = id2gene[q], int(qe) - int(qs) + 1
             if q not in best_tgt or bs > best_tgt[q][0]:
-                best_tgt[q] = (bs, gene)
-            qg = id2gene[q]
+                best_tgt[q] = (bs, gene, int(qs), int(qe))
             if gene == qg or (qg in CUMMO and gene in CUMMO):
-                if pid >= MIN_ID.get(qg, 0) and int(qe) - int(qs) + 1 >= 0.5 * int(ql):
+                if pid >= MIN_ID.get(qg, 0) and span >= 0.5 * (CANON[qg] if int(ql) > MAX_LEN[qg] else int(ql)):
                     same_ok.add(q)
 
     def unit(x):
         lab = id2gene.get(x, "non_target")
         return aliases.get(lab, lab)
 
-    neigh = {q: [unit(x) for x in v]
-             for q, v in neighbours(a.work + ".vs_db.tsv").items()}
-    c_cand = [q for q in length if id2gene[q] in MIN_ID and q not in same_ok]
-    if c_cand:                                   # rule C needs distant neighbours too
-        want = set(c_cand)
-        with open(a.work + ".c_cand.faa", "w") as fo:
-            for k, s in read_fasta(a.work + ".targets.faa"):
-                if k in want:
-                    fo.write(f">{k}\n{s}\n")
-        blastp(a.work + ".c_cand.faa", a.dmnd, a.work + ".c_cand.vs_db.tsv", a.threads, 11, a.block_size)
-        for q, v in neighbours(a.work + ".c_cand.vs_db.tsv").items():
+    c_cand = {q for q in length if id2gene[q] in MIN_ID and q not in same_ok}
+    e_cand = {q for q in length if q not in c_cand and not (q in best_tgt and best_tgt[q][1] == unit(q))}
+    neigh = {}
+    for name, want, mode in (("e_cand", e_cand, "--fast"), ("c_cand", c_cand, "--more-sensitive")):
+        if not want:
+            continue
+        with open(f"{a.work}.{name}.faa", "w") as fo:
+            fo.writelines(f">{k}\n{s}\n" for k, s in read_fasta(a.work + ".targets.faa") if k in want)
+        blastp(f"{a.work}.{name}.faa", a.dmnd, f"{a.work}.{name}.vs_db.tsv", a.threads, 11, a.block_size, mode,
+               a.chunk_size)
+        for q, v in neighbours(f"{a.work}.{name}.vs_db.tsv").items():
             neigh[q] = [unit(x) for x in v]
 
     out, why = [], Counter()
@@ -232,7 +239,12 @@ def main():
         if ba and ba[1] == "decoy" and (bt is None or ba[0] > bt[0]):
             act, rule = "non_target", f"A decoy_wins: best SwissProt hit is {ba[2]}"
         elif n > MAX_LEN[g]:
-            act, rule = "drop", f"B oversize: {n} aa > {MAX_LEN[g]:.0f}"
+            part = bt[3] - bt[2] + 1 if bt and bt[1] == g else 0
+            if part >= 0.5 * CANON[g] and (g not in MIN_ID or q in same_ok):
+                act = f"min_aa:{math.ceil(n - part + 0.5 * CANON[g])}"
+                rule = f"B oversize: {n} aa > {MAX_LEN[g]:.0f}, SwissProt places {g} at {bt[2]}-{bt[3]}"
+            else:
+                act, rule = "drop", f"B oversize: {n} aa > {MAX_LEN[g]:.0f}, {g} not proven by SwissProt"
         elif g in MIN_ID and q not in same_ok and same < 5:
             act, rule = "non_target", f"C low_identity: no SwissProt {g} >= {MIN_ID[g]}%, {same}/10 neighbours {g}"
         elif bt and bt[1] != g and not (g in CUMMO and bt[1] in CUMMO):

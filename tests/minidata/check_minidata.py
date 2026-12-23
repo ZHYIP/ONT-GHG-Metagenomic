@@ -70,6 +70,14 @@ if "counted" in calls.columns:
     check(len(partial) == 1, f"expected 1 uncounted partial nirK region in S1, got {len(partial)}")
     if "note" in calls.columns:
         check(list(partial["note"]) == ["partial"], f"partial nirK region note {list(partial['note'])} != ['partial']")
+    # fused entry (R32): the read with the whole fused gene counts; the read with only its other domain does
+    # hit nirK_fused (62% of the entry, past --subject-cover 50) and must leave no nirK region at all
+    hits = pd.read_csv(res / "ghg/diamond_hits/S2.ghg_hits.tsv", sep="\t", header=None)
+    fused = {r: sorted(set(hits.loc[hits[0] == r, 1])) for r in ("S2_m7", "S2_m8")}
+    check(fused == {"S2_m7": ["nirK_fused"], "S2_m8": ["nirK_fused"]}, f"DIAMOND hits of the ctgE reads: {fused}")
+    ce = calls[(calls["sample"] == "S2") & calls["read_id"].isin(["S2_m7", "S2_m8"])]
+    check(ce[["read_id", "gene", "counted"]].values.tolist() == [["S2_m7", "nirK", 1]],
+          f"ctgE reads: calls {ce[['read_id', 'gene', 'counted']].values.tolist()} != [['S2_m7', 'nirK', 1]]")
     # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back, and counts once. DIAMOND reports
     # one HSP per read and DB entry, so which half gets which hit varies between machines: the read shows one
     # mcrA region, or a second one on the other strand (then FOLDBACK_READS must flag it and the second gets

@@ -7,9 +7,12 @@ Contents (seeded, error-free reads, Q40)
   microbes.fa        ctgA (mcrA gene, + strand), ctgB (nirK gene, - strand),
                      ctgC (decoy: mcrA homolog at ~65% aa identity, not a target),
                      ctgD (inverted pair: mcrA on +, 2 kb spacer, mcrA2 on -; mcrA2 = mcrA at ~85% aa)
+                     ctgE (a second nirK, fused behind a 500 aa domain that is not nirK)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
-                     nirK, like the amplicon fragments that dominate NCycDB)
-  id2gene.map        mcrA_ref, mcrA2_ref -> mcrA, nirK_ref -> nirK, nirK_frag -> nirK (decoy_ref deliberately unmapped)
+                     nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene)
+  id2gene.map        mcrA_ref, mcrA2_ref -> mcrA; nirK_ref, nirK_frag, nirK_fused -> nirK (decoy_ref deliberately
+                     unmapped)
+  relabel.tsv        DB curation: nirK_fused counts only on hits of >= 650 aa (500 aa of domain + half of nirK)
   gene_lengths.tsv   canonical lengths (300 aa) for the counting unit
   S1.fastq.gz        host 'cow': microbial reads + host reads + 2 short reads
   S2.fastq.gz        host 'none': microbial reads incl. decoy reads + 1 short read
@@ -37,6 +40,8 @@ opposite orientation, 2 kb apart): it also shows mcrA on both strands but must c
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
 so the 50% coverage rule is never borderline. One S1 read holds 36% of nirK including all of
 nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must not be counted.
+Of two S2 reads from ctgE, one holds the whole fused gene (one nirK) and one only its 500 aa domain: that
+is 62% of nirK_fused, so it passes --subject-cover 50 too, but it holds no nirK and must not be counted.
 """
 import gzip
 import json
@@ -208,12 +213,20 @@ def main(out):
     contigs["ctgD"] = (seq[:5000] + back_translate(rng, mcr) + seq[5900:7900]
                        + rc(back_translate(rng, mcr2)) + seq[8800:])
     pair = {"ctgD": [(5000, "mcrA"), (7900, "mcrA")]}
+    # ctgE: 500 aa of another domain at 4000, then nirK2 at 5500, one protein (own seed: the rest is unchanged)
+    rng_e = random.Random(13)
+    fused = "M" + "".join(rng_e.choice(AA) for _ in range(500 + GENE_AA - 1))
+    seq = rand_dna(rng_e, 15_000)
+    contigs["ctgE"] = seq[:4000] + back_translate(rng_e, fused) + seq[4000 + 3 * len(fused):]
+    genes["ctgE"] = ("nirK", 5500, "+")
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
     (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>mcrA2_ref\n{mcr2}\n>nirK_ref\n{nir}\n"
-                                 f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n")
-    (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nmcrA2_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n")
+                                 f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n>nirK_fused\n{fused}\n")
+    (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nmcrA2_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n"
+                                     "nirK_fused\tnirK\n")
+    (out / "relabel.tsv").write_text(f"id\taction\treason\nnirK_fused\tmin_aa:{500 + GENE_AA // 2}\tnirK: B oversize\n")
     (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n")
 
     def cover(ctg, rs, re_):
@@ -237,7 +250,9 @@ def main(out):
                ("ctgC", 2500, 3000, False),   # decoy 100% -> non-target, not mcrA
                ("ctgC", 3100, 2000, True),    # decoy ~89% -> non-target
                ("ctgA", 4500, 2000, "fb"),    # fold-back: mcrA 100% on both strands -> one copy
-               ("ctgB", 1000, 700, False)],   # short read: removed by chopper
+               ("ctgB", 1000, 700, False),    # short read: removed by chopper
+               ("ctgE", 3000, 4000, False),   # fused nirK 100% -> nirK
+               ("ctgE", 2400, 3100, True)],   # only the 500 aa domain (nirK 0%): not counted
     }
     host_reads = {"S1": [(h, 3000) for h in (1000, 9000, 20000, 33000, 41000, 52000)], "S2": []}
 

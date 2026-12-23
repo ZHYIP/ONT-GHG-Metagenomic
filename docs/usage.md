@@ -105,7 +105,7 @@ The read-level DIAMOND search uses DIAMOND's default block size (`--ghg_diamond_
 
 ### Database labels
 
-NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS, a 1,064-aa "nosZ") and some real NirK/NirS in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`) and gives curated-evidence decoys their gene label. The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. If you use another DB release, rebuild it; IDs absent from your DB are ignored.
+NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS) and some real NirK/NirS in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`), keeps fused ones with a condition (`min_aa:<N>`) and gives curated-evidence decoys their gene label. The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names and each entry's nearest DB neighbours only. A fused entry is a real gene joined to other domains, such as a 659-aa NirK with cytochrome domains or a 1,064-aa NosZ-NosD; a read that matches only the other domains must not count, so hits to it need at least N aligned aa, enough to hold half of the gene. If you use another DB release, rebuild it (about 15 minutes on 4 CPUs, 16 GB of memory); IDs absent from your DB are ignored.
 
 ### Linking genes to environment data
 

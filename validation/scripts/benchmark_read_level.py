@@ -72,27 +72,14 @@ def sample_of(path):
     return os.path.basename(path).replace(".ghg_hits.tsv", "")
 
 
-def curated(id2gene, relabel):
-    """id2gene with the curation table applied, and the set of dropped DB ids (as the pipeline does)."""
-    m, dropped = dict(id2gene), set()
-    for i, action in relabel.items():
-        if action == "drop":
-            dropped.add(i)
-        elif action == "non_target":
-            m.pop(i, None)
-        else:
-            m[i] = action
-    return m, dropped
-
-
 def pipeline_calls(hits, id2gene, relabel, gene_len, aliases, foldback, min_frac, max_overlap, setting):
     use_cur, use_unit, use_fb = setting
-    m, dropped = curated(id2gene, relabel) if use_cur else (dict(id2gene), set())
+    m, dropped, min_aa = grc.curate(id2gene, relabel if use_cur else {})
     rows = []
     for f in hits:
         calls = []
         grc.count_file(f, m, max_overlap, calls, sample_of(f), gene_len,
-                       min_frac if use_unit else 0.0, aliases, dropped, foldback if use_fb else {})
+                       min_frac if use_unit else 0.0, aliases, dropped, foldback if use_fb else {}, min_aa)
         rows += [(c[0], c[1], c[4]) for c in calls if c[8] == 1 and c[4] != "non_target"]
     return pd.DataFrame(rows, columns=CALL_COLS)
 

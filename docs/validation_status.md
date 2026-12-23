@@ -53,7 +53,7 @@ Remaining failures and their cause:
 | Failure | Cause | Pipeline or truth? |
 | --- | --- | --- |
 | manure nirK recall 0.67 | All 16 missed reads come from one 203-aa *N. eutropha* C91 protein that the truth calls nirK only through a 125-aa amplicon fragment at 70% identity; no SwissProt NirK similarity. The genome's real nirK (Q0AG81) is counted | Truth doubtful; see open item 2 |
-| manure nosZ precision 0.81 | The 3 "false" calls are the complete *P. aeruginosa* PAO1 nosZ (SwissProt NosZ Q9HYL2); the truth marked it partial because its best DB hit was the 1,064-aa entry R32 removes | Truth |
+| manure nosZ precision 0.81 | The 3 "false" calls are the complete *P. aeruginosa* PAO1 nosZ (SwissProt NosZ Q9HYL2); the truth marked it partial because its best DB hit was the 1,064-aa entry R32 then removed (a NosZ-NosD fusion, kept with a minimum hit length since 2026-12-23) | Truth |
 | paddy, sediment norB recall 0.74, 0.76 | NC10 *Methylomirabilis* "norB" (nod; the pipeline calls it non-target) and one *Desulfococcus* norB that the DB files as a decoy | Truth (nod) and DB (decoy) |
 | panel3 pmoA precision 0.76, amoA recall 0.79 | pmoA and amoA are one copper monooxygenase family; best-hit labels confuse them at read level | Pipeline limit |
 
@@ -210,6 +210,11 @@ assigned from its own genome.
    Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
    used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
    validation host.
+3. **nirS entries that vouch for each other.** Rule C of the curation keeps an entry without SwissProt evidence when 5 of
+   its 10 nearest neighbours share its label, proven or not. 108 nirS entries stay with no proven neighbour; of the 44 that
+   are near full length (>= 70%), KOfam confirms 7. The other 37 are probably NirN-like (24 to 31% identity to NirS) and can
+   give false nirS calls. The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so
+   it cannot simply be tightened for all genes.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 
@@ -222,25 +227,30 @@ nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfi
 | mcrA (0.98 / 0.90) | 26 | 1.00 / 1.00 pass | 1.00 / 0.50 fail | 1.00, 0.50 |
 | pmoA (0.95 / 0.85) | 46 | 1.00 / 1.00 pass | 1.00 / 0.17 fail | 1.00, 0.17 |
 | amoA (0.95 / 0.85) | 42 | 0.95 / 1.00 pass | 0.90 / 0.45 fail | 1.05, 0.50 |
-| nirK (0.90 / 0.85) | 102 | 0.88 / 0.82 **fail** | 0.47 / 0.86 fail | 0.94, 1.85 |
+| nirK (0.90 / 0.85) | 102 | 0.88 / 0.88 **fail** | 0.47 / 0.86 fail | 1.00, 1.85 |
 | nirS (0.95 / 0.90) | 23 | 1.00 / 1.00 pass | 0.22 / 0.87 fail | 1.00, 4.04 |
 | norB (0.90 / 0.85) | 79 | 1.00 / 0.96 pass | 0.83 / 0.91 fail | 0.96, 1.10 |
-| nosZ (0.95 / 0.80) | 50 | 1.00 / 0.84 pass | 0.64 / 0.94 fail | 0.84, 1.48 |
+| nosZ (0.95 / 0.80) | 50 | 1.00 / 0.94 pass | 0.64 / 0.94 fail | 0.94, 1.48 |
 
 - **Why the published profilers lose genes:** they give each read one gene per database, and an 8 kb read often holds several.
 - **What each part adds here:** DB curation takes nirS precision from 0.51 to 1.00; the counting unit takes amoA from 0.91 to
   0.95 and nirS from 0.96 to 1.00; the fold-back rule changes nothing (these reads are simulated without that artefact).
-- **What curation costs:** nirK recall falls from 0.91 to 0.82 and nosZ from 0.94 to 0.84. Rule B of `audit_ghg_db.py` drops
-  entries longer than 1.5x the usual gene. All 9 nirK copies missed in *Rhodanobacter denitrificans* (a 659-aa nirK) and all
-  5 nosZ copies missed in *Pseudomonas aeruginosa* follow from it. KofamScan confirms 152 of the 160 entries it drops
-  (nirK 144/151, norB 6/6, nosZ 2/2, nirS 0/1). The rule is wrong and is **not** changed yet: a fix must be judged on data
-  other than this panel.
+- **The table shows the pipeline after a fix that this panel led to.** Rule B of `audit_ghg_db.py` dropped every entry longer
+  than 1.5x the usual gene. As first scored, nirK recall was 0.82 (18 missed) and nosZ 0.84 (8 missed), because
+  *Rhodanobacter denitrificans* has a 659-aa nirK and the closest *Pseudomonas aeruginosa* nosZ entry is a 1,064-aa
+  NosZ-NosD fusion. Long entries now stay when SwissProt proves the gene in them, and only hits long enough to hold half of
+  the gene count: nirK misses 12, nosZ 3, and no other number changes. **So the panel is no judge of this fix**; the public
+  mocks (`validation/mocks/`), not yet run, are.
+- **A looser first version was rejected.** It also accepted neighbours' labels as proof and let in one fused NirN labelled
+  nirS, which made 3 false nirS calls here. The rule now asks for SwissProt evidence only.
+- **What is still dropped:** 77 of the 160 long entries. KofamScan confirms 69 of them as nirK; SwissProt places them at
+  30.6 to 34.9% identity, below the 35% the curation asks for.
 - **nirK without curation** also fails (0.89 / 0.91): 7 of its 12 false calls are on reads with a *Nitrosopumilus* protein
   that KOfam scores at 184.1, just under its threshold of 187.87.
 - **amoA:** both false calls are the real amoA of *Nitrososphaera viennensis*, which KOfam scores under its threshold
   (260.0 against 273.23). By the rule fixed before scoring, KOfam's truth stays as it is.
 
-**Limits.** Simulated reads; several species were in earlier panels, so the genomes are not unseen; intervals are wide for
+**Limits.** Simulated reads; the panel has been used to correct the pipeline once (above); several species were in earlier panels, so the genomes are not unseen; intervals are wide for
 genes with few copies (amoA precision 0.89 to 1.00, mcrA has 26 copies); one outside method only, and it searches the
 same databases as the pipeline.
 
