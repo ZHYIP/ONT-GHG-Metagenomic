@@ -44,7 +44,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 | CheckM2 DIAMOND db | mag | `checkm2 database --download` |
 | GTDB-Tk r232 (~110 GB) | mag | Needed for the lineage roles in the GHG module |
 | NCycDB + MCycDB protein FASTA and `id2gene` maps | ghg (reads) | GitHub `qichao1984/NCyc` and `qichao1984/MCyc`. Concatenate both FASTAs and both maps. Keep the homolog decoys in the FASTA |
-| KOfam `profiles/` + `ko_list` | ghg (MAGs) | `ftp.genome.jp/pub/db/kofam/`; only the 21 KOs in [assets/ghg_kos.tsv](../assets/ghg_kos.tsv) are run |
+| KOfam `profiles/` + `ko_list` | ghg (MAGs) | `ftp.genome.jp/pub/db/kofam/`; only the 22 KOs in [assets/ghg_kos.tsv](../assets/ghg_kos.tsv) are run. Releases before 2026-11-30 have no K28504 (amoA): it is skipped with a note, because K10944 covers amoA there |
 
 ## 4. Run
 

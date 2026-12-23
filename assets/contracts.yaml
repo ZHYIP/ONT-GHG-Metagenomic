@@ -53,7 +53,7 @@ outputs:
       verdict: [not_measured, insufficient_n, below_detection, constant, supported, contradicted, not_supported, concordant, pipeline_falsified, weak]
   ghg/mag_ghg_genes.tsv:
     producer: MAG_GHG_TABLE
-    built_from: KofamScan on dereplicated MAGs; roles need GTDB-Tk; methanogen = 1 needs mcrA, a d__Archaea lineage and no anaerobic_methanotroph role
+    built_from: KofamScan on dereplicated MAGs, copies = distinct proteins per gene (pmoA-amoA = K10944 or K28504); roles need GTDB-Tk; methanogen = 1 needs mcrA, a d__Archaea lineage and no anaerobic_methanotroph role
     columns: [mag, mcr_carrier, N2O_source_no_nosZ, complete_denitrifier, N2O_sink_nosZ]
   ghg/mag_abundance.tsv:
     producer: MAG_GHG_TABLE

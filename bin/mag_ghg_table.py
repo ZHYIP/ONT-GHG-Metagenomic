@@ -3,7 +3,9 @@
 Combine KofamScan GHG hits, GTDB-Tk taxonomy and CoverM abundance for dereplicated MAGs.
 
 Gene presence alone can mislead across environments: mcrA in ANME lineages oxidises
-methane, and pmoA/amoA share one KEGG family. With --gtdbtk and --roles, each MAG gets
+methane, and pmoA and amoA are one enzyme family (KEGG K10944 and, since KOfam of 2026-11-30, K28504;
+some proteins pass both thresholds). They stay one column, pmoA-amoA, and the lineage says which it is.
+A protein counts once per gene, however many of its KOs it hits. With --gtdbtk and --roles, each MAG gets
 an ecological role from its GTDB lineage (first matching pattern whose required gene is
 present), and the methane/ammonia flags use that role. Without taxonomy those flags are
 left empty rather than guessed.
@@ -36,12 +38,13 @@ def load_kofam(files, ko2gene):
     rows = []
     for f in files:
         mag = os.path.basename(f)[: -len(".kofam.tsv")]
-        c = defaultdict(int)
+        proteins = defaultdict(set)
         with open(f) as fh:
             for line in fh:
                 p = line.rstrip("\n").split("\t")
                 if len(p) >= 2 and p[1] in ko2gene:
-                    c[ko2gene[p[1]]] += 1
+                    proteins[ko2gene[p[1]]].add(p[0])
+        c = {gene: len(ids) for gene, ids in proteins.items()}
         rows.append({"mag": mag, **c})
     return pd.DataFrame(rows).set_index("mag")
 

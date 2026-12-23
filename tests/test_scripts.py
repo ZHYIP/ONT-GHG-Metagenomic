@@ -216,6 +216,55 @@ def test_mag_roles_separate_anme_from_methanogens(tmp_path):
     assert g.loc["M4", "CuMMO_unresolved"] == 1
 
 
+def test_mag_ghg_table_counts_amoa_ko_once_per_protein(tmp_path):
+    # KOfam of 2026-11-30: AOB amoA is K28504 only (A1, 2 copies); a pmoA protein can pass both K10944 and
+    # K28504 (P1: two proteins, one of them twice), and a protein is one copy whatever its number of KOs
+    write(tmp_path / "A1.kofam.tsv", "g1\tK28504\ng2\tK28504\ng3\tK10535\n")
+    write(tmp_path / "P1.kofam.tsv", "g1\tK10944\ng1\tK28504\ng2\tK10944\n")
+    write(tmp_path / "coverm.tsv", "Genome\tS1 Relative Abundance (%)\nA1\t10\nP1\t5\n")
+    write(tmp_path / "gtdb.tsv", "user_genome\tclassification\n"
+          "A1\td__Bacteria;f__Nitrosomonadaceae;g__Nitrosomonas\nP1\td__Bacteria;f__Methylococcaceae;g__Methylococcus\n")
+    run(BIN / "mag_ghg_table.py", "--kofam", "A1.kofam.tsv", "P1.kofam.tsv",
+        "--kos", ROOT / "assets" / "ghg_kos.tsv", "--coverm", "coverm.tsv", "--gtdbtk", "gtdb.tsv",
+        "--roles", ROOT / "assets" / "lineage_roles.tsv", "--out-prefix", "mag", cwd=tmp_path)
+    g = pd.read_csv(tmp_path / "mag_ghg_genes.tsv", sep="\t", index_col=0)
+    assert g["pmoA-amoA"].to_dict() == {"A1": 2, "P1": 2}
+    assert g["ammonia_oxidiser"].to_dict() == {"A1": 1, "P1": 0}
+    assert g["aerobic_methanotroph"].to_dict() == {"A1": 0, "P1": 1}
+    pot = pd.read_csv(tmp_path / "mag_ghg_sample_potential.tsv", sep="\t", index_col=0)
+    assert pot.loc["ammonia_oxidiser", "S1"] == 10 and pot.loc["pmoA-amoA", "S1"] == 15
+
+
+def test_kofam_subset_skips_only_optional_kos_the_release_lacks(tmp_path):
+    kos = pd.read_csv(ROOT / "assets" / "ghg_kos.tsv", sep="\t")
+    assert len(kos) == 22 and kos.loc[kos.optional == "yes", "KO"].tolist() == ["K28504"]
+    prof = tmp_path / "profiles"
+    prof.mkdir()
+    for ko in kos.KO:
+        write(prof / f"{ko}.hmm", "HMM\n")
+    new = "knum\tthreshold\n" + "".join(f"{k}\t1\n" for k in kos.KO)
+    write(tmp_path / "new", new)
+    write(tmp_path / "old", new.replace("K28504\t1\n", ""))
+
+    def subset(ko_list, out):
+        r = subprocess.run([str(BIN / "kofam_subset.sh"), str(ROOT / "assets" / "ghg_kos.tsv"), ko_list, str(prof), out],
+                           cwd=tmp_path, capture_output=True, text=True)
+        hal = tmp_path / out / "ghg.hal"
+        return r, sorted(hal.read_text().split()) if hal.exists() else []
+
+    everything = sorted(f"{k}.hmm" for k in kos.KO)
+    r, hal = subset("new", "a")
+    assert r.returncode == 0 and hal == everything and (tmp_path / "a" / "K28504.hmm").read_text() == "HMM\n"
+    r, hal = subset("old", "b")                              # older release: skipped, and said so
+    assert r.returncode == 0 and hal == [h for h in everything if h != "K28504.hmm"] and "K28504 is not in this" in r.stderr
+    (prof / "K28504.hmm").unlink()                           # the release has it, the download does not
+    r, _ = subset("new", "c")
+    assert r.returncode != 0 and "Missing KOfam profile" in r.stderr and "K28504" in r.stderr
+    (prof / "K00399.hmm").unlink()                           # a KO that is not optional never goes missing quietly
+    r, _ = subset("old", "d")
+    assert r.returncode != 0 and "K00399" in r.stderr
+
+
 def test_mag_ghg_table_methanogen_needs_archaea(tmp_path):
     # mcrA in an unclassified or bacterial bin is a carrier but not a methanogen (decision 4)
     for m in ("A1", "B1", "U1"):

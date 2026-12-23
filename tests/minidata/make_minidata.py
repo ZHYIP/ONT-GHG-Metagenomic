@@ -152,8 +152,10 @@ def make_mag_data(out, contigs, prot, coverage):
     (out / "kofam" / "ko_list").write_text(
         "knum\tthreshold\tscore_type\tprofile_type\tF-measure\tnseq\tnseq_used\talen\tmlen\teff_nseq\tre/pos"
         "\tdefinition\n" + "".join(ko_rows))
-    (out / "ghg_kos.tsv").write_text("KO\tgene\tdefinition\n"
-                                     + "".join(f"{k}\t{g}\t{d}\n" for k, (g, d) in kos.items()))
+    # K28504 is optional and absent from this ko_list, as in KOfam releases before KEGG split amoA off: skipped
+    (out / "ghg_kos.tsv").write_text("KO\tgene\tdefinition\toptional\n"
+                                     + "".join(f"{k}\t{g}\t{d}\tno\n" for k, (g, d) in kos.items())
+                                     + "K28504\tpmoA-amoA\tammonia monooxygenase subunit A\tyes\n")
     (out / "env_metadata.csv").write_text("sample,environment,CH4_flux,N2O_flux\n"
                                           "S1,paddy_soil,1.5,0.2\nS2,paddy_soil,3.0,0.1\n")
 

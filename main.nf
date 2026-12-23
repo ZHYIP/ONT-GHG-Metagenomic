@@ -373,10 +373,11 @@ process PRODIGAL {
 }
 
 process PREP_KOFAM_SUBSET {
-    conda 'conda-forge::coreutils'
+    conda 'conda-forge::coreutils conda-forge::gawk'
 
     input:
     path ghg_kos
+    path ko_list
 
     output:
     path 'ghg_profiles'
@@ -384,13 +385,7 @@ process PREP_KOFAM_SUBSET {
     script:
     def prof = file(params.kofam_profiles).toAbsolutePath()
     """
-    mkdir ghg_profiles
-    for ko in \$(tail -n +2 ${ghg_kos} | cut -f1 | sort -u); do
-        hmm="${prof}/\${ko}.hmm"
-        if [ ! -s "\$hmm" ]; then echo "Missing KOfam profile: \$hmm" >&2; exit 1; fi
-        ln -s "\$hmm" ghg_profiles/
-        echo "\${ko}.hmm" >> ghg_profiles/ghg.hal
-    done
+    kofam_subset.sh ${ghg_kos} ${ko_list} ${prof} ghg_profiles
     """
 
     stub:
@@ -699,7 +694,7 @@ workflow {
                 .map { f -> tuple(stripExt(f.name), f) }
 
             PRODIGAL(ch_reps)
-            PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true))
+            PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true), file(params.kofam_ko_list, checkIfExists: true))
             KOFAMSCAN(PRODIGAL.out, PREP_KOFAM_SUBSET.out, file(params.kofam_ko_list, checkIfExists: true))
 
             COVERM(DEREPLICATE_MAGS.out.reps.collect(), ch_reads.map { _sample, reads -> reads }.collect())
