@@ -7,8 +7,10 @@ Independent evidence only: curated SwissProt protein names and the database's ow
 Never use validation genomes or validation reads to build this table.
 
 Rules for each entry labelled with a scored gene (first rule that fires):
-  A decoy_wins   best SwissProt hit is a named decoy (NirF, heme-copper oxidase subunit I,
+  A decoy_wins   best SwissProt hit is a named decoy (NirF, NirN, heme-copper oxidase subunit I,
                  multicopper oxidase) outscoring every SwissProt target            -> non_target
+                 (a NirN hit counts only at >= 40%, the bar NirS itself has to meet: some divergent cd1
+                 proteins are 24-31% identical to both, which proves neither)
   B oversize     longer than 1.5 x the gene's canonical length (norB: 900 aa). Length does not make a
                  label wrong: many of these are real genes fused to other domains (NirK-cytochrome c,
                  a NosZ-NosD entry). If the best SwissProt target hit is the entry's own gene over
@@ -58,6 +60,7 @@ CANON = {"mcrA": 550, "pmoA": 250, "amoA": 270, "amoA_A": 215, "amoA_B": 270, "n
 MAX_LEN = {g: 1.5 * c for g, c in CANON.items()}
 MAX_LEN["norB"] = 900                      # qNOR (~750-800 aa) is a real norB
 MIN_ID = {"nirS": 40, "nirK": 35, "nosZ": 35, "mcrA": 50}
+DECOY_MIN_ID = {"NirN": MIN_ID["nirS"]}
 CUMMO = {"pmoA", "amoA", "amoA_A", "amoA_B"}
 SPROT_ALIAS = {"amoA_bact": "amoA", "amoA_arch": "amoA"}   # label tables from other tools
 SPROT_RULES = [
@@ -69,6 +72,7 @@ SPROT_RULES = [
     ("target", "norB", r"^Nitric oxide reductase subunit B$", None),
     ("target", "nosZ", r"^Nitrous-oxide reductase$", None),
     ("decoy", "NirF", r"^Protein NirF$", None),
+    ("decoy", "NirN", r"^Dihydro-heme d1 dehydrogenase$", None),      # NirS look-alike; Q9I609 is its only entry
     ("decoy", "HCO", r"^(Cytochrome c oxidase subunit 1|Cbb3-type cytochrome c oxidase subunit (CcoN|FixN)\d?|"
                      r"Cytochrome bo\(3\) ubiquinol oxidase subunit 1|Quinol oxidase subunit 1|"
                      r"Cytochrome aa3 subunit 1|Cytochrome c oxidase subunit 1-beta)$", None),
@@ -203,6 +207,8 @@ def main():
         q, s, pid, aln, ql, sl, qs, qe, bs = line.split("\t")
         cls, gene = sp[s]
         bs, pid = float(bs), float(pid)
+        if pid < DECOY_MIN_ID.get(gene, 0):
+            continue
         if q not in best_any or bs > best_any[q][0]:
             best_any[q] = (bs, cls, gene)
         if cls == "target":
@@ -260,7 +266,7 @@ def main():
     if ulen:
         for line in open(a.work + ".unlabelled.vs_sprot.tsv"):
             q, s, pid, aln, ql, sl, qs, qe, bs = line.split("\t")
-            if q not in ubest or float(bs) > ubest[q][0]:
+            if float(pid) >= DECOY_MIN_ID.get(sp[s][1], 0) and (q not in ubest or float(bs) > ubest[q][0]):
                 ubest[q] = (float(bs), *sp[s], float(pid), int(qe) - int(qs) + 1)
     for q, (bs, cls, gene, pid, span) in ubest.items():
         if (cls == "target" and gene in MIN_ID and pid >= MIN_ID[gene] and span >= 0.5 * ulen[q]

@@ -210,11 +210,24 @@ assigned from its own genome.
    Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
    used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
    validation host.
-3. **nirS entries that vouch for each other.** Rule C of the curation keeps an entry without SwissProt evidence when 5 of
-   its 10 nearest neighbours share its label, proven or not. 108 nirS entries stay with no proven neighbour; of the 44 that
-   are near full length (>= 70%), KOfam confirms 7. The other 37 are probably NirN-like (24 to 31% identity to NirS) and can
-   give false nirS calls. The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so
-   it cannot simply be tightened for all genes.
+3. **nirS entries that vouch for each other (NirN part closed 2026-12-23).** Rule C of the curation keeps an entry without
+   SwissProt evidence when 5 of its 10 nearest neighbours share its label, proven or not. 108 nirS entries stayed that way
+   with no proven neighbour, among them a NirN family. NirN makes heme d1 and is not a nitrite reductase; SwissProt has it as
+   "Dihydro-heme d1 dehydrogenase" (Q9I609). It is now a named decoy, like NirF, and 23 more nirS entries become decoys
+   (KOfam nirS scores 109 to 298 against a threshold of 421; none is KOfam-confirmed).
+   **How the 40% bar was chosen.** A NirN hit counts only at >= 40% identity. The first version had no bar, and the KOfam
+   check of its result showed that it also removed 5 KOfam-confirmed nirS entries (25 to 27% identical to both proteins). The
+   bar was added after seeing that. Its value was not fitted: it is the one the audit already used for NirS. KOfam is also
+   the benchmark's truth, so for these entries the two are not fully independent.
+   Targeted check: Badread reads (nanopore2023, 2 x 15x, seeds 1 and 2, 593 clean reads) over +-15 kb around the NirS-family
+   genes of *Cupriavidus metallidurans* CH34 (NC_007973.1), *Roseobacter denitrificans* OCh114 (NC_008209.1) and
+   *R. litoralis* Och149 (NC_015730.1), KOfam truth, 106 nirS copies. False nirS calls fall from 43 to 1 and the same 105
+   copies are found. The regions were chosen for their NirN, so this shows that the error is gone, not how common it is.
+   The panel and D6331 (section 11) do not change with this fix: neither could show the error.
+   **Still open:** 85 entries, 22 of them near full length: 7 confirmed by KOfam and 15 just under its threshold (384 to
+   419). They are 24 to 31% identical to both NirS and NirN, so SwissProt proves neither, and they keep their nirS label.
+   The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
+   tightened for all genes.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 

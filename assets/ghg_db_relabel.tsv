@@ -1,7 +1,8 @@
-# DB label curation for NCyc_100 + MCycDB_2021 (id2gene.map as in docs/usage.md), 1046 entries.
+# DB label curation for NCyc_100 + MCycDB_2021 (id2gene.map as in docs/usage.md), 1069 entries.
 # Built 2026-12-23 by validation/scripts/audit_ghg_db.py --aliases assets/ghg_gene_aliases.tsv --swissprot <NCBI swissprot>
-# from curated SwissProt protein names (NCBI BLAST db 2026-10-22, 398 labelled entries) and nearest DB neighbours.
-# Differs from the table of 2026-10-30 only in rule B: 83 of its 160 drops became min_aa:<N> (docs/usage.md).
+# from curated SwissProt protein names (NCBI BLAST db 2026-10-22, 399 labelled entries) and nearest DB neighbours.
+# Differs from the table of 2026-10-30 in rule B (83 of its 160 drops became min_aa:<N>, docs/usage.md) and in NirN,
+# now a named decoy (24 more nirS entries became non_target).
 # No validation genomes or reads were used. Rebuild for any other DB release.
 id	action	reason
 0130d590ad3c8b7264b3316859a230e5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
@@ -12,13 +13,13 @@ id	action	reason
 0beb5129f045c7bd7b2697a163dee9ab	drop	nirK: B oversize: 917 aa > 540, nirK not proven by SwissProt
 0c06c156cf8042f6f916762b45aacbd3	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 0c198129ce4c2f626415bf3df0cb125c	drop	nirK: B oversize: 882 aa > 540, nirK not proven by SwissProt
-0e742cf41f520277d383ee82a7e69390	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+0e742cf41f520277d383ee82a7e69390	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 1051006.HMPREF1162_1504	drop	nirK: B oversize: 914 aa > 540, nirK not proven by SwissProt
 1051075.PDI_0609	min_aa:706	nosZ: B oversize: 1011 aa > 930, SwissProt places nosZ at 395-1009
 1082933.MEA186_07579	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
 10daa8f6dc5e188fa75a0e6f08c13713	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 110319.CF8_4154	drop	amoA: E neighbours: 10/10 neighbours not amoA
-1114970.PSF113_3744	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+1114970.PSF113_3744	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 1121363.KB902185_gene306	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
 1121952.ATXT01000014_gene1329	min_aa:790	nirK: B oversize: 881 aa > 540, SwissProt places nirK at 609-879
 1122239.AULS01000011_gene58	min_aa:806	nirK: B oversize: 891 aa > 540, SwissProt places nirK at 624-888
@@ -44,65 +45,71 @@ id	action	reason
 1449357.JQLK01000001_gene1721	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 1488328.JMCL01000122_gene3505	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
 15595713	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+159045712	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 159045718	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
-159087.Daro_3260	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-159087.Daro_3271	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+159087.Daro_3260	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+159087.Daro_3271	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 15964518	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
 162146678	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
-167879.CPS_4229	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+167879.CPS_4229	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 1687.BCOR_1023	min_aa:808	nirK: B oversize: 899 aa > 540, SwissProt places nirK at 628-898
 189753.AXAS01000017_gene3061	min_aa:477	nirK: B oversize: 598 aa > 540, SwissProt places nirK at 288-588
 196490.AUEZ01000124_gene963	min_aa:420	nirK: B oversize: 545 aa > 540, SwissProt places nirK at 235-539
 209886361	min_aa:620	nirK: B oversize: 740 aa > 540, SwissProt places nirK at 432-731
-232721.Ajs_1905	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
-238821ad4ca852c841e1072e6b3d38b5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-257091937	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+232721.Ajs_1905	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+238821ad4ca852c841e1072e6b3d38b5	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+257091937	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 262724.TT_C1058	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
-264198.Reut_B5018	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+264198.Reut_B5018	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+266264.Rmet_3169	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 269929050	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
-279714.FuraDRAFT_0992	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
-292415.Tbd_0070	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+279714.FuraDRAFT_0992	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+292415.Tbd_0070	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 2a97215c3b798a57d8a13a3fa6034528	drop	amoA_B: E neighbours: 9/10 neighbours not amoA_B
+2b6bfccb9a16305c1b2e11f55085f6dc	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 2ca97827c418683537b56092b19f20d8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 2dc91a86dc24a977991923efc6d96d80	drop	nirK: B oversize: 931 aa > 540, nirK not proven by SwissProt
 2f5ee30f112a9f0933eab6e51b2e4ee6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 300852.55772805	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
 3055.EDO97057	min_aa:1767	nirK: B oversize: 1868 aa > 540, SwissProt places nirK at 1560-1840
 314285.KT71_08707	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
-318586.Pden_2495	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+318586.Pden_2495	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 31de6050620a97e172a6e799f009aeb9	drop	nirK: B oversize: 917 aa > 540, nirK not proven by SwissProt
 332291102	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
 338737938	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
 339323534	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 33a00c9c25b58e2306c4ca0b7f91774d	min_aa:853	nirK: B oversize: 913 aa > 540, SwissProt places nirK at 672-911
 33fb99d52ae96a139dcac11a98e4247c	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
-340100.Bpet4065	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-342108.amb1408	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-349521.HCH_04424	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-351348.Maqu_3132	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-371731.Rsw2DRAFT_0170	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-37453710fbf3d88527bb25a27f7bf92d	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-379731.PST_3538	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-381666.H16_B2284	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+340100.Bpet4065	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+342108.amb1408	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+349521.HCH_04424	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+351348.Maqu_3132	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+371731.Rsw2DRAFT_0170	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+374329245	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+37453710fbf3d88527bb25a27f7bf92d	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+375451.RD1_1573	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+379731.PST_3538	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+381666.H16_B2284	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 382464.ABSI01000008_gene4013	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 382464.VDG1235_3477	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
-384765.SIAM614_31471	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+384765.SIAM614_31471	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 38727.Pavir.J37213.1.p	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
+391595.RLO149_c031300	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 393305.YE1369	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
 3945da58298b75646b84646790621eac	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
-395495.Lcho_1450	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+395495.Lcho_1450	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 396588.Tgr7_3011	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
 397775212	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
 3b4c34c07a707f8920e4d048610468d1	drop	nirK: B oversize: 870 aa > 540, nirK not proven by SwissProt
-3cac08d88b04d4bffda6f3395553ed7f	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+3cac08d88b04d4bffda6f3395553ed7f	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 3db81ddb2716d600aef5469f6bdb0b2a	nirK	non_target: F unlabelled_target: SwissProt nirK 36%
 40ed714cf31c7be59544848e159beaa6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 411154.GFO_1397	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 0/10 neighbours nirS
-412597.PaTRP_010100003983	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-41cf5715f6f17dec348240abe6bae40b	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+412597.PaTRP_010100003983	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+41cf5715f6f17dec348240abe6bae40b	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 430751021	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
-4318135167bfe2fff646502c555a2180	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-431e448ad0c7efdad024d8b924e1e075	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+4318135167bfe2fff646502c555a2180	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+431e448ad0c7efdad024d8b924e1e075	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 435832.HMPREF0604_00233	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
 443152.MDG893_17952	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
 4577.GRMZM2G141376_P01	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
@@ -120,45 +127,46 @@ id	action	reason
 511.JT27_14210	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 514cc0e327104544e35db8881805cd03	min_aa:482	nirK: B oversize: 560 aa > 540, SwissProt places nirK at 301-558
 51b544616e11c8c0cfd007922a7d97ab	drop	nirK: B oversize: 731 aa > 540, nirK not proven by SwissProt
-535289.Dtpsy_1710	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+535289.Dtpsy_1710	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 546266.NEIMUCOT_06078	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
 54a19a82b27bb9325e2ca4dec90aa1ab	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 55624698b0e4cae74c5fc80046be3733	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 557f28c6cf9838b03913b45f310d0765	nirK	non_target: F unlabelled_target: SwissProt nirK 59%
 56477061	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-56709012	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-56740b2a117ac91d83d97fd8a26a86fd	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-596154.Alide2_2345	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+56709012	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+56740b2a117ac91d83d97fd8a26a86fd	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+596154.Alide2_2345	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 5e41ce4726e760cb1a48d0f5563c5f63	nirK	non_target: F unlabelled_target: SwissProt nirK 36%
 5fceab39a0a3dd5dcb7ef972d8487091	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 60bdc0108a29a7755da82dcd9d93f7fc	nirK	non_target: F unlabelled_target: SwissProt nirK 36%
 634452.APA01_19230	non_target	nirK: A decoy_wins: best SwissProt hit is MCO
 634956.Geoth_1197	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
-640081.Dsui_3125	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+640081.Dsui_3125	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 641146.HMPREF9020_00580	min_aa:786	nirK: B oversize: 865 aa > 540, SwissProt places nirK at 607-865
 641149.HMPREF9016_01238	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-644107.SL1157_A0200	drop	nirS: B oversize: 919 aa > 840, nirS not proven by SwissProt
-6491d2219e9c9adf5fd58157f31b15b2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+644107.SL1157_A0200	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+6491d2219e9c9adf5fd58157f31b15b2	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 666684.AfiDRAFT_2539	min_aa:608	nirK: B oversize: 722 aa > 540, SwissProt places nirK at 423-716
 666685.R2APBS1_1696	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 666685.R2APBS1_3667	min_aa:577	nirK: B oversize: 658 aa > 540, SwissProt places nirK at 257-517
 672f7fd69b42edf88dff011532fd5a44	min_aa:743	nosZ: B oversize: 1064 aa > 930, SwissProt places nosZ at 1-631
 697282.Mettu_3241	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
 6ab7510c89e7879885a91676f05ef22e	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
-6b6169bf019ba5eb893b7f06ba96b50f	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+6b6169bf019ba5eb893b7f06ba96b50f	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 6dec741350453e3a9c7b66900b073657	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-7070b9b296ee30ad0dc935f15a6986d4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+7070b9b296ee30ad0dc935f15a6986d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 7216b0b5ac22d82f324958828c68b1c5	min_aa:578	nirK: B oversize: 698 aa > 540, SwissProt places nirK at 388-687
-72d19508cb7a1d5f4ae25eda20fc077a	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+72d19508cb7a1d5f4ae25eda20fc077a	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 73ad6f740566fcdfea1bac9d253051ae	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 74316094	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
-76114.ebA876	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+76114.ebA876	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 762963.HMPREF9056_01004	min_aa:474	nirK: B oversize: 552 aa > 540, SwissProt places nirK at 293-550
 765123.HMPREF9621_02692	drop	nirK: B oversize: 912 aa > 540, nirK not proven by SwissProt
-7add361dfe5b30ab475d2005bc9b61b4	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-7bd2e64783c27feab7d90e2023383729	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-83406.HDN1F_37000	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
-85643.Tmz1t_2608	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 1/10 neighbours nirS
+7add361dfe5b30ab475d2005bc9b61b4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+7bd2e64783c27feab7d90e2023383729	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+81d4253ebb5bf9e9ea0a9c3e04b3cca4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+83406.HDN1F_37000	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+85643.Tmz1t_2608	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 85c6b5fcdf9312a65e97d762b685de0f	drop	nirK: B oversize: 881 aa > 540, nirK not proven by SwissProt
 864069.MicloDRAFT_00028760	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 3/10 neighbours nirK
 869210.Marky_1583	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
@@ -166,26 +174,29 @@ id	action	reason
 888b8b34f4b4c8a995b2068ef40795e7	drop	amoA_B: E neighbours: 10/10 neighbours not amoA_B
 889513.CpI19_0562	drop	nirK: B oversize: 882 aa > 540, nirK not proven by SwissProt
 8a3a0fa6f2b6ea99331b8e97cba03a33	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
-8ade8c0306fcd6cd3b93cd5a589698aa	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
+8ade8c0306fcd6cd3b93cd5a589698aa	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 944560.HMPREF9058_0926	min_aa:482	nirK: B oversize: 560 aa > 540, SwissProt places nirK at 301-558
-94e0494862f14527467304d0f8023d03	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+94d592984a0a8c3e606e1178c4342b68	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+94e0494862f14527467304d0f8023d03	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 977880.RALTA_B2051	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-977880.RALTA_B2056	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 4/10 neighbours nirS
+977880.RALTA_B2056	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 983a2fd7f1f53363435c788ccc5bd5b0	drop	nirK: B oversize: 981 aa > 540, nirK not proven by SwissProt
 9848348153118ede2e39a6ccb661325f	nirK	non_target: F unlabelled_target: SwissProt nirK 35%
-987059.RBXJA2T_16177	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-991905.SL003B_0568	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+987059.RBXJA2T_16177	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+991905.SL003B_0568	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 996637.SGM_6465	min_aa:829	nirK: B oversize: 913 aa > 540, SwissProt places nirK at 649-912
 9df94df43c15bdf2cd22021730d1b872	drop	nirK: B oversize: 855 aa > 540, nirK not proven by SwissProt
 9e2e696d0756453f83184cbf2da94f80	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A011N8W5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A011P417	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A011P8N2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A011PJ73	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A011N8W5	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A011P314	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A011P417	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A011P8N2	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A011PJ73	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A069QBH5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A075TX59	drop	nirK: B oversize: 595 aa > 540, nirK not proven by SwissProt
 A0A076JEN4	min_aa:808	nirK: B oversize: 899 aa > 540, SwissProt places nirK at 628-898
-A0A084XUT0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A080M850	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A084XUT0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A087VUS4	drop	nirK: B oversize: 899 aa > 540, nirK not proven by SwissProt
 A0A088QUS5	drop	nirK: B oversize: 854 aa > 540, nirK not proven by SwissProt
 A0A098BR60	drop	nirK: B oversize: 855 aa > 540, nirK not proven by SwissProt
@@ -198,30 +209,38 @@ A0A0G3H1G8	drop	nirK: B oversize: 593 aa > 540, nirK not proven by SwissProt
 A0A0H0ZNI9	min_aa:797	nirK: B oversize: 901 aa > 540, SwissProt places nirK at 614-897
 A0A0K1FEB3	min_aa:787	nirK: B oversize: 871 aa > 540, SwissProt places nirK at 607-870
 A0A0M4QT89	drop	nirK: B oversize: 886 aa > 540, nirK not proven by SwissProt
-A0A0M6YBE9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0M6YBE9	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0M6YXK3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0M6ZPI7	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A0M7E638	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A0N9N0M8	drop	nirK: B oversize: 860 aa > 540, nirK not proven by SwissProt
 A0A0N9NA06	min_aa:816	nirK: B oversize: 874 aa > 540, SwissProt places nirK at 635-872
 A0A0P0EBB7	min_aa:807	nirK: B oversize: 883 aa > 540, SwissProt places nirK at 628-883
+A0A0P1EQU3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0P1F0Q7	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0P1IJT2	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A0S2RR18	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
-A0A0S4I235	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-A0A0T8LDD1	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0S4I235	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0T8LDD1	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A0U2NYA2	drop	nirK: B oversize: 927 aa > 540, nirK not proven by SwissProt
 A0A0U3G1R8	drop	nirK: B oversize: 884 aa > 540, nirK not proven by SwissProt
-A0A0U3IV04	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A0X8HDR2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A0U3IV04	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A0X8HDR2	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A0X8K2L5	min_aa:487	nirK: B oversize: 565 aa > 540, SwissProt places nirK at 306-563
 A0A109ULN9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A127A3U7	min_aa:826	nirK: B oversize: 912 aa > 540, SwissProt places nirK at 646-911
+A0A132HHL3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A132HLW2	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A132HUR0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A136KP10	min_aa:470	nirK: B oversize: 586 aa > 540, SwissProt places nirK at 286-581
 A0A144MW89	min_aa:819	nirK: B oversize: 905 aa > 540, SwissProt places nirK at 638-903
-A0A157WHU7	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A161XBW4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A165NXB6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A165T1I0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A166D0E0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A157WHU7	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A161V5S0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A161XBW4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A165NXB6	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A165T1I0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A165X756	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A166D0E0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A170S6D4	drop	nirK: B oversize: 878 aa > 540, nirK not proven by SwissProt
 A0A172PCZ8	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A172PD03	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
@@ -232,14 +251,14 @@ A0A172PD20	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 A0A1B0ZGC8	drop	nirK: B oversize: 989 aa > 540, nirK not proven by SwissProt
 A0A1B1BKJ0	min_aa:816	nirK: B oversize: 883 aa > 540, SwissProt places nirK at 635-881
 A0A1B1ND42	drop	nirK: B oversize: 879 aa > 540, nirK not proven by SwissProt
-A0A1B5F231	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-A0A1C3GUY3	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 2/10 neighbours nirS
-A0A1E2Z8G9	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A1G5J195	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1B5F231	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1C3GUY3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1E2Z8G9	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1G5J195	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A1J5S0X8	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A1J5S5N5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
-A0A1J5SDB5	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
-A0A1J5T008	non_target	nirS: C low_identity: no SwissProt nirS >= 40%, 3/10 neighbours nirS
+A0A1J5S5N5	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1J5SDB5	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1J5T008	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A1L7CV59	drop	nirK: B oversize: 602 aa > 540, nirK not proven by SwissProt
 A0A1L7CV92	min_aa:801	nirK: B oversize: 878 aa > 540, SwissProt places nirK at 622-878
 A0A1P8TZW9	min_aa:842	nirK: B oversize: 917 aa > 540, SwissProt places nirK at 661-915
@@ -252,6 +271,9 @@ A0A1Q2SP41	drop	amoA_B: E neighbours: 8/10 neighbours not amoA_B
 A0A1Q9DDP4	min_aa:1026	norB: B oversize: 1032 aa > 900, SwissProt places norB at 735-965
 A0A1V0AJR4	min_aa:808	nirK: B oversize: 872 aa > 540, SwissProt places nirK at 626-869
 A0A1X2L1I6	drop	nirK: B oversize: 864 aa > 540, nirK not proven by SwissProt
+A0A1X6Z1V3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1X6ZKD0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A1X7BU27	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A1X9X0Z4	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 neighbours nirK
 A0A1X9X251	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 A0A1X9X2F8	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
@@ -689,14 +711,15 @@ A0A1X9Y1L9	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neigh
 A0A1X9Y1S5	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
 A0A1X9Y251	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
 A0A1Y0I157	min_aa:810	nirK: B oversize: 909 aa > 540, SwissProt places nirK at 625-903
-A0A1Y5SNZ3	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A1Y5SNZ3	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A1Y6IM14	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
 A0A1Y6IM38	drop	pmoA: E neighbours: 9/10 neighbours not pmoA
 A0A1Z3LMU4	min_aa:812	nirK: B oversize: 879 aa > 540, SwissProt places nirK at 631-877
 A0A220UA94	min_aa:771	nirK: B oversize: 887 aa > 540, SwissProt places nirK at 592-887
 A0A222X5J7	drop	nirK: B oversize: 916 aa > 540, nirK not proven by SwissProt
-A0A238J826	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-A0A238KJ93	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+A0A238J826	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A238KDT7	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+A0A238KJ93	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 A0A239QF30	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
 A0A239QF52	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 0/10 neighbours nosZ
 A0A239QF86	non_target	nosZ: C low_identity: no SwissProt nosZ >= 35%, 1/10 neighbours nosZ
@@ -752,7 +775,7 @@ F5XNQ2	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 F5YXE6	min_aa:747	nirK: B oversize: 836 aa > 540, SwissProt places nirK at 568-836
 F8A0Z0	drop	nirK: B oversize: 905 aa > 540, nirK not proven by SwissProt
 F8D3W3	min_aa:877	norB: B oversize: 1114 aa > 900, SwissProt places norB at 629-1090
-F8GTF5	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+F8GTF5	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 G9D7G1	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
 I3XN69	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
 I3XNJ4	drop	pmoA: E neighbours: 8/10 neighbours not pmoA
@@ -1007,12 +1030,13 @@ WP_152487176.1	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 0/10 n
 WP_152898008.1	nirS	non_target: F unlabelled_target: SwissProt nirS 80%
 a6ec07f4163b4e33a866b06e2e6a63bc	nirK	non_target: F unlabelled_target: SwissProt nirK 60%
 ab0e84c07706a569cedc103e8ffe7bf2	min_aa:787	nirK: B oversize: 878 aa > 540, SwissProt places nirK at 606-876
-ad26e72ce1bca77142f0b4499183729d	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+ad26e72ce1bca77142f0b4499183729d	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+adb3da96c91d0030c7222b712e04927b	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 ary:ATC04_07150	min_aa:797	nirK: B oversize: 901 aa > 540, SwissProt places nirK at 614-897
 b1d31152e0ac45512116509146a9e36d	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
-b25b8fd1fd981c2b712e18670f3273d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+b25b8fd1fd981c2b712e18670f3273d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 b78ee36b94b9c453372e695679e1d96e	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-b8de47fae8a79011e1f033bed6ad9dce	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+b8de47fae8a79011e1f033bed6ad9dce	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 b9553a340096d070a94ddb84a0119085	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 b9a616d9dda954024b653c6a3a3913fa	nirK	non_target: F unlabelled_target: SwissProt nirK 61%
 bdc7536ad92d62a303976dc21ebb78a4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
@@ -1027,21 +1051,21 @@ c773d959fb9f986319d8561e8d833374	nirK	non_target: F unlabelled_target: SwissProt
 c78c0f734109b7e8a733a5062e136964	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 c7ca29375adabc91b445645e4434471c	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 c9ae86e79ac77881df02dd4a93c05f1a	nirK	non_target: F unlabelled_target: SwissProt nirK 35%
-cb17dcc5bcc7273636da922442c3a3c1	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+cb17dcc5bcc7273636da922442c3a3c1	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 cde928c5e1602030c1d3a094118d9f43	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
 ce545129b55ff083fde3708b8846ceda	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
 cry:B7495_16005	min_aa:812	nirK: B oversize: 879 aa > 540, SwissProt places nirK at 631-877
-d3fd5847e0719529964ac97010f786f0	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+d3fd5847e0719529964ac97010f786f0	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 d5ce9c480f132690898f6cbc2b17a081	drop	nirK: B oversize: 964 aa > 540, nirK not proven by SwissProt
 d75a6978a75ea86c3e615900dd957513	drop	nirK: B oversize: 882 aa > 540, nirK not proven by SwissProt
 e3360ed1aabdb6cdea3b8feb92d935cf	drop	nirK: B oversize: 929 aa > 540, nirK not proven by SwissProt
 e3dcdc6291209109c61513fdea3f9e3c	drop	nirK: B oversize: 919 aa > 540, nirK not proven by SwissProt
 e62891fd87b2775527c055d58d4e2fb7	min_aa:737	norB: B oversize: 957 aa > 900, SwissProt places norB at 256-700
 e7ce4355ecf04f3bbbd33bca2e6c0cde	drop	nirK: B oversize: 917 aa > 540, nirK not proven by SwissProt
-eaaaa7755fa674abeb9bf6eae40355cb	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+eaaaa7755fa674abeb9bf6eae40355cb	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 f1f7fcb123ced09a64166ccab7e1d808	drop	nirK: B oversize: 913 aa > 540, nirK not proven by SwissProt
-f22a2f0c1502403023868f77f71e2ec6	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
-f58e72455890ece5d147052e6cd347d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirF
+f22a2f0c1502403023868f77f71e2ec6	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
+f58e72455890ece5d147052e6cd347d4	non_target	nirS: A decoy_wins: best SwissProt hit is NirN
 f6b3b50a1f6130835da9e9081d7e33bc	drop	nirK: B oversize: 841 aa > 540, nirK not proven by SwissProt
 f962157e58f0888d13a7702f5465fcdc	non_target	nirK: C low_identity: no SwissProt nirK >= 35%, 4/10 neighbours nirK
 fc2af47fa813ebb79b3dfbe09c0f6661	min_aa:1032	norB: B oversize: 1252 aa > 900, SwissProt places norB at 256-700

@@ -804,6 +804,60 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
     assert len({x for x in near if x[0] == "f" and x != "f3"}) >= 5    # and rule C's neighbour test would keep it
 
 
+def test_audit_ghg_db_knows_nirn_by_its_swissprot_name(tmp_path):
+    # NirN is a NirS look-alike that SwissProt files as "Dihydro-heme d1 dehydrogenase" (Q9I609), not "Protein
+    # NirN". n0-n6 are NirN labelled nirS and are each other's nearest neighbours, so without a named NirN they
+    # vouch for each other (rule C) and stay nirS. s1 is a real nirS. x0-x6 are far from both NirS and NirN (about
+    # 37% to NirN, like the epsilonproteobacterial cd1 proteins): NirN is their best hit but no proof, so they are
+    # not made decoys. Titles are the real ones of NCBI's swissprot.
+    import os
+    import random
+    import shutil
+    import pytest
+    if not shutil.which("diamond"):
+        pytest.skip("diamond not on PATH")
+    rng = random.Random(5)
+    aa = "ACDEFGHIKLMNPQRSTVWY"
+
+    def mutate(p, f):
+        p = list(p)
+        for i in rng.sample(range(1, len(p)), int(f * len(p))):
+            p[i] = rng.choice(aa)
+        return "".join(p)
+
+    nirs = "M" + "".join(rng.choice(aa) for _ in range(559))
+    nirn = mutate(nirs, 0.70)                              # about 30% identity, as real NirN and NirS
+    nirf, synth = ("M" + "".join(rng.choice(aa) for _ in range(n)) for n in (391, 403))
+    cd1 = "AltName: Full=Cytochrome cd1; AltName: Full=Cytochrome oxidase; AltName: Full=Hydroxylamine reductase; "
+    rows = [("P24474.1", f"RecName: Full=Nitrite reductase; {cd1}Flags: Precursor [Pseudomonas aeruginosa PAO1]", nirs),
+            ("Q9I609.1", "RecName: Full=Dihydro-heme d1 dehydrogenase; Flags: Precursor [Pseudomonas aeruginosa PAO1]", nirn),
+            ("Q51480.1", "RecName: Full=Protein NirF [Pseudomonas aeruginosa PAO1]", nirf),
+            ("A8LLZ7.1", "RecName: Full=Pre-heme d1 synthase [Dinoroseobacter shibae DFL 12 = DSM 16493]", synth)]
+    write(tmp_path / "sprot.tab", "".join("\t".join(r) + "\n" for r in rows))
+    (tmp_path / "bin").mkdir()
+    write(tmp_path / "bin" / "blastdbcmd", f"#!/bin/sh\ncat '{tmp_path}/sprot.tab'\n")     # stands in for BLAST+
+    (tmp_path / "bin" / "blastdbcmd").chmod(0o755)
+    far = mutate(nirn, 0.66)
+    db = {"s1": mutate(nirs, 0.1), **{f"n{i}": mutate(nirn, 0.1) for i in range(7)},
+          **{f"x{i}": mutate(far, 0.02) for i in range(7)}}
+    write(tmp_path / "db.faa", "".join(f">{k}\n{v}\n" for k, v in db.items()))
+    write(tmp_path / "id2gene.map", "".join(f"{k}\tnirS\n" for k in db))
+    subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
+    subprocess.run([sys.executable, str(VAL / "audit_ghg_db.py"), "--db-faa", "db.faa", "--id2gene", "id2gene.map",
+                    "--dmnd", "db", "--swissprot", "any", "--work", "w", "--threads", "1", "--out", "relabel.tsv"],
+                   cwd=tmp_path, check=True, env={**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
+    labels = (tmp_path / "w.sprot.labels.tsv").read_text().split("\n")
+    assert labels[:3] == ["sprot|P24474.1\ttarget\tnirS", "sprot|Q9I609.1\tdecoy\tNirN", "sprot|Q51480.1\tdecoy\tNirF"]
+    best = {}
+    for line in (tmp_path / "w.vs_sprot.tsv").read_text().splitlines():      # hits come best first
+        q, s, pid = line.split("\t")[:3]
+        best.setdefault(q, (s, float(pid)))
+    assert all(best[f"x{i}"][0] == "sprot|Q9I609.1" and best[f"x{i}"][1] < 40 for i in range(7))
+    rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")
+    assert rel["action"].to_dict() == {f"n{i}": "non_target" for i in range(7)}
+    assert rel["reason"].str.contains("A decoy_wins: best SwissProt hit is NirN").all()
+
+
 # ---------------------------------------------------------------- bin/ghg_env_link.py
 
 def _env_fixture(tmp_path):
