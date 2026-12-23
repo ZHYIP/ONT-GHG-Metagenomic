@@ -12,7 +12,7 @@
 #  - QC and DIAMOND settings: the pipeline's defaults (block size 0.5, memory only). No host.
 #  - Truth genes: KofamScan hits above the KO's own threshold on pyrodigal genes of Zymo's references
 #    (annotate_mock_refs.py). Shares nothing with NCycDB/MCycDB. D6331 should carry no pmoA/amoA; the run
-#    stops if one is found, since K10944 cannot tell the two apart.
+#    stops if one is found, or if the profiles lack amoA (K28504, split from K10944 in KOfam of 2026-11-30).
 #  - Read truth: primary alignments with MAPQ >= 20 covering >= 50% of the gene, once per read and copy.
 #  - Scored reads: a primary alignment with MAPQ >= 20, or a primary alignment to any of the five E. coli strains at
 #    any MAPQ. The strains share most of their sequence, so MAPQ alone would drop their reads, and with them false
@@ -28,6 +28,7 @@ W="$(mkdir -p "${1:?workdir}" && cd "$1" && pwd)"; NCYC="${2:?NCyc faa}"; MCYC="
 NMAP="${4:?NCyc id2gene}"; MMAP="${5:?MCycDB id2gene}"; KPROF="${6:?kofam profiles}"; KLIST="${7:?ko_list}"; CPUS="${8:-4}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; S="$ROOT/validation/scripts"; PY="${PYRODIGAL_PY:-python3}"
 RUN=ERR15316007; MD5=f1b7fe59c46e8b8b936e4770e923a743; FRAC="${FRAC:-0.0811}"; B="${DIAMOND_BLOCK:-0.5}"
+[[ -s "$KPROF/K28504.hmm" ]] || { echo "$KPROF has no K28504 (amoA): use KOfam of 2026-11-30 or later" >&2; exit 1; }
 cd "$W"; mkdir -p reads refs/genomes truth hits db
 done_() { [[ -s "$1" ]]; }
 
@@ -54,7 +55,7 @@ if ! done_ truth/genes.tsv; then
   exec_annotation -p "$KPROF" -k "$KLIST" --cpu "$CPUS" --tmp-dir truth/kofam_tmp -f detail-tsv -o truth/refs.kofam.tsv truth/refs.faa
   python3 "$S/annotate_mock_refs.py" genes --coords truth/refs.coords.tsv --kofam truth/refs.kofam.tsv --out truth/genes.tsv
 fi
-if grep -q pmoA_amoA truth/genes.tsv; then echo "K10944 found in D6331: pmoA/amoA truth needs a rule first" >&2; exit 1; fi
+if cut -f4 truth/genes.tsv | grep -qE '^(pmoA|amoA)$'; then echo "pmoA/amoA found in D6331: check the references first" >&2; exit 1; fi
 if grep -q '^Escherichia_coli_' truth/genes.tsv; then echo "target gene found in E. coli: its reads need a truth rule first" >&2; exit 1; fi
 done_ truth/reads.paf || { minimap2 -c -x map-ont --secondary=no -t "$CPUS" refs/all.fasta reads/clean.fastq.gz > truth/paf.tmp && mv truth/paf.tmp truth/reads.paf; }
 python3 "$S/make_read_truth.py" --mode paf --input truth/reads.paf --genes truth/genes.tsv --sample D6331 --min-mapq 20 --out truth/truth.tsv

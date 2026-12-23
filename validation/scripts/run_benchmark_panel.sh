@@ -15,6 +15,12 @@
 #  - Every read is scored. All methods of benchmark_read_level.py are reported for every gene.
 #  - Several of these species were in earlier panels, so this panel tests the methods against an independent
 #    truth, not on unseen genomes.
+#
+# Truth corrected after the first scoring (2026-12-22, all methods and genes failed), for two faults in the truth
+# itself: '-strand' reads of Badread 0.6.0 were placed on the wrong strand, and KOfam's new amoA KO (K28504) was
+# missing. Checked against minimap2 placement, not against the scores; no method, threshold or read was changed.
+# Added with it: the panel's cumo column (known pmoA / amoA carriers) now stops the build when KOfam's truth
+# disagrees, and only the genes with acceptance criteria are scored.
 set -euo pipefail
 PANEL="$(realpath "${1:?panel}")"; NAME="$(basename "$PANEL" .tsv)"; W="$(mkdir -p "${2:?workdir}" && cd "$2" && pwd)"
 NCYC="${3:?NCyc faa}"; MCYC="${4:?MCycDB faa}"; NMAP="${5:?NCyc id2gene}"; MMAP="${6:?MCycDB id2gene}"

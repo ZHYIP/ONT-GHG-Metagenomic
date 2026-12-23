@@ -2,8 +2,9 @@
 """Rebuild a simulated read panel from a table of accessions, with truth independent of the pipeline's DB.
 
 Panel table (validation/panels/*.tsv): genome, accessions (comma-separated NCBI nuccore), cumo, why.
-KOfam's K10944 covers pmoA and amoA together, so `cumo` says which one the organism has ('-' = neither;
-the build stops if KofamScan then finds a copy, rather than guess).
+`cumo` says whether the organism is known to have pmoA, amoA or neither ('-'). It never sets the truth: it checks
+KOfam's, and the build stops when the two disagree, because a truth table that misses a known gene would score
+every correct call of it as false.
 
   1. genomes from NCBI by accession.version          refs/<genome>.fasta, refs/refs.tsv (md5 per genome)
   2. truth genes: pyrodigal + KofamScan above the KO's own threshold (annotate_mock_refs.py)   genes.tsv
@@ -79,20 +80,17 @@ def fetch(row, refs):
     return out
 
 
-def resolve_cumo(genes_in, genes_out, panel):
-    """pmoA_amoA -> the gene the panel names for that genome."""
-    cumo = {r["genome"]: r["cumo"] for r in panel}
-    with open(genes_in) as fh:
+def check_cumo(genes_tsv, panel):
+    """Stop unless KOfam finds pmoA / amoA in exactly the genomes the panel names; returns the number of copies."""
+    with open(genes_tsv) as fh:
         rows = list(csv.DictReader(fh, delimiter="\t"))
-    with open(genes_out, "w", newline="") as o:
-        w = csv.DictWriter(o, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
-        w.writeheader()
-        for r in rows:
-            if r["gene"] == "pmoA_amoA":
-                r["gene"] = cumo[r["genome"]]
-                if r["gene"] == "-":
-                    sys.exit(f"{r['genome']}: K10944 found ({r['protein']}) but the panel says it has neither pmoA nor amoA")
-            w.writerow(r)
+    wrong = []
+    for r in panel:
+        found = {g["gene"] for g in rows if g["genome"] == r["genome"]} & {"pmoA", "amoA"}
+        if found != {r["cumo"]} - {"-"}:
+            wrong.append(f"{r['genome']}: panel says {r['cumo']}, KOfam finds {'+'.join(sorted(found)) or 'neither'}")
+    if wrong:
+        sys.exit("pmoA/amoA truth does not match the panel:\n  " + "\n  ".join(wrong))
     return len(rows)
 
 
@@ -127,6 +125,9 @@ def main():
     for d in (refs, sim):
         d.mkdir(parents=True, exist_ok=True)
     panel = read_panel(a.panel)
+    missing = [k for k in amr.KO_GENE if not (Path(a.kofam_profiles) / f"{k}.hmm").exists()]
+    if missing:
+        sys.exit(f"{a.kofam_profiles} lacks {', '.join(missing)}; use KOfam of 2026-11-30 or later")
 
     fastas = [fetch(r, refs) for r in panel]
     with open(refs / "refs.tsv", "w") as o:
@@ -139,8 +140,8 @@ def main():
     subprocess.run(["exec_annotation", "-p", a.kofam_profiles, "-k", a.ko_list, "--cpu", str(a.threads),
                     "--tmp-dir", str(out / "kofam_tmp"), "-f", "detail-tsv", "-o", str(out / "refs.kofam.tsv"),
                     str(out / "refs.faa")], check=True)
-    amr.genes(str(out / "refs.coords.tsv"), str(out / "refs.kofam.tsv"), str(out / "genes.raw.tsv"))
-    n = resolve_cumo(out / "genes.raw.tsv", out / "genes.tsv", panel)
+    amr.genes(str(out / "refs.coords.tsv"), str(out / "refs.kofam.tsv"), str(out / "genes.tsv"))
+    n = check_cumo(out / "genes.tsv", panel)
 
     jobs = [(r["genome"], f, sim / f"{r['genome']}.fastq.gz", a.seed + i, a)
             for i, (r, f) in enumerate(zip(panel, fastas))]

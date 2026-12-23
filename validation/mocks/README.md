@@ -36,6 +36,8 @@ ENA sample records: SRR25508146 = sample `msa2`, "ATCC MSA-1002"; SRR25508145 = 
   threshold) for K00399 mcrA, K10944 pmoA/amoA, K00368 nirK, K15864 nirS, K04561 norB, K00376 nosZ
   (`annotate_mock_refs.py`). This shares nothing with NCycDB/MCycDB, unlike the D6331 truth.
   No K10944 carrier is expected in these mocks; if one appears, pmoA and amoA are scored as one family.
+  Amended 2026-12-23, before any of these mocks was scored: KOfam of 2026-11-30 gives amoA its own KO, K28504, so
+  K10944 is pmoA and K28504 is amoA, scored apart. Neither is expected here.
 - **Read truth**: the pipeline's clean reads aligned with `minimap2 -c -x map-ont --secondary=no`; primary
   alignments with MAPQ >= 20; a read is true for a gene copy it covers >= 50%, once per read (`make_read_truth.py`).
 - **Scoring** (`mock_report.py`, `score_read_level.py`): precision on calls on aligned reads against all truth;

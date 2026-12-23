@@ -29,13 +29,14 @@ With --scored-reads (one read id per line) only those reads are scored: on real 
 that align to a reference, since a call on any other read cannot be judged. Copies follow the same rule;
 the calls left out are counted in benchmark_unscored.tsv.
 
-Truth : make_read_truth.py output (sample, read_id, gene). Criteria : acceptance_criteria.yaml.
+Truth : make_read_truth.py output (sample, read_id, gene). Criteria : acceptance_criteria.yaml; only its
+read-level genes are scored.
 
 Outputs in --out-dir:
   benchmark_scores.tsv   method x gene: tp, fp, fn, precision, recall (bootstrap CIs), f1, verdict
   benchmark_copies.tsv   method x gene: called and true copies and their ratio (called / true;
                          empty when there is no true copy), the bias that reaches gene ratios
-  calls/<method>.tsv     counted calls (sample, read_id, gene) per method
+  calls/<method>.tsv     counted calls (sample, read_id, gene) per method, all genes
 """
 import argparse
 import os
@@ -178,6 +179,7 @@ def main():
             calls = pipeline_calls(a.hits, id2gene, relabel, gene_len, aliases, foldback,
                                    a.min_gene_frac, a.max_overlap, SETTINGS[method])
         calls.to_csv(out / "calls" / f"{method}.tsv", sep="\t", index=False)
+        calls = calls[calls["gene"].isin(crit)]      # the DBs label hundreds of genes; only these have truth
         if scored is not None:
             keep = calls["read_id"].isin(scored)
             unscored.append(calls[~keep].groupby("gene").size().rename("calls").reset_index().assign(method=method))

@@ -523,14 +523,17 @@ def test_annotate_mock_refs_keeps_significant_target_kos(tmp_path):
           "*\tG|2\tK02305\t100.0\t300.0\t1e-90\tnorC\n"
           "*\tG|3\tK15864\t200.0\t250.0\t1e-70\tnirS\n"
           "*\tG|3\tK00368\t200.0\t300.0\t1e-80\tnirK\n"
+          "\tG|5\tK10944\t351.4\t334.1\t1e-99\tpmoA\n"
+          "*\tG|5\tK28504\t273.2\t500.0\t1e-150\tamoA\n"
           "\tG|4\tK00376\t500.0\t120.0\t1e-30\tnosZ\n")
     write(tmp_path / "c.tsv", "protein\tgenome\tcontig\tstart\tend\tstrand\taa_len\n"
           "G|1\tG\tG__c1\t100\t2346\t+\t748\nG|2\tG\tG__c1\t2400\t2800\t+\t133\n"
-          "G|3\tG\tG__c1\t5000\t6080\t-\t360\nG|4\tG\tG__c1\t9000\t10800\t+\t600\n")
+          "G|3\tG\tG__c1\t5000\t6080\t-\t360\nG|4\tG\tG__c1\t9000\t10800\t+\t600\n"
+          "G|5\tG\tG__c1\t12000\t12824\t+\t274\n")
     run(VAL / "annotate_mock_refs.py", "genes", "--coords", "c.tsv", "--kofam", "k.tsv", "--out", "g.tsv",
         cwd=tmp_path)
     g = pd.read_csv(tmp_path / "g.tsv", sep="\t").set_index("protein")
-    assert g.gene.to_dict() == {"G|1": "norB", "G|3": "nirK"}
+    assert g.gene.to_dict() == {"G|1": "norB", "G|3": "nirK", "G|5": "amoA"}
     assert g.loc["G|1", ["contig", "start", "end"]].tolist() == ["G__c1", 100, 2346]
 
 
@@ -915,14 +918,16 @@ def test_sim_panel_builder_pure_steps(tmp_path):
     assert b.prefixed("Gx", ">A.1 some title\nACGT\n\n>B.2 plasmid\nGG\n", ["B.2", "A.1"]) == ">Gx__A.1\nACGT\n>Gx__B.2\nGG\n"
     with pytest.raises(SystemExit, match="asked NCBI for"):
         b.prefixed("Gx", ">A.1 some title\nACGT\n", ["A.1", "B.2"])
-    # K10944 becomes the panel's gene for that genome, never a guess
+    # the panel's known pmoA / amoA carriers check KOfam's truth: a missing, unexpected or swapped gene stops the build
     head = "contig\tstart\tend\tgene\tgenome\tprotein\n"
-    write(tmp_path / "raw.tsv", head + "M__1\t1\t750\tpmoA_amoA\tM\tM|1\nN__1\t1\t750\tpmoA_amoA\tN\tN|1\nN__1\t900\t2000\tnirK\tN\tN|2\n")
-    who = [{"genome": "M", "cumo": "pmoA"}, {"genome": "N", "cumo": "amoA"}]
-    assert b.resolve_cumo(tmp_path / "raw.tsv", tmp_path / "g.tsv", who) == 3
-    assert pd.read_csv(tmp_path / "g.tsv", sep="\t").gene.tolist() == ["pmoA", "amoA", "nirK"]
-    with pytest.raises(SystemExit, match="neither pmoA nor amoA"):
-        b.resolve_cumo(tmp_path / "raw.tsv", tmp_path / "g.tsv", [{"genome": "M", "cumo": "-"}, {"genome": "N", "cumo": "amoA"}])
+    write(tmp_path / "g.tsv", head + "M__1\t1\t750\tpmoA\tM\tM|1\nN__1\t1\t750\tamoA\tN\tN|1\nN__1\t900\t2000\tnirK\tN\tN|2\n")
+    who = [{"genome": "M", "cumo": "pmoA"}, {"genome": "N", "cumo": "amoA"}, {"genome": "Z", "cumo": "-"}]
+    assert b.check_cumo(tmp_path / "g.tsv", who) == 3
+    for i, cumo, message in [(0, "-", "M: panel says -, KOfam finds pmoA"), (1, "pmoA", "N: panel says pmoA, KOfam finds amoA"),
+                             (2, "amoA", "Z: panel says amoA, KOfam finds neither")]:
+        bad = [dict(r, cumo=cumo) if n == i else r for n, r in enumerate(who)]
+        with pytest.raises(SystemExit, match=message):
+            b.check_cumo(tmp_path / "g.tsv", bad)
 
 
 def test_mock_truth_contig_names_match_the_references():
@@ -952,7 +957,7 @@ def test_truth_badread_and_scoring(tmp_path):
           "@r5 ctg1,-strand,3900-5100 length=1200\nA\n+\nI\n"
           "@r6 ctg1,+strand,9800-12100 length=2300\nA\n+\nI\n")
     run(VAL / "make_read_truth.py", "--mode", "badread", "--input", "reads.fastq",
-        "--reference", "ref.fasta",
+        "--reference", "ref.fasta", "--minus-coords", "reverse",
         "--genes", "genes.tsv", "--sample", "S1", "--out", "truth.tsv", cwd=tmp_path)
     truth = pd.read_csv(tmp_path / "truth.tsv", sep="\t")
     assert set(zip(truth.read_id, truth.gene)) == {("r1", "mcrA"), ("r3", "nirK"),
@@ -978,6 +983,33 @@ def test_truth_badread_and_scoring(tmp_path):
     assert score.loc["mcrA", ["tp", "fp", "fn"]].tolist() == [2, 0, 0]
     assert score.loc["nirK", ["tp", "fp", "fn"]].tolist() == [0, 1, 2]
     assert score.loc["nirK", "verdict"] == "fail"
+
+
+def test_truth_badread_reads_tell_which_strand_minus_coordinates_use(tmp_path):
+    # a '-strand' read of ref[2900:4100] (covers nirK at 3001-4000) from a 10,000 bp contig is written
+    # 5900-7100 by Badread < 0.6.0 and 2900-4100 from 0.6.0 on; mcrA at 6001-7000 is where the wrong
+    # reading would put it. The bases decide, so both files must give nirK and nothing else.
+    import random
+    rng = random.Random(7)
+    ref = "".join(rng.choice("ACGT") for _ in range(10_000))
+    write(tmp_path / "ref.fasta", ">ctg1\n" + ref + "\n")
+    write(tmp_path / "genes.tsv", "contig\tstart\tend\tgene\nctg1\t3001\t4000\tnirK\nctg1\t6001\t7000\tmcrA\n")
+    minus = ref[2900:4100].translate(str.maketrans("ACGT", "TGCA"))[::-1]
+    def truth(header, seq, *extra):
+        write(tmp_path / "r.fastq", f"@r1 {header} length=1200\n{seq}\n+\n{'I' * len(seq)}\n")
+        cmd = [sys.executable, str(VAL / "make_read_truth.py"), "--mode", "badread", "--input", "r.fastq",
+               "--reference", "ref.fasta", "--genes", "genes.tsv", "--sample", "S", "--out", "t.tsv", *extra]
+        return subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True)
+    for header, system in [("ctg1,-strand,5900-7100", "reverse"), ("ctg1,-strand,2900-4100", "forward")]:
+        res = truth(header, minus)
+        assert res.returncode == 0 and f"coordinates: {system} strand (1 of 1" in res.stderr, res.stderr
+        assert pd.read_csv(tmp_path / "t.tsv", sep="\t").gene.tolist() == ["nirK"]
+    # a read that matches neither place decides nothing: stop, unless the user says which it is
+    res = truth("ctg1,-strand,5900-7100", "A" * 1200)
+    assert res.returncode != 0 and "--minus-coords" in res.stderr
+    assert truth("ctg1,-strand,5900-7100", "A" * 1200, "--minus-coords", "reverse").returncode == 0
+    # no '-strand' read: nothing to decide
+    assert truth("ctg1,+strand,2900-4100", ref[2900:4100]).returncode == 0
 
 
 def test_truth_paf_primary_only(tmp_path):
