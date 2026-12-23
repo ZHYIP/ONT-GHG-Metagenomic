@@ -35,6 +35,9 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 
 | Script | Purpose |
 | --- | --- |
+| `scripts/setup_machine.sh <dir>` | Prepare a fresh Linux machine for everything below: tools at fixed versions, NCycDB + MCycDB, the seven KOfam truth profiles, all checked by md5. Then `source <dir>/activate.sh` |
+| `scripts/run_public_mock_stages.sh <mock> <workdir> <setup dir> <stage>` | The public mocks of `mocks/`, one restartable stage per call, with all pipeline and scoring code from tag `mocks-v1`. For machines where a job may not run for hours |
+| `scripts/diamond_in_blocks.py` | Stand-in for `diamond` that searches the reads in blocks and keeps finished ones; used by the script above, not by the pipeline |
 | `scripts/download_public_data.sh <dir> [mock\|digester\|soil\|sludge\|all]` | Fetch the mock and its references, and the run lists for the digester, soil and sludge datasets from ENA |
 | `scripts/subsample_depths.sh <reads> <dir>` | Experiment 1 depth series with `rasusa` (0.5–10 Gb × 10 seeds) |
 | `scripts/make_read_truth.py --mode badread\|paf` | Read-level truth in the pipeline's counting unit, from Badread headers (needs `--reference`, the FASTA given to Badread; works out from the reads which strand `-strand` intervals are counted on, since Badread 0.6.0 changed it) or minimap2 PAF |
