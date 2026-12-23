@@ -253,7 +253,7 @@ nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfi
   *Rhodanobacter denitrificans* has a 659-aa nirK and the closest *Pseudomonas aeruginosa* nosZ entry is a 1,064-aa
   NosZ-NosD fusion. Long entries now stay when SwissProt proves the gene in them, and only hits long enough to hold half of
   the gene count: nirK misses 12, nosZ 3, and no other number changes. **So the panel is no judge of this fix**; the public
-  mocks (`validation/mocks/`), not yet run, are.
+  mocks (`validation/mocks/`) are: D6322 is scored (nosZ 46 of 47, no false call), MSA-1002 and MSA-1003 are still to run.
 - **A looser first version was rejected.** It also accepted neighbours' labels as proof and let in one fused NirN labelled
   nirS, which made 3 false nirS calls here. The rule now asks for SwissProt evidence only.
 - **What is still dropped:** 77 of the 160 long entries. KofamScan confirms 69 of them as nirK; SwissProt places them at

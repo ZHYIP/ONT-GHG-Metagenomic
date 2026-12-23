@@ -1,0 +1,9 @@
+genome	length	mapped_reads	coverage	median_identity	above_lod	reference_mismatch
+Bacillus_subtilis_complete_genome	4045677	20797	89.4515	0.9852	True	False
+Enterococcus_faecalis_complete_genome	2845392	84238	274.2219	0.9868	True	False
+Escherichia_coli_complete_genome	4875441	201586	163.9675	0.9850	True	False
+Listeria_monocytogenes_complete_genome	2992342	26691	146.9163	0.9871	True	False
+Pseudomonas_aeruginosa_complete_genome	6792330	35534	54.0890	0.9866	True	False
+Saccharomyces_cerevisiae_draft_genome	12843354	4713	5.1534	0.9818	True	False
+Salmonella_enterica_complete_genome	4759746	338525	320.8722	0.9838	True	False
+Staphylococcus_aureus_complete_genome	2730326	40566	209.9196	0.9889	True	False

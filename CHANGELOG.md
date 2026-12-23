@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
 - `validation/PROTOCOL.md`: the validation protocol of 2026-10-30, word for word apart from the marked omissions, with what its dates can prove and a table of what was done differently. It replaces a placeholder.
 - `docs/validation_status.md` section 11: first benchmark against the published NCycDB/MCycDB profilers, on a simulated panel with KOfam truth. The pipeline passes 6 of 7 genes (nirK fails on precision), the profilers none. On about 1 Gb of real D6331 reads the pipeline finds all 86 norB copies with no false call of any target gene; the profilers make 141 false calls.
+- First public mock scored, under the rules fixed at tag `mocks-v1` (`validation/mocks/zymo_hmw_d6322/scored/RESULT.md`): on 5 Gb of real D6322 reads nirS (55 of 55), norB (41 of 45) and nosZ (46 of 47) pass and no target gene has a false call. MSA-1002 and MSA-1003 are not scored yet.
 
 ### Known problem
 - DB curation rule C (`audit_ghg_db.py`) keeps an entry without SwissProt evidence when at least 5 of its 10 nearest neighbours carry the same label, even if none of those is proven. Look-alikes can vouch for each other. The NirN part is fixed (below); 85 nirS entries are still kept this way, too far from both NirS and NirN for SwissProt to decide (`docs/validation_status.md`, open item 3).
