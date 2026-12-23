@@ -14,6 +14,8 @@ Rules: `validation/mocks/README.md` (fixed at tag `mocks-v1`, before any read is
 
 - *P. aeruginosa* is a denitrifier, so nirS, norB (cNOR) and nosZ copies are expected. If KOfam confirms them,
   these are the first real-read recall tests of the three genes; the D6331 mock has none of them.
+- **What the committed table says (2026-12-23, before any read)**: *P. aeruginosa* carries one nirS, one norB and one
+  nosZ; no other gene and no other genome is in the truth.
 - The other strains are not denitrifiers; every counted nirS, nirK, norB or nosZ call on their reads is a false
   call, as is any mcrA, pmoA or amoA call.
 - Coverage at 5 Gb should put every bacterium far above the 3x LOD, so no carrier is excluded from recall

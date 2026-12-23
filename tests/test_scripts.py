@@ -1077,6 +1077,42 @@ def test_sim_panel_builder_pure_steps(tmp_path):
         b.check_cumo(tmp_path / "g.tsv", [dict(who[0]), dict(who[1], kofam_miss="amoA"), who[2]])
 
 
+def test_fetch_mock_refs_takes_the_listed_assembly_and_checks_its_length(tmp_path, monkeypatch):
+    # NCBI is replaced by canned answers: a GCA_ accession filed under its GCF_ copy, two replicons (5 + 3 bp).
+    import json
+    monkeypatch.syspath_prepend(str(VAL))
+    import fetch_mock_refs as f
+    total = {"n": 8}
+
+    def get(url, tries=3):
+        if "esearch" in url:
+            assert "GCA_1.1" in url                         # the assembly column decides, not the supplier's record
+            return json.dumps({"esearchresult": {"idlist": ["7"]}}).encode()
+        if "esummary" in url:
+            return json.dumps({"result": {"uids": ["7"], "7": {
+                "assemblyaccession": "GCF_1.1", "synonym": {"genbank": "GCA_1.1", "refseq": "GCF_1.1"},
+                "biosource": {"infraspecieslist": [{"sub_value": "ATCC 1"}]},
+                "meta": f'<Stat category="total_length" sequence_tag="all">{total["n"]}</Stat>'}}}).encode()
+        if "elink" in url:
+            return json.dumps({"linksets": [{"linksetdbs": [
+                {"linkname": "assembly_nuccore_refseq", "links": ["99"]},
+                {"linkname": "assembly_nuccore_insdc", "links": ["12", "11"]}]}]}).encode()
+        assert url.endswith("id=12,11")
+        return b">B2.1 plasmid\nAC\nG\n\n>A1.1 chromosome\nACG\nTT\n\n"
+
+    monkeypatch.setattr(f, "get", get)
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    write(tmp_path / "s.tsv", "species\trefseq\tassembly\nGenus one\tNC_9.9\tGCA_1.1\n")
+    monkeypatch.setattr(sys, "argv", ["x", "--strains", str(tmp_path / "s.tsv"), "--outdir", str(tmp_path / "refs")])
+    f.main()
+    assert (tmp_path / "refs" / "Genus_one.fasta").read_text() == ">Genus_one__A1.1\nACGTT\n>Genus_one__B2.1\nACG\n"
+    ref = pd.read_csv(tmp_path / "refs" / "refs.tsv", sep="\t").iloc[0]
+    assert (ref.assembly, ref.strain, ref.contigs, ref.length) == ("GCA_1.1", "ATCC 1", 2, 8)
+    total["n"] = 9                                          # a missing replicon must stop the build
+    with pytest.raises(SystemExit, match="add up to 8 bp, the assembly has 9"):
+        f.main()
+
+
 def test_mock_truth_contig_names_match_the_references():
     # fetch_mock_refs.py already writes >Genus_species__contig; a second prefix would match no alignment
     sys.path.insert(0, str(VAL))

@@ -1,0 +1,21 @@
+species	refseq_listed	assembly	strain	contigs	length	file	md5
+Acinetobacter baumannii	NZ_CP009257.1	GCF_055769045.1	ATCC:17978; ATCC 17978	3	4030047	Acinetobacter_baumannii.fasta	a12f3a4fde82687066ec2bddf08ecfec
+Bacillus pacificus	NC_003909.8	GCA_000008005.1	ATCC 10987	2	5432652	Bacillus_pacificus.fasta	9a960e91e728d0467ca9c9fccb705360
+Phocaeicola vulgatus	NC_009614.1	GCF_000012825.1	ATCC 8482	1	5163189	Phocaeicola_vulgatus.fasta	4e726b73398bf7fd526c51182cd0ea42
+Bifidobacterium adolescentis	NC_008618.1	GCF_000010425.1	ATCC 15703	1	2089645	Bifidobacterium_adolescentis.fasta	766a395f20399d483f448589afb1d4e6
+Clostridium beijerinckii	NC_009617.1	GCF_000767745.1	ATCC:35702; SA-1	1	5999050	Clostridium_beijerinckii.fasta	c6fc604538860ef09ca07c75c190aa3d
+Cutibacterium acnes	NC_006085.1	GCF_000231215.1	ATCC:11828; ATCC 11828	1	2488626	Cutibacterium_acnes.fasta	ad0c1d14855a4d6f996ecf165b1f9512
+Deinococcus radiodurans	NC_001263.1	GCF_000008565.1	R1	4	3284156	Deinococcus_radiodurans.fasta	0f711ecc032735b70330db74e3a2df39
+Enterococcus faecalis	NC_017316.1	GCF_000172575.2	ATCC:47077; OG1RF	1	2739625	Enterococcus_faecalis.fasta	f5288868001ebd09a1a8ad5bb1a26971
+Escherichia coli	NC_000913.3	GCF_000005845.2	K-12 substr. MG1655	1	4641652	Escherichia_coli.fasta	158c0102af394d8d0afb5d272375af18
+Helicobacter pylori	NC_000915.1	GCA_000008525.1	26695	1	1667867	Helicobacter_pylori.fasta	060a0ce9500fa174e32f703d084af053
+Lactobacillus gasseri	NC_008530.1	GCF_000014425.1	ATCC 33323	1	1894360	Lactobacillus_gasseri.fasta	cee8e75734023a772ce4007d7a505ea6
+Neisseria meningitidis	NC_003112.2	GCF_000008805.1	MC58	1	2272360	Neisseria_meningitidis.fasta	3555aa8219803a7e7b40109c109e1c70
+Porphyromonas gingivalis	NC_010729.1	GCF_000010505.1	ATCC 33277	1	2354886	Porphyromonas_gingivalis.fasta	3a859d51d56ad0a23410303c51256a0d
+Pseudomonas paraeruginosa	NC_009656.1	GCF_002601815.1	ATCC:9027; ATCC 9027	56	6350027	Pseudomonas_paraeruginosa.fasta	fcf0d10a6bd15bd2aef9962125e5cd07
+Cereibacter sphaeroides	NZ_AKVW01000001.1	GCF_000015985.1	ATCC:17029; ATCC 17029	3	4489380	Cereibacter_sphaeroides.fasta	2cc1dd137bbfdcd24bc81e9afb304560
+Schaalia odontolytica	NZ_DS264586.1	GCF_000154225.1	ATCC 17982	2	2393958	Schaalia_odontolytica.fasta	1d2c9c43b18c14d8f03739a6d735ce2b
+Staphylococcus aureus	NC_007795.1	GCF_032809245.1	ATCC:BAA-1556; BAA-1556_Catania	4	2923571	Staphylococcus_aureus.fasta	bce5cdbb20873a1d58589fc1cf13b835
+Staphylococcus epidermidis	NC_004461.1	GCF_000007645.1	ATCC 12228	7	2564615	Staphylococcus_epidermidis.fasta	dd08762fc89ad6fd913c6d9796604689
+Streptococcus agalactiae	NC_004116.1	GCF_000007265.1	V; 2603V/R	1	2160267	Streptococcus_agalactiae.fasta	acaea0ca273d4a4299293f4beb2c2d7d
+Streptococcus mutans	NC_004350.2	GCF_000007465.2	UA159	1	2032925	Streptococcus_mutans.fasta	e810e547c1681724452a50e34212318e

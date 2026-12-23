@@ -16,16 +16,16 @@ ENA sample records: SRR25508146 = sample `msa2`, "ATCC MSA-1002"; SRR25508145 = 
 
 ## Order (the commit is the pre-registration)
 
-1. `run_public_mock.sh <mock> <workdir> ...` without `RUN_READS=1`: downloads the reads and references,
-   subsamples, and builds the truth gene table. It stops there.
+1. `run_public_mock.sh <mock> <workdir> ...` without `RUN_READS=1`: downloads the references and builds the truth
+   gene table. It stops there; no read is downloaded yet.
 2. Commit, before any read is run through the pipeline: `refs/refs.tsv` as `validation/mocks/<dir>/refs_<mock>.tsv`,
    `truth/genes.tsv` as `validation/mocks/<dir>/genes_<mock>.tsv`, and `validation/mocks/nirk_unsupported.txt`
    (from `list_unsupported_nirk.py` on the DB audit's work files). Tag the commit `mocks-v1`.
-3. `RUN_READS=1 run_public_mock.sh ...`: pipeline, truth, scoring, `score/summary.md`.
+3. `RUN_READS=1 run_public_mock.sh ...`: read download and subsampling, pipeline, truth, scoring, `score/summary.md`.
 
 ## Rules (all mocks)
 
-- **Pipeline**: ont-ghg-meta at the `mocks-v1` commit (v0.4.1 fixes + R37), defaults, host `none`,
+- **Pipeline**: ont-ghg-meta at the `mocks-v1` commit (0.6.1 plus the Unreleased part of `CHANGELOG.md`), defaults, host `none`,
   `--ghg_diamond_block 0.5` (memory only). DB NCyc_100 + MCycDB_2021 with the same md5s as the D6331 run
   (`ghg_markers.dmnd` c895ecfeb382..., `id2gene.map` bc21b34bf064...). Criteria: `acceptance_criteria.yaml`, tag `criteria-v1`.
 - **Reads**: the whole ENA run, then a random 5 Gb subsample (`rasusa --bases 5g --seed 1`).
@@ -49,6 +49,26 @@ ENA sample records: SRR25508146 = sample `msa2`, "ATCC MSA-1002"; SRR25508145 = 
 - **Fold-back rule (R37)**: passes if no read loses a true copy to it.
 - **No rescoring**: a false call may be explained by inspecting its locus; it is never rescored, and a failed
   gene is reported as failed. Nothing in the pipeline is changed between the `mocks-v1` tag and these results.
+
+## Amendments of 2026-12-23, before any read of these runs was downloaded
+
+The rules above were written for v0.4.1. Changed since then, with the reason:
+
+- **Pipeline version.** The mocks test the pipeline as it is now, not v0.4.1. It has changed since on evidence from D6331 and
+  the simulated panels (tie rule, counting unit, curation of fused entries and NirN); none of it used these mocks.
+- **References of the ATCC mixes.** The RefSeq records ATCC lists are for another strain in 6 of 20 cases (AB30, NCIMB 8052,
+  KPA171202, PA7, 2.4.1, NCTC 8325), and RefSeq has suppressed two more. A gene of the real strain that is missing from the
+  wrong reference would count as a false call. Rule now: the assembly of the ATCC strain itself (its ATCC number, or the
+  strain name it is a deposit of). A listed record that is that strain stays; otherwise the newest complete genome, or the
+  draft with the highest N50; for the two suppressed records the identical GenBank copy. The `assembly` column of
+  `strains.tsv` fixes the choice. It was made before the truth genes were computed.
+- **Order of the runner.** Reads are now downloaded after the pre-registration stop, not before it, and checked against ENA's
+  md5.
+- **The runner was tried out before the tag, not on these mocks.** Download and subsampling ran on DRR270897 (3.4 Mb); pipeline
+  and scoring ran on simulated reads of the three nirN bacteria of `docs/validation_status.md`, open item 3.
+- **What these mocks cannot show about NirN.** *P. aeruginosa* and *P. paraeruginosa* carry nirN next to nirS, so both read
+  sets test that it is not counted. But the NirN decoy is the *P. aeruginosa* PAO1 protein itself, so passing says little about
+  NirN of other bacteria.
 
 ## Open item 2: the unsupported nirK entries
 

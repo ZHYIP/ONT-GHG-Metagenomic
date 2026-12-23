@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
-"""Resolve a mock community's reference records to full NCBI assemblies and download them.
+"""Download a mock community's reference assemblies from NCBI.
 
-usage: fetch_mock_refs.py --strains strains.tsv --outdir refs/ [--email you@example.org]
+usage: fetch_mock_refs.py --strains strains.tsv --outdir refs/
 
-strains.tsv needs columns species and refseq (a RefSeq nucleotide record per strain, as listed
-by the mock's supplier). Each record is linked to its assembly (E-utilities elink nuccore ->
-assembly), and the whole assembly is downloaded (all replicons or contigs, genomic FASTA).
+strains.tsv needs columns species, refseq (the record the mock's supplier lists) and assembly (the
+GCF_/GCA_ accession to use, chosen before any read is run). All sequences of the assembly are
+downloaded with efetch and sorted by accession; their summed length must equal the assembly's.
+Only eutils.ncbi.nlm.nih.gov is contacted.
 Writes refs/<Genus_species>.fasta (headers <Genus_species>__<contig>) and refs/refs.tsv with the
-assembly accession, contig count, length and md5 of each file. Commit refs.tsv with the
-mock's EXPECTED.md before any read is run.
+strain NCBI names, contig count, length and md5 of each file. Commit refs.tsv with the mock's
+EXPECTED.md before any read is run.
 """
 import argparse
-import gzip
 import hashlib
-import io
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
-import zipfile
 from pathlib import Path
 
 import pandas as pd
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{}/download?include_annotation_type=GENOME_FASTA"
 
 
 def get(url, tries=3):
@@ -38,25 +36,52 @@ def get(url, tries=3):
             time.sleep(3 * (i + 1))
 
 
-def assembly_of(nuccore, email):
-    q = urllib.parse.urlencode({"dbfrom": "nuccore", "db": "assembly", "id": nuccore,
-                                "retmode": "json", "email": email})
-    links = json.loads(get(EUTILS + "elink.fcgi?" + q))["linksets"][0].get("linksetdbs", [])
-    uids = [u for l in links if l["linkname"] == "nuccore_assembly" for u in l["links"]]
-    if not uids:
-        raise SystemExit(f"{nuccore}: no linked assembly; resolve it by hand and add an 'assembly' column")
-    q = urllib.parse.urlencode({"db": "assembly", "id": ",".join(uids), "retmode": "json", "email": email})
-    res = json.loads(get(EUTILS + "esummary.fcgi?" + q))["result"]
-    accs = sorted(res[u]["assemblyaccession"] for u in res["uids"])
-    gcf = [a for a in accs if a.startswith("GCF_")]
-    return (gcf or accs)[-1]
+def ejson(tool, **q):
+    return json.loads(get(EUTILS + tool + ".fcgi?" + urllib.parse.urlencode({**q, "retmode": "json"})))
+
+
+def linked(uid, dbfrom, db, linkname):
+    sets = ejson("elink", dbfrom=dbfrom, db=db, id=uid)["linksets"][0].get("linksetdbs", [])
+    return [str(u) for x in sets if x["linkname"] == linkname for u in x["links"]]
+
+
+def assembly(acc):
+    """(uid, strain, total length) of one assembly accession; a GCA_ accession may be filed under its GCF_ copy."""
+    uids = ejson("esearch", db="assembly", term=f"{acc}[Assembly Accession]")["esearchresult"]["idlist"]
+    res = ejson("esummary", db="assembly", id=",".join(uids))["result"] if uids else {"uids": []}
+    for u in res["uids"]:
+        d = res[u]
+        if acc in (d["assemblyaccession"], d["synonym"].get("genbank"), d["synonym"].get("refseq")):
+            strain = "; ".join(x["sub_value"] for x in d["biosource"].get("infraspecieslist", []))
+            m = re.search(r'category="total_length" sequence_tag="all">(\d+)<', d["meta"])
+            return u, strain, int(m.group(1))
+    raise SystemExit(f"{acc}: NCBI has no such assembly")
+
+
+def sequences(uid, acc, total):
+    """[(accession, sequence)] of the whole assembly, sorted, checked against the assembly's own length."""
+    ids = linked(uid, "assembly", "nuccore", "assembly_nuccore_refseq" if acc.startswith("GCF_") else "assembly_nuccore_insdc")
+    seqs = {}
+    for i in range(0, len(ids), 100):
+        name = None
+        for line in get(EUTILS + "efetch.fcgi?db=nuccore&rettype=fasta&retmode=text&id=" + ",".join(ids[i:i + 100])).decode().splitlines():
+            if line.startswith(">"):
+                name = line[1:].split()[0]
+                seqs[name] = []
+            elif line.strip():
+                seqs[name].append(line.strip())
+        time.sleep(0.4)
+    seqs = {k: "".join(v) for k, v in seqs.items()}
+    got = sum(map(len, seqs.values()))
+    if got != total:
+        raise SystemExit(f"{acc}: {len(seqs)} sequences add up to {got:,} bp, the assembly has {total:,}")
+    return sorted(seqs.items())
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--strains", required=True)
     ap.add_argument("--outdir", required=True)
-    ap.add_argument("--email", default="anonymous@example.org")
     a = ap.parse_args()
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
@@ -64,24 +89,13 @@ def main():
     rows = []
     for r in s.itertuples():
         name = r.species.replace(" ", "_")
-        asm = getattr(r, "assembly", None) if "assembly" in s.columns and isinstance(getattr(r, "assembly", None), str) \
-            else assembly_of(r.refseq, a.email)
-        z = zipfile.ZipFile(io.BytesIO(get(DATASETS.format(asm))))
-        fna = [n for n in z.namelist() if n.endswith((".fna", ".fna.gz"))]
-        text = b"".join(gzip.decompress(z.read(n)) if n.endswith(".gz") else z.read(n) for n in fna).decode()
-        n_contigs, total, lines = 0, 0, []
-        for line in text.splitlines():
-            if line.startswith(">"):
-                n_contigs += 1
-                lines.append(f">{name}__{line[1:].split()[0]}")
-            else:
-                total += len(line.strip())
-                lines.append(line.strip())
+        uid, strain, total = assembly(r.assembly)
+        seqs = sequences(uid, r.assembly, total)
         path = out / f"{name}.fasta"
-        path.write_text("\n".join(lines) + "\n")
-        rows.append({"species": r.species, "refseq_listed": r.refseq, "assembly": asm, "contigs": n_contigs,
+        path.write_text("".join(f">{name}__{k}\n{v}\n" for k, v in seqs))
+        rows.append({"species": r.species, "refseq_listed": r.refseq, "assembly": r.assembly, "strain": strain, "contigs": len(seqs),
                      "length": total, "file": path.name, "md5": hashlib.md5(path.read_bytes()).hexdigest()})
-        print(f"{r.species}: {asm}, {n_contigs} sequences, {total:,} bp")
+        print(f"{r.species}: {r.assembly} ({strain}), {len(seqs)} sequences, {total:,} bp")
         time.sleep(0.4)
     pd.DataFrame(rows).to_csv(out / "refs.tsv", sep="\t", index=False)
 
