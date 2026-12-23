@@ -19,6 +19,16 @@ def stripExt(String name) {
     return name.replaceAll(/\.gz$/, '').replaceAll(/\.(fa|fasta|fna)$/, '')
 }
 
+// Every cell of a CSV table that is a file on this machine (relative paths: from base).
+def filesFound(table, base) {
+    return table.splitCsv().flatten()
+        .findAll { cell -> cell }
+        .collect { cell -> base.resolve(cell.trim()).normalize() }
+        .findAll { f -> f.isFile() }
+        .collect { f -> f.toString() }
+        .unique()
+}
+
 /* ------------------------------------------------------------------------------------
    STAGE 1: PREPROCESS
 ------------------------------------------------------------------------------------ */
@@ -127,6 +137,7 @@ process VALIDATE_INPUT {
     path samplesheet
     path hosts
     val base_dir
+    path files_found   // a container does not see the user's folders, so the check for missing files uses this list
 
     output:
     path 'samplesheet.validated.csv', emit: csv
@@ -140,6 +151,7 @@ process VALIDATE_INPUT {
         --hosts ${hosts} \\
         --hosts-dir ${hosts_dir} \\
         --base-dir ${base_dir} \\
+        --files-found ${files_found} \\
         --default-host ${params.default_host} \\
         --out samplesheet.validated.csv \\
         --hosts-out hosts.used.csv
@@ -391,14 +403,14 @@ process PREP_KOFAM_SUBSET {
     input:
     path ghg_kos
     path ko_list
+    path profiles, stageAs: 'kofam_profiles'
 
     output:
     path 'ghg_profiles'
 
     script:
-    def prof = file(params.kofam_profiles).toAbsolutePath()
     """
-    kofam_subset.sh ${ghg_kos} ${ko_list} ${prof} ghg_profiles
+    kofam_subset.sh ${ghg_kos} ${ko_list} ${profiles} ghg_profiles
     """
 
     stub:
@@ -594,7 +606,11 @@ workflow {
 
     else if (params.stage == 'validate' || params.stage == 'preprocess') {
 
-        VALIDATE_INPUT(file(params.input, checkIfExists: true), file(params.hosts, checkIfExists: true), workflow.launchDir.toString())
+        def sheet = file(params.input, checkIfExists: true)
+        def hosts = file(params.hosts, checkIfExists: true)
+        def found = filesFound(sheet, workflow.launchDir) + filesFound(hosts, hosts.toAbsolutePath().parent)
+        VALIDATE_INPUT(sheet, hosts, workflow.launchDir.toString(),
+            channel.of(found.join('\n')).collectFile(name: 'files_found.txt', newLine: true))
         VALIDATE_INPUT.out.csv
             .splitCsv(header: true)
             .count()
@@ -711,7 +727,7 @@ workflow {
                 .map { f -> tuple(stripExt(f.name), f) }
 
             PRODIGAL(ch_reps)
-            PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true), file(params.kofam_ko_list, checkIfExists: true))
+            PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true), file(params.kofam_ko_list, checkIfExists: true), file(params.kofam_profiles, checkIfExists: true))
             KOFAMSCAN(PRODIGAL.out, PREP_KOFAM_SUBSET.out, file(params.kofam_ko_list, checkIfExists: true))
 
             COVERM(DEREPLICATE_MAGS.out.reps.collect(), ch_reads.map { _sample, reads -> reads }.collect())
