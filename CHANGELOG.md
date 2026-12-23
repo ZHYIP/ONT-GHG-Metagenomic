@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `validation/scripts/build_sim_panel.py`, `validation/panels/kofam_truth_v1.tsv` and `run_benchmark_panel.sh` (R44): a simulated panel rebuilt from NCBI accessions by one command. Truth comes from KOfam, not from the NCycDB/MCycDB labels under test, and whole genomes are read evenly, look-alike genes included.
 - `docs/publication_readiness.tsv`: what a Nature Methods submission needs, as checkable rows (P01 to P14) with the evidence that closes each one.
 - `validation/PROTOCOL.md`: the validation protocol of 2026-10-30, word for word apart from the marked omissions, with what its dates can prove and a table of what was done differently. It replaces a placeholder.
-- `docs/validation_status.md` section 11: first benchmark against the published NCycDB/MCycDB profilers, on a simulated panel with KOfam truth. The pipeline passes 6 of 7 genes (nirK fails), the profilers none.
+- `docs/validation_status.md` section 11: first benchmark against the published NCycDB/MCycDB profilers, on a simulated panel with KOfam truth. The pipeline passes 6 of 7 genes (nirK fails), the profilers none. On about 1 Gb of real D6331 reads the pipeline finds all 86 norB copies with no false call of any target gene; the profilers make 141 false calls.
 
 ### Known problem
 - DB curation rule B (`audit_ghg_db.py`) drops 160 entries for their length, and KofamScan confirms 152 of them as real genes. It lowers nirK and nosZ recall where the carrier has a long form of the gene. Not changed yet.

@@ -247,3 +247,27 @@ same databases as the pipeline.
 **The truth was corrected once after a first scoring** in which every method failed every gene: reads on the minus strand
 were misplaced (Badread 0.6.0 changed its coordinates) and amoA was absent (KOfam moved it to K28504). The corrected
 places agree with minimap2 for 324 of the 326 copies checked, against 154 of 313 before. No method, threshold or read changed.
+
+### Real R10.4.1 reads: D6331, about 1 Gb
+
+`validation/scripts/run_benchmark_d6331.sh`: 208,451 clean reads (0.98 Gb) of ERR15316007, 205,037 of them scored (aligned
+with MAPQ >= 20, or to any *E. coli* strain). KOfam truth genes: norB in *L. fermentum* and *V. rogosae*, two mcrA in
+*M. smithii*, no other target gene. The rules were committed before any read was scored with this script.
+
+| Gene | True copies | Pipeline: found / false | Published: found / false |
+| --- | --- | --- | --- |
+| norB | 86 | 86 / 0 | 83 / 39 |
+| mcrA | 1 | 1 / 0 | 0 / 0 |
+| nirK | 0 | - / 0 | - / 38 |
+| nirS | 0 | - / 0 | - / 42 |
+| nosZ | 0 | - / 0 | - / 22 |
+| pmoA, amoA | 0 | - / 0 | - / 0 |
+
+- The published profilers report nirK, nirS and nosZ in a community that has none of them.
+- **The counting parts make no difference here.** With curation, the counting unit and the fold-back rule all off, the
+  result is the same, and one best hit per read on the pipeline's own hits also has no false call (it misses 3 norB and the
+  mcrA copy). On this mock the gain comes from the alignment settings (`--long-reads`, identity >= 50%, subject cover
+  >= 50%, e-value 1e-10), which are ordinary DIAMOND options.
+- One mcrA copy says nothing about a rate, and this mock cannot test the recall of nirK, nirS, nosZ, pmoA or amoA.
+- An earlier version of the pipeline was scored on a 5 Gb subset of the same run (section 4), so this run is a check with
+  independent truth, not new data.
