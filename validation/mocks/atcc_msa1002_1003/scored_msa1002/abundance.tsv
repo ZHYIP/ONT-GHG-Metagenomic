@@ -1,0 +1,11 @@
+genome	gene	counted	true	log2_error
+Bacillus_pacificus	nirK	1	207.0000	-7.1120
+Cereibacter_sphaeroides	norB	39	40.0000	-0.0361
+Cutibacterium_acnes	nirK	53	70.0000	-0.3981
+Cutibacterium_acnes	norB	77	74.0000	0.0570
+Neisseria_meningitidis	nirK	56	57.0000	-0.0253
+Neisseria_meningitidis	norB	59	54.0000	0.1266
+Pseudomonas_paraeruginosa	nirS	81	48.0000	0.7488
+Pseudomonas_paraeruginosa	norB	50	50.0000	0.0000
+Pseudomonas_paraeruginosa	nosZ	50	50.0000	0.0000
+Schaalia_odontolytica	nirK	23	33.0000	-0.5115

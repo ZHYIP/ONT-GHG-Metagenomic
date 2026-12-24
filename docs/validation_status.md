@@ -226,6 +226,9 @@ assigned from its own genome.
    The panel and D6331 (section 11) do not change with this fix: neither could show the error.
    **Still open:** 85 entries, 22 of them near full length: 7 confirmed by KOfam and 15 just under its threshold (384 to
    419). They are 24 to 31% identical to both NirS and NirN, so SwissProt proves neither, and they keep their nirS label.
+   **Seen on real reads (2026-12-24):** one of them, `f86ba0fb1026e3b3293f920159e4f3b2`, is a cytochrome d1 protein of
+   *P. paraeruginosa* whose genome also has a real nirS. It gives all 33 false nirS calls on the MSA-1002 mock
+   (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there. To be fixed after MSA-1003 is scored.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
 
@@ -253,7 +256,8 @@ nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfi
   *Rhodanobacter denitrificans* has a 659-aa nirK and the closest *Pseudomonas aeruginosa* nosZ entry is a 1,064-aa
   NosZ-NosD fusion. Long entries now stay when SwissProt proves the gene in them, and only hits long enough to hold half of
   the gene count: nirK misses 12, nosZ 3, and no other number changes. **So the panel is no judge of this fix**; the public
-  mocks (`validation/mocks/`) are: D6322 is scored (nosZ 46 of 47, no false call), MSA-1002 and MSA-1003 are still to run.
+  mocks (`validation/mocks/`) are: D6322 is scored (nosZ 46 of 47, no false call) and so is
+  MSA-1002 (nosZ 50 of 50, no false call, reads below R10-class); MSA-1003 is still to run.
 - **A looser first version was rejected.** It also accepted neighbours' labels as proof and let in one fused NirN labelled
   nirS, which made 3 false nirS calls here. The rule now asks for SwissProt evidence only.
 - **What is still dropped:** 77 of the 160 long entries. KofamScan confirms 69 of them as nirK; SwissProt places them at
