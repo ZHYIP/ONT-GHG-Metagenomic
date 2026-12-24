@@ -1,0 +1,164 @@
+ref_id	gene	guild	lineage	holdout_unit	organism	length_aa	source
+WP_177971605.1	mcrA	methanogen	Methanarcanum	Methanarcanum	Candidatus Methanarcanum hacksteinii	552	genus of methanogens, NCBI taxonomy
+WP_133517056.1	mcrA	methanogen	Methanimicrococcus	Methanimicrococcus	Methanimicrococcus blatticola	572	genus of methanogens, NCBI taxonomy
+WP_211531052.1	mcrA	methanogen	Methanocalculus	Methanocalculus	Methanocalculus chunghsingensis	568	genus of methanogens, NCBI taxonomy
+WP_304919758.1	mcrA	methanogen	Methanocalculus	Methanocalculus	Methanocalculus sp.	568	genus of methanogens, NCBI taxonomy
+WP_004590263.1	mcrA	methanogen	Methanocaldococcus	Methanocaldococcus	Methanocaldococcus villosus	553	genus of methanogens, NCBI taxonomy
+WP_010869575.1	mcrA	methanogen	Methanocaldococcus	Methanocaldococcus	Methanocaldococcus jannaschii	552	genus of methanogens, NCBI taxonomy
+WP_317136907.1	mcrA	methanogen	Methanochimaera	Methanochimaera	Methanochimaera problematica	568	genus of methanogens, NCBI taxonomy
+WP_011500403.1	mcrA	methanogen	Methanococcoides	Methanococcoides	Methanococcoides burtonii	572	genus of methanogens, NCBI taxonomy
+WP_011171503.1	mcrA	methanogen	Methanococcus	Methanococcus	Methanococcus maripaludis	553	genus of methanogens, NCBI taxonomy
+WP_213860298.1	mcrA	methanogen	Methanocrinis	Methanocrinis	Methanocrinis sp.	559	genus of methanogens, NCBI taxonomy
+WP_125672267.1	mcrA	methanogen	Methanodesulfokora	Methanodesulfokora	Candidatus Methanodesulfokora washburnensis	554	cultured methanogen, Krukenberg 2024 abstract
+WP_131007517.1	mcrA	methanogen	Methanofervidicoccus	Methanofervidicoccus	Methanofervidicoccus abyssi	552	genus of methanogens, NCBI taxonomy
+WP_004037742.1	mcrA	methanogen	Methanofollis	Methanofollis	Methanofollis liminatans	568	genus of methanogens, NCBI taxonomy
+WP_209629982.1	mcrA	methanogen	Methanofollis	Methanofollis	Methanofollis sp. W23	568	genus of methanogens, NCBI taxonomy
+WP_062396498.1	mcrA	methanogen	Methanogenium	Methanogenium	Methanogenium cariaci	572	genus of methanogens, NCBI taxonomy
+WP_013194366.1	mcrA	methanogen	Methanohalobium	Methanohalobium	Methanohalobium evestigatum	573	genus of methanogens, NCBI taxonomy
+WP_013037080.1	mcrA	methanogen	Methanohalophilus	Methanohalophilus	Methanohalophilus mahii	573	genus of methanogens, NCBI taxonomy
+WP_013329918.1	mcrA	methanogen	Methanolacinia	Methanolacinia	Methanolacinia petrolearia	568	genus of methanogens, NCBI taxonomy
+WP_209673935.1	mcrA	methanogen	Methanolinea	Methanolinea	Methanolinea mesophila	568	genus of methanogens, NCBI taxonomy
+WP_023845930.1	mcrA	methanogen	Methanolobus	Methanolobus	Methanolobus tindarius	572	genus of methanogens, NCBI taxonomy
+WP_015504293.1	mcrA	methanogen	Methanomethylophilus	Methanomethylophilus	Methanomethylophilus alvi	554	genus of methanogens, NCBI taxonomy
+WP_015325028.1	mcrA	methanogen	Methanomethylovorans	Methanomethylovorans	Methanomethylovorans hollandica	571	genus of methanogens, NCBI taxonomy
+WP_042705994.1	mcrA	methanogen	Methanomicrobium	Methanomicrobium	Methanomicrobium mobile	568	genus of methanogens, NCBI taxonomy
+WP_086637808.1	mcrA	methanogen	Methanonatronarchaeum	Methanonatronarchaeum	Methanonatronarchaeum thermophilum	552	genus of methanogens, NCBI taxonomy
+WP_086637809.1	mcrA	methanogen	Methanonatronarchaeum	Methanonatronarchaeum	Methanonatronarchaeum thermophilum	553	genus of methanogens, NCBI taxonomy
+WP_369424438.1	mcrA	methanogen	Methanooceanicella	Methanooceanicella	Methanooceanicella nereidis	557	genus of methanogens, NCBI taxonomy
+WP_004079635.1	mcrA	methanogen	Methanoplanus	Methanoplanus	Methanoplanus limicola	568	genus of methanogens, NCBI taxonomy
+WP_048111444.1	mcrA	methanogen	Methanoplasma	Methanoplasma	Candidatus Methanoplasma termitum	554	genus of methanogens, NCBI taxonomy
+WP_414595985.1	mcrA	methanogen	Methanoprimaticola	Methanoprimaticola	Candidatus Methanoprimaticola sp. MG2	552	genus of methanogens, NCBI taxonomy
+WP_011019025.1	mcrA	methanogen	Methanopyrus	Methanopyrus	Methanopyrus kandleri	553	genus of methanogens, NCBI taxonomy
+WP_456483912.1	mcrA	methanogen	Methanopyrus	Methanopyrus	Methanopyrus kandleri	566	genus of methanogens, NCBI taxonomy
+WP_338094446.1	mcrA	methanogen	Methanorbis	Methanorbis	Methanorbis furvi	568	genus of methanogens, NCBI taxonomy
+WP_012106121.1	mcrA	methanogen	Methanoregula	Methanoregula	Methanoregula boonei	561	genus of methanogens, NCBI taxonomy
+WP_048111146.1	mcrA	methanogen	Methanoregula	Methanoregula	Methanoregula formicica	568	genus of methanogens, NCBI taxonomy
+WP_013898158.1	mcrA	methanogen	Methanosalsum	Methanosalsum	Methanosalsum zhilinae	572	genus of methanogens, NCBI taxonomy
+WP_011405931.1	mcrA	methanogen	Methanosphaera	Methanosphaera	Methanosphaera	552	genus of methanogens, NCBI taxonomy
+WP_012618913.1	mcrA	methanogen	Methanosphaerula	Methanosphaerula	Methanosphaerula palustris	560	genus of methanogens, NCBI taxonomy
+WP_011449112.1	mcrA	methanogen	Methanospirillum	Methanospirillum	Methanospirillum hungatei	567	genus of methanogens, NCBI taxonomy
+WP_218608473.1	mcrA	methanogen	Methanospirillum	Methanospirillum	Methanospirillum purgamenti	568	genus of methanogens, NCBI taxonomy
+WP_505722274.1	mcrA	methanogen	Methanosuratincola	Methanosuratincola	Methanosuratincola sp.	558	class with a cultured methanogen, Wu 2024 abstract
+WP_505724263.1	mcrA	methanogen	Methanosuratincola	Methanosuratincola	Methanosuratincola sp.	556	class with a cultured methanogen, Wu 2024 abstract
+WP_013867110.1	mcrA	methanogen	Methanothermococcus	Methanothermococcus	Methanothermococcus okinawensis	552	genus of methanogens, NCBI taxonomy
+WP_018154763.1	mcrA	methanogen	Methanothermococcus	Methanothermococcus	Methanothermococcus	552	genus of methanogens, NCBI taxonomy
+WP_013413811.1	mcrA	methanogen	Methanothermus	Methanothermus	Methanothermus sociabilis	554	genus of methanogens, NCBI taxonomy
+WP_464577832.1	mcrA	methanogen	Methanothermus	Methanothermus	Methanothermus sociabilis	555	genus of methanogens, NCBI taxonomy
+WP_007043982.1	mcrA	methanogen	Methanotorris	Methanotorris	Methanotorris formicicus	552	genus of methanogens, NCBI taxonomy
+WP_013798610.1	mcrA	methanogen	Methanotorris	Methanotorris	Methanotorris igneus	551	genus of methanogens, NCBI taxonomy
+WP_319641621.1	mcrA	methanogen	Methanovulcanius	Methanovulcanius	Methanovulcanius yangii	568	genus of methanogens, NCBI taxonomy
+WP_084174107.1	mcrA	methanogen	Methermicoccus	Methermicoccus	Methermicoccus shengliensis	569	genus of methanogens, NCBI taxonomy
+KYC57887.1	mcrA	methanogen	Methanofastidiosum	Methanofastidiosum	Candidatus Methanofastidiosum methylothiophilum	553	methanogen inferred from genomes only, Nobu 2016 abstract
+WP_229234789.1	mcrA	methanogen	Methanoliparum, mcr copy	Methanoliparum	Candidatus Methanoliparum sp. LAM-1	554	makes methane and has one mcr and one acr copy, Zhou 2022 abstract
+QNO56248.1	mcrA	anme	ANME-1	Methanophaga	Candidatus Methanophaga sp. ANME-1 ERB7	579	ERB7, Chadwick 2022 Table 1
+QNO51281.1	mcrA	anme	ANME-1	ANME-1 gen. nov. 2	Candidatus Methanophagaceae archaeon ANME-1 ERB6	570	ERB6, Chadwick 2022 Table 1
+OYT67293.1	mcrA	anme	ANME-1	ANME-1 gen. nov. 3	Candidatus Methanophagaceae archaeon ex4572_4	574	ex4572-4, Chadwick 2022 Table 1
+PXF50526.1	mcrA	anme	ANME-1	ANME-1 gen. nov. 4	Candidatus Methanophagaceae archaeon	570	GB60, Chadwick 2022 Table 1
+KAF5415766.1	mcrA	anme	ANME-1	ANME-1 gen. nov. 1	Candidatus Methanophagaceae archaeon	539	Agg-C03, Chadwick 2022 Table 1
+RJS83228.1	mcrA	anme	ANME-1	ANME-1 WYZ-LMO12 a	Candidatus Methanophagales archaeon	578	order Methanophagales, NCBI taxonomy
+RJS82410.1	mcrA	anme	ANME-1	ANME-1 WYZ-LMO12 b	Candidatus Methanophagales archaeon	573	order Methanophagales, NCBI taxonomy
+PPA79495.1	mcrA	anme	ANME-2b	Methanocomedenaceae	Candidatus Methanomarinus sp. HR1	576	HR1, Chadwick 2022 Table 1
+QNO49542.1	mcrA	anme	ANME-2c	ANME-2c	Candidatus Methanogaster sp. ANME-2c ERB4	561	ERB4, Chadwick 2022 Table 1
+RJS68804.1	mcrA	anme	ANME-2, cluster not named	ANME-2	ANME-2 cluster archaeon	561	ANME-2 cluster, NCBI taxonomy
+KAB2943379.1	mcrA	anme	ANME-2d	ANME-2d	Candidatus Methanoperedens sp.	562	family Methanoperedenaceae, NCBI taxonomy
+PWB49621.1	mcrA	anme	ANME-2d	ANME-2d	Candidatus Methanoperedentaceae archaeon	566	family Methanoperedenaceae, NCBI taxonomy
+PKL53585.1	mcrA	anme	ANME-2d	ANME-2d	Candidatus Methanoperedentaceae archaeon HGW-Methanoperedenaceae-1	566	family Methanoperedenaceae, NCBI taxonomy
+DQIP01000227.1_7689_9404_minus	mcrA	anme	ANME-3	ANME-3	Candidatus Methanovorans sp. HMMV	571	HMMV, Chadwick 2022 Table 1; gene called with pyrodigal
+PYCK01000154.1_3512_5239_plus	mcrA	anme	ANME-2a	Methanocomedenaceae	Candidatus Methanocomedens sp. S7142MS1	575	S7142MS1, Chadwick 2022 Table 1; gene called with pyrodigal
+QBUO01000139.1_2594_4306_plus	mcrA	anme	ANME-1	Methanoalium	Candidatus Methanophagaceae archaeon GoMg4	570	GoMg4, Chadwick 2022 Table 1; gene called with pyrodigal
+OFV68281.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum caldarium	554	butane, Chadwick 2022 Fig 1 legend
+OFV67773.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum caldarium	561	butane, Chadwick 2022 Fig 1 legend
+OFV67100.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum caldarium	555	butane, Chadwick 2022 Fig 1 legend
+OFV67021.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum butanivorans	623	butane, Chadwick 2022 Fig 1 legend
+OFV66176.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum butanivorans	554	butane, Chadwick 2022 Fig 1 legend
+OFV65760.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum butanivorans	562	butane, Chadwick 2022 Fig 1 legend
+OFV65745.1	mcrA	alkane_oxidiser	Syntropharchaeum	Syntropharchaeum	Candidatus Syntropharchaeum butanivorans	554	butane, Chadwick 2022 Fig 1 legend
+KPV65186.1	mcrA	alkane_oxidiser	Bathyarchaeia	Bathyarchaeia	Candidatus Bathyarchaeota archaeon BA1	604	Chadwick 2022 Fig 1 legend
+KPV61791.1	mcrA	alkane_oxidiser	Bathyarchaeia	Bathyarchaeia	Candidatus Bathyarchaeota archaeon BA2	607	Chadwick 2022 Fig 1 legend
+WP_229234681.1	mcrA	alkane_oxidiser	Methanoliparum, acr copy	Methanoliparum	Candidatus Methanoliparum sp. LAM-1	635	Zhou 2022 abstract
+VUT24756.1	mcrA	alkane_oxidiser	Methanolliviera, acr copy	Methanolliviera	Candidatus Methanolliviera sp. GoM_oil	638	Laso-Perez 2019 text on divergent mcrA
+RLG38978.1	mcrA	alkane_oxidiser	Alkanophagales	Alkanophagales	Candidatus Alkanophagales archaeon	635	Zehnle 2023 Fig 3 legend (order)
+RLG37785.1	mcrA	alkane_oxidiser	Alkanophagales	Alkanophagales	Candidatus Alkanophagales archaeon	554	Zehnle 2023 Fig 3 legend (order)
+CAD7773414.1	mcrA	alkane_oxidiser	GoM-Arc1, Ethanoperedens	GoM-Arc1	Candidatus Methanoperedentaceae archaeon GB37	595	ethane, Hahn 2020
+TDA31058.1	mcrA	alkane_oxidiser	Hadarchaeia	Hadarchaeia	Hadesarchaea archaeon	603	Laso-Perez 2019 text on divergent mcrA
+YP_135136.1	nosZ	haloarchaea	Haloarcula	Haloarcula	Haloarcula marismortui ATCC 43049	659	Graf 2014 Figure S5
+AHZ24205.1	nosZ	haloarchaea	Haloferax	Haloferax	Haloferax mediterranei ATCC 33500	670	Graf 2014 Figure S5
+ADQ68580.1	nosZ	haloarchaea	Halogeometricum	Halogeometricum	Halogeometricum borinquense DSM 11551	672	Graf 2014 Figure S5
+YP_004596272.1	nosZ	haloarchaea	Halopiger	Halopiger	Halopiger xanaduensis SH-6	633	Graf 2014 Figure S5
+YP_002565829.1	nosZ	haloarchaea	Halorubrum	Halorubrum	Halorubrum lacusprofundi ATCC 49239	699	Graf 2014 Figure S5
+YP_003980578.1	nosZ	clade_I	Achromobacter	Achromobacter	Achromobacter xylosoxidans A8	638	Graf 2014 Figure S5
+ABM41372.1	nosZ	clade_I	Acidovorax	Acidovorax	Acidovorax sp. JS42	646	Graf 2014 Figure S5
+AFT72543.1	nosZ	clade_I	Alcanivorax	Alcanivorax	Alcanivorax dieselolei B5	635	Graf 2014 Figure S5
+YP_004127688.1	nosZ	clade_I	Alicycliphilus	Alicycliphilus	Alicycliphilus denitrificans BC	644	Graf 2014 Figure S5
+YP_160614.1	nosZ	clade_I	Aromatoleum	Aromatoleum	Aromatoleum aromaticum EbN1	653	Graf 2014 Figure S5
+YP_934616.1	nosZ	clade_I	Azoarcus	Azoarcus	Azoarcus sp. BH72	644	Graf 2014 Figure S5
+TWA63568.1	nosZ	clade_I	Azospirillum	Azospirillum	Azospirillum brasilense	647	Graf 2014 Figure S5
+YP_001632957.1	nosZ	clade_I	Bordetella	Bordetella	Bordetella petrii DSM 12804	635	Graf 2014 Figure S5
+YP_001594237.1	nosZ	clade_I	Brucella	Brucella	Brucella canis ATCC 23365	639	Graf 2014 Figure S5
+YP_102711.1	nosZ	clade_I	Burkholderia	Burkholderia	Burkholderia mallei ATCC 23344	660	Graf 2014 Figure S5
+YP_271376.1	nosZ	clade_I	Colwellia	Colwellia	Colwellia psychrerythraea 34H	617	Graf 2014 Figure S5
+YP_001534528.1	nosZ	clade_I	Dinoroseobacter	Dinoroseobacter	Dinoroseobacter shibae DFL 12 = DSM 16493	647	Graf 2014 Figure S5
+ABC30138.1	nosZ	clade_I	Hahella	Hahella	Hahella chejuensis KCTC 2396	639	Graf 2014 Figure S5
+YP_003756006.1	nosZ	clade_I	Hyphomicrobium	Hyphomicrobium	Hyphomicrobium denitrificans ATCC 51888	641	Graf 2014 Figure S5
+YP_001790516.1	nosZ	clade_I	Leptothrix	Leptothrix	Leptothrix cholodnii SP-6	644	Graf 2014 Figure S5
+ABM20152.1	nosZ	clade_I	Marinobacter	Marinobacter	Marinobacter aquaeolei VT8	631	Graf 2014 Figure S5
+TYP84156.1	nosZ	clade_I	Maritimibacter	Maritimibacter	Maritimibacter alkaliphilus HTCC2654	631	Graf 2014 Figure S5
+YP_001769718.1	nosZ	clade_I	Methylobacterium	Methylobacterium	Methylobacterium sp. 4-46	645	Graf 2014 Figure S5
+AEI07620.1	nosZ	clade_I	Oligotropha	Oligotropha	Oligotropha carboxidovorans OM5	647	Graf 2014 Figure S5
+CAG22719.1	nosZ	clade_I	Photobacterium	Photobacterium	Photobacterium profundum SS9	634	Graf 2014 Figure S5
+YP_004302293.1	nosZ	clade_I	Polymorphum	Polymorphum	Polymorphum gilvum SL003B-26A1	632	Graf 2014 Figure S5
+YP_005081658.1	nosZ	clade_I	Pseudovibrio	Pseudovibrio	Pseudovibrio sp. FO-BEG1	609	Graf 2014 Figure S5
+ABM03245.1	nosZ	clade_I	Psychromonas	Psychromonas	Psychromonas ingrahamii 37	630	Graf 2014 Figure S5
+EJB05953.1	nosZ	clade_I	Rhizobium	Rhizobium	Rhizobium leguminosarum bv. trifolii WSM597	639	Graf 2014 Figure S5
+YP_524439.1	nosZ	clade_I	Rhodoferax	Rhodoferax	Rhodoferax ferrireducens T118	650	Graf 2014 Figure S5
+CAE27502.1	nosZ	clade_I	Rhodopseudomonas	Rhodopseudomonas	Rhodopseudomonas palustris CGA009	645	Graf 2014 Figure S5
+ACJ01254.1	nosZ	clade_I	Rhodospirillum	Rhodospirillum	Rhodospirillum centenum SW	642	Graf 2014 Figure S5
+BAL95262.1	nosZ	clade_I	Rubrivivax	Rubrivivax	Rubrivivax gelatinosus IL144	640	Graf 2014 Figure S5
+RLK03548.1	nosZ	clade_I	Ruegeria	Ruegeria	Ruegeria sp. TW15	635	Graf 2014 Figure S5
+YP_563222.1	nosZ	clade_I	Shewanella	Shewanella	Shewanella denitrificans OS217	628	Graf 2014 Figure S5
+AFL52451.1	nosZ	clade_I	Sinorhizobium	Sinorhizobium	Sinorhizobium fredii USDA 257	639	Graf 2014 Figure S5
+SIT30338.1	nosZ	clade_I	Thalassospira	Thalassospira	Thalassospira xiamenensis M-5 DSM 17429	638	Graf 2014 Figure S5
+YP_002514627.1	nosZ	clade_I	Thioalkalivibrio	Thioalkalivibrio	Thioalkalivibrio sulfidiphilus HL-EbGr7	628	Graf 2014 Figure S5
+YP_315147.1	nosZ	clade_I	Thiobacillus	Thiobacillus	Thiobacillus denitrificans ATCC 25259	646	Graf 2014 Figure S5
+AFL79671.1	nosZ	clade_II	Aequorivita	Aequorivita	Aequorivita sublithincola DSM 14238	656	Graf 2014 Figure S5
+BAL98754.1	nosZ	clade_II	Caldilinea	Caldilinea	Caldilinea aerophila DSM 14535 = NBRC 104270	656	Graf 2014 Figure S5
+EAT98130.1	nosZ	clade_II	Campylobacter	Campylobacter	Campylobacter concisus 13826	862	Graf 2014 Figure S5
+EGD34772.1	nosZ	clade_II	Capnocytophaga	Capnocytophaga	Capnocytophaga sp. oral taxon 338 str. F0234	654	Graf 2014 Figure S5
+ADV50428.1	nosZ	clade_II	Cellulophaga	Cellulophaga	Cellulophaga algicola DSM 14237	667	Graf 2014 Figure S5
+AEV25288.1	nosZ	clade_II	Dechlorosoma	Dechlorosoma	Dechlorosoma suillum PS	765	Graf 2014 Figure S5
+YP_003503675.1	nosZ	clade_II	Denitrovibrio	Denitrovibrio	Denitrovibrio acetiphilus DSM 12809	859	Graf 2014 Figure S5
+AFL98667.1	nosZ	clade_II	Desulfitobacterium	Desulfitobacterium	Desulfitobacterium dehalogenans ATCC 51507	631	Graf 2014 Figure S5
+AFM23383.1	nosZ	clade_II	Desulfomonile	Desulfomonile	Desulfomonile tiedjei DSM 6799	633	Graf 2014 Figure S5
+AFQ45307.1	nosZ	clade_II	Desulfosporosinus	Desulfosporosinus	Desulfosporosinus meridiei DSM 13257	627	Graf 2014 Figure S5
+YP_004545079.1	nosZ	clade_II	Desulfotomaculum	Desulfotomaculum	Desulfotomaculum ruminis DSM 2154	634	Graf 2014 Figure S5
+YP_003085120.1	nosZ	clade_II	Dyadobacter	Dyadobacter	Dyadobacter fermentans DSM 18053	658	Graf 2014 Figure S5
+YP_003434591.1	nosZ	clade_II	Ferroglobus	Ferroglobus	Ferroglobus placidus DSM 10642	693	Graf 2014 Figure S5
+ABO67098.1	nosZ	clade_II	Geobacillus	Geobacillus	Geobacillus thermodenitrificans NG80-2	622	Graf 2014 Figure S5
+EHQ03206.1	nosZ	clade_II	Gillisia	Gillisia	Gillisia limnaea DSM 15749	651	Graf 2014 Figure S5
+YP_861452.1	nosZ	clade_II	Gramella	Gramella	Gramella forsetii KT0803	654	Graf 2014 Figure S5
+YP_004450185.1	nosZ	clade_II	Haliscomenobacter	Haliscomenobacter	Haliscomenobacter hydrossis DSM 1100	662	Graf 2014 Figure S5
+BAI68630.1	nosZ	clade_II	Hydrogenobacter	Hydrogenobacter	Hydrogenobacter thermophilus TK-6	658	Graf 2014 Figure S5
+EHQ07021.1	nosZ	clade_II	Leptonema	Leptonema	Leptonema illini DSM 21528	644	Graf 2014 Figure S5
+YP_001961495.1	nosZ	clade_II	Leptospira	Leptospira	Leptospira biflexa serovar Patoc strain 'Patoc 1 (Ames)'	639	Graf 2014 Figure S5
+BAE51890.1	nosZ	clade_II	Magnetospirillum	Magnetospirillum	Magnetospirillum magneticum AMB-1	768	Graf 2014 Figure S5
+EAR02377.1	nosZ	clade_II	Maribacter	Maribacter	Maribacter sp. HTCC2170	651	Graf 2014 Figure S5
+AFN74343.1	nosZ	clade_II	Melioribacter	Melioribacter	Melioribacter roseus P3M	641	Graf 2014 Figure S5
+EHQ44117.1	nosZ	clade_II	Myroides	Myroides	Myroides odoratus DSM 2801	652	Graf 2014 Figure S5
+AEW01523.1	nosZ	clade_II	Niastella	Niastella	Niastella koreensis GR20-10	658	Graf 2014 Figure S5
+ADV45765.1	nosZ	clade_II	Nitratifractor	Nitratifractor	Nitratifractor salsuginis DSM 16511	868	Graf 2014 Figure S5
+BAF70894.1	nosZ	clade_II	Nitratiruptor	Nitratiruptor	Nitratiruptor sp. SB155-2	867	Graf 2014 Figure S5
+YP_001818687.1	nosZ	clade_II	Opitutus	Opitutus	Opitutus terrae PB90-1	648	Graf 2014 Figure S5
+YP_004275998.1	nosZ	clade_II	Pedobacter	Pedobacter	Pedobacter saltans DSM 12145	655	Graf 2014 Figure S5
+YP_002731030.1	nosZ	clade_II	Persephonella	Persephonella	Persephonella marina EX-H1	649	Graf 2014 Figure S5
+AFU67703.1	nosZ	clade_II	Psychroflexus	Psychroflexus	Psychroflexus torquis ATCC 700755	654	Graf 2014 Figure S5
+ABO09344.1	nosZ	clade_II	Pyrobaculum	Pyrobaculum	Pyrobaculum calidifontis JCM 11548	673	Graf 2014 Figure S5
+YP_003291281.1	nosZ	clade_II	Rhodothermus	Rhodothermus	Rhodothermus marinus DSM 4252	663	Graf 2014 Figure S5
+ADZ11677.1	nosZ	clade_II	Riemerella	Riemerella	Riemerella anatipestifer RA-GD	668	Graf 2014 Figure S5
+EAR16321.1	nosZ	clade_II	Robiginitalea	Robiginitalea	Robiginitalea biformata HTCC2501	652	Graf 2014 Figure S5
+ABC46048.1	nosZ	clade_II	Salinibacter	Salinibacter	Salinibacter ruber DSM 13855	629	Graf 2014 Figure S5
+AFD06851.1	nosZ	clade_II	Solitalea	Solitalea	Solitalea canadensis DSM 3403	664	Graf 2014 Figure S5
+YP_003318994.1	nosZ	clade_II	Sphaerobacter	Sphaerobacter	Sphaerobacter thermophilus DSM 20745	672	Graf 2014 Figure S5
+ADN10031.1	nosZ	clade_II	Sulfurimonas	Sulfurimonas	Sulfurimonas autotrophica DSM 16294	867	Graf 2014 Figure S5
+BAF73119.1	nosZ	clade_II	Sulfurovum	Sulfurovum	Sulfurovum sp. NBC37-1	866	Graf 2014 Figure S5
+YP_002523476.1	nosZ	clade_II	Thermomicrobium	Thermomicrobium	Thermomicrobium roseum DSM 5159	704	Graf 2014 Figure S5
+CAZ96392.1	nosZ	clade_II	Zobellia	Zobellia	Zobellia galactanivorans	653	Graf 2014 Figure S5
