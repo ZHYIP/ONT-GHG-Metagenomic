@@ -237,7 +237,8 @@ def test_exact_13_mers_find_the_same_reads():
     noisy = "".join(rng.choice("ACGT") if rng.random() < 0.08 else c for c in FOLD)
     assert ct.kmer_mirror(FOLD) and ct.kmer_mirror(noisy)
     assert not ct.kmer_mirror(PLAIN)
-    assert not ct.kmer_mirror(ARM + sf.rc(ARM[-200:]))          # the mirrored stretch is 400 bp, below 650
+    assert not ct.kmer_mirror(ARM + sf.rc(ARM[-200:]))          # the arm is 200 bp, below 325
+    assert not ct.kmer_mirror(ARM[:60] + PLAIN + sf.rc(ARM[:60]))       # an adapter at both ends is no fold-back
 
 
 def test_other_molecules_tell_artefact_from_palindrome(tmp_path, monkeypatch):

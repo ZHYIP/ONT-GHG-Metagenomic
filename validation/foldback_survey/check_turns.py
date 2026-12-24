@@ -2,8 +2,8 @@
 """
 Two checks of the survey's fold-back reads, written after its result (README.md, section 10). They change no rate and no verdict.
 
-  1. Another method: exact 13-mers shared by a read and its own reverse complement, on one anti-diagonal. No aligner.
-     Does it find the same reads?
+  1. Another method: exact 13-mers shared by a read and its own reverse complement, on one anti-diagonal, over an arm of
+     325 bp or more (the survey's 650 bp there and back). No aligner. Does it find the same reads?
   2. Other molecules: take the 500 bp in front of the turn of a fold-back read, find other reads that hold them and go on for
      300 bp or more. If those reads run straight on, the genome has no turn there and the fold-back is an artefact. If they
      turn as well, it is a real palindrome.
@@ -28,7 +28,10 @@ COLS = ["run", "reads", "foldback", "kmer_mirrored", "both", "only_survey", "onl
 
 
 def kmer_mirror(seq):
-    """True if 13-mers of the read and of its reverse complement pair up along one anti-diagonal over >= 650 bp."""
+    """True if 13-mers of the read and of its reverse complement pair up along one anti-diagonal over an arm of >= 325 bp.
+
+    The arm counts, not the span: a plain read with an adapter at both ends is mirrored over 40 bp, thousands of bp apart.
+    """
     b = np.full(256, 4, np.int64)
     b[np.frombuffer(b"ACGT", np.uint8)] = range(4)
     x = b[np.frombuffer(seq.encode(), np.uint8)]
@@ -54,7 +57,7 @@ def kmer_mirror(seq):
     ends = np.searchsorted(s, s + WINDOW, "right")
     a = int(np.argmax(ends - np.arange(len(s))))
     z = ends[a]
-    return bool(len(set(i[a:z])) >= MIN_KMERS and j[a:z].max() + K - i[a:z].min() >= sf.MIN_STRETCH)
+    return bool(len(set(i[a:z])) >= MIN_KMERS and i[a:z].max() + K - i[a:z].min() >= sf.MIN_STRETCH // 2)
 
 
 def check(run, reads):
