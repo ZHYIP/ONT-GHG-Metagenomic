@@ -50,6 +50,8 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/run_benchmark_d6331.sh` | That benchmark on real D6331 reads, one command from download to table; rules fixed in its header |
 | `scripts/build_sim_panel.py` | Simulated panel from a table of NCBI accessions (`panels/*.tsv`): genomes, KOfam truth genes, Badread reads |
 | `scripts/run_benchmark_panel.sh` | The benchmark on such a panel, one command from accessions to table; rules fixed in its header |
+| `scripts/make_env_panels.py` | Chooses genomes and depths of the four environment panels by rule; rules in `panels/README.md` |
+| `scripts/truth_vs_swissprot.py` | SwissProt family of every truth gene of a panel; shown next to the scores, decides nothing |
 
 ## Worked example: scoring the public mock
 

@@ -37,11 +37,12 @@ def test_choose_roles_needs_background_and_added_carriers(monkeypatch):
     monkeypatch.setattr(m, "BASE_SIZE", 3)
     row = lambda e, role, tax, genes="-", needs="-": dict(environment=e, role=role, taxon=tax, genes=genes, needs=needs)
     taxa = [row("manure", "comammox", "N", "amoA", "amoA"), row("manure", "nitrite_oxidiser", "N", "-", "!amoA"),
-            row("manure", "background", "X"), row("manure", "background", "Y"), row("paddy", "methanotroph", "P", "pmoA")]
-    c = lambda g: dict(genome=g, species_taxid=g)
-    cands = {"N": [c("n1"), c("n2"), c("n3")], "X": [c("x")], "Y": [c("y")], "P": [c("p1"), c("p2"), c("p3")]}
-    carried = {"n2": {"amoA"}, "n3": {"amoA"}, "p1": {"pmoA"}, "p3": {"pmoA"}}
-    # n2 is the first with amoA, n1 the first without; Y is over the size; p2 is passed over: it lacks the gene that is short
+            row("manure", "background", "X"), row("manure", "background", "Y"), row("paddy", "methanotroph", "Q", "pmoA"), row("paddy", "methanotroph", "P", "pmoA")]
+    c = lambda g, seen="no": dict(genome=g, species_taxid=g, seen=seen)
+    cands = {"N": [c("n1"), c("n2"), c("n3")], "X": [c("x")], "Y": [c("y")], "P": [c("p1"), c("p2"), c("p3")], "Q": [c("q0", "yes"), c("q1")]}
+    carried = {"n2": {"amoA"}, "n3": {"amoA"}, "p1": {"pmoA"}, "p3": {"pmoA"}, "q0": {"pmoA"}}
+    # n2 is the first with amoA, n1 the first without; Y is over the size; p2 is passed over: it lacks the gene that is short,
+    # and q0 because its species was seen before and unseen carriers are left
     assert [(r, x["genome"]) for r, _, x in m.choose("manure", taxa, cands, carried)] == [
         ("comammox", "n2"), ("nitrite_oxidiser", "n1"), ("background", "x"), ("added_amoA", "n3"), ("added_pmoA", "p1"), ("added_pmoA", "p3")]
 
@@ -52,11 +53,12 @@ def test_depth_rule(monkeypatch):
     monkeypatch.setattr(m, "GENES", ["mcrA"])
     g, L = ["a", "b", "c"], {"a": 1e6, "b": 1e6, "c": 1e6}
     copies = {("a", "mcrA"): 2, ("b", "mcrA"): 1, ("c", "mcrA"): 1}
-    assert m.depth_ok(g, L, [8, 4, 1], copies)               # 2 x 8 + 4 = 20 copies above 3x, c below
-    assert not m.depth_ok(g, L, [7.9, 4, 1], copies)         # 19.8
-    assert not m.depth_ok(g, L, [8, 4, 3], copies)           # none below 3x
-    assert not m.depth_ok(g, L, [20, 1, 1], copies)          # one carrier only above 3x
-    assert not m.depth_ok(g, dict(L, a=1e8), [8, 4, 1], copies)      # 805 Mb
+    assert m.depth_ok(g, L, [5, 10, 1], copies)              # 2 x 5 + 10 = 20 copies above 3x, c below, a and b 10 of 21 each
+    assert not m.depth_ok(g, L, [5, 9.9, 1], copies)         # 19.9
+    assert not m.depth_ok(g, L, [5, 10, 3], copies)          # none below 3x
+    assert not m.depth_ok(g, L, [1, 20, 2], copies)          # one carrier only above 3x
+    assert not m.depth_ok(g, L, [5, 12, 1], copies)          # b has 12 of 23, more than half
+    assert not m.depth_ok(g, dict(L, a=1.58e8), [5, 10, 1], copies)      # 801 Mb
 
 
 def test_builder_depth_column(tmp_path):
@@ -95,3 +97,18 @@ def test_disputed_copies_by_swissprot_family():
     assert not t.disputed("nirK", [o, d, d, d])               # best hit is no decoy
     assert t.disputed("nirK", [d, "target:nirS"])             # another target gene does not help
     assert not t.disputed("nirK", [])
+
+
+@pytest.mark.parametrize("env", m.ENVS)
+def test_shipped_panels_follow_their_rules(env):
+    panel = b.read_panel(PANELS / f"env_{env}_v1.tsv")
+    copies = {}
+    for g in m.read_tsv(PANELS / "genes" / f"env_{env}_v1.tsv"):
+        copies[g["genome"], g["gene"]] = copies.get((g["genome"], g["gene"]), 0) + 1
+    length = {c["genome"]: int(c["length"]) for c in m.read_tsv(PANELS / "env_candidates_v1.tsv")}
+    genomes = [r["genome"] for r in panel]
+    assert 30 <= len(panel) <= 48
+    assert m.depth_ok(genomes, length, [float(r["depth"]) for r in panel], copies)
+    seen = {r["taxid"] for r in m.read_tsv(PANELS / "seen_species.tsv")}
+    species = {c["genome"]: c["species_taxid"] for c in m.read_tsv(PANELS / "env_candidates_v1.tsv")}
+    assert all((r["seen_before"] == "yes") == (species[r["genome"]] in seen) for r in panel)

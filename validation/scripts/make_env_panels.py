@@ -31,6 +31,7 @@ LOD = 3.0                 # x, acceptance_criteria.yaml
 MIN_CARRIERS = 4          # genomes per gene and environment
 BASE_SIZE = 36            # roles and background; carriers added for a gene come on top
 MAX_BASES = 0.8e9
+MAX_SHARE = 0.5           # of a gene's expected true copies from one genome
 MIN_COPIES = 20           # expected true copies of each gene on carriers at or above the LOD
 CAND_COLS = ["taxon", "order", "seen", "genome", "species", "species_taxid", "assembly", "tier", "type", "length", "accessions"]
 
@@ -167,9 +168,9 @@ def choose(env, taxa, cands, carried):
     """[(role, taxa row, candidate)] of one environment: roles, background, then carriers for genes with too few."""
     picked, names = [], set()
 
-    def take(role, row, needs):
+    def take(role, row, needs, seen=("no", "yes")):
         for c in cands.get(row["taxon"], []):
-            if c["species_taxid"] not in names and fits(c["genome"], needs, carried):
+            if c["seen"] in seen and c["species_taxid"] not in names and fits(c["genome"], needs, carried):
                 names.add(c["species_taxid"])
                 picked.append((role, row, c))
                 return True
@@ -186,7 +187,7 @@ def choose(env, taxa, cands, carried):
     for gene in GENES:
         rows = [r for r in own + other if r["role"] != "background" and gene in r["genes"].split(",")]
         while sum(gene in carried.get(c["genome"], ()) for _, _, c in picked) < MIN_CARRIERS:
-            if not any(take(f"added_{gene}", r, gene) for r in rows):
+            if not any(take(f"added_{gene}", r, gene, s) for s in (("no",), ("yes",)) for r in rows):
                 sys.exit(f"{env}: no more carriers of {gene}")
     return picked
 
@@ -197,12 +198,14 @@ def draw(n, seed):
 
 
 def depth_ok(genomes, lengths, depths, copies):
-    """The depth rule: size, and for every gene a carrier below the LOD and enough expected copies above it."""
+    """The depth rule: size; every gene has a carrier below the LOD, enough expected copies above it, and no genome with most of them."""
     if sum(d * lengths[g] for g, d in zip(genomes, depths)) > MAX_BASES:
         return False
     for gene in GENES:
         c = [(d, copies.get((g, gene), 0)) for g, d in zip(genomes, depths) if copies.get((g, gene), 0)]
         if not any(d < LOD for d, _ in c) or sum(d * k for d, k in c if d >= LOD) < MIN_COPIES or sum(d >= LOD for d, _ in c) < 2:
+            return False
+        if max(d * k for d, k in c) > MAX_SHARE * sum(d * k for d, k in c):
             return False
     return True
 
