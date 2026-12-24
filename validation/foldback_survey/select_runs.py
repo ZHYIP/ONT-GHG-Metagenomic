@@ -27,7 +27,7 @@ import zlib
 import pandas as pd
 
 API = "https://www.ebi.ac.uk/ena/portal/api/search"
-XML = "https://www.ebi.ac.uk/ena/browser/api/xml/"
+NCBI = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&retmode=xml&id="   # one record per run
 QUERY = 'instrument_platform="OXFORD_NANOPORE" AND library_source="METAGENOMIC" AND library_strategy="WGS"'
 FIELDS = ("run_accession,study_accession,sample_accession,experiment_accession,instrument_model,library_name,"
           "library_selection,library_construction_protocol,sequencing_method,base_count,read_count,first_public,"
@@ -47,18 +47,19 @@ AMPLIFIED = (r"\bMDA\b|multiple displacement|phi ?29|repli-?g|genomiphi|whole[- 
              r"|single[- ]cell")
 EXCLUDE = {
     "amplicon": r"16S|18S|23S|\bITS\d?\b|amplicon|metabarcod|\btiled\b",
-    "adaptive sampling": r"adaptive (nanopore )?(sampl|sequenc)|readfish|read[- ]?until|selective sequencing",
-    "capture": r"hybrid capture|target(ed)? capture|\bbaits?\b|target enrich|\bCRISPR|\bCas9",
+    "adaptive sampling": r"adaptive (?:nanopore )?(?:sampl|sequenc)|readfish|read[- ]?until|selective sequencing",
+    "capture": r"hybrid capture|target(?:ed)? capture|\bbaits?\b|target enrich|\bCRISPR|\bCas9",
     "RNA or cDNA": r"\bc?RNA\b(?! ?later| ?shield)|cDNA|transcriptom|RNA[- ]?seq|SISPA",
     "mock or simulated": r"\bmock\b|synthetic|simulat|community standard|microbial standard",
 }
-NOT_RAW = r"assembl(y|ed)|contigs?\b|consensus|corrected reads|\bbinned\b"      # not searched in study titles
+NOT_RAW = r"assembl(?:y|ed)|contigs?\b|consensus|corrected reads|\bbinned\b"      # not searched in study titles
 
 # Environment class from the ENA taxon name only. Names that say nothing about the environment stay out.
 CLASSES = {
     "soil_plant": "soil rhizosphere root permafrost compost plant leaf bog peat phyllosphere",
-    "water_sediment": "freshwater|lake water|lake|riverine|pond|groundwater|aquatic|drinking water|water|seawater|marine|"
-                      "marine plankton|sediment|marine sediment|freshwater sediment|estuary|salt lake|brine|hot springs|"
+    "water_sediment": "freshwater|lake water|lake|riverine|pond|groundwater|aquatic|drinking water|water|seawater|"
+                      "marine|marine plankton|sediment|marine sediment|freshwater sediment|estuary|salt lake|brine|"
+                      "hot springs|"
                       "wetland|salt marsh|salt pan|lagoon|glacier|ice|subsurface|microbial mat",
     "engineered": "wastewater|activated sludge|sludge|bioreactor|bioreactor sludge|anaerobic digester|biogas fermenter|"
                   "manure|biosolids|landfill|biofilter|food fermentation|mine drainage|wine",
@@ -73,11 +74,12 @@ BY_HOST = {"gut", "feces", "lung", "blood", "respiratory tract", "upper respirat
 
 # What a text states. Each pattern gives the literal words; nothing is inferred from the date or the instrument.
 STATED = {
-    "chemistry": r"\bR9(?:\.\d){0,2}\b|\bR10(?:\.\d){0,2}\b|\bFLO-[A-Z]{3}\d{3}\w*|[er]\d+\.\d+\.\d_e8\.2|r9\.4\.1",
-    "kit": r"\b(?:SQK|EXP|VSK)[-_ ]?[A-Z]{2,4}[-_ ]?\d{3}(?:[.\-]\d+)?|\bLSK[- ]?\d{3}\b|\bRBK[- ]?\d{3}\b|\bRPB[- ]?\d{3}\b",
+    "chemistry": r"\bR9(?:\.\d){0,2}\b|\bR10(?:\.\d){0,2}\b|\bFLO-[A-Z]{3}\d{3}\w*",
+    "kit": r"\b(?:SQK|EXP|VSK)[-_ ]?[A-Z]{2,4}[-_ ]?\d{3}(?:[.\-]\d+)?|\b(?:LSK|RBK|RPB)[- ]?\d{3}\b",
     "basecaller": r"\b(?:guppy|dorado|bonito|albacore|dogfish)\b(?:[ _v]*\d+(?:\.\d+)+)?",
     "model": r"dna_r[\w.]+(?:@v[\d.]+)?|\b(?:super[- ]accura\w+|high[- ]accuracy|fast) (?:model|mode|basecalling)",
-    "splitting": r"porechop|duplex[- _]tools|split_on_adapter|dorado duplex|fastplong|chopper|nanofilt|filtlong",
+    "processing": r"porechop\w*|duplex[- _]tools|split_on_adapter|dorado duplex|fastplong|chopper|nanofilt|filtlong"
+                  r"|\b(?:trimmed|host[- ]?(?:removed|depleted|filtered)|non[- ]?host|dehost\w*)\b",
 }
 
 
@@ -91,7 +93,7 @@ def fetch(url, first=None, last=None, method="GET", timeout=90, tries=4):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.status, r.headers, r.read() if method == "GET" else b""
         except urllib.error.HTTPError as e:
-            if e.code in (403, 404, 416):
+            if e.code in (404, 416):              # ENA's file server sometimes answers 403 to a good request
                 return e.code, e.headers, b""
         except (OSError, http.client.HTTPException):
             pass
@@ -182,12 +184,22 @@ def cmd_draw(a):
     draw(d).to_csv(a.candidates, sep="\t", index=False)
 
 
-def xml_text(accession, tags):
-    """The text of some elements of an ENA record. The XML itself is never kept: it can hold submitter addresses."""
-    status, _, body = fetch(XML + accession)
-    x = body.decode("utf-8", "replace") if status == 200 else ""
-    return " | ".join(html.unescape(re.sub(r"<[^>]+>", " ", m)).strip()
-                      for t in tags for m in re.findall(rf"<{t}>(.*?)</{t}>", x, re.S))
+def record(run):
+    """(run text, study text, submitted file names) of NCBI's copy of the run record, or None.
+
+    The XML itself is never kept: it can hold names and addresses of submitters."""
+    time.sleep(2)
+    status, _, body = fetch(NCBI + run)
+    x = body.decode("utf-8", "replace")
+    if status != 200 or run not in x:
+        return None
+
+    def texts(*tags):
+        return " | ".join(re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m))).strip()
+                          for t in tags for m in re.findall(rf"<{t}(?: [^>]*)?>(.*?)</{t}>", x, re.S))
+    files = " | ".join(f for f in re.findall(r'<SRAFile [^>]*?filename="([^"]+)"', x) if f != run)
+    return (texts("DESIGN_DESCRIPTION", "LIBRARY_CONSTRUCTION_PROTOCOL", "EXPERIMENT_ATTRIBUTES", "RUN_ATTRIBUTES"),
+            texts("STUDY_TITLE", "STUDY_ABSTRACT", "STUDY_DESCRIPTION"), files)
 
 
 def stated(sources):
@@ -215,9 +227,11 @@ def first_record(body):
 
 
 def check_one(x):
-    """(reason it fails or '', fields for runs.tsv). Network: one HEAD, one range request, one or two ENA records."""
-    url = "https://" + x["fastq_ftp"]
-    design = xml_text(x["experiment_accession"], ["DESIGN_DESCRIPTION", "LIBRARY_CONSTRUCTION_PROTOCOL"])
+    """(reason it fails or '', fields for runs.tsv). Network: one run record, one HEAD, one range request."""
+    url, rec = "https://" + x["fastq_ftp"], record(x.name)
+    if rec is None:
+        return "no run record at NCBI", {}
+    design, study, files = rec
     run_text = " | ".join([x["library_name"], x["library_construction_protocol"], x["sequencing_method"],
                            x["experiment_title"], x["sample_title"], x["sample_description"], design])
     if x["group"] == "main":
@@ -230,16 +244,16 @@ def check_one(x):
     status, head, body = fetch(url, 0, PEEK - 1)
     if status != 206:
         return f"no range request ({status})", {}
-    rec = first_record(body)
-    if rec is None:
+    first = first_record(body)
+    if first is None:
         return "first bytes are not FASTQ", {}
-    study = xml_text(x["study_accession"], ["TITLE", "DESCRIPTION"])
-    sources = {"run": run_text, "study": study, "header": rec[0]}
-    fields = {"header_form": re.sub(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "<read uuid>", rec[0])[:160]}
+    sources = {"run": run_text, "study": study, "file name": files.replace("_", " "), "header": first[0]}
+    fields = {"header_form": re.sub(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "<read uuid>", first[0])[:160]}
     for k, (v, where) in stated(sources).items():
         fields[k], fields[k + "_in"] = v, where
     hit = re.search(AMPLIFIED, run_text + " | " + study, re.I)
-    fields["amplification"] = "MDA (library_selection)" if x["library_selection"] == "MDA" else hit.group(0) if hit else "not stated"
+    word = hit.group(0) if hit else "not stated"
+    fields["amplification"] = "MDA (library_selection)" if x["library_selection"] == "MDA" else word
     return "", fields
 
 
