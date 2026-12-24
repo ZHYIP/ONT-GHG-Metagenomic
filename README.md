@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of them.** 42 of 49 requirements are tested with exact expected outputs, 3 partly, 4 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each.** 42 of 49 requirements are tested with exact expected outputs, 3 partly, 4 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -167,12 +167,12 @@ Read level: simulated environments (manure, paddy, sediment, wastewater, digeste
 
 | Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
 | --- | --- | --- | --- | --- |
-| mcrA | pass in all 5 sets with the gene; real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
-| pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
-| nirK | pass in paddy, sediment, wastewater, sealed panel; manure recall **fail** (doubtful truth gene); **real mocks MSA-1002 and MSA-1003 recall fail** (most missed copies are one gene with a doubtful truth label) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
-| nirS | pass in all 5 simulated sets; real mocks: D6322 pass (55/55), **MSA-1002 and MSA-1003 precision fail** (all 59 calls that count as false lie on one gene whose function is unsettled) | not yet tested | — | not yet tested |
-| norB | pass in manure, wastewater, sealed panel; real reads: D6331 487/487, mocks D6322 41/45, MSA-1002 217/218, MSA-1003 260/261; paddy, sediment recall **fail** | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
-| nosZ | pass in 4/5 sets; manure precision **fail** (truth artifact); real mocks D6322 46/47, MSA-1002 50/50, MSA-1003 26/27 | not yet tested | clade I vs II: not yet tested | not yet tested |
+| mcrA | pass in all 5 older sets; rebuilt panels: pass in manure, sediment, wastewater, **paddy precision fail** (1 false of 21 calls); real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen calls 89/89 right, 27% unresolved; ANME: not yet tested | not yet tested |
+| pmoA/amoA | pass as one family; rebuilt panels: pmoA pass in 4/4, amoA in 3/4 (**paddy precision fail**, 2 calls that the truth misses); split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
+| nirK | rebuilt panels: pass in manure and wastewater, **paddy precision fail, sediment precision and recall fail**; older sets: manure recall fail; **real mocks MSA-1002 and MSA-1003 recall fail** (most missed copies are one gene with a doubtful truth label) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
+| nirS | pass in all 5 older sets and 4/4 rebuilt panels; real mocks: D6322 pass (55/55), **MSA-1002 and MSA-1003 precision fail** (all 59 calls that count as false lie on one gene whose function is unsettled) | not yet tested | — | not yet tested |
+| norB | rebuilt panels: pass in manure, paddy, wastewater, **sediment recall fail**; real reads: D6331 487/487, mocks D6322 41/45, MSA-1002 217/218, MSA-1003 260/261; older sets: paddy, sediment recall fail | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
+| nosZ | pass in 4/4 rebuilt panels; older sets 4/5 (manure precision fail, truth artifact); real mocks D6322 46/47, MSA-1002 50/50, MSA-1003 26/27 | not yet tested | clade I 63/63 and II 73/73 right (not in the pipeline yet) | not yet tested |
 
 ```mermaid
 flowchart LR

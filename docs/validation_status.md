@@ -234,7 +234,7 @@ assigned from its own genome.
    *P. paraeruginosa* whose genome also has a real nirS. It gives all 33 false nirS calls on the MSA-1002 mock
    (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there, and all 26 on MSA-1003,
    which fails for the same reason.
-   **Corrected 2026-12-24, after all three mocks were scored; not judged yet** (section 12). Calling this protein "mislabelled", as
+   **Corrected 2026-12-24, after all three mocks were scored** (section 12; first result on new data in section 13). Calling this protein "mislabelled", as
    earlier versions of these pages did, said too much: its function is unsettled.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
@@ -328,6 +328,49 @@ such test for nirS: 14 NirN entries carry the same three histidines.
 of 367, nirS 48 of 48 with no false call, and 33 calls in `nirS_unresolved`. MSA-1003: norB 261 instead of 260 of 261, nirS 29 of 29, 26
 calls in `nirS_unresolved`. The verdicts of the mocks stay as scored: nirS and nirK fail on both.
 
-**What judges it:** the four environment panels (P04), whose genomes, truth and rules were fixed before this correction.
+**What judges it:** the four environment panels (P04), whose genomes, truth and rules were fixed before this correction (section 13).
 **Not repaired:** nirK precision on the simulated panel (0.88, criterion 0.90), and the *Bacillus pacificus* gene behind most missed nirK
 copies of MSA-1002 and MSA-1003 (doubtful truth, `scored_msa1002/RESULT.md`).
+
+## 13. Four environment panels with KOfam truth (2026-12-24)
+
+They replace the simulated sets of sections 2 and 3, which cannot be rebuilt and took their truth from the pipeline's own database
+labels. 41 to 45 complete genomes each; genomes, truth genes and rules were pushed before any read was made, and each panel was scored
+once, at commit 6948377. All numbers, exact intervals and every error: `validation/panels/scored_env/RESULT.md` and `errors.tsv`.
+
+Precision / recall (recall on carriers at 3x or more; bold = below its criterion):
+
+| Gene | Manure | Paddy | Sediment | Wastewater |
+| --- | --- | --- | --- | --- |
+| mcrA | 1.00 / 1.00 | **0.95** / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| pmoA | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 0.98 / 1.00 |
+| amoA | 1.00 / 1.00 | **0.94** / 1.00 | 1.00 / 1.00 | 1.00 / 0.98 |
+| nirK | 1.00 / 1.00 | **0.63** / 1.00 | **0.70** / **0.66** | 0.90 / 0.90 |
+| nirS | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| norB | 1.00 / 1.00 | 0.99 / 0.93 | 0.99 / **0.81** | 0.96 / 0.97 |
+| nosZ | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+
+**Manure and wastewater pass, paddy and sediment fail.** 23 of 28 gene checks pass; on the same reads the pipeline without curation passes
+17, without the counting unit 19, and the published NCycDB and MCycDB profilers 1.
+
+- **nirK is the weak gene.** The perfect or near-perfect nirK of sections 2 and 3 in paddy and sediment is not confirmed; the old truth used the
+  pipeline's own labels and could hardly show it. Two causes in sediment: a second nirK of *Nitrosopumilus* is only 39 to 44% identical to
+  anything in the database (the search needs 50%), and another *Nitrosopumilus* protein scores just under KOfam's threshold (185.5 to 186.3 of
+  187.87), so it counts as false. In paddy all 26 false calls lie on one gene of *Methylobacter arcticus* that is broken into two reading
+  frames; the frameshift-tolerant search joins them. Its entry has been labelled nirK since 0.6.1, on SwissProt evidence, so this
+  is not an effect of section 12.
+- **The correction of section 12 on new data.** nirS has no false call in any panel. In paddy, 18 calls on a cytochrome d1 protein that KOfam
+  does not call nirS went to `nirS_unresolved`; counted as nirS they would have made nirS fail there (25 of 43 right).
+- **One or two genomes cause most errors of each failed check**, so the rates say little about other communities of the same type.
+- **Abundance** passes in wastewater only, as scored. The slope test itself has a fault: `mock_report.py` adds 0.5 to the counted copies
+  and not to the true ones, so manure fails (0.899, limit 0.9) although all 21 of its counts are exactly right. Seen after the score. The
+  script and the verdicts are unchanged until its repair is decided.
+
+**Guild calls** (R47, not in the pipeline yet; `validation/guilds/scored_env/RESULT.md`): nosZ clade I 63 of 63 and clade II 73 of 73 right, none
+unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach their marks. ANME has no verdict, because only one
+genome carries it. *Methanosarcina acetivorans*, a methanogen, has an ANME reference as best hit on 5 of 5 manure copies; only the margin keeps
+these unresolved.
+
+**New weakness.** On reads that hold two similar neighbouring genes (two norB-like genes of *Methylomirabilis oxygeniifera*, 860 bp apart),
+DIAMOND can report hits for only one of them. Seen in 4 reads; in the one that was tested, the lost gene is found at 98% identity
+when searched alone. Copies that stand side by side can thus be undercounted. The cause is not known.

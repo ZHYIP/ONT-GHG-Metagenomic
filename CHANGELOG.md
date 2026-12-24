@@ -23,15 +23,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Four environment panels (P04; `validation/panels/env_{manure,paddy,sediment,wastewater}_v1.tsv`, `make_env_panels.py`): 41 to 45 complete genomes each, chosen by rule, with uneven depths and KOfam truth. They replace the simulated sets of `docs/validation_status.md` sections 2 and 3, which cannot be rebuilt. Genomes, truth genes, rules and the failures expected in advance are fixed before any read is simulated; no result yet.
 - `validation/guilds/` (P09, R47): a guild call for each counted mcrA copy (methanogen, ANME, alkane oxidiser) and nosZ copy (clade I, clade II, haloarchaea), or "unresolved". 163 reference proteins whose group comes from the organism or a published tree, a margin of 0.19 fixed on the references alone, validation rules and scorer. Not in the pipeline and not validated yet. A lineage without a reference can be called wrong: with all ANME-1 left out, 48 of its 80 fragments got a guild and none was right.
 - `ghg_reads_counts.tsv`, `ghg_reads_per_Gb.tsv`: new row `nirS_unresolved`, cytochrome d1 proteins that the databases call nirS and that nothing proves or refutes (R32). It is in no index.
-
+- Environment panels scored once (P04; `docs/validation_status.md` section 13): manure and wastewater pass; paddy fails on mcrA, amoA and nirK, sediment on nirK and norB; 23 of 28 gene checks pass, against 1 for the published profilers. Guild calls (P09, R47): both nosZ clades and methanogen mcrA reach their marks; ANME is untested.
 - `-profile test` and `--stage all` (R48): preprocess and ghg in one run, and one command that runs every process on 400 kB of shipped data with known answers.
 - `-profile docker`, `singularity` and `apptainer` (R49): every process names a pinned container; one small image (`containers/`) serves the steps that no public image covers. The image is not published yet and no container has been run yet: the GitHub workflow "Containers" does both.
 - `scripts/build_curated_db.sh`: downloads NCycDB and MCycDB, checks every file, joins them and writes the corrected label map. `nextflow_schema.json` and `docs/parameters.md` describe every parameter; `docs/try_it.md` and an issue form are for outside testers; `docs/publishing.md` has the release steps (P11 to P13).
 - `pipeline_info/run_info_<stage>.txt`: versions, commit, command and duration of a run, for methods sections and bug reports.
 
 ### Known problem
-- The corrected DB curation (below) has not been judged on new data yet; the environment panels will do that (P04).
-- nirK precision on the simulated panel (0.88) is still below its criterion (0.90).
+- **nirK fails in paddy and sediment** (precision 0.63 and 0.70, sediment recall 0.66) and on the older simulated panel (precision 0.88, criterion 0.90). The database lacks one archaeal nirK, and a broken gene is counted as whole.
+- DIAMOND can report only one of two similar neighbouring genes on a read, so copies side by side can be undercounted (`docs/validation_status.md` section 13).
+- `mock_report.py` adds 0.5 to counted copies but not to true ones, which lowers the abundance slope when copies are few. Unchanged so far, because results were scored with it.
 
 ### Fixed
 - **Copies per Gb count each base once** (R45). A fold-back read counted its genes once, but all its bases stayed in the denominator, so copies per Gb were too low by the share of bases read twice (median 0.4 % in 45 public ONT metagenomes, highest 11.4 %). `ghg_foldback.py` now measures that share on 20,000 reads per sample chosen at random (`--ghg_foldback_sample`; 0 turns it off), `ghg_reads_summary.tsv` shows it (`returned_share`, `unique_Gb`), and `ghg_reads_per_Gb.tsv` and the indices use `unique_Gb`. **Per-Gb values rise slightly: re-run the ghg stage.** Counts and gene ratios do not change. Takes about 3 minutes for 5 Gb.
