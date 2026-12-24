@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Link the KOfam profiles of the KOs in ghg_kos.tsv into <out>/ and list them in <out>/ghg.hal (KofamScan -p).
+# Copy the KOfam profiles of the KOs in ghg_kos.tsv into <out>/ and list them in <out>/ghg.hal (KofamScan -p).
 #
-# usage: kofam_subset.sh <ghg_kos.tsv> <ko_list> <absolute profiles dir> <out dir>
+# usage: kofam_subset.sh <ghg_kos.tsv> <ko_list> <profiles dir> <out dir>
 #
 # A KO whose 'optional' column says yes is skipped when ko_list does not have it: KEGG splits KOs, so an older
 # KOfam release can lack one (K28504 amoA, which K10944 covered before). Any other missing profile stops the run,
@@ -17,6 +17,6 @@ sort -u | while read -r ko optional; do
     fi
     hmm="$prof/$ko.hmm"
     if [[ ! -s "$hmm" ]]; then echo "Missing KOfam profile: $hmm" >&2; exit 1; fi
-    ln -s "$hmm" "$out/"
+    cp "$hmm" "$out/"          # not a link: a link would point outside the next container
     echo "$ko.hmm" >> "$out/ghg.hal"
 done

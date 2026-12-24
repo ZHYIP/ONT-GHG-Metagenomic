@@ -1,0 +1,3 @@
+knum	threshold	score_type	profile_type	F-measure	nseq	nseq_used	alen	mlen	eff_nseq	re/pos	definition
+K00399	516.15	full	all	1.0	1	1	300	300	1.0	0.6	methyl-coenzyme M reductase alpha subunit [EC:2.8.4.1]
+K00368	371.65	full	all	1.0	1	1	300	300	1.0	0.6	nitrite reductase (NO-forming) [EC:1.7.2.1]

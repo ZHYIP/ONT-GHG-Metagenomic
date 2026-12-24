@@ -11,6 +11,7 @@ validation/data/
 *.fastq
 *.fastq.gz
 *.fq.gz
+!tests/testdata/*.fastq.gz
 *.pod5
 *.bam
 *.paf

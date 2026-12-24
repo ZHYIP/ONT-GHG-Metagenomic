@@ -24,6 +24,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `validation/guilds/` (P09, R47): a guild call for each counted mcrA copy (methanogen, ANME, alkane oxidiser) and nosZ copy (clade I, clade II, haloarchaea), or "unresolved". 163 reference proteins whose group comes from the organism or a published tree, a margin of 0.19 fixed on the references alone, validation rules and scorer. Not in the pipeline and not validated yet. A lineage without a reference can be called wrong: with all ANME-1 left out, 48 of its 80 fragments got a guild and none was right.
 - `ghg_reads_counts.tsv`, `ghg_reads_per_Gb.tsv`: new row `nirS_unresolved`, cytochrome d1 proteins that the databases call nirS and that nothing proves or refutes (R32). It is in no index.
 
+- `-profile test` and `--stage all` (R48): preprocess and ghg in one run, and one command that runs every process on 400 kB of shipped data with known answers.
+- `-profile docker`, `singularity` and `apptainer` (R49): every process names a pinned container; one small image (`containers/`) serves the steps that no public image covers. The image is not published yet and no container has been run yet: the GitHub workflow "Containers" does both.
+- `scripts/build_curated_db.sh`: downloads NCycDB and MCycDB, checks every file, joins them and writes the corrected label map. `nextflow_schema.json` and `docs/parameters.md` describe every parameter; `docs/try_it.md` and an issue form are for outside testers; `docs/publishing.md` has the release steps (P11 to P13).
+- `pipeline_info/run_info_<stage>.txt`: versions, commit, command and duration of a run, for methods sections and bug reports.
+
 ### Known problem
 - Copies per Gb are slightly too low in samples with many fold-back reads (R45): such a read counts its genes once, but all its bases stay in the denominator. With a share R of returned bases the value is (1 - R) times the true one; gene ratios are not affected. How large R is in real data is what the fold-back survey asks.
 - The corrected DB curation (below) has not been judged on new data yet; the environment panels will do that (P04).

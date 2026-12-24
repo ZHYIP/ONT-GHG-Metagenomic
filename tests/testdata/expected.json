@@ -1,0 +1,28 @@
+{
+  "S1": {
+    "host": "cow",
+    "raw_reads": 14,
+    "qc_pass_reads": 13,
+    "host_removed_reads": 7,
+    "host_removed_bases": 23000,
+    "genes": {
+      "mcrA": 4,
+      "nirK": 1,
+      "nirS": 0,
+      "nirS_unresolved": 0
+    }
+  },
+  "S2": {
+    "host": "none",
+    "raw_reads": 10,
+    "qc_pass_reads": 9,
+    "host_removed_reads": 9,
+    "host_removed_bases": 27600,
+    "genes": {
+      "mcrA": 2,
+      "nirK": 3,
+      "nirS": 0,
+      "nirS_unresolved": 1
+    }
+  }
+}
