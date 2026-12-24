@@ -106,6 +106,13 @@ Checks passed out of 28, same reads and truth, recall on all carriers (`benchmar
 
 The profilers use no identity or length filter, and score 0.22 to 0.32 precision for nirS and 0.27 to 0.34 for nirK.  The curation costs one thing here: paddy nirK has precision 1.00 without it and 0.63 with it (recall 0.84 and 0.90).
 
+## What the curation correction did here (second look, changes no verdict)
+
+`curation_before_after.tsv` counts the same hits with the relabel table before the correction (commit ff3b548) and after it (6948377), all reads, all else equal.
+Over the four panels, right calls go from 1,221 to 1,270, false calls from 79 to 61 and missed copies from 131 to 82. No gene got worse; 20 of 28 rows are the same.
+The gain is norB (42 more found: sediment 28, wastewater 10, paddy 3, manure 1), nirK (7 more found) and 18 false nirS calls in paddy, now `nirS_unresolved`.
+The false nirK calls in paddy (26) and sediment (24) were there before, so the correction did not cause those two failures.
+
 ## Against the older numbers (`docs/validation_status.md`, sections 2 and 3, "with R31 + R32")
 
 The older sets had other genomes and a truth from the pipeline's own database labels, so this is a comparison of conclusions, not of the same reads.
