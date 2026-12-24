@@ -1,0 +1,179 @@
+taxon	order	seen	genome	species	species_taxid	assembly	tier	type	length	accessions
+Methanobrevibacter	1	no	Methanobrevibacter_acididurans	Methanobrevibacter acididurans	120963	GCF_046197875.1	0	assembly from type material	1679994	NZ_CP166991.1
+Methanobrevibacter	2	no	Methanobrevibacter_arboriphilus	Methanobrevibacter arboriphilus	39441	GCF_062091080.1	0	assembly from type material	2454960	NZ_AP053336.1
+Methanobrevibacter	3	no	Methanobrevibacter_olleyae	Methanobrevibacter olleyae	294671	GCF_001563245.1	0	-	2201192	NZ_CP014265.1
+Methanobrevibacter	4	no	Methanobrevibacter_intestini	Methanobrevibacter intestini	2911853	GCF_047402955.1	0	-	1995711	NZ_CP187956.1
+Methanobrevibacter	5	yes	Methanobrevibacter_smithii_ATCC_35061	Methanobrevibacter smithii	2173	GCF_000016525.1	0	assembly from type material	1853160	NC_009515.1
+Methanocorpusculum	1	no	Methanocorpusculum_labreanum_Z	Methanocorpusculum labreanum	83984	GCF_000015765.1	0	assembly from type material	1804962	NC_008942.1
+Methanocorpusculum	2	no	Methanocorpusculum_sp	Methanocorpusculum sp.	2058474	GCA_965228155.1	2	-	1620224	OZ245792.1
+Methanosarcina	1	no	Methanosarcina_acetivorans_C2A	Methanosarcina acetivorans	2214	GCF_000007345.1	0	assembly from type material	5751492	NC_003552.1
+Methanosarcina	2	no	Methanosarcina_thermophila_TM-1	Methanosarcina thermophila	2210	GCF_000969885.1	0	assembly from type material	3127379	NZ_CP009501.1
+Methanosarcina	3	no	Methanosarcina_vacuolata_Z-761	Methanosarcina vacuolata	2215	GCF_000969905.1	0	assembly from type material	4563885	NZ_CP009519.1,NZ_CP009520.1
+Methanosarcina	4	no	Methanosarcina_siciliae_T4_M	Methanosarcina siciliae	38027	GCF_000970085.1	0	assembly from type material	5017558	NZ_CP009506.1
+Methanosarcina	5	yes	Methanosarcina_barkeri_MS	Methanosarcina barkeri	2208	GCF_000970025.1	0	assembly from type material	4574907	NZ_CP009527.1,NZ_CP009528.1
+Methanothrix	1	no	Methanothrix_thermoacetophila_PT	Methanothrix thermoacetophila	2224	GCF_000014945.1	0	assembly from heterotypic synonym type material	1879471	NC_008553.1
+Methanothrix	2	no	Methanothrix_harundinacea_6Ac	Methanothrix harundinacea	301375	GCF_000235565.1	0	-	2571034	NC_016637.1,NC_017527.1
+Methanothrix	3	no	Methanothrix_sp	Methanothrix sp.	90426	GCA_061250785.1	2	-	1890607	AP048884.1
+Methanothrix	4	yes	Methanothrix_soehngenii_GP6	Methanothrix soehngenii	2223	GCF_000204415.1	0	assembly from heterotypic synonym type material	3026645	NC_015416.1,NC_015430.1
+Methanoculleus	1	no	Methanoculleus_marisnigri_JR1	Methanoculleus marisnigri	2198	GCF_000015825.1	0	assembly from type material	2478101	NC_009051.1
+Methanoculleus	2	no	Methanoculleus_bourgensis_MS2	Methanoculleus bourgensis	83986	GCF_000304355.2	0	assembly from type material	2789774	NC_018227.2
+Methanoculleus	3	no	Methanoculleus_chikugoensis	Methanoculleus chikugoensis	118126	GCF_019669965.1	0	assembly from type material	2622259	NZ_AP019781.1
+Methanoculleus	4	no	Methanoculleus_submarinus	Methanoculleus submarinus	204050	GCF_025914035.1	0	assembly from type material	2462514	NZ_CP109831.1
+Methanomassiliicoccales	1	no	Methanoplasma_termitum	Candidatus Methanoplasma termitum	1577791	GCF_000800805.1	0	assembly from type material	1488669	NZ_CP010070.1
+Methanomassiliicoccales	2	no	Methanomethylophilus_alvi	Methanomethylophilus alvi	1291540	GCF_003711245.1	0	assembly from type material	1666767	NZ_CP017686.1
+Methanomassiliicoccales	3	no	Methanomassiliicoccus_intestinalis	Candidatus Methanomassiliicoccus intestinalis	1406512	GCF_902383905.1	0	-	1931651	NZ_LR698974.1
+Methanomassiliicoccales	4	no	Methanogranum_gryphiswaldense	Candidatus Methanogranum gryphiswaldense	2848114	GCA_019262145.1	2	assembly from type material	1516968	CP076745.1
+Stutzerimonas stutzeri	1	no	Stutzerimonas_stutzeri	Stutzerimonas stutzeri	316	GCF_019704535.1	0	-	4545686	NZ_AP024722.1
+Paracoccus	1	no	Paracoccus_aminophilus_JCM_7686	Paracoccus aminophilus	34003	GCF_000444995.1	0	assembly from type material	4873118	NC_022041.1,NC_022042.1,NC_022043.1,NC_022044.1,NC_022049.1,NC_022050.1
+Paracoccus	2	no	Paracoccus_contaminans	Paracoccus contaminans	1945662	GCF_002105555.1	0	assembly from type material	3033494	NZ_CP020612.1,NZ_CP020613.1
+Paracoccus	3	no	Paracoccus_tegillarcae	Paracoccus tegillarcae	1529068	GCF_002847305.1	0	assembly from type material	3954736	NZ_CP025408.1,NZ_CP025409.1,NZ_CP025410.1,NZ_CP025411.1
+Paracoccus	4	no	Paracoccus_zhejiangensis	Paracoccus zhejiangensis	1077935	GCF_002847445.1	0	assembly from type material	4637247	NZ_CP025430.1,NZ_CP025431.1,NZ_CP025432.1,NZ_CP025433.1,NZ_CP025434.1
+Paracoccus	5	yes	Paracoccus_denitrificans	Paracoccus denitrificans	266	GCF_004063735.1	0	assembly from type material	5242327	NZ_CP035090.1,NZ_CP035091.1,NZ_CP035092.1
+Escherichia	1	no	Escherichia_fergusonii	Escherichia fergusonii	564	GCF_020097475.1	0	assembly from type material	4645928	NZ_CP083638.1,NZ_CP083639.1
+Escherichia	2	yes	Escherichia_coli_str_K-12_substr_MG1655	Escherichia coli	562	GCF_000005845.2	0	-	4641652	NC_000913.3
+Bacillus	1	no	Bacillus_cytotoxicus_NVH_391-98	Bacillus cytotoxicus	580165	GCF_000017425.1	0	assembly from type material	4094159	NC_009673.1,NC_009674.1
+Bacillus	2	yes	Bacillus_subtilis_subsp_subtilis_str_168	Bacillus subtilis	1423	GCF_000009045.1	0	assembly from type material	4215606	NC_000964.3
+Clostridium	1	no	Clostridium_kluyveri_NBRC_12016	Clostridium kluyveri	1534	GCF_000010265.1	0	assembly from type material	3955303	NC_011836.1,NC_011837.1
+Turicibacter	1	no	Turicibacter_sanguinis	Turicibacter sanguinis	154288	GCF_013046825.1	0	assembly from type material	2999687	NZ_CP053187.1
+Streptococcus	1	no	Streptococcus_parasanguinis_ATCC_15912	Streptococcus parasanguinis	1318	GCF_000164675.2	0	assembly from type material	2153652	NC_015678.1
+Lactobacillus	1	no	Lactobacillus_delbrueckii_subsp_jakobsenii_ZN7a-9_DSM_26046	Lactobacillus delbrueckii	1584	GCF_001888925.1	0	assembly from type material	1891796	NZ_CP018218.1
+Corynebacterium	1	no	Corynebacterium_efficiens_YS-314	Corynebacterium efficiens	152794	GCF_000011305.1	0	assembly from type material	3219505	NC_004319.1,NC_004320.1,NC_004369.1
+Trichococcus	1	no	Trichococcus_flocculiformis	Trichococcus flocculiformis	82803	GCF_963662535.1	0	-	3089699	NZ_OY759718.1
+Romboutsia	1	no	Romboutsia_sp_CE17	Romboutsia sp. CE17	2724150	GCF_012317385.1	1	-	3116687	NZ_CP051144.1
+Weissella	1	no	Weissella_soli	Weissella soli	155866	GCF_001761545.1	0	assembly from type material	1683184	NZ_CP017326.1
+Lactococcus	1	no	Lactococcus_allomyrinae	Lactococcus allomyrinae	2419773	GCF_003627095.1	0	assembly from type material	2758410	NZ_CP032627.1,NZ_CP032628.1,NZ_CP032629.1
+Enterococcus	1	no	Enterococcus_wangshanyuanii	Enterococcus wangshanyuanii	2005703	GCF_002197645.1	0	assembly from type material	4155954	NZ_CP021874.1,NZ_CP021875.1,NZ_CP021876.1,NZ_CP021877.1,NZ_CP021878.1
+Facklamia	1	no	Facklamia_hominis	Facklamia hominis	178214	GCF_033876835.1	1	-	2077311	CP138857.1
+Bifidobacterium	1	no	Bifidobacterium_animalis_subsp_lactis_DSM_10140	Bifidobacterium animalis	28025	GCF_000022965.1	0	assembly from type material	1938483	NC_012815.1
+Planktothrix	1	no	Planktothrix_agardhii	Planktothrix agardhii	1160	GCF_904830935.1	0	-	4904228	NZ_LR882952.1,NZ_LR882953.1,NZ_LR882954.1,NZ_LR882955.1,NZ_LR882956.1,NZ_LR882957.1
+Thauera	1	no	Thauera_humireducens	Thauera humireducens	1134435	GCF_001051995.2	0	assembly from type material	4171754	NZ_CP014646.1
+Thauera	2	no	Thauera_chlorobenzoica	Thauera chlorobenzoica	96773	GCF_001922305.1	0	assembly from type material	3735506	NZ_CP018839.1
+Thauera	3	no	Thauera_sinica	Thauera sinica	2665146	GCF_002354895.1	0	assembly from type material	5291530	NZ_CP023439.1,NZ_CP023440.1
+Thauera	4	no	Thauera_butanivorans	Thauera butanivorans	86174	GCF_048398245.1	0	-	4790293	NZ_CP183038.1,NZ_CP183039.1,NZ_CP183040.1
+Thauera	5	yes	Thauera_aromatica_K172	Thauera aromatica	59405	GCF_003030465.1	0	assembly from type material	3711792	NZ_CP028339.1,NZ_CP028340.1
+Novosphingobium	1	no	Novosphingobium_aromaticivorans_DSM_12444	Novosphingobium aromaticivorans	48935	GCF_000013325.1	0	assembly from type material	4233314	NC_007794.1,NC_009426.1,NC_009427.1
+Thiocapsa	1	no	Thiocapsa_bogorovii	Thiocapsa bogorovii	521689	GCF_021228795.1	0	assembly from type material	5649927	NZ_CP089309.1
+Hydrogenophaga	1	no	Hydrogenophaga_crassostreae	Hydrogenophaga crassostreae	1763535	GCF_001761385.1	0	assembly from type material	4944132	NZ_CP017476.1
+Ottowia	1	no	Ottowia_oryzae	Ottowia oryzae	2109914	GCF_003008535.1	0	assembly from type material	3901011	NZ_CP027666.1
+Luteolibacter	1	no	Luteolibacter_ambystomatis	Luteolibacter ambystomatis	2824561	GCF_018137965.1	0	assembly from type material	5321988	NZ_CP073100.1
+Prosthecobacter	1	no	Prosthecobacter_fluviatilis	Prosthecobacter fluviatilis	445931	GCF_055388355.1	0	assembly from type material	6449430	NZ_AP043782.1
+Rhodopirellula	1	no	Rhodopirellula_baltica_SH_1	Rhodopirellula baltica	265606	GCF_000196115.1	0	assembly from type material	7145576	NC_005027.1
+Pedobacter	1	no	Pedobacter_heparinus_DSM_2366	Pedobacter heparinus	984	GCF_000023825.1	0	assembly from type material	5167383	NC_013061.1
+Flavobacterium	1	no	Flavobacterium_johnsoniae_UW101	Flavobacterium johnsoniae	986	GCF_000016645.1	0	assembly from type material	6096872	NC_009441.1
+Paucilactobacillus	1	no	Paucilactobacillus_hokkaidonensis_JCM_18461	Paucilactobacillus hokkaidonensis	1193095	GCF_000829395.1	0	assembly from type material	2400586	NZ_AP014680.1,NZ_AP014681.1,NZ_AP014682.1
+Psychrobacter	1	no	Psychrobacter_arcticus_273-4	Psychrobacter arcticus	334543	GCF_000012305.1	0	assembly from type material	2650701	NC_007204.1
+Exiguobacterium	1	no	Exiguobacterium_artemiae_255-15	Exiguobacterium artemiae	340145	GCF_000019905.1	0	assembly from heterotypic synonym type material	3040786	NC_010549.1,NC_010550.1,NC_010556.1
+Methanocella	1	no	Methanocella_paludicola_SANAE	Methanocella paludicola	570267	GCF_000011005.1	0	assembly from type material	2957635	NC_013665.1
+Methanocella	2	no	Methanocella_conradii_HZ254	Methanocella conradii	1175444	GCF_000251105.1	0	assembly from type material	2378438	NC_017034.1
+Methanocella	3	no	Methanocella_sp_MCL-LM	Methanocella sp. MCL-LM	3412035	GCF_049676595.1	1	-	3614771	NZ_CP187259.1
+Methanocella	4	yes	Methanocella_arvoryzae_MRE50	Methanocella arvoryzae	1175445	GCF_000063445.1	0	assembly from type material	3179916	NC_009464.1
+Methanobacterium	1	no	Methanobacterium_paludis	Methanobacterium paludis	868131	GCF_000214725.1	0	assembly from type material	2546541	NC_015574.1
+Methanobacterium	2	no	Methanobacterium_subterraneum	Methanobacterium subterraneum	59277	GCF_002813695.1	0	assembly from type material	2515817	NZ_CP017768.1
+Methanobacterium	3	no	Methanobacterium_alkalithermotolerans	Methanobacterium alkalithermotolerans	2731220	GCF_018141185.1	0	assembly from type material	2187077	NZ_CP058560.1
+Methanobacterium	4	no	Methanobacterium_ferruginis	Methanobacterium ferruginis	710191	GCF_030296715.1	0	assembly from type material	2803797	NZ_AP027738.1
+Methanoperedens	1	no	Methanoperedens_sp_BLZ2	Candidatus Methanoperedens sp. BLZ2	2035255	GCA_979672525.1	2	-	3958805	OZ412453.1,OZ412454.1
+Methylomirabilis	1	yes	Methylomirabilis_oxygeniifera	Methylomirabilis oxygeniifera (SeqCode)	671143	GCF_000091165.1	1	-	2752854	NC_013260.1
+Methylocystis	1	no	Methylocystis_heyeri	Methylocystis heyeri	391905	GCF_004802635.2	0	assembly from type material	4727788	NZ_CP046052.1,NZ_CP046053.1,NZ_CP046054.1
+Methylocystis	2	no	Methylocystis_iwaonis	Methylocystis iwaonis	2885079	GCF_027925385.1	0	assembly from type material	4483149	NZ_AP027142.1,NZ_AP027143.1,NZ_AP027144.1,NZ_AP027145.1,NZ_AP027146.1,NZ_AP027147.1,NZ_AP027148.1
+Methylocystis	3	no	Methylocystis_bryophila	Methylocystis bryophila	655015	GCF_027925445.1	0	assembly from type material	4715351	NZ_AP027149.1,NZ_AP027150.1
+Methylocystis	4	no	Methylocystis_echinoides	Methylocystis echinoides	29468	GCF_055542785.1	0	assembly from type material	5343224	NZ_AP038927.1,NZ_AP038928.1,NZ_AP038929.1,NZ_AP038930.1,NZ_AP038931.1,NZ_AP038932.1
+Methylocystis	5	yes	Methylocystis_hydrogenophila	Methylocystis hydrogenophila	187303	GCF_000304315.1	0	assembly from type material	3773444	NC_018485.1
+Methylobacter	1	no	Methylobacter_arcticus	Methylobacter arcticus	3230117	GCF_050917435.1	0	assembly from type material	4003569	NZ_CP159583.1
+Methylobacter	2	no	Methylobacter_lacustris	Methylobacter lacustris	2839024	GCF_022788635.1	0	-	4815745	NZ_CP076024.1
+Methylobacter	3	no	Methylobacter_sp_YRD-M1	Methylobacter sp. YRD-M1	2911520	GCF_026727675.1	1	-	5064967	NZ_CP091424.1,NZ_CP091425.1,NZ_CP091426.1
+Methylobacter	4	no	Methylobacter_sp_sgz302048	Methylobacter sp. sgz302048	3455945	GCF_052162025.1	1	-	4605964	NZ_CP197401.1
+Nitrososphaera	1	no	Nitrososphaera_gargensis_Ga9_2	Candidatus Nitrososphaera gargensis	497727	GCF_000303155.1	0	-	2833868	NC_018719.1
+Nitrososphaera	2	no	Nitrososphaera_evergladensis_SR1	Candidatus Nitrososphaera evergladensis	1459637	GCF_000730285.1	0	-	2954373	NZ_CP007174.1
+Nitrososphaera	3	yes	Nitrososphaera_viennensis_EN76	Nitrososphaera viennensis	1034015	GCF_000698785.1	0	assembly from type material	2527938	NZ_CP007536.1
+Nitrosospira	1	no	Nitrosospira_lacus	Nitrosospira lacus	1288494	GCF_000355765.4	0	assembly from type material	3261088	NZ_CP021106.3
+Nitrosospira	2	no	Nitrosospira_briensis_C-128	Nitrosospira briensis	35799	GCF_000619905.2	0	assembly designated as reftype	3210113	NZ_CP012371.1
+Nitrosospira	3	no	Nitrosospira_sp_NRS527	Nitrosospira sp. NRS527	155925	GCF_018406445.1	1	-	3398764	NZ_AP024515.1,NZ_AP024516.1,NZ_AP024517.1
+Nitrosospira	4	no	Nitrosospira_sp_Is2	Nitrosospira sp. Is2	3080532	GCF_033095785.1	1	-	3574273	NZ_CP137134.1
+Nitrosospira	5	yes	Nitrosospira_multiformis_ATCC_25196	Nitrosospira multiformis	1231	GCF_000196355.1	0	assembly from type material	3234309	NC_007614.1,NC_007615.1,NC_007616.1,NC_007617.1
+Anaeromyxobacter	1	no	Anaeromyxobacter_oryzae	Anaeromyxobacter oryzae	2918170	GCF_023169945.1	0	assembly from type material	6720545	NZ_AP025591.1
+Anaeromyxobacter	2	no	Anaeromyxobacter_paludicola	Anaeromyxobacter paludicola	2918171	GCF_023169965.1	0	assembly from type material	4590331	NZ_AP025592.1
+Anaeromyxobacter	3	no	Anaeromyxobacter_sp_Fw109-5	Anaeromyxobacter sp. Fw109-5	404589	GCF_000017505.1	1	-	5277990	NC_009675.1
+Anaeromyxobacter	4	no	Anaeromyxobacter_sp_K	Anaeromyxobacter sp. K	447217	GCF_000020805.1	1	-	5061632	NC_011145.1
+Anaeromyxobacter	5	yes	Anaeromyxobacter_dehalogenans_2CP-1	Anaeromyxobacter dehalogenans	161493	GCF_000022145.1	0	assembly from type material	5029329	NC_011891.1
+Gemmatimonas	1	no	Gemmatimonas_phototrophica	Gemmatimonas phototrophica	1379270	GCF_000695095.2	0	assembly from type material	4716552	NZ_CP011454.1
+Gemmatimonas	2	no	Gemmatimonas_groenlandica	Gemmatimonas groenlandica	2732249	GCF_013004105.1	0	assembly from type material	5179092	NZ_CP053085.1
+Gemmatimonas	3	no	Gemmatimonas_sp	Gemmatimonas sp.	1962908	GCF_988144235.1	1	-	4837450	NZ_OZ532842.1
+Gemmatimonas	4	yes	Gemmatimonas_aurantiaca_T-27	Gemmatimonas aurantiaca	173480	GCF_000010305.1	0	assembly from type material	4636964	NC_012489.1
+Desulfovibrio	1	no	Desulfovibrio_mangrovi	Desulfovibrio mangrovi	2976983	GCF_026230175.1	0	assembly from type material	3947083	NZ_CP104208.1
+Leptolyngbya	1	no	Leptolyngbya_boryana_IAM_M-101	Leptolyngbya boryana	1184	GCF_002142475.1	0	-	6803468	NZ_AP014638.1,NZ_AP014639.1,NZ_AP014640.1,NZ_AP014641.1
+Roseomonas	1	no	Roseomonas_haemaphysalidis	Roseomonas haemaphysalidis	2768162	GCF_017355405.1	0	assembly from type material	4898652	NZ_CP061177.1,NZ_CP061178.1,NZ_CP061179.1,NZ_CP061180.1,NZ_CP061181.1,NZ_CP061182.1,NZ_CP061183.1,NZ_CP061184.1
+Spirochaeta	1	no	Spirochaeta_africana_DSM_8902	Spirochaeta africana	46355	GCF_000242595.2	0	assembly from type material	3285855	NC_017098.1
+Sphingomonas	1	no	Sphingomonas_sanxanigenens_DSM_19645_NX02	Sphingomonas sanxanigenens	397260	GCF_000512205.2	0	assembly from type material	6580298	NZ_CP006644.1,NZ_CP011450.1
+Thiobacillus	1	no	Thiobacillus_sedimenti	Thiobacillus sedimenti	3110231	GCF_035621355.1	0	assembly from type material	3010981	NZ_CP141769.1
+Phormidium	1	no	Phormidium_nigroviride_PCC_7112	Phormidium nigroviride	482564	GCF_000317475.1	0	assembly from type material	8272254	NC_019729.1,NC_019730.1,NC_019731.1,NC_019732.1,NC_019763.1,NC_019764.1
+Roseiflexus	1	no	Roseiflexus_castenholzii_DSM_13941	Roseiflexus castenholzii	120962	GCF_000017805.1	0	assembly from type material	5723298	NC_009767.1
+Nitrospira	1	no	Nitrospira_allomarina	Candidatus Nitrospira allomarina	3020900	GCF_032050975.1	0	assembly from type material	4553057	NZ_CP116967.1
+Nitrospira	2	no	Nitrospira_neomarina	Candidatus Nitrospira neomarina	3020899	GCF_032051675.1	0	assembly from type material	4796525	NZ_CP116968.1
+Nitrospira	3	no	Nitrospira_tepida	Nitrospira tepida	2973512	GCF_947241125.1	0	assembly from type material	4731961	NZ_OX365700.1
+Nitrospira	4	no	Nitrospira_bockiana	Candidatus Nitrospira bockiana	463288	GCF_965152565.1	0	-	4464302	NZ_OZ224215.1
+Nitrospira	5	no	Nitrospira_calida	Nitrospira calida	876851	GCF_976986435.1	0	-	3825840	NZ_OZ335950.1
+Nitrospira	6	no	Nitrospira_defluvii	Nitrospira defluvii	330214	GCF_000196815.1	1	-	4317083	FP929003.1
+Nitrospira	7	yes	Nitrospira_moscoviensis	Nitrospira moscoviensis	42253	GCF_001273775.1	0	assembly from type material	4589485	NZ_CP011801.1
+Nitrospira	8	yes	Nitrospira_inopinata	Candidatus Nitrospira inopinata	1715989	GCF_001458695.1	0	-	3295117	NZ_LN885086.1
+Geobacter	1	no	Geobacter_sulfurreducens_PCA	Geobacter sulfurreducens	35554	GCF_000007985.2	0	assembly from type material	3814128	NC_002939.5
+Desulfobulbus	1	no	Desulfobulbus_propionicus_DSM_2032	Desulfobulbus propionicus	894	GCF_000186885.1	0	assembly from type material	3851869	NC_014972.1
+Synechococcus	1	no	Synechococcus_elongatus_PCC_6301	Synechococcus elongatus	32046	GCF_022984195.1	0	assembly from type material	2749599	NZ_CP085785.1,NZ_CP085786.1,NZ_CP085787.1
+Dechloromonas	1	no	Dechloromonas_aquae	Dechloromonas aquae	2664436	GCF_041378895.1	0	assembly from type material	3568927	NZ_CP144212.1
+Anaerolinea	1	no	Anaerolinea_thermophila_UNI-1	Anaerolinea thermophila	167964	GCF_000199675.1	0	assembly from type material	3532378	NC_014960.1
+Defluviicoccus	1	no	Defluviicoccus_vanus	Defluviicoccus vanus	111831	GCF_014672695.1	0	assembly from type material	4226795	NZ_CP053923.1,NZ_CP053924.1
+Nocardioides	1	no	Nocardioides_dokdonensis_FR1436	Nocardioides dokdonensis	450734	GCF_001653335.1	0	assembly from type material	4376707	NZ_CP015079.1
+Tumebacillus	1	no	Tumebacillus_avium	Tumebacillus avium	1903704	GCF_002162355.1	0	assembly from type material	5249768	NZ_CP021434.1
+Nitrosotalea	1	no	Nitrosotalea_devaniterrae	Nitrosotalea devaniterrae	1078905	GCF_900065925.1	1	-	1805304	LN890280.1
+Haliangium	1	no	Haliangium_ochraceum_DSM_14365	Haliangium ochraceum	80816	GCF_000024805.1	0	assembly from type material	9446314	NC_013440.1
+Nitrotoga	1	no	Nitrotoga_arctica	Candidatus Nitrotoga arctica	453162	GCF_918378365.1	0	-	3301051	NZ_OU912926.1
+Rhodanobacter	1	no	Rhodanobacter_glycinis	Rhodanobacter glycinis	582702	GCF_008000795.1	1	-	4172240	NZ_CP042807.1
+Methanoregula	1	no	Methanoregula_boonei_6A8	Methanoregula boonei	358766	GCF_000017625.1	0	assembly from type material	2542943	NC_009712.1
+ANME-2 cluster	1	no	Methanoperedens_sp_BLZ2	Candidatus Methanoperedens sp. BLZ2	2035255	GCA_979672525.1	2	-	3958805	OZ412453.1,OZ412454.1
+Desulfosarcina	1	no	Desulfosarcina_alkanivorans	Desulfosarcina alkanivorans	571177	GCF_009688945.1	0	assembly from type material	7324708	NZ_AP021874.1
+Desulfococcus	1	no	Desulfococcus_multivorans	Desulfococcus multivorans	897	GCF_001854245.1	0	assembly from type material	4455399	NZ_CP015381.1
+Ignavibacterium	1	no	Ignavibacterium_album_JCM_16511	Ignavibacterium album	591197	GCF_000258405.1	0	assembly from type material	3658997	NC_017464.1
+Ignavibacterium	2	no	Ignavibacterium_sp	Ignavibacterium sp.	2651167	GCF_025998815.1	1	-	3566706	NZ_AP026678.1
+Nitrosopumilus	1	no	Nitrosopumilus_piranensis	Nitrosopumilus piranensis	1582439	GCF_000875775.1	0	assembly from type material	1713078	NZ_CP010868.1
+Nitrosopumilus	2	no	Nitrosopumilus_adriaticus	Nitrosopumilus adriaticus	1580092	GCF_000956175.1	0	assembly from type material	1803090	NZ_CP011070.1
+Nitrosopumilus	3	no	Nitrosopumilus_cobalaminigenes	Nitrosopumilus cobalaminigenes	1470066	GCF_013407145.1	0	assembly from type material	1563356	NZ_CP026993.1
+Nitrosopumilus	4	no	Nitrosopumilus_oxyclinae	Nitrosopumilus oxyclinae	1959104	GCF_013407165.1	0	assembly from type material	1585110	NZ_CP026994.1
+Nitrosopumilus	5	yes	Nitrosopumilus_maritimus_SCM1	Nitrosopumilus maritimus	338192	GCF_000018465.1	0	assembly from type material	1645259	NC_010085.1
+Arenimonas	1	no	Arenimonas_sp	Arenimonas sp.	1872635	GCF_988144275.1	1	-	3026546	NZ_OZ532834.1
+Thermomonas	1	no	Thermomonas_aquatica	Thermomonas aquatica	2202149	GCF_006337105.1	0	assembly from type material	3005997	NZ_CP040871.1
+Lysobacter	1	no	Lysobacter_capsici	Lysobacter capsici	435897	GCF_014779555.2	0	assembly from type material	6239188	NZ_CP094357.1
+Desulfobacca	1	no	Desulfobacca_acetoxidans_DSM_11109	Desulfobacca acetoxidans	60893	GCF_000195295.1	0	assembly from type material	3282536	NC_015388.1
+Desulfomonile	1	no	Desulfomonile_tiedjei_DSM_6799	Desulfomonile tiedjei	2358	GCF_000266945.1	0	assembly from type material	6527027	NC_018025.1,NC_018026.1
+Syntrophobacter	1	no	Syntrophobacter_fumaroxidans_MPOB	Syntrophobacter fumaroxidans	119484	GCF_000014965.1	0	assembly from type material	4990251	NC_008554.1
+Acidovorax	1	no	Acidovorax_sacchari	Acidovorax sacchari	3230736	GCF_042847045.1	0	assembly from type material	5583543	NZ_AP035783.1
+Pseudomonas	1	no	Pseudomonas_syringae_pv_tomato_str_DC3000	Pseudomonas syringae group genomosp. 3	251701	GCF_000007805.1	0	assembly from type material	6538260	NC_004578.1,NC_004632.1,NC_004633.1
+Rubrivivax	1	no	Rubrivivax_soli	Rubrivivax soli	3415750	GCF_049810355.1	0	assembly from type material	5952257	NZ_CP187368.1,NZ_CP187369.1,NZ_CP187370.1
+Phenylobacterium	1	no	Phenylobacterium_zucineum_HLK1	Phenylobacterium zucineum	284016	GCF_000017265.1	0	assembly from type material	4379231	NC_011143.1,NC_011144.1
+Leuconostoc	1	no	Leuconostoc_mesenteroides_subsp_mesenteroides_ATCC_8293	Leuconostoc mesenteroides	1245	GCF_000014445.1	0	assembly from type material	2075763	NC_008496.1,NC_008531.1
+Hyphomicrobium	1	no	Hyphomicrobium_denitrificans_ATCC_51888	Hyphomicrobium denitrificans	53399	GCF_000143145.1	0	assembly from type material	3638969	NC_014313.1
+Aquabacterium	1	no	Aquabacterium_olei	Aquabacterium olei	1296669	GCF_003100395.1	0	assembly from type material	4256308	NZ_CP029210.1,NZ_CP029211.1
+Woeseia	1	no	Woeseia_oceani	Woeseia oceani	1548547	GCF_001677435.1	0	assembly from type material	4059891	NZ_CP016268.1
+Marinobacter	1	no	Marinobacter_similis	Marinobacter similis	1420916	GCF_000830985.1	0	assembly from type material	3975896	NZ_CP007151.1
+Nitrosomonas	1	no	Nitrosomonas_communis	Nitrosomonas communis	44574	GCF_001007935.1	0	assembly from type material	4067838	NZ_CP011451.1
+Nitrosomonas	2	no	Nitrosomonas_ureae	Nitrosomonas ureae	44577	GCF_001455205.1	0	assembly from type material	3307820	NZ_CP013341.1
+Nitrosomonas	3	no	Nitrosomonas_domestica	Nitrosomonas domestica	3070658	GCF_030908545.1	0	assembly from type material	3152890	NZ_CP133083.1,NZ_CP133084.1
+Nitrosomonas	4	no	Nitrosomonas_limosa	Nitrosomonas limosa	3470775	GCF_054188085.1	0	assembly from type material	3099159	NZ_CM135180.1
+Nitrosomonas	5	yes	Nitrosomonas_europaea	Nitrosomonas europaea	915	GCF_054182965.1	0	assembly from type material	2810989	NZ_CM135170.1
+Zoogloea	1	no	Zoogloea_caeni	Zoogloea caeni	374858	GCF_059983975.1	0	assembly from type material	5412741	NZ_CM188261.1
+Zoogloea	2	no	Zoogloea_resiniphila	Zoogloea resiniphila	40561	GCF_059984535.1	0	assembly from type material	5517854	NZ_CM188262.1
+Zoogloea	3	no	Zoogloea_sp_JDB1	Zoogloea sp. JDB1	3698345	GCF_056724025.1	1	-	5656243	NZ_CM161496.1
+Zoogloea	4	no	Zoogloea_sp_GDB6	Zoogloea sp. GDB6	3698344	GCF_056724105.1	1	-	5766666	NZ_CM161497.1,NZ_JBWZOV010000002.1
+Rhodoferax	1	no	Rhodoferax_ferrireducens_T118	Rhodoferax ferrireducens	192843	GCF_000013605.1	0	assembly from type material	4969784	NC_007901.1,NC_007908.1
+Sulfuritalea	1	no	Sulfuritalea_hydrogenivorans_sk43H	Sulfuritalea hydrogenivorans	748811	GCF_000828635.1	0	assembly from type material	3802648	NZ_AP012547.1
+Tetrasphaera	1	no	Nostocoides_sp_HKS02	Nostocoides sp. HKS02	1813880	GCF_009707485.1	1	-	3482451	NZ_CP046121.1
+Accumulibacter	1	no	Accumulibacter_phosphatis	Candidatus Accumulibacter phosphatis	327160	GCF_000024165.1	0	assembly from type material	5306133	NC_013190.1,NC_013191.1,NC_013193.1,NC_013194.1
+Prevotella	1	no	Prevotella_melaninogenica_ATCC_25845	Prevotella melaninogenica	28132	GCF_000144405.1	0	assembly from type material	3168282	NC_014370.1,NC_014371.1
+Sphaerotilus	1	no	Sphaerotilus_microaerophilus	Sphaerotilus microaerophilus	2914710	GCF_023734135.1	0	assembly from type material	6058019	NZ_AP025730.1,NZ_AP025731.1
+Thiothrix	1	no	Thiothrix_subterranea	Thiothrix subterranea	2735563	GCF_016772315.1	0	assembly from type material	4077558	NZ_CP053482.1,NZ_CP053483.1,NZ_CP053484.1,NZ_CP053485.1
+Azospira	1	no	Azospira_restricta	Azospira restricta	404405	GCF_016858125.1	0	assembly from type material	3975213	NZ_CP064781.1
+Propioniciclava	1	no	Propioniciclava_coleopterorum	Propioniciclava coleopterorum	2714937	GCF_011393335.1	0	assembly from type material	3671901	NZ_CP049865.1
+Phaeodactylibacter	1	no	Phaeodactylibacter_xiamenensis	Phaeodactylibacter xiamenensis	1524460	GCF_965229835.1	0	-	7873182	NZ_OZ245931.1
+Ferruginibacter	1	no	Ferruginibacter_albus	Ferruginibacter albus	2875540	GCF_020042285.1	0	assembly from type material	3760165	NZ_CP083388.1
+Acinetobacter	1	no	Acinetobacter_oleivorans_DR1	Acinetobacter oleivorans	1148157	GCF_000196795.1	0	assembly from type material	4152543	NC_014259.1
+Gordonia	1	no	Gordonia_bronchialis_DSM_43247	Gordonia bronchialis	2054	GCF_000024785.1	0	assembly from type material	5290012	NC_013441.1,NC_013442.1
+Kouleothrix	1	no	Kouleothrix_sp_19917	Kouleothrix sp. 19917	2939416	GCF_057073505.1	1	-	9356796	NZ_CP097099.1,NZ_CP097100.1,NZ_CP097101.1
+Rhodobacter	1	no	Rhodobacter_xanthinilyticus	Rhodobacter xanthinilyticus	1850250	GCF_001856665.1	0	assembly from type material	3780829	NZ_CP017781.1,NZ_CP017782.1,NZ_CP017783.1,NZ_CP017784.1

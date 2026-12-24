@@ -2,7 +2,7 @@
 """Choose the genomes and depths of the environment panels (validation/panels/env_*_v1.tsv) by rule. No hand picks.
 
   make_env_panels.py candidates --taxa env_taxa_v1.tsv --seen seen_species.tsv --out candidates.tsv --cache dir/
-  build_sim_panel.py --truth-only --panel candidates_panel.tsv ...        (KOfam genes of every candidate)
+  make_env_panels.py genes --candidates candidates.tsv --kofam-profiles dir/ --ko-list ko_list --work dir/ --out genes.tsv
   make_env_panels.py panels --taxa env_taxa_v1.tsv --candidates candidates.tsv --genes genes.tsv --out-dir validation/panels
 
 The rules are in validation/panels/README.md. `candidates` asks NCBI and changes when RefSeq changes; the committed
@@ -15,12 +15,15 @@ import json
 import math
 import random
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fetch_mock_refs as fmr      # noqa: E402
+import annotate_mock_refs as amr     # noqa: E402
+import build_sim_panel as bsp        # noqa: E402
+import fetch_mock_refs as fmr        # noqa: E402
 
 GENES = ["mcrA", "pmoA", "amoA", "nirK", "nirS", "norB", "nosZ"]
 ENVS = ["manure", "paddy", "sediment", "wastewater"]
@@ -144,6 +147,18 @@ def candidates(a):
             print(f"{taxon} (taxid {tid}): {order} of {len(ds)}", file=sys.stderr, flush=True)
 
 
+def candidate_genes(a):
+    """KOfam truth genes of every candidate, made as build_sim_panel.py makes a panel's."""
+    w = Path(a.work)
+    (w / "refs").mkdir(parents=True, exist_ok=True)
+    fastas = [str(bsp.fetch(dict(genome=g, accessions=acc), w / "refs"))
+              for g, acc in {c["genome"]: c["accessions"] for c in read_tsv(a.candidates)}.items()]
+    amr.proteins(fastas, str(w / "refs.faa"), str(w / "refs.coords.tsv"))
+    subprocess.run(["exec_annotation", "-p", a.kofam_profiles, "-k", a.ko_list, "--cpu", str(a.threads), "--tmp-dir", str(w / "kofam_tmp"),
+                    "-f", "detail-tsv", "-o", str(w / "refs.kofam.tsv"), str(w / "refs.faa")], check=True)
+    print(f"{amr.genes(str(w / 'refs.coords.tsv'), str(w / 'refs.kofam.tsv'), a.out)} genes in {len(fastas)} genomes")
+
+
 def fits(genome, needs, carried):
     return needs == "-" or (needs.lstrip("!") in carried.get(genome, ())) != needs.startswith("!")
 
@@ -224,6 +239,13 @@ def main():
     c.add_argument("--seen", required=True)
     c.add_argument("--out", required=True)
     c.add_argument("--cache", required=True)
+    g = sub.add_parser("genes")
+    g.add_argument("--candidates", required=True)
+    g.add_argument("--kofam-profiles", required=True)
+    g.add_argument("--ko-list", required=True)
+    g.add_argument("--work", required=True)
+    g.add_argument("--out", required=True)
+    g.add_argument("--threads", type=int, default=4)
     p = sub.add_parser("panels")
     p.add_argument("--candidates", required=True)
     p.add_argument("--genes", required=True)
@@ -231,7 +253,7 @@ def main():
     for s in (c, p):
         s.add_argument("--taxa", required=True)
     a = ap.parse_args()
-    candidates(a) if a.cmd == "candidates" else panels(a)
+    {"candidates": candidates, "genes": candidate_genes, "panels": panels}[a.cmd](a)
 
 
 if __name__ == "__main__":
