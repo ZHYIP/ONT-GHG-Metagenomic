@@ -5,7 +5,7 @@ Two questions of the validation study need measurements that do not come from re
 - **P08 (audit R28).** Do the counts agree with qPCR on the same DNA?
 - **P14 (audit R30).** Do the counts rank with measured CH4 and N2O flux as `assets/env_hypotheses.tsv` expects?
 
-Own samples are planned for both. This folder asks what public data can answer sooner.
+Own samples test both directly. This folder asks what public data can answer without them.
 No read was downloaded for this work.
 
 ## 1. Inclusion rules (written before the search)
