@@ -25,6 +25,7 @@ expect_fail "unknown host"     "host 'goat' not in hosts table" --stage validate
 expect_fail "unknown stage"    "Unknown --stage" --stage nonsense --input bad.csv --outdir out3
 expect_fail "missing input"    "Please provide --input" --stage preprocess --outdir out4
 expect_fail "ghg missing args" "Missing --ghg_id2gene" --stage ghg --input bad.csv --read_stats x --outdir out5
+expect_fail "all missing args" "Missing --ghg_id2gene" --stage all --input bad.csv --outdir out5b
 
 if out=$(nextflow run "$ROOT/main.nf" --help 2>&1) && grep -q "Usage:" <<< "$out"; then
     echo "ok   [--help]"; else echo "FAIL [--help]"; fail=1; fi

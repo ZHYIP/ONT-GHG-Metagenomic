@@ -28,3 +28,8 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config" -work-dir "$T/work")
 
 python3 "$ROOT/tests/check_contracts.py" "$T/results" --samples S1,S2     # all contracts, MAG level included
 python3 "$ROOT/tests/minidata/check_minidata.py" "$T/results" data/expected.json "$T/work" "$CPUS"
+
+# The same answers from the shipped copy of the data in one run (-profile test, --stage all), as a new user starts it
+nextflow run "$ROOT/main.nf" -profile "test${TEST_ENGINE:+,$TEST_ENGINE}" -work-dir "$T/work_all" --outdir "$T/results_all"
+python3 "$ROOT/tests/check_contracts.py" "$T/results_all" --samples S1,S2
+python3 "$ROOT/tests/minidata/check_minidata.py" "$T/results_all" "$ROOT/tests/testdata/expected.json" "$T/work_all" 2

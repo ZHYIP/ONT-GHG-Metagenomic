@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of them.** 40 of 47 requirements are tested with exact expected outputs, 2 partly, 5 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of them.** 42 of 49 requirements are tested with exact expected outputs, 3 partly, 4 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -128,6 +128,7 @@ Details and how to add your own: [docs/usage.md](docs/usage.md#2-pick-a-preset-a
 ```bash
 git clone https://github.com/ZHYIP/ONT-GHG-Metagenomic.git
 cd ONT-GHG-Metagenomic
+nextflow run . -profile test,conda --outdir out_test   # does it work here? every step on 400 kB of made-up data, known answers
 # 1. set PRESET and paths at the top of run_pipeline.sh (or as environment variables); host genomes in config/hosts.csv
 # 2. fill assets/samplesheet_example.csv  (sample,group,fastq,host)
 ./run_pipeline.sh all

@@ -2,6 +2,7 @@
 
 Run: pytest -q tests
 """
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -749,6 +750,87 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
         "--out-prefix", "out", cwd=tmp_path)
     calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
     assert calls.groupby("read_id").counted.sum().to_dict() == {"fold": 1, "invpair": 2, "minus": 1, "plus": 1}
+
+
+def _turning_reads():
+    """Error-free reads and the bases that each reads twice, by the definition of validation/foldback_survey."""
+    import random
+    rng = random.Random(21)
+    dna = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
+    rc = lambda s: s[::-1].translate(str.maketrans("ACGT", "TGCA"))
+    a, b, c, d, e = dna(2000), dna(1500), dna(900), dna(300), dna(700)
+    unit = "ACGTTGCAACGT"
+    return {"full": (a + rc(a), 2000),                       # there and back
+            "part": (dna(2500) + b + rc(b), 1500),           # turns back 1,500 bp before its end
+            "plain": (dna(4000), 0),
+            "pair": (dna(500) + c + dna(2000) + rc(c) + dna(500), 0),     # inverted pair: two places of the genome
+            "internal": (dna(1500) + e + rc(e) + dna(1500), 0),           # a palindrome of the genome, not a turn
+            "short": (dna(3000) + d + rc(d), 0),             # 600 bp: cannot hold a second count of any gene
+            "repeat": ((unit + rc(unit)) * 150, 0)}          # tandem repeat, its own mirror anywhere
+
+
+def test_returned_share_counts_the_bases_read_twice(tmp_path):
+    _fold_tools()
+    reads = _turning_reads()
+    write(tmp_path / "S1.ghg_hits.tsv", "")
+    names = list(reads)
+    for order, out in ((names, "a"), (names[::-1], "b")):
+        write(tmp_path / f"{out}.fq", "".join(f"@{n} x=1\n{reads[n][0]}\n+\n{'I' * len(reads[n][0])}\n" for n in order))
+        for k in (20000, 3, 0):
+            run(BIN / "ghg_foldback.py", "--hits", "S1.ghg_hits.tsv", "--reads", f"{out}.fq", "--sample", "S1", "--out", "f.tsv",
+                "--share-out", f"{out}{k}.tsv", "--share-reads", str(k), cwd=tmp_path)
+    got = pd.read_csv(tmp_path / "a20000.tsv", sep="\t").iloc[0]
+    total = sum(len(s) for s, _ in reads.values())
+    assert (got["sample"], got.reads_tested, got.bases_tested, got.foldback_reads, got.returned_bases) == ("S1", 7, total, 2, 3500)
+    assert abs(got.returned_share - 3500 / total) < 1e-9
+    three = (tmp_path / "a3.tsv").read_text()                # the same three reads, whatever their order in the file
+    assert three == (tmp_path / "b3.tsv").read_text() and three.split("\n")[1].split("\t")[1] == "3"
+    assert (tmp_path / "a0.tsv").read_text().split("\n")[1].split("\t") == ["S1", "0", "0", "0", "0", "0.0"]
+
+
+def test_returned_share_uses_the_definition_of_the_survey():
+    _fold_tools()
+    import mappy
+    sys.path[:0] = [str(BIN), str(VAL.parent / "foldback_survey")]
+    import ghg_foldback as gf
+    import survey_foldback as sf
+    assert [getattr(gf, x) == getattr(sf, x) for x in ("MIN_STRETCH", "MIN_SHARE", "END_GAP", "MIN_DISTINCT")] == [True] * 4
+
+    def factory(ref):
+        return mappy.Aligner(seq=ref, preset="map-ont", extra_flags=gf.FOR_ONLY)
+    seen = {}
+    for name, (seq, want) in _turning_reads().items():
+        c = sf.classify(seq, factory)
+        survey = (c[2] - c[1] + 1) // 2 if c and c[0] == "foldback" else 0
+        assert gf.returned_bases(seq, factory) == survey == want, name
+        seen[name] = c and c[0]
+    assert seen == {"full": "foldback", "part": "foldback", "plain": None, "pair": None, "internal": "internal",
+                    "short": "short", "repeat": "repeat"}
+
+
+def test_ghg_read_counts_leave_returned_bases_out_of_per_gb(tmp_path):
+    # S1: 4 copies in 2 Gb of which 20% was read twice -> 4 / 1.6 = 2.5 per Gb. S2: 3 copies in 1 Gb, nothing twice -> 3
+    hit = "{}\tm\t95\t500\t1\t1500\t1\t500\t1e-99\t900\t550\n"
+    write(tmp_path / "S1.ghg_hits.tsv", "".join(hit.format(f"r{i}") for i in range(4)))
+    write(tmp_path / "S2.ghg_hits.tsv", "".join(hit.format(f"r{i}") for i in range(3)))
+    write(tmp_path / "id2gene.map", "m\tmcrA\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t10\t2000000000\nS2\t10\t1000000000\n")
+    head = "sample\treads_tested\tbases_tested\tfoldback_reads\treturned_bases\treturned_share\n"
+    write(tmp_path / "S1.returned_share.tsv", head + "S1\t10\t1000\t4\t200\t0.2\n")
+    write(tmp_path / "S2.returned_share.tsv", head + "S2\t10\t1000\t0\t0\t0.0\n")
+    args = ["--hits", "S1.ghg_hits.tsv", "S2.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats", "stats.tsv"]
+    run(BIN / "ghg_read_counts.py", *args, "--returned-share", "S1.returned_share.tsv", "S2.returned_share.tsv", "--out-prefix", "new",
+        cwd=tmp_path)
+    run(BIN / "ghg_read_counts.py", *args, "--out-prefix", "old", cwd=tmp_path)            # without shares: all bases
+    per_gb = {k: pd.read_csv(tmp_path / f"{k}_per_Gb.tsv", sep="\t", index_col=0).loc["mcrA"].to_dict() for k in ("new", "old")}
+    assert per_gb == {"new": {"S1": 2.5, "S2": 3.0}, "old": {"S1": 2.0, "S2": 3.0}}
+    s = pd.read_csv(tmp_path / "new_summary.tsv", sep="\t", index_col=0)
+    assert s.clean_Gb.tolist() == [2.0, 1.0] and s.returned_share.tolist() == [0.2, 0.0] and s.unique_Gb.tolist() == [1.6, 1.0]
+    idx = pd.read_csv(tmp_path / "new_indices.tsv", sep="\t", index_col=0)
+    assert idx.loc["S1", "CH4_balance_index"] == round(math.log2(3.0 / 0.5), 4)            # the indices use the same values
+    r = subprocess.run([sys.executable, BIN / "ghg_read_counts.py", *args, "--returned-share", "S1.returned_share.tsv"], cwd=tmp_path,
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "no returned share for sample(s): S2" in r.stderr
 
 
 def test_audit_ghg_db_flags_known_label_errors(tmp_path):

@@ -37,7 +37,7 @@ added; a separate seed keeps everything above byte-identical)
   expected_mag.json  exact expected reps, gene copies, roles, flags, CoverM zero pattern and ENV_LINK verdicts
 
 One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
-both strands and must count once (R37). One S1 read holds an inverted pair (two real mcrA copies in
+both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). One S1 read holds an inverted pair (two real mcrA copies in
 opposite orientation, 2 kb apart): it also shows mcrA on both strands but must count twice (R38).
 
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
@@ -273,7 +273,7 @@ def main(out):
     for i, (sample, plan) in enumerate(plans.items()):
         recs, gene_counts = [], {"mcrA": 0, "nirK": 0, "nirS": 0, "nirS_unresolved": 0}
         n_host = n_short = 0
-        clean_reads = clean_bases = 0
+        clean_reads = clean_bases = returned = 0
         for k, (ctg, s, n, rev) in enumerate(plan):
             seq = contigs[ctg][s:s + n]
             seq = seq + rc(seq) if rev == "fb" else (rc(seq) if rev else seq)
@@ -283,6 +283,7 @@ def main(out):
                 continue
             clean_reads += 1
             clean_bases += len(seq)
+            returned += n if rev == "fb" else 0
             if ctg in pair:            # inverted pair: each copy covered >= 50% is one copy
                 for gs, name in pair[ctg]:
                     if max(0, min(s + n, gs + GENE_NT) - max(s, gs)) / GENE_NT >= 0.5:
@@ -304,6 +305,7 @@ def main(out):
             "qc_pass_reads": raw_reads - n_short,
             "host_removed_reads": clean_reads,
             "host_removed_bases": clean_bases,
+            "returned_bases": returned,
             "genes": gene_counts,
         }
         sheet.append(f"{sample},{i},{out / (sample + '.fastq.gz')},"

@@ -1,0 +1,90 @@
+{
+  "reps": [
+    "M_anme",
+    "M_decoy",
+    "M_denit",
+    "M_methanogen",
+    "M_nogenes"
+  ],
+  "dropped": {
+    "M_low": "completeness 40 < min_completeness",
+    "M_methanogen_dup": "~99% ANI to M_methanogen, less complete"
+  },
+  "genes": {
+    "M_anme": {
+      "mcrA": 2,
+      "nirK": 0
+    },
+    "M_decoy": {
+      "mcrA": 0,
+      "nirK": 0
+    },
+    "M_denit": {
+      "mcrA": 0,
+      "nirK": 1
+    },
+    "M_methanogen": {
+      "mcrA": 1,
+      "nirK": 0
+    },
+    "M_nogenes": {
+      "mcrA": 0,
+      "nirK": 0
+    }
+  },
+  "domain": {
+    "M_anme": "d__Archaea",
+    "M_decoy": "d__Bacteria",
+    "M_denit": "d__Bacteria",
+    "M_methanogen": "d__Archaea",
+    "M_nogenes": "d__Bacteria"
+  },
+  "role": {
+    "M_anme": "anaerobic_methanotroph",
+    "M_decoy": "",
+    "M_denit": "",
+    "M_methanogen": "",
+    "M_nogenes": ""
+  },
+  "no_proteins": [
+    "M_nogenes"
+  ],
+  "flags": {
+    "M_methanogen": {
+      "mcr_carrier": 1,
+      "methanogen": 1,
+      "anaerobic_methanotroph": 0
+    },
+    "M_anme": {
+      "mcr_carrier": 1,
+      "methanogen": 0,
+      "anaerobic_methanotroph": 1
+    },
+    "M_denit": {
+      "mcr_carrier": 0,
+      "methanogen": 0,
+      "N2O_source_no_nosZ": 1
+    },
+    "M_decoy": {
+      "mcr_carrier": 0,
+      "methanogen": 0,
+      "N2O_source_no_nosZ": 0
+    }
+  },
+  "covered": {
+    "S1": [
+      "M_anme",
+      "M_denit",
+      "M_methanogen"
+    ],
+    "S2": [
+      "M_decoy",
+      "M_denit",
+      "M_methanogen"
+    ]
+  },
+  "env_verdicts": {
+    "insufficient_n": 8,
+    "not_measured": 8
+  }
+}

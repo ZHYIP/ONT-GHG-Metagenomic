@@ -32,7 +32,8 @@ with --long-reads (always 1 and 0).
 
 Outputs:
   <prefix>_counts.tsv   gene x sample, raw copy counts
-  <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases
+  <prefix>_per_Gb.tsv   gene x sample, copies per Gb of clean (host-removed) bases,
+                        without the bases that fold-back reads show twice (--returned-share)
   <prefix>_summary.tsv  per-sample totals
   <prefix>_indices.tsv  per sample: CuMMO (pmoA + amoA) per Gb, CH4_balance_index, N2O_reduction_index,
                         from unrounded per-Gb values (formulas in ghg_indices.py)
@@ -178,6 +179,8 @@ def main():
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
     ap.add_argument("--foldback", nargs="*", default=[],
                     help="TSVs from ghg_foldback.py (sample, read_id, foldback, pal_start, pal_end)")
+    ap.add_argument("--returned-share", nargs="*", default=[],
+                    help="TSVs from ghg_foldback.py --share-out: bases read twice leave the per-Gb denominator")
     a = ap.parse_args()
 
     id2gene = load_id2gene(a.id2gene)
@@ -185,7 +188,7 @@ def main():
     aliases = load_table(a.aliases, "from", "to")
     id2gene, dropped, min_aa = curate(id2gene, load_table(a.relabel, "id", "action"))
     stats = pd.read_csv(a.read_stats, sep="\t", dtype={"sample": str})
-    if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases
+    if "stage" in stats.columns:  # contract: per-Gb denominator = host_removed bases, less those read twice
         stats = stats[stats["stage"] == "host_removed"].rename(
             columns={"reads": "num_seqs", "bases": "sum_len"})
     stats = stats.set_index("sample")
@@ -196,6 +199,10 @@ def main():
         sys.exit(f"ghg_read_counts.py: no read stats in {a.read_stats} for sample(s): {', '.join(missing)}")
 
     foldback = load_foldback(a.foldback)
+    share = {s: v for p in a.returned_share for s, v in load_table(p, "sample", "returned_share", float).items()}
+    missing = [s for s in samples if s not in share]
+    if a.returned_share and missing:
+        sys.exit(f"ghg_read_counts.py: no returned share for sample(s): {', '.join(missing)}")
     all_counts, summary, gb_exact = {}, [], {}
     calls = [] if a.per_read_out else None
     for f in hit_files:
@@ -204,12 +211,14 @@ def main():
                                         a.min_gene_frac, aliases, dropped, foldback, min_aa)
         all_counts[sample] = counts
         gb = stats.loc[sample, "sum_len"] / 1e9
-        gb_exact[sample] = gb          # unrounded: the per-Gb denominator
+        gb_exact[sample] = gb * (1 - share.get(sample, 0))          # unrounded: the per-Gb denominator
         summary.append({
             "sample": sample,
             "clean_reads": stats.loc[sample, "num_seqs"],
             "clean_bases": stats.loc[sample, "sum_len"],
             "clean_Gb": round(gb, 4),
+            "returned_share": round(share.get(sample, 0), 5),
+            "unique_Gb": round(gb_exact[sample], 4),
             "target_gene_copies": sum(counts.values()),
             "non_target_regions": non_target,
         })

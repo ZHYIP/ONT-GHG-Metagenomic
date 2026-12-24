@@ -1,6 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this workflow, please cite it as below."
 title: "ont-ghg-meta: ONT long-read metagenomics with a CH4/N2O gene module for environmental samples"
+abstract: "A Nextflow workflow for Oxford Nanopore metagenomes from soil, sediment, water, wastewater, digesters and manure. It
+  filters reads, removes host reads, and counts marker genes of methane and nitrous oxide cycling in reads and in
+  metagenome-assembled genomes. It runs next to nf-core/mag and nf-core/taxprofiler."
 version: 0.6.1
 date-released: 2026-12-22
 license: MIT

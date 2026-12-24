@@ -1,0 +1,80 @@
+name: Run report
+description: You ran the pipeline on your own data. Tell us how it went, also when it worked.
+title: "Run report: "
+labels: ["run-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Do not paste sequences, sample names, places, people or results that you have not published.
+        Round the numbers if you like. How to run it: docs/try_it.md
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - It finished and the result looks plausible
+        - It finished, but something looks wrong
+        - The test profile works, my own data does not
+        - The test profile does not work
+        - I could not install it
+    validations:
+      required: true
+  - type: textarea
+    id: run_info
+    attributes:
+      label: Version
+      description: Content of pipeline_info/run_info_<stage>.txt. Remove folder names you do not want to show. No such file? Give the commit (git rev-parse --short HEAD) and "nextflow -v".
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Computer
+      description: System, CPUs, RAM, and docker, singularity, apptainer or conda
+      placeholder: Ubuntu 24.04 on WSL2, 8 CPUs, 16 GB, docker
+    validations:
+      required: true
+  - type: dropdown
+    id: chemistry
+    attributes:
+      label: Chemistry
+      options: [R10.4.1, R9.4.1, Other or not known, Test data only]
+    validations:
+      required: true
+  - type: input
+    id: basecaller
+    attributes:
+      label: Basecaller and model
+      placeholder: Dorado 1.0, sup
+  - type: input
+    id: sample_type
+    attributes:
+      label: Sample type
+      description: In general words only
+      placeholder: paddy soil
+  - type: textarea
+    id: reads
+    attributes:
+      label: Read numbers
+      description: The rows of preprocess/read_retention.tsv, with sample names replaced (S1, S2)
+      render: text
+  - type: input
+    id: resources
+    attributes:
+      label: Time and memory
+      description: From pipeline_info/trace_<stage>.tsv, the row DIAMOND_READS (realtime, peak_rss)
+      placeholder: 2 h 10 min, 6.3 GB
+  - type: textarea
+    id: problems
+    attributes:
+      label: What was hard, unclear or wrong?
+      description: Error messages, a step in the docs that did not work, a number that surprised you and why
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: This report holds no unpublished results, sample names, places or personal data
+          required: true

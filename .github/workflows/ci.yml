@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy pyyaml pytest
+      - run: pip install pandas numpy pyyaml pytest jsonschema
       - run: pytest -q tests
 
   g1-g3-nextflow:
@@ -36,7 +36,7 @@ jobs:
         with:
           version: "25.10.0"
       - name: G1 lint
-        run: nextflow lint main.nf nextflow.config conf/test.config
+        run: nextflow lint main.nf nextflow.config conf/test.config conf/test_profile.config
       - name: G2 negative tests
         run: bash tests/negative/run_negative_tests.sh
       - name: G3 stub run

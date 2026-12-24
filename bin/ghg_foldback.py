@@ -23,22 +23,34 @@ never at >= 500 bp. A fold-back whose return half is too noisy to align is misse
 halves then count (a false call, not a lost copy); on simulated reads it was still found with 18%
 errors on the return half.
 
+Second question, for the copies per Gb (R45): how many bases of the sample were read twice? The gene count
+leaves out the second copy of a fold-back read, so the bases of its second half must leave the denominator
+too. A random sample of all reads is tested, not only those with hits. For this a fold-back must also pass
+the rules of validation/foldback_survey, which keep out natural palindromes and tandem repeats: a mirrored
+stretch of >= 650 bp and >= 10% of the read, no more than 200 bp from a read end, and not a short repeat.
+Half of the stretch is returned bases.
+
 Input
   --hits     one sample's DIAMOND hits (outfmt 6: qseqid sseqid pident length qstart qend ...)
   --reads    that sample's reads (FASTQ/FASTA, gzipped or not); only candidates are read, via seqkit
 Output
   --out      TSV: sample, read_id, read_len, foldback, pal_start, pal_end (one row per candidate)
+  --share-out  TSV: sample, reads_tested, bases_tested, foldback_reads, returned_bases, returned_share
 """
 import argparse
+import heapq
 import os
 import subprocess
 import sys
 import tempfile
+import zlib
 
 import pandas as pd
 
 FOR_ONLY = 0x100000          # minimap2 MM_F_FOR_ONLY: align to the forward strand of the target only
 COMP = str.maketrans("ACGTNacgtn", "TGCANtgcan")
+MIN_STRETCH, MIN_SHARE, END_GAP, MIN_DISTINCT = 650, 0.10, 200, 0.5      # as in validation/foldback_survey
+SHARE_COLS = ["sample", "reads_tested", "bases_tested", "foldback_reads", "returned_bases", "returned_share"]
 COLS = ["sample", "read_id", "read_len", "foldback", "pal_start", "pal_end"]
 
 
@@ -98,23 +110,51 @@ def self_rc_segment(seq, aligner_factory):
     return 1, best[0] + 1, best[1]
 
 
+def returned_bases(seq, aligner_factory):
+    """Bases of the read that repeat, backwards, what it had already read."""
+    hit, a, b = self_rc_segment(seq, aligner_factory)
+    size = b - a + 1 if hit else 0
+    if size < max(MIN_STRETCH, MIN_SHARE * len(seq)) or min(a - 1, len(seq) - b) > END_GAP:
+        return 0
+    half = seq[a - 1:a - 1 + size // 2][:4000]
+    n = len(half) - 7
+    return size // 2 if len({half[i:i + 8] for i in range(n)}) >= MIN_DISTINCT * n else 0      # else a tandem repeat
+
+
+def sample_reads(path, k, threads):
+    """k reads with the smallest hash of their id: a random sample that does not depend on the order of the file."""
+    heap = []
+    p = subprocess.Popen(["seqkit", "fx2tab", "-i", "-j", str(threads), path], stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        rid, seq = line.split("\t", 2)[:2]
+        key = (-zlib.crc32(rid.encode()), rid)
+        if len(heap) < k:
+            heapq.heappush(heap, (key, seq.rstrip("\n")))
+        elif key > heap[0][0]:
+            heapq.heapreplace(heap, (key, seq.rstrip("\n")))
+    if p.wait():
+        sys.exit(f"ghg_foldback: seqkit could not read {path}")
+    return [seq for _, seq in heap]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hits", required=True)
     ap.add_argument("--reads", required=True)
     ap.add_argument("--sample", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--threads", type=int, default=1, help="threads for seqkit grep")
+    ap.add_argument("--threads", type=int, default=1, help="threads for seqkit")
+    ap.add_argument("--share-out", help="write the share of bases read twice")
+    ap.add_argument("--share-reads", type=int, default=20000, help="reads to test for it; 0 = none, the share is then 0")
     a = ap.parse_args()
+
+    def factory(ref):
+        import mappy
+        return mappy.Aligner(seq=ref, preset="map-ont", extra_flags=FOR_ONLY)
 
     ids = candidates(a.hits)
     rows = []
     if ids:
-        import mappy
-
-        def factory(ref):
-            return mappy.Aligner(seq=ref, preset="map-ont", extra_flags=FOR_ONLY)
-
         with tempfile.TemporaryDirectory() as tmp:
             idf, cand = os.path.join(tmp, "ids.txt"), os.path.join(tmp, "cand.fx")
             with open(idf, "w") as fh:
@@ -130,6 +170,13 @@ def main():
     pd.DataFrame(rows, columns=COLS).to_csv(a.out, sep="\t", index=False)
     n_fb = sum(r[3] for r in rows)
     print(f"{a.sample}: {len(rows)} reads with hits on both strands, {n_fb} fold-back", file=sys.stderr)
+    if a.share_out:
+        seqs = sample_reads(a.reads, a.share_reads, a.threads) if a.share_reads > 0 else []
+        back = [returned_bases(s, factory) for s in seqs]
+        bases = sum(map(len, seqs))
+        row = (a.sample, len(seqs), bases, sum(x > 0 for x in back), sum(back), sum(back) / bases if bases else 0.0)
+        pd.DataFrame([row], columns=SHARE_COLS).to_csv(a.share_out, sep="\t", index=False)
+        print(f"{a.sample}: {100 * row[-1]:.2f}% of the bases of {len(seqs)} reads were read twice", file=sys.stderr)
 
 
 if __name__ == "__main__":

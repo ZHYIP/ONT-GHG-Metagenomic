@@ -2,7 +2,7 @@
 """Compare a real mini run against expected.json, exactly.
 
 Checks: read counts per stage, host assignment, gene copies per sample,
-per-Gb normalisation against host_removed bases, decoy exclusion, and that
+per-Gb normalisation against host_removed bases less those read twice, decoy exclusion, and that
 configured threads reached the multi-threaded tools (via each task's .command.sh).
 """
 import gzip
@@ -41,9 +41,12 @@ for s, e in exp.items():
         got = int(counts.loc[gene, s]) if gene in counts.index else 0
         check(got == n, f"{s} {gene} copies {got} != expected {n}")
         if n:
-            want = round(n / (e["host_removed_bases"] / 1e9), 3)
+            want = round(n / ((e["host_removed_bases"] - e["returned_bases"]) / 1e9), 3)
             check(abs(per_gb.loc[gene, s] - want) < 1e-3 * max(1, want),
-                  f"{s} {gene} per_Gb {per_gb.loc[gene, s]} != {want} (host_removed denominator)")
+                  f"{s} {gene} per_Gb {per_gb.loc[gene, s]} != {want} (host_removed bases less those read twice)")
+    share = pd.read_csv(res / f"ghg/foldback/{s}.returned_share.tsv", sep="\t").iloc[0]
+    got = tuple(int(share[k]) for k in ("reads_tested", "bases_tested", "returned_bases"))
+    check(got == (e["host_removed_reads"], e["host_removed_bases"], e["returned_bases"]), f"{s} returned share: {got}")
 check("decoy" not in counts.index, "decoy appeared as a gene")
 
 # read-level indices (written out here, not imported from bin/ghg_indices.py): CuMMO = pmoA + amoA per Gb,
@@ -53,7 +56,7 @@ check(sorted(idx.index) == sorted(exp), f"indices samples {sorted(idx.index)} !=
 for s, e in exp.items():
     if s not in idx.index:
         continue
-    g = {k: v / (e["host_removed_bases"] / 1e9) for k, v in e["genes"].items()}
+    g = {k: v / ((e["host_removed_bases"] - e["returned_bases"]) / 1e9) for k, v in e["genes"].items()}
     cummo = g.get("pmoA", 0) + g.get("amoA", 0)
     want = {"CuMMO_pmoA_amoA_per_Gb": cummo,
             "CH4_balance_index": math.log2((g.get("mcrA", 0) + 0.5) / (cummo + 0.5)),

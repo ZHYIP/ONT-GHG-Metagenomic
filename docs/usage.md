@@ -8,7 +8,8 @@ Setup, databases, running each stage, and outputs. For the overview see the [mai
 # Nextflow (needs Java 17+)
 curl -s https://get.nextflow.io | bash && mv nextflow ~/bin/
 # Docker (Docker Desktop + WSL2 integration on Windows) or Singularity/Apptainer on HPC
-# Conda/mamba for the custom stages, or -profile wave_docker
+# Custom stages: -profile docker, singularity or apptainer (ready-made images, containers/README.md), or conda/mamba
+# Check the installation (minutes): nextflow run . -profile test,docker --outdir out_test    (docs/try_it.md)
 ```
 
 ## 2. Pick a preset and hosts
@@ -43,7 +44,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 | Kraken2 PlusPF | taxprofiler | Prebuilt indexes from the Langmead lab index page |
 | CheckM2 DIAMOND db | mag | `checkm2 database --download` |
 | GTDB-Tk r232 (~110 GB) | mag | Needed for the lineage roles in the GHG module |
-| NCycDB + MCycDB protein FASTA and `id2gene` maps | ghg (reads) | GitHub `qichao1984/NCyc` and `qichao1984/MCyc`. Concatenate both FASTAs and both maps. Keep the homolog decoys in the FASTA |
+| NCycDB + MCycDB protein FASTA and `id2gene` maps | ghg (reads) | `scripts/build_curated_db.sh ${DB}/ghg` downloads, checks and joins them (178 MB; writes the file names `run_pipeline.sh` expects). By hand: GitHub `qichao1984/NCyc` and `qichao1984/MCycDB`, both FASTAs and both maps concatenated, homolog decoys kept. See [database_release.md](database_release.md) |
 | KOfam `profiles/` + `ko_list` | ghg (MAGs) | `ftp.genome.jp/pub/db/kofam/`; only the 22 KOs in [assets/ghg_kos.tsv](../assets/ghg_kos.tsv) are run. Releases before 2026-11-30 have no K28504 (amoA): it is skipped with a note, because K10944 covers amoA there |
 
 ## 4. Run
@@ -63,7 +64,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 
 Without MAGs (for example a soil or sediment run where you skip the mag stage), `./run_pipeline.sh ghg-reads` runs the read-level genes, and `ENV_LINK` if `ENV_METADATA` is set. `ghg` finds the CheckM2 and GTDB-Tk summaries under `results/mag`; if GTDB-Tk was run on its own it takes `gtdbtk.bac120.summary.tsv` and `gtdbtk.ar53.summary.tsv` together.
 
-Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPMENT.md](DEVELOPMENT.md).
+All parameters with defaults: [parameters.md](parameters.md). Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## 5. Outputs
 
@@ -72,12 +73,14 @@ Help: `nextflow run main.nf --help`. Test gates without your data: see [DEVELOPM
 | `pipeline_info/samplesheet.validated.csv` | Samplesheet after validation: hosts resolved, paths absolute |
 | `preprocess/read_retention.tsv` | Reads and bases per stage `raw`, `qc_pass`, `host_removed`, with fractions of raw (host share = 1 − host_removed/qc_pass) |
 | `pipeline_info/trace_<stage>.tsv` | Per-task CPUs requested vs %CPU used; a threaded task near 100% CPU suggests threads did not propagate |
+| `pipeline_info/run_info_<stage>.txt` | Pipeline version and commit, Nextflow, profile, command line, tool versions |
 | `taxprofiler/` | Kraken2 reports, Krona, standardised taxon tables |
 | `mag/` | Assemblies, bins, CheckM2, GTDB-Tk, MultiQC |
-| `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample |
+| `ghg/ghg_reads_per_Gb.tsv` | Marker gene copies per Gb of clean reads, per sample. Bases that fold-back reads show twice are left out of the Gb (`unique_Gb` in `ghg_reads_summary.tsv`) |
 | `ghg/ghg_reads_indices.tsv` | Per sample: `CuMMO_pmoA_amoA_per_Gb` (pmoA + amoA, one family at read level), `CH4_balance_index` = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), `N2O_reduction_index` = log2((nosZ + 0.5) / (nirK + nirS + 0.5)), all per Gb. The CH₄ denominator includes ammonia oxidisers' amoA; use MAG roles to separate them. Empty for a sample with 0 host_removed bases |
 | `ghg/ghg_reads_calls.tsv.gz` | Every collapsed read region and its gene call, with `counted` and, for uncounted target regions, `note` = `partial` (below the counting unit) or `foldback` (the same copy on the other strand of a fold-back read); input for validation scoring |
 | `ghg/foldback/<sample>.foldback.tsv` | Reads with DIAMOND hits on both strands, each checked against its own reverse complement: `foldback` = 1 and `pal_start`..`pal_end` = the stretch that is its own reverse complement (one molecule read there and back); 0 = e.g. an inverted pair of gene copies, which all count |
+| `ghg/foldback/<sample>.returned_share.tsv` | Share of all bases that were read twice, measured on 20,000 reads per sample (`--ghg_foldback_sample`). Above about 0.01 the library or the basecalling deserves a look |
 | `ghg/mag_ghg_genes.tsv` | Each dereplicated MAG: GTDB taxonomy, lineage role, gene copies, functional flags |
 | `ghg/mag_abundance.tsv` | MAG relative abundance (%) per sample |
 | `ghg/mag_ghg_sample_potential.tsv` | % of clean reads (by MAG abundance) carrying each gene or flag, per sample; read alongside `mag_mapping_summary.tsv` |
@@ -134,4 +137,13 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 
 ## Tools to cite
 
-nf-core/mag, nf-core/taxprofiler, Nextflow, chopper, minimap2, samtools, seqkit, DIAMOND, NCycDB, MCycDB, metaMDBG, MetaBAT2, SemiBin2, DAS Tool, CheckM2, GTDB-Tk, galah, Prodigal, KofamScan, CoverM, Kraken2.
+Versions: `pipeline_info/run_info_<stage>.txt`. DOIs checked in Europe PMC on 2026-12-24.
+
+| Step | Tools |
+| --- | --- |
+| Always | Nextflow [10.1038/nbt.3820](https://doi.org/10.1038/nbt.3820); Bioconda [10.1038/s41592-018-0046-7](https://doi.org/10.1038/s41592-018-0046-7) (conda) or BioContainers [10.1093/bioinformatics/btx192](https://doi.org/10.1093/bioinformatics/btx192) (containers) |
+| preprocess | chopper (NanoPack2) [10.1093/bioinformatics/btad311](https://doi.org/10.1093/bioinformatics/btad311); minimap2 [10.1093/bioinformatics/bty191](https://doi.org/10.1093/bioinformatics/bty191); samtools [10.1093/gigascience/giab008](https://doi.org/10.1093/gigascience/giab008); SeqKit [10.1371/journal.pone.0163962](https://doi.org/10.1371/journal.pone.0163962) |
+| ghg, reads | DIAMOND [10.1038/s41592-021-01101-x](https://doi.org/10.1038/s41592-021-01101-x); NCycDB [10.1093/bioinformatics/bty741](https://doi.org/10.1093/bioinformatics/bty741); MCycDB [10.1111/1755-0998.13589](https://doi.org/10.1111/1755-0998.13589); minimap2 (mappy, fold-back reads) |
+| ghg, MAGs | galah ([wwood/galah](https://github.com/wwood/galah), no paper found) with skani [10.1038/s41592-023-02018-3](https://doi.org/10.1038/s41592-023-02018-3); Prodigal [10.1186/1471-2105-11-119](https://doi.org/10.1186/1471-2105-11-119); KofamScan [10.1093/bioinformatics/btz859](https://doi.org/10.1093/bioinformatics/btz859); CoverM [10.1093/bioinformatics/btaf147](https://doi.org/10.1093/bioinformatics/btaf147) |
+| mag | nf-core/mag [10.1093/nargab/lqac007](https://doi.org/10.1093/nargab/lqac007); metaMDBG [10.1038/s41587-023-01983-6](https://doi.org/10.1038/s41587-023-01983-6); MetaBAT2 [10.7717/peerj.7359](https://doi.org/10.7717/peerj.7359); SemiBin2 [10.1093/bioinformatics/btad209](https://doi.org/10.1093/bioinformatics/btad209); DAS Tool [10.1038/s41564-018-0171-1](https://doi.org/10.1038/s41564-018-0171-1); CheckM2 [10.1038/s41592-023-01940-w](https://doi.org/10.1038/s41592-023-01940-w); GTDB-Tk [10.1093/bioinformatics/btac672](https://doi.org/10.1093/bioinformatics/btac672) |
+| taxprofiler | nf-core/taxprofiler [10.1101/2023.10.20.563221](https://doi.org/10.1101/2023.10.20.563221); Kraken2 [10.1186/s13059-019-1891-0](https://doi.org/10.1186/s13059-019-1891-0) |
