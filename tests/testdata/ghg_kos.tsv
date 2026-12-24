@@ -1,0 +1,4 @@
+KO	gene	definition	optional
+K00399	mcrA	methyl-coenzyme M reductase alpha subunit [EC:2.8.4.1]	no
+K00368	nirK	nitrite reductase (NO-forming) [EC:1.7.2.1]	no
+K28504	pmoA-amoA	ammonia monooxygenase subunit A	yes
