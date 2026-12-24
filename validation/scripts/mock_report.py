@@ -37,6 +37,12 @@ def opener(p):
     return gzip.open(p, "rt") if str(p).endswith(".gz") else open(p)
 
 
+def loglog_slope(true, counted, true_offset=0.5):
+    """Slope of log10(counted + 0.5) on log10(true + 0.5), the same 0.5 as in log2_error: equal counts give 1.
+    Until 2026-12-24 only counted got the 0.5 (true_offset=0), which put a perfect count below 1 at low copy numbers."""
+    return float(np.polyfit(np.log10(true + true_offset), np.log10(counted + 0.5), 1)[0])
+
+
 def genome_of(contig):
     return contig.split("__")[0]
 
@@ -149,10 +155,10 @@ def summary(a):
         med = float(ab["log2_error"].abs().median())
         ab_line = f"median |log2 error| {med:.3f} over {len(ab)} carrier genome x gene pairs (max {ac['median_abs_log2_error_max']})"
         if len(ab) >= 4:
-            x, y = np.log10(ab["true"]), np.log10(ab["counted"] + 0.5)
-            slope = float(np.polyfit(x, y, 1)[0])
+            slope, old = loglog_slope(ab["true"], ab["counted"]), loglog_slope(ab["true"], ab["counted"], true_offset=0)
             rho = float(pd.Series(ab["true"]).rank().corr(pd.Series(ab["counted"]).rank()))
-            ab_line += (f"; log-log slope {slope:.3f} (range {ac['loglog_slope_range']}); "
+            ab_line += (f"; log-log slope {slope:.3f} (range {ac['loglog_slope_range']}; "
+                        f"{old:.3f} by the rule before 2026-12-24, 0.5 on counted only); "
                         f"Spearman {rho:.3f} (min {ac['spearman_min']})")
 
     # fold-back rule (R37): was each uncounted region a false or a true copy?

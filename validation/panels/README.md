@@ -75,6 +75,7 @@ copy equals the depth of its genome: a read of length l covers half of a gene fr
 - `scripts/panel_verdicts.py` writes the verdicts, the exact intervals and the second column.
 - One run. Nothing in the pipeline, its database, the truth or the panels is changed because of a score, and nothing is
   rescored. An error in the scoring code itself may be repaired; then both results are reported.
+  Done once, after the scores were seen: the abundance slope adds 0.5 to true copies as well as to counted ones (`scored_env/RESULT.md`).
 
 ## Known before the run
 
