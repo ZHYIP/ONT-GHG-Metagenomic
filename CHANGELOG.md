@@ -31,7 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Known problem
 - **nirK fails in paddy and sediment** (precision 0.63 and 0.70, sediment recall 0.66) and on the older simulated panel (precision 0.88, criterion 0.90). The database lacks one archaeal nirK, and a broken gene is counted as whole.
-- DIAMOND can report only one of two similar neighbouring genes on a read, so copies side by side can be undercounted (`docs/validation_status.md` section 13).
+- Two similar or identical copies of a gene side by side on one read, on the same strand, can be counted as one, because DIAMOND reports one hit region per database protein. `--max-hsps 0` finds both in a first test and is the planned fix (`docs/validation_status.md` section 13).
 
 ### Fixed
 - `mock_report.py`: the abundance slope adds 0.5 to true copies as well as to counted ones; before, a perfect count gave a slope below 1 when copies were few. Repaired after the environment panels were scored, so both results are reported: manure and paddy go from fail to pass, no gene or mock verdict changes.

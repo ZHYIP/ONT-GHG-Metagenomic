@@ -374,6 +374,9 @@ unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach 
 genome carries it. *Methanosarcina acetivorans*, a methanogen, has an ANME reference as best hit on 5 of 5 manure copies; only the margin keeps
 these unresolved.
 
-**New weakness.** On reads that hold two similar neighbouring genes (two norB-like genes of *Methylomirabilis oxygeniifera*, 860 bp apart),
-DIAMOND can report hits for only one of them. Seen in 4 reads; in the one that was tested, the lost gene is found at 98% identity
-when searched alone. Copies that stand side by side can thus be undercounted. The cause is not known.
+**New weakness, cause found.** On reads that hold two similar neighbouring genes on the same strand (first seen on two norB-like genes of
+*Methylomirabilis oxygeniifera*, 860 bp apart), one of them can be missed. DIAMOND reports one hit region per database protein and read
+unless told otherwise. Test with that locus and the full database: one gene lost on 3 of 13 reads, an error-free one among them; with
+`--max-hsps 0` on none, in the same time. Two identical copies side by side: only one is found, both with `--max-hsps 0`
+(small database). So tandem copies are undercounted, for any gene. The search is not changed yet, because the results above and the
+comparison with outside tools were made with it.
