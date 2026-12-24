@@ -614,6 +614,23 @@ workflow {
         error "Unknown --stage '${params.stage}'. Use 'validate', 'preprocess', 'ghg' or 'all' (see --help)."
     }
 
+    // what was run, for the methods section and for bug reports
+    if (!params.help && params.input) {
+        workflow.onComplete {
+            def tools = file("${projectDir}/main.nf").text.findAll(/::[a-z0-9-]+=[0-9.]+/).unique().sort()
+            def info = ["pipeline: ${workflow.manifest.name} ${workflow.manifest.version}",
+                        "commit: ${workflow.commitId ?: 'local copy, see git rev-parse HEAD'}",
+                        "nextflow: ${workflow.nextflow.version}",
+                        "profile: ${workflow.profile}",
+                        "stage: ${params.stage}",
+                        "success: ${workflow.success}",
+                        "duration: ${workflow.duration}",
+                        "command: ${workflow.commandLine}",
+                        "tools (versions pinned in main.nf; references: docs/usage.md): ${tools.collect { v -> v.substring(2) }.join(', ')}"]
+            file("${params.outdir}/pipeline_info/run_info_${params.stage}.txt").text = info.join('\n') + '\n'
+        }
+    }
+
     // stop before any work if the ghg stage lacks a file
     if (!params.help && params.stage in ['ghg', 'all']) {
         (params.stage == 'ghg' ? ['ghg_id2gene', 'read_stats'] : ['ghg_id2gene']).each { p ->
