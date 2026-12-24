@@ -9,6 +9,7 @@ Contents (seeded, error-free reads, Q40)
                      ctgD (inverted pair: mcrA on +, 2 kb spacer, mcrA2 on -; mcrA2 = mcrA at ~85% aa)
                      ctgE (a second nirK, fused behind a 500 aa domain that is not nirK)
                      ctgF (a protein that the DB calls nirS and the curation finds unresolved)
+                     ctgG (two nirK genes for the same protein side by side, + strand, 600 bp apart)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
                      nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene),
                      cd1_ref (ctgF's protein)
@@ -46,6 +47,8 @@ nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must no
 Of two S2 reads from ctgE, one holds the whole fused gene (one nirK) and one only its 500 aa domain: that
 is 62% of nirK_fused, so it passes --subject-cover 50 too, but it holds no nirK and must not be counted.
 One S2 read holds ctgF's gene: one nirS_unresolved, no nirS, and no change of the N2O index.
+One S2 read holds both genes of ctgG. nirK_ref is the only entry that covers half of nirK, so a search that keeps one
+alignment per entry and read (DIAMOND's default) finds one copy; both must count (R50).
 """
 import gzip
 import json
@@ -228,6 +231,10 @@ def main(out):
     seq = rand_dna(rng_f, 15_000)
     contigs["ctgF"] = seq[:5000] + back_translate(rng_f, cd1) + seq[5000 + GENE_NT:]
     genes["ctgF"] = ("nirS_unresolved", 5000, "+")
+    rng_g = random.Random(19)            # ctgG: nirK at 4000 and again at 5500, both +, own seed again
+    seq = rand_dna(rng_g, 15_000)
+    contigs["ctgG"] = (seq[:4000] + back_translate(rng_g, nir) + seq[4900:5500] + back_translate(rng_g, nir) + seq[6400:])
+    pair["ctgG"] = [(4000, "nirK"), (5500, "nirK")]
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
@@ -265,7 +272,8 @@ def main(out):
                ("ctgB", 1000, 700, False),    # short read: removed by chopper
                ("ctgE", 3000, 4000, False),   # fused nirK 100% -> nirK
                ("ctgE", 2400, 3100, True),    # only the 500 aa domain (nirK 0%): not counted
-               ("ctgF", 4000, 3000, True)],   # cd1 protein 100% -> nirS_unresolved, not nirS
+               ("ctgF", 4000, 3000, True),    # cd1 protein 100% -> nirS_unresolved, not nirS
+               ("ctgG", 3000, 4500, False)],  # two nirK 100%, same strand -> two copies
     }
     host_reads = {"S1": [(h, 3000) for h in (1000, 9000, 20000, 33000, 41000, 52000)], "S2": []}
 
@@ -284,7 +292,7 @@ def main(out):
             clean_reads += 1
             clean_bases += len(seq)
             returned += n if rev == "fb" else 0
-            if ctg in pair:            # inverted pair: each copy covered >= 50% is one copy
+            if ctg in pair:            # two genes on one contig: each covered >= 50% is one copy
                 for gs, name in pair[ctg]:
                     if max(0, min(s + n, gs + GENE_NT) - max(s, gs)) / GENE_NT >= 0.5:
                         gene_counts[name] += 1

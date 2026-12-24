@@ -81,20 +81,11 @@ if "counted" in calls.columns:
     ce = calls[(calls["sample"] == "S2") & calls["read_id"].isin(["S2_m7", "S2_m8"])]
     check(ce[["read_id", "gene", "counted"]].values.tolist() == [["S2_m7", "nirK", 1]],
           f"ctgE reads: calls {ce[['read_id', 'gene', 'counted']].values.tolist()} != [['S2_m7', 'nirK', 1]]")
-    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back, and counts once. DIAMOND reports
-    # one HSP per read and DB entry, so which half gets which hit varies between machines: the read shows one
-    # mcrA region, or a second one on the other strand (then FOLDBACK_READS must flag it and the second gets
-    # note = foldback), or the other half's best remaining hit is the decoy (non_target). Either way exactly
-    # one mcrA copy counts. Fold-back detection itself is tested exactly in G0 (test_ghg_foldback_*).
+    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. Both halves hit mcrA_ref (R50), so the read
+    # shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
     fbr = calls[on_fb]
-    fb = fbr[fbr["gene"] == "mcrA"]
-    check(len(fbr) in (1, 2), f"fold-back read: expected 1 or 2 regions, got {len(fbr)}")
-    check(int(fb["counted"].sum()) == 1, f"fold-back read: {int(fb['counted'].sum())} mcrA copies counted, expected 1")
-    check(int(fbr["counted"].sum()) == 1, f"fold-back read: {int(fbr['counted'].sum())} regions counted, expected 1")
-    if "note" in calls.columns:
-        extra = fbr[fbr["counted"] == 0]
-        ok = all((r.gene == "mcrA" and r.note == "foldback") or r.gene == "non_target" for r in extra.itertuples())
-        check(ok, f"fold-back read: uncounted region(s) {extra[['gene', 'note']].values.tolist()}")
+    got = sorted(fbr[["gene", "counted", "note"]].fillna("").values.tolist()) if "note" in calls.columns else []
+    check(got == [["mcrA", 0, "foldback"], ["mcrA", 1, ""]], f"fold-back read S2_m5: regions {got}")
 check("note" in calls.columns, "calls table lacks the 'note' column")
 
 # inverted pair (R38): S1_m6 holds two real mcrA copies in opposite orientation, 2 kb apart. It shows mcrA on
@@ -108,14 +99,18 @@ if "S1" in fbt:
           f"inverted pair S1_m6: expected one fold-back row with foldback = 0, got {row.to_dict('records')}")
     check(set(fbt["S1"]["read_id"]) == {"S1_m6"},
           f"S1 fold-back candidates {sorted(fbt['S1']['read_id'])} != ['S1_m6']")
+# side by side (R50): S2_m10 holds two genes for the same nirK protein on one strand, at bases 1001-1900 and 2501-3400
+tan = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m10")]
+got = sorted(tan.loc[(tan["gene"] == "nirK") & (tan["counted"] == 1), ["qstart", "qend"]].values.tolist())
+check(got == [[1001, 1900], [2501, 3400]], f"neighbouring nirK copies on S2_m10: counted at {got}")
 inv = calls[(calls["sample"] == "S1") & (calls["read_id"] == "S1_m6")]
 check(int(inv.loc[inv["gene"] == "mcrA", "counted"].sum()) == 2,
       f"inverted pair S1_m6: {int(inv.loc[inv['gene'] == 'mcrA', 'counted'].sum())} mcrA copies counted, expected 2")
 if "note" in calls.columns:
     check(not (inv["note"] == "foldback").any(), "inverted pair S1_m6 has a region marked foldback")
-if "S2" in fbt:   # whenever the fold-back read shows hits on both strands, it must be flagged
+if "S2" in fbt:   # the fold-back read shows hits on both strands and must be flagged
     row = fbt["S2"][fbt["S2"]["read_id"] == "S2_m5"]
-    check(len(row) == 0 or int(row["foldback"].iloc[0]) == 1,
+    check(len(row) == 1 and int(row["foldback"].iloc[0]) == 1,
           f"fold-back read S2_m5 checked but not flagged: {row.to_dict('records')}")
 
 # thread propagation: every real command of these tools must carry the configured cpus

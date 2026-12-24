@@ -721,8 +721,7 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
     fwd = left + gene + right
     # the return half of a real fold-back carries its own sequencing errors: 8% of codons changed, and the
     # DB holds a close homolog (C) of that error-laden copy, so A best-hits the forward half and C the
-    # return half on every machine (DIAMOND reports one HSP per read and DB entry; with identical halves
-    # which half an entry picks is a tie)
+    # return half on every machine
     prot_err = "".join(c if i == 0 or rng.random() > 0.08 else rng.choice(aa) for i, c in enumerate(prot))
     fwd_err = left + "".join(codon[c] for c in prot_err) + "TAA" + right
     write(tmp_path / "db.faa", f">A\n{prot}\n>B\n{other}\n>C\n{prot_err}\n")

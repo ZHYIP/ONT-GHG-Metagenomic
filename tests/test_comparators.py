@@ -290,5 +290,12 @@ def test_committed_comparison_verdicts_follow_from_the_committed_scores():
         pd.testing.assert_frame_equal(v.reset_index(drop=True), read("verdict"), check_dtype=False)
         assert len(v) == 8
         got[d] = set(v[v.overall == "not better"].method)
+        for variant in ("max_hsps0", "labels_0.6.1") if d == "panel" else ("max_hsps0",):     # the pipeline's rows replaced
+            p, s, c = read(f"pipeline_scores_{variant}"), read("benchmark_scores"), read("benchmark_copies")
+            q = p[p.gene.isin(c[c.method == "ont_ghg_meta"].gene)]
+            q = pd.DataFrame(dict(method=q.method, gene=q.gene, called_copies=q.tp + q.fp, true_copies=q.tp + q.fn))
+            w = verdicts(pd.concat([p, s[s.method != "ont_ghg_meta"]]), pd.concat([q, c[c.method != "ont_ghg_meta"]]))
+            pd.testing.assert_frame_equal(w.reset_index(drop=True), read(f"verdict_{variant}"), check_dtype=False)
+            assert set(w[w.overall == "not better"].method) == got[d]
     assert got == {"panel": {"bath_loose"}, "d6331": {"dmnd_markers_50", "metaflye_loose", "metaflye_strict",
                                                       "metamdbg_loose", "metamdbg_strict"}}

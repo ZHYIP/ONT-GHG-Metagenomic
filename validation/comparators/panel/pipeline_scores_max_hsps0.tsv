@@ -1,0 +1,8 @@
+method	gene	tp	fp	fn	precision	precision_ci	recall	recall_ci	f1	precision_min	recall_min	verdict
+ont_ghg_meta	amoA	42	2	0	0.9545	0.886-1.000	1.0000	1.000-1.000	0.9767	0.9500	0.8500	pass
+ont_ghg_meta	mcrA	26	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+ont_ghg_meta	nirK	90	12	12	0.8824	0.818-0.935	0.8824	0.815-0.941	0.8824	0.9000	0.8500	fail
+ont_ghg_meta	nirS	23	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9500	0.9000	pass
+ont_ghg_meta	norB	77	0	2	1.0000	1.000-1.000	0.9747	0.936-1.000	0.9872	0.9000	0.8500	pass
+ont_ghg_meta	nosZ	49	0	1	1.0000	1.000-1.000	0.9800	0.939-1.000	0.9899	0.9500	0.8000	pass
+ont_ghg_meta	pmoA	46	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9500	0.8500	pass

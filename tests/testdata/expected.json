@@ -15,14 +15,14 @@
   },
   "S2": {
     "host": "none",
-    "raw_reads": 10,
-    "qc_pass_reads": 9,
-    "host_removed_reads": 9,
-    "host_removed_bases": 27600,
+    "raw_reads": 11,
+    "qc_pass_reads": 10,
+    "host_removed_reads": 10,
+    "host_removed_bases": 32100,
     "returned_bases": 2000,
     "genes": {
       "mcrA": 2,
-      "nirK": 3,
+      "nirK": 5,
       "nirS": 0,
       "nirS_unresolved": 1
     }

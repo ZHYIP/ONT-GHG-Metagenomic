@@ -32,7 +32,7 @@ The last command must print exactly this:
 ```
 gene	S1	S2
 mcrA	4	2
-nirK	1	3
+nirK	1	5
 nirS_unresolved	0	1
 ```
 

@@ -1,0 +1,8 @@
+method	gene	tp	fp	fn	precision	precision_ci	recall	recall_ci	f1	precision_min	recall_min	verdict
+ont_ghg_meta	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+ont_ghg_meta	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+ont_ghg_meta	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+ont_ghg_meta	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+ont_ghg_meta	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+ont_ghg_meta	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+ont_ghg_meta	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data

@@ -383,7 +383,8 @@ unless told otherwise. Test with that locus and the full database: one gene lost
 samples is not known. A whole-sample
 test with rules fixed beforehand recommends the option (`validation/max_hsps/README.md`): 3 more of 368 true copies on the panel of section 11,
 two of them *Dechloromonas aromatica* nosZ, no new false call of the seven genes, and no change on two real mocks, which hold no such pair.
-The pipeline does not use the option yet, and all results above and the comparison in section 14 were made without it.
+The pipeline uses the option since 2026-12-24 (R50). All results above were made without it. The panel of section 11 and the D6331 reads were
+searched again: on the panel nosZ goes from 47 to 49 and norB from 76 to 77 found copies, and nothing else changes on either.
 
 ## 14. Outside tools on the same reads and truth (2026-12-24)
 
@@ -399,4 +400,5 @@ fixed before any run. All tables: [validation/comparators/RESULT.md](../validati
 - **What may be claimed:** ahead of the published NCycDB and MCycDB profilers on both read sets, and of assembly at about 5x depth on the simulated
   panel. Not: better than every other tool.
 - The label table was corrected after this panel had shown a fault. With the labels of 0.6.1 the verdicts are the same.
+- With the search as it is now (`--max-hsps 0`) the verdicts are the same too, and nosZ is no longer lower than in the marker search (0.99 against 0.98).
 - Not tested: outside tools on the environment panels of section 13, deep samples, and any gene but norB on real reads.

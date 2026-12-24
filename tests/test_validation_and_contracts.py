@@ -239,3 +239,21 @@ def test_run_pipeline_defaults_and_read_only_ghg(tmp_path):
     # an unknown preset stops before anything runs
     res, args = _run_pipeline(tmp_path, "validate", PRESET="no_such_preset")
     assert res.returncode != 0 and "Unknown PRESET" in res.stdout + res.stderr and args == []
+
+
+def test_benchmarks_search_with_the_pipelines_command():
+    """The two read-level benchmarks repeat DIAMOND_READS by hand; an option changed in one place only would go unseen."""
+    main = (ROOT / "main.nf").read_text()
+    block = re.search(r"process DIAMOND_READS \{.*?\n    diamond blastx (.*?)\n    \"\"\"", main, re.S).group(1).replace("\\\\", "")
+    config = (ROOT / "nextflow.config").read_text()
+    for name in ("ghg_evalue", "ghg_min_id", "ghg_min_scov"):
+        block = block.replace("${params.%s}" % name, re.search(rf"\b{name}\s*=\s*(\S+)", config).group(1))
+    pipeline = " ".join(block.split())
+    wanted = re.search(r"(--long-reads .*?) -b ", pipeline).group(1)
+    assert wanted == "--long-reads --max-hsps 0 --evalue 1e-10 --id 50 --subject-cover 50"
+    columns = re.search(r"--outfmt (6 [a-z ]+?) --threads", pipeline).group(1)
+    for script in ("run_benchmark_panel.sh", "run_benchmark_d6331.sh"):
+        text = (ROOT / "validation" / "scripts" / script).read_text()
+        search = re.search(r"diamond blastx -q \S+ -d db/both\.dmnd -o hits/a\.tmp (.*?) -b ", text, re.S).group(1)
+        assert " ".join(search.replace("\\\n", " ").split()) == wanted, script
+        assert f"F=({columns})" in text, script

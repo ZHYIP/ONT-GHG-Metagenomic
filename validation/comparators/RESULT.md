@@ -2,7 +2,8 @@
 
 Rules, tools, versions and the wording of the verdict were fixed before any outside tool was run
 ([run_comparators.sh](../scripts/run_comparators.sh), header) and turned into a script before any of its scores was opened
-([comparator_verdict.py](../scripts/comparator_verdict.py)). Scored once, on 2026-12-24.
+([comparator_verdict.py](../scripts/comparator_verdict.py)). Scored on 2026-12-24 with the pipeline as it was then. The pipeline's search has changed since; the
+section "With the search as it is now" has the new numbers. No verdict changes.
 
 ## Answer
 
@@ -67,6 +68,24 @@ F1 of the same rows:
 | metaMDBG, strict | 86 of 86 | 0 | 1.00 / 1.00 | 1.00 | missed | not better |
 | NCycDB/MCycDB profilers | 83 of 86 | 39 | 0.68 / 0.97 | 0.80 | missed | see section 11 |
 
+## With the search as it is now
+
+After this comparison the pipeline's search got the option `--max-hsps 0`, which finds similar copies side by side on one read
+(`validation/max_hsps/README.md`). Both read sets were searched again on 2026-12-24 and scored against the same outside calls:
+
+| Panel | As scored first | With `--max-hsps 0` |
+| --- | --- | --- |
+| norB | 76 found, 0 false, F1 0.98 | 77 found, 0 false, F1 0.99 |
+| nosZ | 47 found, 0 false, F1 0.97 | 49 found, 0 false, F1 0.99 |
+
+- Panel: the other five genes are unchanged. BATH (loose) is still the same or higher for 4 of 7 genes, so the verdict stays "not better". No outside
+  row is higher for any single gene any more: nosZ is now 0.99 against 0.98 for the marker search at half coverage, a difference that the
+  intervals do not separate.
+- D6331: every count and every verdict is the same.
+- The option was tested on this panel before it was adopted, so the panel is no judge of the gain.
+
+Files: `pipeline_scores_max_hsps0.tsv` and `verdict_max_hsps0.tsv` in both folders. All tables above stay as first scored.
+
 ## Cost on 4 CPUs
 
 Seconds of all steps of a finished run, and the largest memory of one step. Not a race: the marker search looks for 51 marker sets and BATH for the
@@ -104,4 +123,4 @@ All before any score of an outside tool was opened, except the last one:
 ## Files
 
 `panel/` and `d6331/`: `benchmark_scores.tsv`, `benchmark_copies.tsv` (called and true copies), `verdict.tsv`, `steps.tsv` (seconds, peak GB, exit code; first
-tries that failed are kept) and `contigs.tsv`. A test recomputes both verdicts from the scores.
+tries that failed are kept) and `contigs.tsv`. A test recomputes every verdict from the scores.
