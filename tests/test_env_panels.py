@@ -112,3 +112,46 @@ def test_shipped_panels_follow_their_rules(env):
     seen = {r["taxid"] for r in m.read_tsv(PANELS / "seen_species.tsv")}
     species = {c["genome"]: c["species_taxid"] for c in m.read_tsv(PANELS / "env_candidates_v1.tsv")}
     assert all((r["seen_before"] == "yes") == (species[r["genome"]] in seen) for r in panel)
+
+
+def test_exact_interval_against_closed_forms():
+    import panel_verdicts as v
+    # 10 of 10: lower bound 0.025 ** (1/10) = 0.6915; 0 of 10 mirrors it; 5 of 10 is in every table as 0.1871 to 0.8129
+    assert v.clopper_pearson(10, 10) == (pytest.approx(0.6915, abs=1e-4), 1.0)
+    assert v.clopper_pearson(0, 10) == (0.0, pytest.approx(0.3085, abs=1e-4))
+    assert v.clopper_pearson(5, 10) == (pytest.approx(0.1871, abs=1e-4), pytest.approx(0.8129, abs=1e-4))
+    assert math.isnan(v.clopper_pearson(0, 0)[0])
+
+
+def test_panel_verdicts_with_second_look(tmp_path):
+    import gzip
+    import subprocess
+    w = lambda n, t: (tmp_path / n).write_text(t)
+    # nirK: 10 true copies on a genome above 3x (one disputed locus gives 2 of them), 1 on a genome below; amoA: KOfam misses it in H
+    truth = [(f"r{i}", "nirK", "G__c", 100, 900) for i in range(8)] + [(f"r{i}", "nirK", "G__c", 2000, 2900) for i in range(7, 9)]
+    line = lambda t: "s\t" + "\t".join(map(str, t)) + "\t1.000\n"
+    head = "sample\tread_id\tgene\tcontig\tgene_start\tgene_end\tcovered_frac\n"
+    w("truth_lod.tsv", head + "".join(map(line, truth)))
+    w("truth_all.tsv", head + "".join(map(line, truth + [("low", "nirK", "L__c", 1, 1000)])))
+    # calls: r0 to r6 found, r7 holds both loci and has one call, r8 missed, low missed, 1 false nirK, 2 amoA calls in H, one not counted
+    calls = [(f"r{i}", "nirK", 1) for i in range(8)] + [("x", "nirK", 1), ("h1", "amoA", 1), ("h2", "amoA", 1), ("r8", "nirK", 0)]
+    with gzip.open(tmp_path / "calls.tsv.gz", "wt") as o:
+        o.write("sample\tread_id\tgene\tcounted\n" + "".join(f"s\t{r}\t{g}\t{c}\n" for r, g, c in calls))
+    w("panel.tsv", "genome\tkofam_miss\nG\t-\nL\t-\nH\tamoA\n")
+    w("genes.tsv", "contig\tstart\tend\tgene\tprotein\nG__c\t100\t900\tnirK\tG|1\nG__c\t2000\t2900\tnirK\tG|2\nL__c\t1\t1000\tnirK\tL|1\n")
+    w("sp.tsv", "protein\tdisputed\nG|1\tno\nG|2\tyes\nL|1\tno\n")
+    w("reads.paf", "".join(f"{r}\t9\t0\t9\t+\t{c}\t99\t0\t9\t9\t9\t60\n" for r, c in [("x", "G__c"), ("h1", "H__c"), ("h2", "H__c")]))
+    w("summary.md", "Abundance: median |log2 error| 0.100 over 9 carrier genome x gene pairs (max 0.32); log-log slope 0.850 (range [0.9, 1.1]); "
+                    "Spearman 0.990 (min 0.95)\n")
+    subprocess.run([sys.executable, VAL / "panel_verdicts.py", "--panel", "panel.tsv", "--genes", "genes.tsv", "--origins", "reads.paf", "--score-dir",
+                    ".", "--criteria", ROOT / "validation" / "acceptance_criteria.yaml", "--swissprot", "sp.tsv", "--out", "v.tsv"], cwd=tmp_path, check=True)
+    lines = [x.split("\t") for x in (tmp_path / "v.tsv").read_text().splitlines()]
+    row = {x[0]: dict(zip(lines[0], x)) for x in lines[1:8]}
+    k = row["nirK"]
+    assert [k[c] for c in ("true", "true_lod", "tp", "fp", "precision", "tp_lod", "fn_lod", "recall", "recall_all_carriers", "verdict")] == [
+        "11", "10", "8", "1", "0.8889", "8", "2", "0.8000", "0.7273", "fail"]           # 8/9, 8/10, 8/11
+    # without the disputed locus: 8 true copies at 3x or more, all found, r7's call goes to the undisputed one; the false call stays
+    assert [k[c] for c in ("tp_2", "fp_2", "tp_lod_2", "fn_lod_2", "recall_2")] == ["8", "1", "8", "0", "1.0000"]
+    am = row["amoA"]
+    assert [am[c] for c in ("true", "fp", "precision", "verdict", "fp_2", "precision_2")] == ["0", "2", "0.0000", "too few", "0", "-"]
+    assert lines[8] == ["# environment", "fail: nirK"] and lines[9][:2] == ["# abundance", "fail"]      # slope below 0.9

@@ -109,12 +109,16 @@ def badread_command(row, fasta, seed, a):
 def simulate(job):
     row, fasta, out, seed, a = job
     genome, cmd = row["genome"], badread_command(row, fasta, seed, a)
-    with gzip.open(out, "wb", compresslevel=1) as o, open(str(out) + ".log", "w") as log:
+    if out.exists():                        # finished before the run was stopped
+        return
+    tmp = Path(str(out) + ".tmp")
+    with gzip.open(tmp, "wb", compresslevel=1) as o, open(str(out) + ".log", "w") as log:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log)
         for chunk in iter(lambda: p.stdout.read(1 << 20), b""):
             o.write(chunk)
         if p.wait():
             sys.exit(f"badread failed for {genome}; see {out}.log")
+    tmp.rename(out)
 
 
 def main():
@@ -162,9 +166,10 @@ def main():
             for i, (r, f) in enumerate(zip(panel, fastas))]
     with ThreadPoolExecutor(a.threads) as ex:
         list(ex.map(simulate, jobs))
-    with open(out / "reads.fastq.gz", "wb") as o:      # gzip members can be joined
+    with open(out / "reads.tmp", "wb") as o:           # gzip members can be joined
         for j in jobs:
             o.write(j[2].read_bytes())
+    (out / "reads.tmp").rename(out / "reads.fastq.gz")
     print(f"{len(panel)} genomes, {n} true gene copies, reads in {out / 'reads.fastq.gz'}", file=sys.stderr)
 
 

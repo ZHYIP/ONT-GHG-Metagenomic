@@ -68,6 +68,11 @@ copy equals the depth of its genome: a read of length l covers half of a gene fr
 - **Verdict per environment**: pass when every gene with a verdict passes; the failed genes are named. Abundance is a second,
   separate verdict (all three limits). An environment does not pass because the four are good on average.
 - The published profilers and the ablations are scored on the same reads. They do not change a verdict.
+- **Scored once, after the correction that follows the mocks.** The panels are scored with the first commit of the pipeline that
+  holds the curation correction (`assets/ghg_db_relabel.tsv`) made after the public mocks (`validation/mocks/`). That correction uses
+  the mocks and nothing from these panels. Reads and searches are made before it (`HITS_ONLY=1`). Until then nobody opens a hit
+  table for its content or looks at a score.
+- `scripts/panel_verdicts.py` writes the verdicts, the exact intervals and the second column.
 - One run. Nothing in the pipeline, its database, the truth or the panels is changed because of a score, and nothing is
   rescored. An error in the scoring code itself may be repaired; then both results are reported.
 

@@ -56,6 +56,7 @@ for d in ncyc mcyc; do
       -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet && mv hits/b.tmp "hits/$NAME.${d}_k1.tsv"; }
 done
 python3 "$ROOT/bin/ghg_foldback.py" --hits "hits/$NAME.ghg_hits.tsv" --reads clean.fastq.gz --sample "$NAME" --out "hits/$NAME.foldback.tsv" --threads "$CPUS"
+[[ "${HITS_ONLY:-0}" != 1 ]] || exit 0      # searches are done, nothing is scored
 
 python3 "$S/benchmark_read_level.py" --hits "hits/$NAME.ghg_hits.tsv" --profiler-hits "hits/$NAME.ncyc_k1.tsv" "hits/$NAME.mcyc_k1.tsv" \
   --id2gene db/id2gene.map --gene-lengths "$ROOT/assets/ghg_gene_lengths.tsv" --aliases "$ROOT/assets/ghg_gene_aliases.tsv" \
@@ -75,3 +76,5 @@ python3 "$S/mock_report.py" split --paf truth/reads.paf --refs panel/refs.fasta 
 python3 "$S/score_read_level.py" --calls score/calls.tsv.gz --truth score/truth_all.tsv --criteria "$C" --out score/score_precision.tsv
 python3 "$S/score_read_level.py" --calls score/calls.tsv.gz --truth score/truth_lod.tsv --criteria "$C" --out score/score_recall.tsv
 python3 "$S/mock_report.py" summary --outdir score --criteria "$C"
+SP=(); [[ -s "$ROOT/validation/panels/genes/$NAME.swissprot.tsv" ]] && SP=(--swissprot "$ROOT/validation/panels/genes/$NAME.swissprot.tsv")
+python3 "$S/panel_verdicts.py" --panel "$PANEL" --genes panel/genes.tsv --origins truth/reads.paf --score-dir score --criteria "$C" "${SP[@]}" --out score/verdicts.tsv
