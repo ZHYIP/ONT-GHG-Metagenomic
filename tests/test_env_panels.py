@@ -82,3 +82,16 @@ def test_read_origins_as_paf(tmp_path):
     # junk has no origin; r3 runs past the end of a circular contig and has two
     assert [(x[0], x[4], x[5], x[7], x[8], x[9], x[10]) for x in got] == [
         ("r1", "+", "G__c", "10", "30", "18", "20"), ("r3", "-", "G__c", "90", "100", "10", "10"), ("r3", "-", "G__c", "0", "10", "10", "10")]
+
+
+def test_disputed_copies_by_swissprot_family():
+    import truth_vs_swissprot as t
+    assert t.family("RecName: Full=Copper-containing nitrite reductase; AltName: Full=Cu-NIR [X y]") == ("target:nirK", "Copper-containing nitrite reductase")
+    assert t.family("RecName: Full=Multicopper oxidase MmcO; Flags: Precursor [M t]") == ("decoy:MCO", "Multicopper oxidase MmcO")
+    assert t.family("RecName: Full=Nitrite reductase [NAD(P)H] [E c]")[0] == "other"          # 'Nitrite reductase' alone is not cd1
+    d, k, o = "decoy:MCO", "target:nirK", "other"
+    assert t.disputed("nirK", [d, d, o, d, k])                # nirK is only fifth
+    assert not t.disputed("nirK", [d, d, d, k])               # among the best four
+    assert not t.disputed("nirK", [o, d, d, d])               # best hit is no decoy
+    assert t.disputed("nirK", [d, "target:nirS"])             # another target gene does not help
+    assert not t.disputed("nirK", [])
