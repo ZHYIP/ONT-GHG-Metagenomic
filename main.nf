@@ -12,6 +12,7 @@ nextflow.enable.dsl = 2
   --stage ghg         CH4 / N2O marker genes from reads (DIAMOND, frameshift-aware)
                       and from MAGs (KofamScan), MAG dereplication (galah)
                       and MAG abundance per sample (CoverM)
+  --stage all         both, in one run
 ========================================================================================
 */
 
@@ -137,6 +138,7 @@ process VALIDATE_INPUT {
     path samplesheet
     path hosts
     val base_dir
+    val sheet_dir
     path files_found   // a container does not see the user's folders, so the check for missing files uses this list
 
     output:
@@ -151,6 +153,7 @@ process VALIDATE_INPUT {
         --hosts ${hosts} \\
         --hosts-dir ${hosts_dir} \\
         --base-dir ${base_dir} \\
+        --sheet-dir ${sheet_dir} \\
         --files-found ${files_found} \\
         --default-host ${params.default_host} \\
         --out samplesheet.validated.csv \\
@@ -578,6 +581,8 @@ workflow {
         Usage:
           nextflow run main.nf --stage validate   --input samplesheet.csv [--hosts config/hosts.csv] [--default_host none]
           nextflow run main.nf --stage preprocess --input samplesheet.csv --outdir results
+          nextflow run main.nf --stage all        --input samplesheet.csv --outdir results \\
+                                                  --ghg_fasta NCyc_MCyc.faa --ghg_id2gene id2gene.map [MAG options]
           nextflow run main.nf --stage ghg        --input results/samplesheets/mag_samplesheet.csv \\
                                                   --read_stats results/preprocess/read_retention.tsv \\
                                                   --ghg_fasta NCyc_MCyc.faa --ghg_id2gene id2gene.map [MAG options]
@@ -587,6 +592,7 @@ workflow {
           preprocess   chopper QC, per-sample host removal, read_retention.tsv, samplesheets
           ghg          read-level CH4/N2O genes (DIAMOND); MAG-level genes and roles if --bins is set;
                        gene abundance vs environment metadata if --env_metadata is set
+          all          preprocess, then ghg on its clean reads
 
         Main parameters (defaults in nextflow.config):
           --hosts ${params.hosts}
@@ -604,19 +610,42 @@ workflow {
 
     else if (!params.input) { error "Please provide --input (see --help)" }
 
-    else if (params.stage == 'validate' || params.stage == 'preprocess') {
+    else if (!(params.stage in ['validate', 'preprocess', 'ghg', 'all'])) {
+        error "Unknown --stage '${params.stage}'. Use 'validate', 'preprocess', 'ghg' or 'all' (see --help)."
+    }
+
+    // stop before any work if the ghg stage lacks a file
+    if (!params.help && params.stage in ['ghg', 'all']) {
+        (params.stage == 'ghg' ? ['ghg_id2gene', 'read_stats'] : ['ghg_id2gene']).each { p ->
+            if (!params[p]) { error "Missing --${p}" }
+        }
+        if (!params.ghg_dmnd && !params.ghg_fasta) {
+            error "Provide --ghg_fasta (combined NCycDB + MCycDB protein FASTA) or a prebuilt --ghg_dmnd"
+        }
+        if (params.bins) {
+            ['checkm2_report', 'kofam_profiles', 'kofam_ko_list'].each { p ->
+                if (!params[p]) { error "Missing --${p} (required when --bins is set)" }
+            }
+        }
+    }
+
+    def ch_clean = null      // [sample, clean reads] and the read counts, for the ghg stage
+    def ch_read_stats = null
+
+    if (!params.help && params.stage in ['validate', 'preprocess', 'all']) {
 
         def sheet = file(params.input, checkIfExists: true)
         def hosts = file(params.hosts, checkIfExists: true)
-        def found = filesFound(sheet, workflow.launchDir) + filesFound(hosts, hosts.toAbsolutePath().parent)
-        VALIDATE_INPUT(sheet, hosts, workflow.launchDir.toString(),
+        def sheet_dir = sheet.toAbsolutePath().parent
+        def found = filesFound(sheet, workflow.launchDir) + filesFound(sheet, sheet_dir) + filesFound(hosts, hosts.toAbsolutePath().parent)
+        VALIDATE_INPUT(sheet, hosts, workflow.launchDir.toString(), sheet_dir.toString(),
             channel.of(found.join('\n')).collectFile(name: 'files_found.txt', newLine: true))
         VALIDATE_INPUT.out.csv
             .splitCsv(header: true)
             .count()
             .view { n -> "Samplesheet valid: ${n} samples (pipeline_info/samplesheet.validated.csv)" }
 
-        if (params.stage == 'preprocess') {
+        if (params.stage != 'validate') {
 
             ch_reads = VALIDATE_INPUT.out.csv
                 .splitCsv(header: true)
@@ -665,36 +694,36 @@ workflow {
                 .collectFile(name: 'taxprofiler_samplesheet.csv',
                              seed: 'sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta\n',
                              storeDir: "${params.outdir}/samplesheets")
+
+            ch_clean = HOST_REMOVAL.out.reads.map { sample, _group, reads -> tuple(sample, reads) }
+            ch_read_stats = READ_RETENTION.out.first()
         }
     }
 
-    else if (params.stage == 'ghg') {
+    if (!params.help && params.stage in ['ghg', 'all']) {
 
-        ['ghg_id2gene', 'read_stats'].each { p ->
-            if (!params[p]) { error "Missing --${p}" }
+        if (params.stage == 'ghg') {
+            // input = mag_samplesheet.csv written by the preprocess stage
+            ch_clean = channel.fromPath(params.input, checkIfExists: true)
+                .splitCsv(header: true, strip: true)
+                .map { row -> tuple(row.sample, file(row.long_reads, checkIfExists: true)) }
+            ch_read_stats = channel.value(file(params.read_stats, checkIfExists: true))
         }
-
-        // input = mag_samplesheet.csv written by the preprocess stage
-        ch_reads = channel.fromPath(params.input, checkIfExists: true)
-            .splitCsv(header: true, strip: true)
-            .map { row -> tuple(row.sample, file(row.long_reads, checkIfExists: true)) }
 
         // ---- read-based CH4 / N2O marker genes ----
         if (params.ghg_dmnd) {
             ch_db = channel.value(file(params.ghg_dmnd, checkIfExists: true))
-        } else if (params.ghg_fasta) {
-            ch_db = MAKE_GHG_DB(file(params.ghg_fasta, checkIfExists: true))
         } else {
-            error "Provide --ghg_fasta (combined NCycDB + MCycDB protein FASTA) or a prebuilt --ghg_dmnd"
+            ch_db = MAKE_GHG_DB(file(params.ghg_fasta, checkIfExists: true))
         }
 
-        DIAMOND_READS(ch_reads, ch_db)
-        FOLDBACK_READS(ch_reads.join(DIAMOND_READS.out))
+        DIAMOND_READS(ch_clean, ch_db)
+        FOLDBACK_READS(ch_clean.join(DIAMOND_READS.out))
         GHG_READ_TABLE(
             DIAMOND_READS.out.map { _sample, hits -> hits }.collect(),
             FOLDBACK_READS.out.collect(),
             file(params.ghg_id2gene, checkIfExists: true),
-            file(params.read_stats, checkIfExists: true),
+            ch_read_stats,
             file(params.ghg_gene_lengths, checkIfExists: true),
             file(params.ghg_aliases, checkIfExists: true),
             file(params.ghg_relabel, checkIfExists: true)
@@ -715,10 +744,6 @@ workflow {
 
         // ---- MAG-based genes, taxonomy and abundance ----
         if (params.bins) {
-            ['checkm2_report', 'kofam_profiles', 'kofam_ko_list'].each { p ->
-                if (!params[p]) { error "Missing --${p} (required when --bins is set)" }
-            }
-
             ch_bins = channel.fromPath(params.bins, checkIfExists: true).collect()
             DEREPLICATE_MAGS(ch_bins, file(params.checkm2_report, checkIfExists: true))
 
@@ -730,7 +755,7 @@ workflow {
             PREP_KOFAM_SUBSET(file(params.ghg_kos, checkIfExists: true), file(params.kofam_ko_list, checkIfExists: true), file(params.kofam_profiles, checkIfExists: true))
             KOFAMSCAN(PRODIGAL.out, PREP_KOFAM_SUBSET.out, file(params.kofam_ko_list, checkIfExists: true))
 
-            COVERM(DEREPLICATE_MAGS.out.reps.collect(), ch_reads.map { _sample, reads -> reads }.collect())
+            COVERM(DEREPLICATE_MAGS.out.reps.collect(), ch_clean.map { _sample, reads -> reads }.collect())
 
             MAG_GHG_TABLE(
                 KOFAMSCAN.out.collect(),
@@ -747,15 +772,11 @@ workflow {
         }
 
         GHG_REPORT(
-            file(params.read_stats, checkIfExists: true),
+            ch_read_stats,
             GHG_READ_TABLE.out,
             FOLDBACK_READS.out.collect(),
             ch_mag,
             ch_env
         )
-    }
-
-    else {
-        error "Unknown --stage '${params.stage}'. Use 'validate', 'preprocess' or 'ghg' (see --help)."
     }
 }

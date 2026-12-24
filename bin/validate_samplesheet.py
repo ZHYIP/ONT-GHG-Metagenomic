@@ -9,7 +9,8 @@ Schema (CSV, header required)
   fastq   required  existing file ending .fastq.gz/.fq.gz/.fastq/.fq; unique across rows
   host    optional  key in hosts.csv, or 'none'; empty -> --default-host
 
-Relative paths: fastq paths resolve against --base-dir (the launch directory);
+Relative paths: fastq paths resolve against --base-dir (the launch directory), or, if the file is not there,
+against --sheet-dir (the folder holding the samplesheet);
 host genome paths resolve against --hosts-dir (the folder holding hosts.csv).
 
 Outputs: --out        sample,group,fastq,host (host resolved, paths absolute)
@@ -38,7 +39,7 @@ def load_hosts(path, hosts_dir):
     return {r["host"].strip(): resolve(r["fasta"].strip(), hosts_dir) for r in rows}
 
 
-def validate(sheet, hosts, default_host, base_dir=".", check_files=True, found=()):
+def validate(sheet, hosts, default_host, base_dir=".", check_files=True, found=(), sheet_dir=None):
     def exists(path):
         return os.path.isfile(path) or os.path.normpath(path) in found
 
@@ -65,6 +66,8 @@ def validate(sheet, hosts, default_host, base_dir=".", check_files=True, found=(
             if not fq.endswith(FASTQ_EXT):
                 errors.append(f"{where}: fastq must end with {'/'.join(FASTQ_EXT)}")
             fq_abs = resolve(fq, base_dir)
+            if sheet_dir and not exists(fq_abs) and exists(resolve(fq, sheet_dir)):
+                fq_abs = resolve(fq, sheet_dir)
             if check_files and not exists(fq_abs):
                 errors.append(f"{where}: fastq not found: {fq}")
             if fq_abs in seen_f:
@@ -89,6 +92,7 @@ def main():
     ap.add_argument("--hosts", required=True)
     ap.add_argument("--hosts-dir", default=None, help="folder of hosts.csv (for relative paths)")
     ap.add_argument("--base-dir", default=".", help="launch directory (for relative fastq paths)")
+    ap.add_argument("--sheet-dir", default=None, help="folder of the samplesheet (second place for relative paths)")
     ap.add_argument("--files-found", default=None,
                     help="list of paths known to exist, for a container that does not see them")
     ap.add_argument("--default-host", default="none")
@@ -98,7 +102,7 @@ def main():
 
     hosts = load_hosts(a.hosts, a.hosts_dir or os.path.dirname(os.path.abspath(a.hosts)))
     found = set(open(a.files_found).read().splitlines()) if a.files_found else ()
-    errors, rows = validate(a.input, hosts, a.default_host, a.base_dir, found=found)
+    errors, rows = validate(a.input, hosts, a.default_host, a.base_dir, found=found, sheet_dir=a.sheet_dir)
     if errors:
         print(f"Samplesheet {a.input} failed validation ({len(errors)} problem(s)):",
               file=sys.stderr)
