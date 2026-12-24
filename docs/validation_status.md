@@ -380,8 +380,10 @@ unless told otherwise. Test with that locus and the full database: one gene lost
 `--max-hsps 0` on none, in the same time. Two identical copies side by side: only one is found, both with `--max-hsps 0`
 (small database). So tandem copies are undercounted, for any gene. In the panels this lost 12 of
 1,352 true copies (0.9 %), all of that one organism (`validation/panels/scored_env/RESULT.md`); how common such reads are in real
-samples is not known. The search is not changed yet, because the results above and the
-comparison with outside tools were made with it.
+samples is not known. A whole-sample
+test with rules fixed beforehand recommends the option (`validation/max_hsps/README.md`): 3 more of 368 true copies on the panel of section 11,
+two of them *Dechloromonas aromatica* nosZ, no new false call of the seven genes, and no change on two real mocks, which hold no such pair.
+The pipeline does not use the option yet, and all results above and the comparison in section 14 were made without it.
 
 ## 14. Outside tools on the same reads and truth (2026-12-24)
 
