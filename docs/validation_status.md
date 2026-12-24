@@ -378,5 +378,7 @@ these unresolved.
 *Methylomirabilis oxygeniifera*, 860 bp apart), one of them can be missed. DIAMOND reports one hit region per database protein and read
 unless told otherwise. Test with that locus and the full database: one gene lost on 3 of 13 reads, an error-free one among them; with
 `--max-hsps 0` on none, in the same time. Two identical copies side by side: only one is found, both with `--max-hsps 0`
-(small database). So tandem copies are undercounted, for any gene. The search is not changed yet, because the results above and the
+(small database). So tandem copies are undercounted, for any gene. In the panels this lost 12 of
+1,352 true copies (0.9 %), all of that one organism (`validation/panels/scored_env/RESULT.md`); how common such reads are in real
+samples is not known. The search is not changed yet, because the results above and the
 comparison with outside tools were made with it.
