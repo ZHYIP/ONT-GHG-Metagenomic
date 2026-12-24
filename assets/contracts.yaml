@@ -17,7 +17,7 @@ outputs:
     columns: [sample, run_accession, instrument_platform, fastq_1, fastq_2, fasta]
   ghg/ghg_reads_counts.tsv:
     producer: GHG_READ_TABLE
-    built_from: DIAMOND hits on host_removed reads, DB labels curated by assets/ghg_db_relabel.tsv (fused entries count only on hits long enough to include their gene), overlap-collapsed, decoys excluded
+    built_from: DIAMOND hits on host_removed reads, DB labels curated by assets/ghg_db_relabel.tsv (fused entries count only on hits long enough to include their gene), overlap-collapsed, decoys excluded. Row nirS_unresolved = cytochrome cd1 proteins that the DBs call nirS and no independent evidence proves or refutes; it is in no index and never added to nirS
     columns: [gene]
     sample_columns: true
   ghg/ghg_reads_per_Gb.tsv:

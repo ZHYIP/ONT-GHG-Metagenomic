@@ -677,17 +677,22 @@ def test_ghg_read_counts_fused_entry_needs_its_gene(tmp_path):
           "r3\tplain\t80\t360\t100\t1179\t1\t0\t1e-80\t500\t360\n"
           "r4\tfused\t95\t578\t1\t1734\t1\t0\t1e-99\t1000\t659\n"
           "r5\tfused\t95\t577\t1\t1731\t1\t0\t1e-99\t1000\t659\n")
+    # r6, r7: as r4, r5 on 'hidden', the same fused gene without a label in the DB: "nirK;min_aa:578" does both
+    with open(tmp_path / "S1.ghg_hits.tsv", "a") as fh:
+        fh.write("r6\thidden\t95\t578\t1\t1734\t1\t0\t1e-99\t1000\t659\n"
+                 "r7\thidden\t95\t577\t1\t1731\t1\t0\t1e-99\t1000\t659\n")
     write(tmp_path / "id2gene.map", "fused\tnirK\nplain\tnirK\n")
     write(tmp_path / "len.tsv", "gene\taa_length\nnirK\t360\n")
-    write(tmp_path / "relabel.tsv", "# curation\nid\taction\treason\nfused\tmin_aa:578\tnirK: B oversize\n")
-    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t5\t1000000000\n")
+    write(tmp_path / "relabel.tsv", "# curation\nid\taction\treason\nfused\tmin_aa:578\tnirK: B oversize\n"
+                                    "hidden\tnirK;min_aa:578\tnon_target: F unlabelled_target\n")
+    write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t7\t1000000000\n")
     run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map",
         "--read-stats", "stats.tsv", "--relabel", "relabel.tsv", "--gene-lengths", "len.tsv",
         "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
     calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t")
-    assert dict(zip(calls.read_id, calls.sseqid)) == {"r1": "fused", "r3": "plain", "r4": "fused"}
+    assert dict(zip(calls.read_id, calls.sseqid)) == {"r1": "fused", "r3": "plain", "r4": "fused", "r6": "hidden"}
     assert calls.gene.eq("nirK").all() and calls.counted.eq(1).all()
-    assert pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0).loc["nirK", "S1"] == 3
+    assert pd.read_csv(tmp_path / "out_counts.tsv", sep="\t", index_col=0).loc["nirK", "S1"] == 4
 
 
 def test_diamond_strand_convention_and_foldback(tmp_path):
@@ -772,7 +777,8 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
     # e1: a real nirS (kept); e2: NirF labelled nirS (-> non_target); e3: 1100-aa 'nosZ' (-> drop);
     # e4: NCycDB amoA_B whose SwissProt match is labelled amoA_bact by another tool (kept);
     # e5: MCycDB 'amoA' whose neighbours are all NCycDB amoA_B, the same gene under --aliases (kept);
-    # e6: SwissProt-supported norB whose DB neighbours are all decoys (kept: curated evidence wins);
+    # e6: SwissProt-supported norB whose DB neighbours are all unlabelled (kept: curated evidence wins);
+    # d0-d5: those neighbours, real norB without a label, as MCycDB's "amoA homolog" entries (-> norB);
     # u1: unlabelled real nirS (-> nirS); u2: unlabelled NirF (stays a decoy);
     # f1: nirS (560 aa) behind 500 aa of another domain (kept, but a hit must align >= 500 + 280 aa);
     # f2: the same with NirF instead of nirS (-> non_target: length does not hide a decoy);
@@ -797,7 +803,7 @@ def test_audit_ghg_db_flags_known_label_errors(tmp_path):
         cwd=tmp_path)                                                   # 3 chunks: exercises chunking
     rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")["action"].to_dict()
     assert rel == {"e2": "non_target", "e3": "drop", "u1": "nirS", "f1": "min_aa:780", "f2": "non_target",
-                   **{f"f{i}": "drop" for i in range(3, 10)}}
+                   **{f"d{i}": "norB" for i in range(6)}, **{f"f{i}": "drop" for i in range(3, 10)}}
     hits = (tmp_path / "w.vs_sprot.tsv").read_text()
     assert "f3\tsprot|NIRS" in hits          # f3 is dropped for its weak evidence, not for having none
     near = [x.split("\t")[1] for x in (tmp_path / "w.c_cand.vs_db.tsv").read_text().splitlines() if x.startswith("f3\t")]
@@ -808,8 +814,8 @@ def test_audit_ghg_db_knows_nirn_by_its_swissprot_name(tmp_path):
     # NirN is a NirS look-alike that SwissProt files as "Dihydro-heme d1 dehydrogenase" (Q9I609), not "Protein
     # NirN". n0-n6 are NirN labelled nirS and are each other's nearest neighbours, so without a named NirN they
     # vouch for each other (rule C) and stay nirS. s1 is a real nirS. x0-x6 are far from both NirS and NirN (about
-    # 37% to NirN, like the epsilonproteobacterial cd1 proteins): NirN is their best hit but no proof, so they are
-    # not made decoys. Titles are the real ones of NCBI's swissprot.
+    # 37% to NirN): NirN is their best hit but no proof, so they are not made decoys, and they are proven by nothing but
+    # each other, so they are counted apart (rule U). Titles are the real ones of NCBI's swissprot.
     import os
     import random
     import shutil
@@ -838,6 +844,7 @@ def test_audit_ghg_db_knows_nirn_by_its_swissprot_name(tmp_path):
     write(tmp_path / "bin" / "blastdbcmd", f"#!/bin/sh\ncat '{tmp_path}/sprot.tab'\n")     # stands in for BLAST+
     (tmp_path / "bin" / "blastdbcmd").chmod(0o755)
     far = mutate(nirn, 0.66)
+    far = far[:420] + mutate(nirf[200:340], 0.55)          # and a second, weaker hit, to NirF: no proof either
     db = {"s1": mutate(nirs, 0.1), **{f"n{i}": mutate(nirn, 0.1) for i in range(7)},
           **{f"x{i}": mutate(far, 0.02) for i in range(7)}}
     write(tmp_path / "db.faa", "".join(f">{k}\n{v}\n" for k, v in db.items()))
@@ -853,9 +860,76 @@ def test_audit_ghg_db_knows_nirn_by_its_swissprot_name(tmp_path):
         q, s, pid = line.split("\t")[:3]
         best.setdefault(q, (s, float(pid)))
     assert all(best[f"x{i}"][0] == "sprot|Q9I609.1" and best[f"x{i}"][1] < 40 for i in range(7))
+    assert "x0\tsprot|Q51480.1" in (tmp_path / "w.vs_sprot.tsv").read_text()
     rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")
-    assert rel["action"].to_dict() == {f"n{i}": "non_target" for i in range(7)}
-    assert rel["reason"].str.contains("A decoy_wins: best SwissProt hit is NirN").all()
+    assert rel["action"].to_dict() == {**{f"n{i}": "non_target" for i in range(7)},
+                                       **{f"x{i}": "nirS_unresolved" for i in range(7)}}
+    assert rel["reason"][:7].str.contains("A decoy_wins: best SwissProt hit is NirN").all()
+    assert rel["reason"][7:].str.contains("U unresolved: .* none of them proven").all()
+
+
+def test_audit_ghg_db_active_site_and_literature(tmp_path):
+    # Every entry below is about 30% identical to its reference, under the bars of 35% (nirK) and 40% (nirS).
+    # nirK: nine residues of the active site decide, where a label has no other support.
+    #   k1 has all nine (kept); k2 lacks one and has no neighbours of its label (-> non_target, rule C);
+    #   k3 has all nine behind 500 aa of another domain (-> min_aa: 500 + 180); u1 as k1 and u3 as k3, but unlabelled;
+    #   u2 as k2, unlabelled (stays so). The second reference has 5 aa more in front of the sites: its columns are shifted.
+    # nirS: 326298.Suden_1985 is proven by literature, c0-c6 are 60% identical to it (kept); y0-y6 have only each other.
+    #   t1 matches only its cytochrome c domain, which proves nothing: that part is not in the reference.
+    import random
+    import shutil
+    import pytest
+    if not shutil.which("diamond"):
+        pytest.skip("diamond not on PATH")
+    rng = random.Random(8)
+    aa = "ACDEFGHIKLMNPQRSTVWY"
+    prot = lambda n: "M" + "".join(rng.choice(aa) for _ in range(n - 1))
+
+    def mutate(p, f, keep=()):
+        p = list(p)
+        for i in rng.sample([i for i in range(1, len(p)) if i not in keep], int(f * len(p))):
+            p[i] = rng.choice([c for c in aa if c != p[i]])
+        return "".join(p)
+
+    site = {95: "H", 136: "C", 145: "H", 150: "M", 100: "H", 135: "H", 306: "H", 98: "D", 255: "H"}
+    at = {p + 36 - 1: c for p, c in site.items()}
+    k = list(prot(376))
+    for i, c in at.items():
+        k[i] = c
+    ref1 = "".join(k)
+    far = mutate(ref1, 0.70, keep=at)                        # about 30% identical to ref1, sites kept
+    ref2 = far[:60] + "WWWWW" + far[60:]
+    at2 = {i + 5 for i in at}
+    low = mutate(ref2, 0.69, keep=at2)                       # ref2 is its nearest reference
+    lost = list(low)
+    lost[306 + 36 - 1 + 5] = "A"
+    lost = "".join(lost)
+    nirs, epsilon, other = prot(560), prot(546), prot(530)
+    write(tmp_path / "sprot.faa", f">sprot|P38501.1\n{ref1}\n>sprot|K2\n{ref2}\n>sprot|S1\n{nirs}\n")
+    write(tmp_path / "sprot.tsv", "sprot|P38501.1\ttarget\tnirK\nsprot|K2\ttarget\tnirK\nsprot|S1\ttarget\tnirS\n")
+    db = {"k1": low, "k2": lost, "k3": prot(500) + low, "326298.Suden_1985": epsilon,
+          **{f"c{i}": mutate(epsilon, 0.4) for i in range(7)}, **{f"y{i}": mutate(other, 0.1) for i in range(7)},
+          "t1": epsilon[:100]}
+    label = {x: "nirK" if x[0] == "k" else "nirS" for x in db}
+    db |= {"u1": low, "u2": lost, "u3": prot(500) + low}
+    write(tmp_path / "db.faa", "".join(f">{x} [description=x]\n{s}\n" for x, s in db.items()))
+    write(tmp_path / "id2gene.map", "".join(f"{x}\t{g}\n" for x, g in label.items()))
+    subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
+    run(VAL / "audit_ghg_db.py", "--db-faa", "db.faa", "--id2gene", "id2gene.map", "--dmnd", "db", "--sprot-faa", "sprot.faa",
+        "--sprot-labels", "sprot.tsv", "--work", "w", "--threads", "1", "--out", "relabel.tsv", cwd=tmp_path)
+    pid = {}
+    for line in (tmp_path / "w.vs_sprot.tsv").read_text().splitlines():
+        q, s, p, _, _, _, lo, hi = line.split("\t")[:8]
+        pid.setdefault(q, (s, float(p), int(hi) - int(lo) + 1))
+    assert "t1" not in pid
+    assert pid["k1"][0] == "sprot|K2" and pid["k1"][1] < 35 and pid["c0"][0] == "literature|326298.Suden_1985"
+    rel = pd.read_csv(tmp_path / "relabel.tsv", sep="\t").set_index("id")
+    fused = rel.loc["k3", "action"], rel.loc["u3", "action"]
+    part = pid["k3"][2]                                       # of its 500 + 381 aa, DIAMOND aligns the NirK less a few end residues
+    assert 360 <= part <= 381 and fused == (f"min_aa:{881 - part + 180}", f"nirK;min_aa:{881 - part + 180}")
+    assert rel["action"].drop(["k3", "u3"]).to_dict() == {"k2": "non_target", "u1": "nirK",
+                                                          **{f"y{i}": "nirS_unresolved" for i in range(7)}}
+    assert "complete active site" in rel.loc["u1", "reason"]
 
 
 # ---------------------------------------------------------------- bin/ghg_env_link.py

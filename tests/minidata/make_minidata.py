@@ -8,11 +8,14 @@ Contents (seeded, error-free reads, Q40)
                      ctgC (decoy: mcrA homolog at ~65% aa identity, not a target),
                      ctgD (inverted pair: mcrA on +, 2 kb spacer, mcrA2 on -; mcrA2 = mcrA at ~85% aa)
                      ctgE (a second nirK, fused behind a 500 aa domain that is not nirK)
+                     ctgF (a protein that the DB calls nirS and the curation finds unresolved)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
-                     nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene)
-  id2gene.map        mcrA_ref, mcrA2_ref -> mcrA; nirK_ref, nirK_frag, nirK_fused -> nirK (decoy_ref deliberately
-                     unmapped)
-  relabel.tsv        DB curation: nirK_fused counts only on hits of >= 650 aa (500 aa of domain + half of nirK)
+                     nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene),
+                     cd1_ref (ctgF's protein)
+  id2gene.map        mcrA_ref, mcrA2_ref -> mcrA; nirK_ref, nirK_frag, nirK_fused -> nirK; cd1_ref -> nirS (decoy_ref
+                     deliberately unmapped)
+  relabel.tsv        DB curation: nirK_fused counts only on hits of >= 650 aa (500 aa of domain + half of nirK);
+                     cd1_ref is counted as nirS_unresolved
   gene_lengths.tsv   canonical lengths (300 aa) for the counting unit
   S1.fastq.gz        host 'cow': microbial reads + host reads + 2 short reads
   S2.fastq.gz        host 'none': microbial reads incl. decoy reads + 1 short read
@@ -42,6 +45,7 @@ so the 50% coverage rule is never borderline. One S1 read holds 36% of nirK incl
 nirK_frag: it passes DIAMOND --subject-cover 50 against the fragment but must not be counted.
 Of two S2 reads from ctgE, one holds the whole fused gene (one nirK) and one only its 500 aa domain: that
 is 62% of nirK_fused, so it passes --subject-cover 50 too, but it holds no nirK and must not be counted.
+One S2 read holds ctgF's gene: one nirS_unresolved, no nirS, and no change of the N2O index.
 """
 import gzip
 import json
@@ -219,15 +223,23 @@ def main(out):
     seq = rand_dna(rng_e, 15_000)
     contigs["ctgE"] = seq[:4000] + back_translate(rng_e, fused) + seq[4000 + 3 * len(fused):]
     genes["ctgE"] = ("nirK", 5500, "+")
+    rng_f = random.Random(17)            # ctgF, own seed again
+    cd1 = "M" + "".join(rng_f.choice(AA) for _ in range(GENE_AA - 1))
+    seq = rand_dna(rng_f, 15_000)
+    contigs["ctgF"] = seq[:5000] + back_translate(rng_f, cd1) + seq[5000 + GENE_NT:]
+    genes["ctgF"] = ("nirS_unresolved", 5000, "+")
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
     (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>mcrA2_ref\n{mcr2}\n>nirK_ref\n{nir}\n"
-                                 f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n>nirK_fused\n{fused}\n")
+                                 f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n>nirK_fused\n{fused}\n"
+                                 f">cd1_ref\n{cd1}\n")
     (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nmcrA2_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n"
-                                     "nirK_fused\tnirK\n")
-    (out / "relabel.tsv").write_text(f"id\taction\treason\nnirK_fused\tmin_aa:{500 + GENE_AA // 2}\tnirK: B oversize\n")
-    (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n")
+                                     "nirK_fused\tnirK\ncd1_ref\tnirS\n")
+    (out / "relabel.tsv").write_text(f"id\taction\treason\nnirK_fused\tmin_aa:{500 + GENE_AA // 2}\tnirK: B oversize\n"
+                                     "cd1_ref\tnirS_unresolved\tnirS: U unresolved\n")
+    (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n"
+                                          f"nirS\t{GENE_AA}\nnirS_unresolved\t{GENE_AA}\n")
 
     def cover(ctg, rs, re_):
         name, gs, _ = genes[ctg]
@@ -252,13 +264,14 @@ def main(out):
                ("ctgA", 4500, 2000, "fb"),    # fold-back: mcrA 100% on both strands -> one copy
                ("ctgB", 1000, 700, False),    # short read: removed by chopper
                ("ctgE", 3000, 4000, False),   # fused nirK 100% -> nirK
-               ("ctgE", 2400, 3100, True)],   # only the 500 aa domain (nirK 0%): not counted
+               ("ctgE", 2400, 3100, True),    # only the 500 aa domain (nirK 0%): not counted
+               ("ctgF", 4000, 3000, True)],   # cd1 protein 100% -> nirS_unresolved, not nirS
     }
     host_reads = {"S1": [(h, 3000) for h in (1000, 9000, 20000, 33000, 41000, 52000)], "S2": []}
 
     expected, sheet = {}, ["sample,group,fastq,host"]
     for i, (sample, plan) in enumerate(plans.items()):
-        recs, gene_counts = [], {"mcrA": 0, "nirK": 0}
+        recs, gene_counts = [], {"mcrA": 0, "nirK": 0, "nirS": 0, "nirS_unresolved": 0}
         n_host = n_short = 0
         clean_reads = clean_bases = 0
         for k, (ctg, s, n, rev) in enumerate(plan):

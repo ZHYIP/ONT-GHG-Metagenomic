@@ -86,8 +86,8 @@ reads) and `id2gene.map` for MCycDB. *Corrected*: the same map after `assets/ghg
 | rules A and D: the entry is a named look-alike or another gene | contradicted | no |
 | `min_aa:<N>`, a fused entry, and less than half of the alignment lies in the part where Swiss-Prot places the gene | contradicted | no |
 | rule C: neither Swiss-Prot nor the entry's neighbours support the label | unsupported | no |
-| `drop` (rules B and E): label not proven, not disproven | doubtful | yes |
-| rule F: an entry without a label that Swiss-Prot shows to be the gene | gained | yes |
+| `drop` (rules B and E) and `nirS_unresolved` (rule U): label not proven, not disproven | doubtful | yes |
+| rule F: an entry without a label that Swiss-Prot shows to be the gene (a fused entry: only if half of the alignment lies in the gene) | gained | yes |
 | not in the table, or judged there under another label | kept | yes |
 
 Two more counts give the range: `only_contradicted` removes the first class only, `with_doubtful` removes the doubtful reads

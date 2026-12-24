@@ -4,6 +4,7 @@ Run: pytest -q tests/test_reanalysis.py
 """
 import gzip
 import math
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -178,6 +179,11 @@ def test_classify_every_action():
     assert cl.classify("amoA_B", "drop", "amoA_B: E neighbours: 8/10 neighbours not amoA_B", 1, 50, al) == ("amoA", "doubtful")
     assert cl.classify(None, "nirK", "non_target: F unlabelled_target: SwissProt nirK 52%", 1, 50) == ("nirK", "gained")
     # fused entry, nirK at 594-855: 25 of 50 aligned aa inside is enough, 24 is not; the strand does not matter
+    assert cl.classify("nirS", "nirS_unresolved", "nirS: U unresolved: no SwissProt nirS >= 40%, 10/10 neighbours nirS, "
+                       "none of them proven", 1, 50) == ("nirS", "doubtful")
+    hidden = "non_target: F unlabelled_target: SwissProt nirK 34%, complete active site, 912 aa, SwissProt places nirK at 651-910"
+    assert cl.classify(None, "nirK;min_aa:832", hidden, 651, 700) == ("nirK", "gained")
+    assert cl.classify(None, "nirK;min_aa:832", hidden, 1, 50) is None
     assert cl.classify("nirK", "min_aa:776", FUSED, 569, 618) == ("nirK", "kept")
     assert cl.classify("nirK", "min_aa:776", FUSED, 568, 617) == ("nirK", "contradicted")
     assert cl.classify("nirK", "min_aa:776", FUSED, 700, 651) == ("nirK", "kept")
@@ -191,10 +197,11 @@ def test_every_line_of_the_curation_table_is_understood():
     seen = {}
     for action, reason in rel.values():
         gene = None if reason.startswith("non_target") else reason.split(":")[0]
-        c = cl.classify(gene, action, reason, 1, 1)
+        at = re.search(r"at (\d+)-(\d+)$", reason) if gene is None else None       # an unlabelled fused entry: inside its gene
+        c = cl.classify(gene, action, reason, *(map(int, at.groups()) if at else (1, 1)))
         assert c and c[1] in cl.CLASSES
         seen[c[1]] = seen.get(c[1], 0) + 1
-    assert len(rel) == 1069 and seen["gained"] == 143 and seen["unsupported"] == 590 and seen["doubtful"] == 108
+    assert len(rel) == 1389 and seen["gained"] == 410 and seen["unsupported"] == 586 and seen["doubtful"] == 109
 
 
 def hit(read, entry, pident=90, sstart=1, send=50):

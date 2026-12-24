@@ -169,7 +169,7 @@ Read level: simulated environments (manure, paddy, sediment, wastewater, digeste
 | mcrA | pass in all 5 sets with the gene; real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
 | pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
 | nirK | pass in paddy, sediment, wastewater, sealed panel; manure recall **fail** (doubtful truth gene); **real mocks MSA-1002 and MSA-1003 recall fail** (most missed copies are one gene with a doubtful truth label) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
-| nirS | pass in all 5 simulated sets; real mocks: D6322 pass (55/55), **MSA-1002 and MSA-1003 precision fail** (one mislabelled DB entry gives all 59 false calls) | not yet tested | — | not yet tested |
+| nirS | pass in all 5 simulated sets; real mocks: D6322 pass (55/55), **MSA-1002 and MSA-1003 precision fail** (all 59 calls that count as false lie on one gene whose function is unsettled) | not yet tested | — | not yet tested |
 | norB | pass in manure, wastewater, sealed panel; real reads: D6331 487/487, mocks D6322 41/45, MSA-1002 217/218, MSA-1003 260/261; paddy, sediment recall **fail** | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
 | nosZ | pass in 4/5 sets; manure precision **fail** (truth artifact); real mocks D6322 46/47, MSA-1002 50/50, MSA-1003 26/27 | not yet tested | clade I vs II: not yet tested | not yet tested |
 

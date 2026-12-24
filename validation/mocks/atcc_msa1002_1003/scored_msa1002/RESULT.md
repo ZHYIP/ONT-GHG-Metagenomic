@@ -42,6 +42,21 @@ the nirS one does not come from read quality. Rules: `../EXPECTED.md` and `valid
   gene; the truth needs 50%.
 - norB, 1 missed (*C. sphaeroides*): found as `partial`.
 
+## Added after all three mocks were scored (2026-12-24)
+
+These points change no score. They correct two explanations above.
+
+- **nirS: "known weakness" says too much.** That protein is neither proven nor refuted as a nitrite reductase. For it: NCBI annotates the gene as
+  "nitrite reductase", and its three heme d1 and catalytic histidines are those of NirS (H182, H327, H369 in *P. aeruginosa* numbering), with both
+  heme c ligands. Against it: KOfam scores it 387 with a threshold of 421, and the genome has a normal nirS as well. NirN can carry the same
+  histidines, so they are no proof. Its nearest relatives in the database (50 to 83% identical) are a handful of proteins from
+  *Methylomonas*, *Methylobacter* and other *Pseudomonas*; no experiment on any of them was found. Such proteins are now counted in a row of their own,
+  `nirS_unresolved`, and no longer as nirS (R32, rule U of `audit_ghg_db.py`).
+- **nirK in *C. acnes*: the cause is known now.** The database holds the fused gene (`1051006.HMPREF1162_1504`, `765123.HMPREF9621_02692`, 912 and 914 aa),
+  but our own curation had dropped both, because their NirK part is 34% identical to the nearest SwissProt NirK and the bar was 35%. Both have
+  the complete active site of NirK (nine of nine residues), which now counts as proof. The same holds for the *S. odontolytica* entry.
+- Rules made after seeing these errors cannot be judged on these mocks. The next test is new data (`validation/panels/README.md`, environment panels).
+
 ## How far this goes
 
 - nirS and nosZ rest on one genome, *P. paraeruginosa*. nirK and norB rest on four each.

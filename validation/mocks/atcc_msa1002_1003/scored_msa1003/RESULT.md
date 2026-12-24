@@ -25,7 +25,8 @@ Precision counts calls on all reads. Recall counts true copies on genomes with a
 ## The errors (explained, not rescored)
 
 - **nirS, 26 false calls**: all on the one *P. paraeruginosa* gene (NZ_NIQD01000012.1, 150007-151590) that gives all 33 on MSA-1002: a
-  third protein of the cytochrome d1 family, in NCycDB as entry `f86ba0fb1026e3b3293f920159e4f3b2` labelled nirS (R32).
+  third protein of the cytochrome d1 family, in NCycDB as entry `f86ba0fb1026e3b3293f920159e4f3b2` labelled nirS (R32). Whether it is a nitrite
+  reductase is unsettled: see "Added after" in `../scored_msa1002/RESULT.md`.
 - **nirK, 68 missed copies**: all on the one *B. pacificus* gene that KOfam calls nirK and SwissProt places nearest to multicopper oxidases,
   so the truth is probably wrong here (`../scored_msa1002/RESULT.md`). The truth stays as fixed. Without this gene 6 of 6 are found,
   which is too few to say anything.
@@ -33,7 +34,7 @@ Precision counts calls on all reads. Recall counts true copies on genomes with a
   (`672f7fd69b42edf88dff011532fd5a44`, 1,064 aa), which counts only when 743 aa of it align; here 590 do. This is the cost of the rule for
   fused entries (R32), one copy of 77 over both mixes.
 - **norB, 1 missed**: its best hit is entry `287.DR97_3492`, a real norB labelled "amoA homolog" in the DB. The same entry costs 4 copies on
-  D6322 (R32).
+  D6322 (R32). It is one of 222 such entries, corrected after this run.
 
 ## How far this goes
 

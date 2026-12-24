@@ -233,7 +233,9 @@ assigned from its own genome.
    **Seen on real reads (2026-12-24):** one of them, `f86ba0fb1026e3b3293f920159e4f3b2`, is a cytochrome d1 protein of
    *P. paraeruginosa* whose genome also has a real nirS. It gives all 33 false nirS calls on the MSA-1002 mock
    (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there, and all 26 on MSA-1003,
-   which fails for the same reason. All three mocks are scored now, so the curation can be corrected; it then needs new data to be judged.
+   which fails for the same reason.
+   **Corrected 2026-12-24, after all three mocks were scored; not judged yet** (section 12). Calling this protein "mislabelled", as
+   earlier versions of these pages did, said too much: its function is unsettled.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
 
@@ -304,3 +306,28 @@ with MAPQ >= 20, or to any *E. coli* strain). KOfam truth genes: norB in *L. fer
 - One mcrA copy says nothing about a rate, and this mock cannot test the recall of nirK, nirS, nosZ, pmoA or amoA.
 - An earlier version of the pipeline was scored on a 5 Gb subset of the same run (section 4), so this run is a check with
   independent truth, not new data.
+
+## 12. Curation corrected after the three public mocks (2026-12-24)
+
+The mocks showed four kinds of error in `assets/ghg_db_relabel.tsv`. The rules that repair them use SwissProt, crystal structures
+and one published nirS clade; they do not use KOfam, which is the benchmarks' truth (rules in `validation/scripts/audit_ghg_db.py`).
+
+| Error | Correction | Entries |
+| --- | --- | --- |
+| Fused nirK dropped because its NirK part is < 35% identical to SwissProt (seen in *Cutibacterium acnes*) | A complete active site (nine residues of *Alcaligenes faecalis* NirK) proves nirK at any identity | 68 dropped entries count again (`min_aa:<N>`), 4 rejected labels stay, 44 unlabelled nirK found (30 of them fused, some at >= 35%) |
+| Real norB filed as "amoA homolog" without a label, so it acted as a decoy | Rule F covers norB: best SwissProt hit is NorB at >= 40% | 222, 52 to 100% identical |
+| nirS entries that only other unproven entries support | Counted in a row of their own, `nirS_unresolved`, not in nirS and not in an index | 69 |
+| NirS of denitrifying Campylobacterota rejected as NirF, because SwissProt has none of them | *Sulfurimonas denitrificans* NirS (heme d1 domain) as a literature reference (Murdock and Juniper 2017, doi:10.1128/AEM.02753-16) | 6 labels stay, 1 unlabelled found |
+
+**Checks of the evidence.** All 11 SwissProt NirK have the complete active site and none of its 148 multicopper oxidases has. A missing
+residue proves nothing (the NirK of *Thermus scotoductus* works without two of them, doi:10.1107/S2052252519000241), so the site never
+rejects an entry. Of the 222 norB, 219 have all seven active-site residues of NorB; none of 202 heme-copper oxidases has. There is no
+such test for nirS: 14 NirN entries carry the same three histidines.
+
+**Effect on data already seen (this is no validation).** Simulated panel and D6331: no count changes. MSA-1002: nirK 145 instead of 134
+of 367, nirS 48 of 48 with no false call, and 33 calls in `nirS_unresolved`. MSA-1003: norB 261 instead of 260 of 261, nirS 29 of 29, 26
+calls in `nirS_unresolved`. The verdicts of the mocks stay as scored: nirS and nirK fail on both.
+
+**What judges it:** the four environment panels (P04), whose genomes, truth and rules were fixed before this correction.
+**Not repaired:** nirK precision on the simulated panel (0.88, criterion 0.90), and the *Bacillus pacificus* gene behind most missed nirK
+copies of MSA-1002 and MSA-1003 (doubtful truth, `scored_msa1002/RESULT.md`).

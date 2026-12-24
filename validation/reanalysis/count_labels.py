@@ -44,6 +44,13 @@ LARGE, SMALL = 0.32, 0.14             # |log2 change|: 25% (acceptance_criteria.
 CONFIRM_REMOVED, CONFIRM_KEPT = 0.20, 0.80
 
 
+def in_part(reason, sstart, send):
+    """Does at least half of the alignment lie in the part of a fused entry where Swiss-Prot places the gene?"""
+    a, b = map(int, re.search(r"at (\d+)-(\d+)$", reason).groups())
+    lo, hi = min(sstart, send), max(sstart, send)
+    return max(0, min(hi, b) - max(lo, a) + 1) >= 0.5 * (hi - lo + 1)
+
+
 def classify(gene, action, reason, sstart, send, aliases=None):
     """(gene, class) of one hit; gene = the entry's own label or None. None when the hit concerns no gene."""
     al = aliases or {}
@@ -52,7 +59,10 @@ def classify(gene, action, reason, sstart, send, aliases=None):
         return (gene, "kept") if gene else None
     about, rule = re.match(r"(\w+): (\w)", reason).groups()
     if rule == "F":
-        return (gene, "kept") if gene else (action, "gained")
+        if gene:
+            return gene, "kept"
+        found, *fused = action.split(";")
+        return (found, "gained") if not fused or in_part(reason, sstart, send) else None
     if not gene:
         return None
     if al.get(about, about) != gene:          # the curation judged this id under the other database's label
@@ -60,11 +70,8 @@ def classify(gene, action, reason, sstart, send, aliases=None):
     if action == "drop":
         return gene, "doubtful"
     if action.startswith("min_aa:"):
-        a, b = map(int, re.search(r"at (\d+)-(\d+)$", reason).groups())
-        lo, hi = min(sstart, send), max(sstart, send)
-        inside = max(0, min(hi, b) - max(lo, a) + 1)
-        return gene, "kept" if inside >= 0.5 * (hi - lo + 1) else "contradicted"
-    return gene, {"A": "contradicted", "D": "contradicted", "C": "unsupported"}[rule]
+        return gene, "kept" if in_part(reason, sstart, send) else "contradicted"
+    return gene, {"A": "contradicted", "D": "contradicted", "C": "unsupported", "U": "doubtful"}[rule]
 
 
 def load_relabel(path):

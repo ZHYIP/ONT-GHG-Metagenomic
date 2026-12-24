@@ -21,7 +21,7 @@ mkdir -p "$W"/{db,reads,hits,out,log}; cd "$W"
 
 md5sum -c --quiet - <<MD5
 b49ac04096ec082ec327397bad7cc7d8  $NMAP
-f2d7da2ef32469c7cdddee57d18e4069  $ROOT/assets/ghg_db_relabel.tsv
+f1f701788a4524f5d3e1cb83b9b3a0fe  $ROOT/assets/ghg_db_relabel.tsv
 MD5
 
 VOLS="$(awk -F'\t' '!/^#/ && $1!="gene"{print $4}' "$H/cdd_models.tsv" | sort -u)"

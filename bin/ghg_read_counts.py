@@ -72,9 +72,10 @@ def load_table(path, key, value, cast=str):
 
 
 def curate(id2gene, relabel):
-    """Apply {id: action} to id2gene: (new id2gene, dropped ids, {fused id: minimum aligned aa})."""
+    """Apply {id: action} to id2gene: (new id2gene, dropped ids, {fused id: minimum aligned aa}).
+    Two actions for one id are joined by ';' (a fused entry with a new label: nirK;min_aa:578)."""
     labels, dropped, min_aa = dict(id2gene), set(), {}
-    for i, action in relabel.items():
+    for i, action in ((i, x) for i, both in relabel.items() for x in both.split(";")):
         if action == "drop":
             dropped.add(i)
         elif action == "non_target":
@@ -172,7 +173,7 @@ def main():
     ap.add_argument("--min-gene-frac", type=float, default=0.5,
                     help="aligned read span must cover this fraction of the canonical length")
     ap.add_argument("--aliases", help="TSV from, to: rename DB gene labels in the outputs")
-    ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | min_aa:<N> | <gene>)")
+    ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | min_aa:<N> | <gene> | <gene>;min_aa:<N>)")
     ap.add_argument("--out-prefix", default="ghg_reads")
     ap.add_argument("--per-read-out", help="optional TSV(.gz) of per-read calls")
     ap.add_argument("--foldback", nargs="*", default=[],
