@@ -5,6 +5,7 @@ import gzip
 import os
 import subprocess
 import sys
+import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -17,10 +18,16 @@ url, size, C = "https://" + row["fastq_ftp"].split(";")[0], int(row["fastq_bytes
 
 def part(i):
     a, b = i * C, min((i + 1) * C, size) - 1
-    for _ in range(10):
+    kept = f"{out}.part{i}"                       # a finished block is kept, so a stopped download goes on
+    if os.path.exists(kept) and os.path.getsize(kept) == b - a + 1:
+        return open(kept, "rb").read()
+    for _ in range(40):
         r = subprocess.run(["curl", "-fsS", "--max-time", "300", "-r", f"{a}-{b}", url], capture_output=True).stdout
         if len(r) == b - a + 1:
+            with open(kept, "wb") as fh:
+                fh.write(r)
             return r
+        time.sleep(15)
     sys.exit(f"{url}: bytes from {a} do not arrive")
 
 
@@ -42,4 +49,7 @@ with gzip.open(out + ".tmp", "wb", compresslevel=1) as o, ThreadPoolExecutor(6) 
             rest = b"\n".join(lines[k:])
         i += 6
 os.rename(out + ".tmp", out)
+for k in range(n):
+    if os.path.exists(f"{out}.part{k}"):
+        os.remove(f"{out}.part{k}")
 print(f"{url}: {reads} reads, {bases} bases")
