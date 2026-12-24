@@ -69,13 +69,13 @@ def write_refs(paths, out):
 
 def not_dominated(hits):
     """MEGAN-LR's rule (Huson et al. 2018, 10.1186/s13062-018-0208-7): a hit is dropped when a hit with a higher
-    score on the same strand covers more than half of it. Hits start with lo, hi, strand, score. Of equal scores the
-    first in the given order wins, so that two equal references are one copy."""
+    score on the same strand covers more than half of it. As in MEGAN 6.25.10 (IntervalTree4Matches.java) only a
+    hit that is kept itself can drop another one, and of equal scores the shorter hit is kept, so that two equal
+    references are one copy. Hits start with lo, hi, strand, score."""
     kept = []
-    ranked = sorted(hits, key=lambda h: -h[3])
-    for i, h in enumerate(ranked):
+    for h in sorted(hits, key=lambda h: (-h[3], h[1] - h[0])):
         half = (h[1] - h[0] + 1) / 2
-        if not any(g[2] == h[2] and min(g[1], h[1]) - max(g[0], h[0]) + 1 > half for g in ranked[:i]):
+        if not any(g[2] == h[2] and min(g[1], h[1]) - max(g[0], h[0]) + 1 > half for g in kept):
             kept.append(h)
     return kept
 

@@ -34,14 +34,17 @@
 #    searched whole: the other markers (CoxA, CcoN, NxrA, PxmA, HmoA, AcrA ...) compete for reads. rMcrA counts as mcrA;
 #    PxmA and HmoA are not counted as pmoA.
 #  - Copies: MEGAN-LR's rule for the functions of a long read (Huson et al. 2018, 10.1186/s13062-018-0208-7, "Functional
-#    binning"): each hit not dominated by a better one on the same strand over more than half its length is one gene.
+#    binning"), as MEGAN 6.25.10 does it: a hit is one gene unless a better hit, kept itself, lies on the same strand
+#    over more than half of it.
 #  - Thresholds: the database authors' own (Lappan et al. 2023, 10.1038/s41564-023-01322-0, Methods): identity 60 % for
 #    AmoA, 50 % for the other six; 80 % of the reference covered (_80, their rule for whole proteins). _50 asks for half
 #    of the reference, the counting unit of the truth, since a read may end inside a gene.
 #  - Left out: MEGAN-LR on NCBI nr and SqueezeMeta's sqm_longreads.pl (same DIAMOND options, nr plus COG and KEGG), the
 #    closest published tools: nr does not fit on this disk, MEGAN's mapping files and AnnoTree's proteins are on a host
-#    that refused us, and KEGG's KO labels are what KOfam is built from. EC numbers could not replace the marker names.
-#  - Lost by the choice: genes far from the markers (below 50 % identity), and any gene outside the 51 sets as competitor.
+#    that refused us, and a KEGG mapping would bring the KO labels of the truth. Swiss-Prot fits, but the pipeline's
+#    database curation was made with its names, so it would not be independent.
+#  - Lost by the choice: genes far from the markers (below 50 % identity), and genes outside the 51 sets as competitors.
+#    Independent means compiled by another group: all collections draw on public proteins and can share entries.
 #
 # B. metaflye_*, metamdbg_*: assemble, call genes, search HMMs, map the reads back
 #  - Assembly: flye --nano-hq --meta (Flye manual: --nano-hq for R10 data; --meta, "sensitive to ... underrepresented
@@ -53,21 +56,25 @@
 #    METABOLIC's pmoA/amoA model is KOfam's K10944 under another name, so NCBIfam TIGR03080 and Pfam PF12942 (archaeal)
 #    take its place, and METABOLIC's own two check models still decide between pmoA and amoA. METABOLIC's nosZ model
 #    (TIGR04246) finds 235 of the 403 NosZ of the marker database; NCBIfam TIGR04244 finds the other 168 and is added.
-#    _loose: METABOLIC's cutoffs, which are the noise cutoffs of the models. _strict: their gathering cutoffs (norB and
-#    nirS have one cutoff only).
+#    Known gap that stays: of the 338 NirK markers, TIGR02376 finds 314 at the loose and 267 at the strict cutoff, and
+#    InterPro lists no second NCBIfam model for copper NirK. Of the 178 PmoA, TIGR03080 finds 178 and 144.
+#    _loose: METABOLIC's cutoffs, which are the noise cutoffs of its models, and the noise cutoffs of the three added
+#    ones. _strict: the gathering cutoffs (norB and nirS have one cutoff only).
 #  - Copies: reads are mapped to the contigs (minimap2 -x map-ont, primary alignments, any MAPQ). A read is a call of a
 #    gene when it covers at least half of the called gene, once per read and contig gene (make_read_truth.py, the code
 #    of the truth). "Copy number" is the number of such reads, so the called to true ratio per gene in
 #    benchmark_copies.tsv is the abundance comparison: what coverage counting gives, with unassembled copies missing.
 #  - What an assembler cannot do at 5x: it cannot count genes of genomes it does not assemble (coverage varies around 5x,
-#    and the mock has species far below), it merges strains and repeats, and indels left in low-coverage contigs split
-#    genes. These misses are the price of the approach for shallow samples; they say nothing about deep ones.
+#    and the mock's rare species lie far below), it merges strains and repeats, and indels left in low-coverage contigs
+#    split genes. These misses are the price of the approach for shallow samples; they say nothing about deep ones.
 #
 # C. bath_*: the HMMs of B directly on the reads
 #  - bathsearch --fs (Krause et al. 2024, 10.1093/bioadv/vbae088), a translated HMM search that tolerates frameshifts, so
 #    gene calling and annotation are one step. Codon table 11. Same models and cutoffs as B, hits reduced to one per
 #    region by the rule of A, at least half of the gene aligned.
 #  - The cutoffs were set for whole proteins. A gene cut by the read end can fall below them; that counts as a miss.
+#  - Half of the gene is taken from the protein lengths in assets/ghg_gene_lengths.tsv (norB 450 aa), as a model says
+#    nothing about the length of the gene it hit. In a longer gene (norB of the quinol type) less than half can pass.
 #
 # Limits: 4 CPUs, 15 GB of memory, 6 h per assembly and try. An assembler that fails twice, or runs out of memory, is
 # reported as "did not run on this machine" with its last log lines. No other tool takes its place.
@@ -110,7 +117,7 @@ get() { # md5, file, url; the InterPro models come gzipped and answer 429 when a
 }
 if ! done_ markers.dmnd; then
   get 986f248875b26ca378b59e58517665e6 dl/greening2020.zip "$GL/Original%20database%20(2020)/Greeninglab_database2020.zip"
-  unzip -q -o -j dl/greening2020.zip '*.fasta' -x '__MACOSX/*' -d dl/markers
+  unzip -q -o -j dl/greening2020.zip '*.fasta' -d dl/markers
   rm -f "dl/markers/Methyl CoM reductase McrA.fasta" "dl/markers/Ammonia monooxygenase amoA.fasta" \
         "dl/markers/Particulate methane monooxygenase PmoA.fasta"      # replaced by the 2024 files
   while read -r md5 f; do get "$md5" "dl/markers/$f" "$GL/Extended%20database%20(2024)/$f"; done <<'LIST'
@@ -124,7 +131,7 @@ faca9b52cfce31e4e556e38d2edc8f76 Soluble_diiron_monooxygenase_Feb2024.faa
 8fce2ba240f626280b3675d2ece73ee1 pMMO-like_CUMMO_PxmA_Feb2024.faa
 LIST
   "${CALLS[@]}" refs dl/markers/*.f*a* --out markers.faa
-  echo "cc13435a3eb0192b229825cda061344e  markers.faa" | md5sum -c --quiet -
+  echo "4a22a41617efc9164facd4e04fc8913c  markers.faa" | md5sum -c --quiet -
   diamond makedb --in markers.faa --db markers --threads "$CPUS" --quiet
 fi
 if ! done_ models.bhmm; then
@@ -132,10 +139,11 @@ if ! done_ models.bhmm; then
   get 3e7871978426926e4ed7163b45ad4960 dl/TIGR03080.hmm "$IP/ncbifam/TIGR03080?annotation=hmm"
   get b2b3aa788008f1f682d6e8a4f968b508 dl/TIGR04244.hmm "$IP/ncbifam/TIGR04244?annotation=hmm"
   get 8a4f30c6ef562c409f8e57ca02d14877 dl/PF12942.hmm "$IP/pfam/PF12942?annotation=hmm"
-  M=(TIGR03256 TIGR02376 nitrite_reductase_nirS nitric_oxide_reductase_norB TIGR04246 pmoA.check amoA.check)
-  tar -xzf dl/METABOLIC_hmm_db.tgz -C dl "${M[@]/#/METABOLIC_hmm_db/}"
+  M=(); for m in TIGR03256 TIGR02376 nitrite_reductase_nirS nitric_oxide_reductase_norB TIGR04246 pmoA.check amoA.check; do
+    M+=("METABOLIC_hmm_db/$m.hmm"); done
+  tar -xzf dl/METABOLIC_hmm_db.tgz -C dl "${M[@]}"
   # one by one: HMMER and BATH stop reading at the first model of another format version
-  for f in "${M[@]/#/dl/METABOLIC_hmm_db/}" dl/TIGR03080 dl/TIGR04244 dl/PF12942; do hmmconvert "$f.hmm"; done > models.tmp
+  for f in "${M[@]}" TIGR03080.hmm TIGR04244.hmm PF12942.hmm; do hmmconvert "dl/$f"; done > models.tmp
   [[ $(grep -c '^NAME' models.tmp) == 10 ]] && mv models.tmp models.hmm
   bathconvert --fs --ct 11 models.tmp models.hmm > /dev/null
   [[ $(grep -c '^NAME' models.tmp) == 10 ]] && mv models.tmp models.bhmm
@@ -147,7 +155,9 @@ READS=clean.fastq.gz; if done_ reads/clean.fastq.gz; then READS=reads/clean.fast
 NAME="$(awk -F'\t' 'NR==2{print $1}' truth/truth.tsv)"
 done_ outside/steps.tsv || printf 'step\tseconds\tpeak_gb\texit_code\n' > outside/steps.tsv
 if [[ ! -e outside/parts/bath.4.tbl || ! -e outside/parts/dmnd.4.tsv ]]; then
-  [[ -e outside/parts/split.done ]] || { seqkit split2 -p 4 -j "$CPUS" -O outside/parts --by-part-prefix r -e .gz -f "$READS"; touch outside/parts/split.done; }
+  if [[ ! -e outside/parts/split.done ]]; then
+    seqkit split2 -p 4 -j "$CPUS" -O outside/parts --by-part-prefix r -e .gz -f "$READS"; touch outside/parts/split.done
+  fi
 fi
 
 # 3. A: translated search
@@ -159,14 +169,16 @@ for i in 1 2 3 4; do
   mv "$o.tmp" "$o"
 done
 for c in 50 80; do
-  "${CALLS[@]}" diamond <(cat outside/parts/dmnd.?.tsv) --min-subject-cover "$c" --sample "$NAME" --out "outside/calls/dmnd_markers_$c.tsv"
+  "${CALLS[@]}" diamond <(cat outside/parts/dmnd.?.tsv) --min-subject-cover "$c" --sample "$NAME" \
+    --out "outside/calls/dmnd_markers_$c.tsv"
 done
 
 # 4. C: frameshift-aware HMM search
 for i in 1 2 3 4; do
   o="outside/parts/bath.$i.tbl"; [[ -e "$o" ]] && continue
   seqkit fq2fa "$(ls outside/parts/r*"$i".fastq.gz)" > outside/parts/r.fa
-  step "bath.$i" bathsearch --fs --ct 11 --cpu "$CPUS" -T 20 --noali -o /dev/null --tblout "$o.tmp" "$DB/models.bhmm" outside/parts/r.fa
+  step "bath.$i" bathsearch --fs --ct 11 --cpu "$CPUS" -T 20 --noali -o /dev/null --tblout "$o.tmp" \
+    "$DB/models.bhmm" outside/parts/r.fa
   mv "$o.tmp" "$o"
 done
 rm -f outside/parts/r*.fastq.gz outside/parts/r.fa outside/parts/split.done
@@ -193,9 +205,17 @@ for a in metaflye metamdbg; do
     if ! assemble "$a" "$P" > "$P.log" 2>&1; then FAILED+=("$a"); continue; fi
     mv "$P.tmp" "$P.contigs.fa"; rm -r "$P"
   fi
-  done_ "$P.faa" || { pyrodigal -i "$P.contigs.fa" -p meta -j "$CPUS" -o /dev/null -a "$P.faa.tmp" && mv "$P.faa.tmp" "$P.faa"; }
-  done_ "$P.hmm.tbl" || { hmmsearch --cpu "$CPUS" -T 20 --noali -o /dev/null --tblout "$P.tmp" "$DB/models.hmm" "$P.faa" && mv "$P.tmp" "$P.hmm.tbl"; }
-  done_ "$P.paf" || { minimap2 -c -x map-ont --secondary=no -t "$CPUS" "$P.contigs.fa" "$READS" > "$P.tmp" && mv "$P.tmp" "$P.paf"; }
+  if ! done_ "$P.faa"; then
+    step "$a.genes" pyrodigal -i "$P.contigs.fa" -p meta -j "$CPUS" -o /dev/null -a "$P.tmp"; mv "$P.tmp" "$P.faa"
+  fi
+  if ! done_ "$P.hmm.tbl"; then
+    step "$a.hmm" hmmsearch --cpu "$CPUS" -T 20 --noali -o /dev/null --tblout "$P.tmp" "$DB/models.hmm" "$P.faa"
+    mv "$P.tmp" "$P.hmm.tbl"
+  fi
+  if ! done_ "$P.paf"; then
+    step "$a.map" minimap2 -c -x map-ont --secondary=no -t "$CPUS" -o "$P.tmp" "$P.contigs.fa" "$READS"
+    mv "$P.tmp" "$P.paf"
+  fi
   for c in loose strict; do
     "${CALLS[@]}" hmmgenes "$P.hmm.tbl" --cutoffs "$c" --out "$P.genes_$c.tsv"
     python3 "$S/make_read_truth.py" --mode paf --input "$P.paf" --genes "$P.genes_$c.tsv" --sample "$NAME" --min-mapq 0 \
@@ -206,9 +226,11 @@ done
 # 6. score, with the options of the two benchmark scripts
 OUTSIDE=(); for f in outside/calls/*.tsv; do n="$(basename "$f" .tsv)"; OUTSIDE+=("$n=$f"); done
 SCORED=(); if done_ truth/scored_reads.txt; then SCORED=(--scored-reads truth/scored_reads.txt); fi
-python3 "$S/benchmark_read_level.py" --hits "hits/$NAME.ghg_hits.tsv" --profiler-hits "hits/$NAME.ncyc_k1.tsv" "hits/$NAME.mcyc_k1.tsv" \
+python3 "$S/benchmark_read_level.py" --hits "hits/$NAME.ghg_hits.tsv" \
+  --profiler-hits "hits/$NAME.ncyc_k1.tsv" "hits/$NAME.mcyc_k1.tsv" \
   --outside-calls "${OUTSIDE[@]}" --id2gene db/id2gene.map --gene-lengths "$ROOT/assets/ghg_gene_lengths.tsv" \
-  --aliases "$ROOT/assets/ghg_gene_aliases.tsv" --relabel "$ROOT/assets/ghg_db_relabel.tsv" --foldback "hits/$NAME.foldback.tsv" \
+  --aliases "$ROOT/assets/ghg_gene_aliases.tsv" --relabel "$ROOT/assets/ghg_db_relabel.tsv" \
+  --foldback "hits/$NAME.foldback.tsv" \
   --truth truth/truth.tsv "${SCORED[@]}" --criteria "$ROOT/validation/acceptance_criteria.yaml" --out-dir benchmark_outside
 seqkit stats -T outside/*.contigs.fa > benchmark_outside/contigs.tsv || true
 cp outside/steps.tsv benchmark_outside/steps.tsv
