@@ -15,6 +15,7 @@ import pytest
 pytest.importorskip("mappy")
 SURVEY = Path(__file__).resolve().parents[1] / "validation" / "foldback_survey"
 sys.path.insert(0, str(SURVEY))
+import check_turns as ct  # noqa: E402
 import select_runs as sel  # noqa: E402
 import survey_foldback as sf  # noqa: E402
 
@@ -228,3 +229,31 @@ def test_rules_for_choosing_runs():
     got = sel.stated({"run": "SQK-LSK109, FLO-MIN106", "header": "model dna_r9.4.1_e8_hac@v3.3"})
     assert got["kit"] == ("SQK-LSK109", "run") and got["chemistry"] == ("FLO-MIN106", "run")
     assert got["model"] == ("dna_r9.4.1_e8_hac@v3.3", "header") and got["basecaller"] == ("not stated", "")
+
+
+# ---------------------------------------------------------------- checks after the result
+def test_exact_13_mers_find_the_same_reads():
+    rng = random.Random(9)
+    noisy = "".join(rng.choice("ACGT") if rng.random() < 0.08 else c for c in FOLD)
+    assert ct.kmer_mirror(FOLD) and ct.kmer_mirror(noisy)
+    assert not ct.kmer_mirror(PLAIN)
+    assert not ct.kmer_mirror(ARM + sf.rc(ARM[-200:]))          # the mirrored stretch is 400 bp, below 650
+
+
+def test_other_molecules_tell_artefact_from_palindrome(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    genome = dna(12000, 11)
+    tiles = [(f"t{a}", genome[a:a + 4000]) for a in range(0, 8001, 1000)]
+    # turns at 5000 and 7500, where the genome runs on. Tiles that hold the 500 bp before the turn and 300 bp after it:
+    # turn 5000: starts 2000, 3000, 4000; turn 7500: starts 4000, 5000, 6000, 7000
+    folds = [("f1", genome[3000:5000] + sf.rc(genome[4000:5000])), ("f2", genome[5500:7500] + sf.rc(genome[6000:7500]))]
+    row = dict(zip(ct.COLS, ct.check("x", tiles + folds)))
+    assert (row["reads"], row["foldback"], row["kmer_mirrored"], row["both"]) == (11, 2, 2, 2)
+    assert (row["turns_covered"], row["goes_on"], row["turns_too"]) == (2, 2, 0)
+    assert (row["covering_reads_going_on"], row["covering_reads_turning"]) == (7, 0)
+    # a real palindrome of 2 x 1500 bp: a read that starts 700 bp into it looks like a fold-back, but the others turn as well
+    arm = dna(1500, 12)
+    pal = dna(2000, 13) + arm + sf.rc(arm) + dna(2000, 14)
+    row = dict(zip(ct.COLS, ct.check("y", [("whole", pal), ("cut", pal[2700:6500])])))
+    assert (row["foldback"], row["turns_covered"], row["goes_on"], row["turns_too"]) == (1, 1, 0, 1)
+    assert not list(tmp_path.iterdir())                          # no read is left on disk
