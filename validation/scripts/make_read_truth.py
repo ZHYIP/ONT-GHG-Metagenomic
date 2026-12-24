@@ -22,6 +22,9 @@ Gene table (TSV with header): contig, start, end, gene  [+ optional clade, genom
 
 Each gene copy counts at most once per read (a fold-back read aligns twice to one locus but is one molecule).
 
+With --origins (badread mode) the places the reads come from are also written as PAF lines, MAPQ 60 and identity as
+Badread states it, so that mock_report.py works on simulated reads without aligning them.
+
 Output TSV: sample, read_id, gene, contig, gene_start, gene_end, covered_frac
 """
 import argparse
@@ -155,6 +158,24 @@ def segments_badread(path, lengths, minus):
                     yield read_id, contig, a, b
 
 
+IDENTITY = re.compile(r"read_identity=([\d.]+)%")
+
+
+def write_origins(path, lengths, minus, out):
+    """One PAF line per source interval of every read; junk and random reads have none."""
+    with opener(path) as fh, open(out, "w") as o:
+        for header in fh:
+            size = len(next(fh).strip())
+            next(fh), next(fh)
+            read_id, _, desc = header[1:].rstrip("\n").partition(" ")
+            identity = float(IDENTITY.search(desc).group(1)) / 100
+            for contig, strand, s, e in SEG.findall(desc):
+                for a, b in forward_pieces(int(s), int(e), strand, lengths[contig], minus):
+                    span = b - a + 1
+                    o.write(f"{read_id}\t{size}\t0\t{size}\t{strand}\t{contig}\t{lengths[contig]}\t{a - 1}\t{b}\t"
+                            f"{round(span * identity)}\t{span}\t60\ttp:A:P\n")
+
+
 def segments_paf(path, min_mapq):
     with opener(path) as fh:
         for line in fh:
@@ -180,6 +201,7 @@ def main():
     ap.add_argument("--sample", required=True)
     ap.add_argument("--min-gene-cov", type=float, default=0.5)
     ap.add_argument("--min-mapq", type=int, default=20)
+    ap.add_argument("--origins", help="badread mode: also write the reads' source intervals as PAF")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -189,7 +211,10 @@ def main():
     if a.mode == "badread":
         contigs = load_reference(a.reference)
         minus = minus_coords(a.input, contigs) if a.minus_coords == "auto" else a.minus_coords
-        segs = segments_badread(a.input, {name: len(seq) for name, seq in contigs.items()}, minus)
+        lengths = {name: len(seq) for name, seq in contigs.items()}
+        segs = segments_badread(a.input, lengths, minus)
+        if a.origins:
+            write_origins(a.input, lengths, minus, a.origins)
     else:
         segs = segments_paf(a.input, a.min_mapq)
     # one gene copy counts once per read: fold-back reads (and chimeras repeating a segment) align twice to

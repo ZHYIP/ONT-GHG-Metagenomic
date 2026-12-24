@@ -6,11 +6,13 @@ Panel table (validation/panels/*.tsv): genome, accessions (comma-separated NCBI 
 KOfam's, and the build stops when the two disagree, because a truth table that misses a known gene would score
 every correct call of it as false. `kofam_miss` names a known gene that KOfam scores below its own threshold:
 the truth stays KOfam's, so calls of that gene there count as false, and the table shows the case.
+An optional column `depth` gives each genome its own depth (x); without it every genome gets --depth.
 
   1. genomes from NCBI by accession.version          refs/<genome>.fasta, refs/refs.tsv (md5 per genome)
   2. truth genes: pyrodigal + KofamScan above the KO's own threshold (annotate_mock_refs.py)   genes.tsv
-  3. whole genomes simulated with Badread at one depth, so every look-alike gene is read as often as a
+  3. whole genomes simulated with Badread, so every look-alike gene is read as often as a
      real one and nobody chooses which to include                                    reads.fastq.gz
+     (--truth-only stops before this step)
 
 Same table, seed and tool versions give the same reads. Run where badread, exec_annotation and a python
 with pyrodigal are installed.
@@ -45,6 +47,8 @@ def read_panel(path):
             sys.exit(f"{path}: genome name '{g}' is repeated or holds a dot, space or double underscore")
         if r["cumo"] not in ("pmoA", "amoA", "-"):
             sys.exit(f"{path}: {g}: cumo must be pmoA, amoA or -")
+        if "depth" in r and not float(r["depth"]) > 0:
+            sys.exit(f"{path}: {g}: depth must be above 0")
         seen.add(g)
     return rows
 
@@ -96,11 +100,15 @@ def check_cumo(genes_tsv, panel):
     return len(rows)
 
 
+def badread_command(row, fasta, seed, a):
+    return [a.badread, "simulate", "--reference", str(fasta), "--quantity", f"{float(row.get('depth', a.depth))}x", "--seed", str(seed),
+            "--error_model", "nanopore2023", "--qscore_model", "nanopore2023",
+            "--identity", a.identity, "--length", a.length]
+
+
 def simulate(job):
-    genome, fasta, out, seed, a = job
-    cmd = [a.badread, "simulate", "--reference", str(fasta), "--quantity", f"{a.depth}x", "--seed", str(seed),
-           "--error_model", "nanopore2023", "--qscore_model", "nanopore2023",
-           "--identity", a.identity, "--length", a.length]
+    row, fasta, out, seed, a = job
+    genome, cmd = row["genome"], badread_command(row, fasta, seed, a)
     with gzip.open(out, "wb", compresslevel=1) as o, open(str(out) + ".log", "w") as log:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log)
         for chunk in iter(lambda: p.stdout.read(1 << 20), b""):
@@ -121,6 +129,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--badread", default="badread")
+    ap.add_argument("--truth-only", action="store_true", help="stop after genes.tsv, before any read is simulated")
     a = ap.parse_args()
     out = Path(a.out_dir)
     refs, sim = out / "refs", out / "sim"
@@ -145,7 +154,11 @@ def main():
     amr.genes(str(out / "refs.coords.tsv"), str(out / "refs.kofam.tsv"), str(out / "genes.tsv"))
     n = check_cumo(out / "genes.tsv", panel)
 
-    jobs = [(r["genome"], f, sim / f"{r['genome']}.fastq.gz", a.seed + i, a)
+    if a.truth_only:
+        print(f"{len(panel)} genomes, {n} true gene copies; no reads simulated", file=sys.stderr)
+        return
+
+    jobs = [(r, f, sim / f"{r['genome']}.fastq.gz", a.seed + i, a)
             for i, (r, f) in enumerate(zip(panel, fastas))]
     with ThreadPoolExecutor(a.threads) as ex:
         list(ex.map(simulate, jobs))

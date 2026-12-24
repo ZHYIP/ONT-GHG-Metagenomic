@@ -1,0 +1,84 @@
+"""Environment panels (validation/panels/env_*_v1.tsv): genome rule, depth rule, depth column of the builder, read origins."""
+import argparse
+import math
+import random
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+VAL = ROOT / "validation" / "scripts"
+PANELS = ROOT / "validation" / "panels"
+sys.path.insert(0, str(VAL))
+import build_sim_panel as b        # noqa: E402
+import make_env_panels as m        # noqa: E402
+
+
+def asm(acc, sp, tax, cat="reference genome", status="Complete Genome", fromtype=""):
+    return {"assemblyaccession": acc, "speciesname": sp, "speciestaxid": tax, "refseq_category": cat, "assemblystatus": status, "fromtype": fromtype}
+
+
+def test_genome_rule_order():
+    t = "assembly from type material"
+    ds = [asm("GCF_9.1", "A a", "1", fromtype=t), asm("GCF_10.1", "A b", "2", fromtype=t), asm("GCF_2.1", "A c", "3"),
+          asm("GCF_1.1", "A d", "4", cat="na", fromtype=t), asm("GCA_3.1", "A e", "5", cat="na"), asm("GCF_5.1", "A f", "6", fromtype=t)]
+    # A f is an earlier panel's species: last although it is the best otherwise. 9 before 10: numbers, not text
+    assert [d["speciesname"][-1] for d in sorted(ds, key=lambda d: m.sort_key(d, {"6"}))] == list("abcdef")
+    assert m.tier(asm("GCF_1.1", "A a", "1", status="Scaffold")) is None
+    assert m.tier(asm("GCA_1.1", "Nitrospirales bacterium", "1", cat="na")) is None
+    assert m.genome_name("Candidatus Nitrospira bockiana (bacteria)") == "Nitrospira_bockiana"
+    assert m.genome_name("Nitrospira sp. Kam-Ns4a (bacteria)") == "Nitrospira_sp_Kam-Ns4a"
+
+
+def test_choose_roles_needs_background_and_added_carriers(monkeypatch):
+    monkeypatch.setattr(m, "GENES", ["amoA", "pmoA"])
+    monkeypatch.setattr(m, "MIN_CARRIERS", 2)
+    monkeypatch.setattr(m, "BASE_SIZE", 3)
+    row = lambda e, role, tax, genes="-", needs="-": dict(environment=e, role=role, taxon=tax, genes=genes, needs=needs)
+    taxa = [row("manure", "comammox", "N", "amoA", "amoA"), row("manure", "nitrite_oxidiser", "N", "-", "!amoA"),
+            row("manure", "background", "X"), row("manure", "background", "Y"), row("paddy", "methanotroph", "P", "pmoA")]
+    c = lambda g: dict(genome=g, species_taxid=g)
+    cands = {"N": [c("n1"), c("n2"), c("n3")], "X": [c("x")], "Y": [c("y")], "P": [c("p1"), c("p2"), c("p3")]}
+    carried = {"n2": {"amoA"}, "n3": {"amoA"}, "p1": {"pmoA"}, "p3": {"pmoA"}}
+    # n2 is the first with amoA, n1 the first without; Y is over the size; p2 is passed over: it lacks the gene that is short
+    assert [(r, x["genome"]) for r, _, x in m.choose("manure", taxa, cands, carried)] == [
+        ("comammox", "n2"), ("nitrite_oxidiser", "n1"), ("background", "x"), ("added_amoA", "n3"), ("added_pmoA", "p1"), ("added_pmoA", "p3")]
+
+
+def test_depth_rule(monkeypatch):
+    rng = random.Random(7)
+    assert m.draw(2, 7) == [round(3 * math.exp(rng.gauss(0, 1)), 2), round(3 * math.exp(rng.gauss(0, 1)), 2)]
+    monkeypatch.setattr(m, "GENES", ["mcrA"])
+    g, L = ["a", "b", "c"], {"a": 1e6, "b": 1e6, "c": 1e6}
+    copies = {("a", "mcrA"): 2, ("b", "mcrA"): 1, ("c", "mcrA"): 1}
+    assert m.depth_ok(g, L, [8, 4, 1], copies)               # 2 x 8 + 4 = 20 copies above 3x, c below
+    assert not m.depth_ok(g, L, [7.9, 4, 1], copies)         # 19.8
+    assert not m.depth_ok(g, L, [8, 4, 3], copies)           # none below 3x
+    assert not m.depth_ok(g, L, [20, 1, 1], copies)          # one carrier only above 3x
+    assert not m.depth_ok(g, dict(L, a=1e8), [8, 4, 1], copies)      # 805 Mb
+
+
+def test_builder_depth_column(tmp_path):
+    a = argparse.Namespace(badread="badread", depth=5.0, identity="98,99.9,2", length="8000,7000")
+    old = ["badread", "simulate", "--reference", "x.fa", "--quantity", "5.0x", "--seed", "3", "--error_model", "nanopore2023",
+           "--qscore_model", "nanopore2023", "--identity", "98,99.9,2", "--length", "8000,7000"]
+    assert b.badread_command({"genome": "G"}, "x.fa", 3, a) == old          # no column: the command kofam_truth_v1 was made with
+    assert b.badread_command({"genome": "G", "depth": "0.75"}, "x.fa", 3, a) == [x.replace("5.0x", "0.75x") for x in old]
+    p = tmp_path / "p.tsv"
+    p.write_text("genome\taccessions\tcumo\tdepth\nG\tA.1\t-\t0\n")
+    with pytest.raises(SystemExit, match="depth must be above 0"):
+        b.read_panel(p)
+
+
+def test_read_origins_as_paf(tmp_path):
+    import make_read_truth as t
+    fq = tmp_path / "r.fastq"
+    fq.write_text("@r1 G__c,+strand,10-30 length=21 error-free_length=20 read_identity=90.000%\n" + "A" * 21 + "\n+\n" + "I" * 21 + "\n"
+                  "@r2 junk_seq length=5 error-free_length=5 read_identity=90.000%\nAAAAA\n+\nIIIII\n"
+                  "@r3 G__c,-strand,90-110 length=20 error-free_length=20 read_identity=100.000%\n" + "A" * 20 + "\n+\n" + "I" * 20 + "\n")
+    t.write_origins(str(fq), {"G__c": 100}, "forward", tmp_path / "o.paf")
+    got = [x.split("\t") for x in (tmp_path / "o.paf").read_text().splitlines()]
+    # junk has no origin; r3 runs past the end of a circular contig and has two
+    assert [(x[0], x[4], x[5], x[7], x[8], x[9], x[10]) for x in got] == [
+        ("r1", "+", "G__c", "10", "30", "18", "20"), ("r3", "-", "G__c", "90", "100", "10", "10"), ("r3", "-", "G__c", "0", "10", "10", "10")]
