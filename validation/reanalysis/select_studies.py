@@ -253,7 +253,9 @@ def cmd_screen(a):
             studies = sorted(set(STUDY_ID.findall(whole)))
             others = sorted(set(OTHER_ID.findall(whole)))
             preprint = "preprint" in r["type"].lower() or art.get("article-type") == "preprint"
-            if art.get("article-type") not in ARTICLE_TYPES or preprint:
+            if "retracted" in r["type"].lower():
+                r["status"] = "1 retracted"
+            elif art.get("article-type") not in ARTICLE_TYPES or preprint:
                 r["status"] = f"1 not a journal research article ({art.get('article-type')})"
             elif not any(DATABASE.search(t) for _, t in body):
                 r["status"] = "2 database named only in the abstract or the references"

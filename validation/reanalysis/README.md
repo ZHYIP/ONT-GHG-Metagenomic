@@ -41,6 +41,8 @@ What is read for tests 5 to 7: the title, the methods and data paragraphs that n
 titles. A paragraph that names the database elsewhere is shown with every digit masked. Abstracts are not read. So the choice
 cannot follow what a study found.
 
+Added on 2026-12-23, after the pool was listed and before a paper was read: a retracted paper fails test 1.
+
 **Draw.** Down the order, a paper that passes is taken unless its environment has three studies already; stop at ten. If the
 pool ends first, those left out for their environment are taken in the same order until there are ten. A data set is used
 once. `considered.tsv` lists every paper of the pool with the reason it is in, out or not reached.
