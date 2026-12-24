@@ -1,0 +1,8 @@
+gene	tp	fp	precision	tp_lod	fn_lod	recall	precision_min	recall_min	verdict
+mcrA	0	0		0	0		0.9800	0.9000	no_data
+pmoA	0	0		0	0		0.9500	0.8500	no_data
+amoA	0	0		0	0		0.9500	0.8500	no_data
+nirK	134	0	1.0000	134	233	0.3651	0.9000	0.8500	fail
+nirS	48	33	0.5926	48	0	1.0000	0.9500	0.9000	fail
+norB	217	8	0.9644	217	1	0.9954	0.9000	0.8500	pass
+nosZ	50	0	1.0000	50	0	1.0000	0.9500	0.8000	pass

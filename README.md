@@ -181,7 +181,7 @@ flowchart LR
     S --> T1["Tuning half<br/>thresholds frozen"]
     T1 --> T2["Test half<br/>scored once"]
     W --> SC
-    X["Public mocks, rules pre-registered (planned)<br/>Zymo D6322 · ATCC MSA-1002 · MSA-1003"] --> SC
+    X["Public mocks, rules pre-registered<br/>Zymo D6322 · ATCC MSA-1002 · MSA-1003"] --> SC
     Y["Public real samples (planned)<br/>digester · soil · activated sludge"] --> SC
     T2 --> SC{"Score vs criteria"}
     SC -->|pass| E["Own samples<br/>spike-in · qPCR · CH₄/N₂O flux"]
