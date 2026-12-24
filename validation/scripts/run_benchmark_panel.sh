@@ -22,6 +22,9 @@
 # Added with it: the panel's cumo column (known pmoA / amoA carriers) now stops the build when KOfam's truth
 # disagrees, and only the genes with acceptance criteria are scored. One known gene stays out of the truth because
 # KOfam misses it (Nitrososphaera viennensis amoA, 260.0 against 273.23): correct calls of it count as false.
+#
+# Environment panels (validation/panels/env_*_v1.tsv) have their own rules: validation/panels/README.md. A panel with a depth
+# column is also scored as the mocks are: recall on carriers at 3x or more, abundance, verdicts (step "above the LOD").
 set -euo pipefail
 PANEL="$(realpath "${1:?panel}")"; NAME="$(basename "$PANEL" .tsv)"; W="$(mkdir -p "${2:?workdir}" && cd "$2" && pwd)"
 NCYC="${3:?NCyc faa}"; MCYC="${4:?MCycDB faa}"; NMAP="${5:?NCyc id2gene}"; MMAP="${6:?MCycDB id2gene}"
@@ -29,11 +32,17 @@ KPROF="${7:?kofam profiles}"; KLIST="${8:?ko_list}"; CPUS="${9:-4}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; S="$ROOT/validation/scripts"; B="${DIAMOND_BLOCK:-0.5}"
 cd "$W"; mkdir -p truth hits db
 
+# TRUTH_ONLY=1 stops after the references and truth genes, before any read exists
+TO=(); [[ "${TRUTH_ONLY:-0}" == 1 ]] && TO=(--truth-only)
 [[ -s panel/reads.fastq.gz ]] || "${PYRODIGAL_PY:-python3}" "$S/build_sim_panel.py" --panel "$PANEL" --kofam-profiles "$KPROF" \
-    --ko-list "$KLIST" --out-dir panel --depth 5 --seed 1 --threads "$CPUS"
+    --ko-list "$KLIST" --out-dir panel --depth 5 --seed 1 --threads "$CPUS" "${TO[@]}"
+[[ "${TRUTH_ONLY:-0}" != 1 ]] || exit 0
 [[ -s clean.fastq.gz ]] || { gzip -cd panel/reads.fastq.gz | chopper -q 10 -l 1000 --headcrop 0 -t "$CPUS" | gzip -1 > clean.tmp && mv clean.tmp clean.fastq.gz; }
 python3 "$S/make_read_truth.py" --mode badread --input clean.fastq.gz --reference panel/refs.fasta --genes panel/genes.tsv \
-    --sample "$NAME" --out truth/truth.tsv
+    --sample "$NAME" --origins truth/reads.paf --out truth/truth.tsv
+if [[ -s "$ROOT/validation/panels/genes/$NAME.tsv" ]]; then     # the truth committed before the reads
+  cmp "$ROOT/validation/panels/genes/$NAME.tsv" panel/genes.tsv || { echo "truth genes differ from the committed table" >&2; exit 1; }
+fi
 
 cat "$NMAP" "$MMAP" > db/id2gene.map
 [[ -s db/both.dmnd ]] || { cat "$NCYC" "$MCYC" > db/both.faa; diamond makedb --in db/both.faa --db db/both --threads "$CPUS" --quiet; rm db/both.faa; }
@@ -53,3 +62,16 @@ python3 "$S/benchmark_read_level.py" --hits "hits/$NAME.ghg_hits.tsv" --profiler
   --relabel "$ROOT/assets/ghg_db_relabel.tsv" --foldback "hits/$NAME.foldback.tsv" --truth truth/truth.tsv \
   --criteria "$ROOT/validation/acceptance_criteria.yaml" --out-dir benchmark
 seqkit stats -T panel/reads.fastq.gz clean.fastq.gz > benchmark/reads.tsv
+
+head -1 "$PANEL" | tr '\t' '\n' | grep -qx depth || exit 0
+# above the LOD: the pipeline's own calls table, then mock_report.py with the reads' known origins in place of an alignment
+mkdir -p score; C="$ROOT/validation/acceptance_criteria.yaml"
+awk -v s="$NAME" 'BEGIN{print "sample\tnum_seqs\tsum_len"} NR==3{print s"\t"$4"\t"$5}' benchmark/reads.tsv > score/read_stats.tsv
+(cd score && python3 "$ROOT/bin/ghg_read_counts.py" --hits "../hits/$NAME.ghg_hits.tsv" --id2gene ../db/id2gene.map --read-stats read_stats.tsv \
+  --max-overlap 0.5 --gene-lengths "$ROOT/assets/ghg_gene_lengths.tsv" --min-gene-frac 0.5 --aliases "$ROOT/assets/ghg_gene_aliases.tsv" \
+  --relabel "$ROOT/assets/ghg_db_relabel.tsv" --foldback "../hits/$NAME.foldback.tsv" --per-read-out calls.tsv.gz --out-prefix ghg_reads)
+python3 "$S/mock_report.py" split --paf truth/reads.paf --refs panel/refs.fasta --truth truth/truth.tsv --calls score/calls.tsv.gz --outdir score
+# every read has a known origin or is junk, so every call is scored (the mocks leave out calls on unaligned reads)
+python3 "$S/score_read_level.py" --calls score/calls.tsv.gz --truth score/truth_all.tsv --criteria "$C" --out score/score_precision.tsv
+python3 "$S/score_read_level.py" --calls score/calls.tsv.gz --truth score/truth_lod.tsv --criteria "$C" --out score/score_recall.tsv
+python3 "$S/mock_report.py" summary --outdir score --criteria "$C"
