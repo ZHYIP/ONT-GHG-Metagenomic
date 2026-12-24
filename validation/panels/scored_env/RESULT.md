@@ -1,7 +1,7 @@
 # Environment panels: result (scored once on 2026-12-24, pipeline at commit 6948377)
 
 **Manure and wastewater pass. Paddy fails (mcrA, amoA, nirK). Sediment fails (nirK, norB).** 23 of 28 gene checks pass.
-The abundance verdict passes only in wastewater, but the slope test is biased low at these copy numbers (see below).
+Abundance passes only in wastewater as scored, and in all but sediment after a fault in the scoring code was repaired; both are given below.
 Rules: `../README.md`, pushed before the first read. Reads and searches were made at ff3b548, before the curation correction, and
 scored after it. Nothing was changed because of a score. Tables in the sub-folders are the scripts' own output;
 `errors.tsv` lists every false call and every missed copy.
@@ -75,17 +75,20 @@ searched alone, is found at 98.3% over 808 aa. Why DIAMOND drops it was not esta
 
 ## Abundance
 
-| Panel | Median abs. log2 error (max 0.32) | Slope (0.9 to 1.1) | Spearman (min 0.95) | Verdict as scored | Slope if every count were right | Slope with 0.5 added on both sides |
+| Panel | Median abs. log2 error (max 0.32) | Spearman (min 0.95) | Slope as scored (0.9 to 1.1) | Verdict as scored | Slope repaired | Verdict repaired |
 | --- | --- | --- | --- | --- | --- | --- |
-| manure | 0.000 | 0.899 | 1.000 | fail | 0.899 | 1.000 |
-| paddy | 0.000 | 0.837 | 0.999 | fail | 0.922 | 0.912 |
-| sediment | 0.000 | 0.851 | 0.910 | fail | 0.934 | 0.910 |
-| wastewater | 0.000 | 0.915 | 0.996 | pass | 0.898 | 1.020 |
+| manure | 0.000 | 1.000 | 0.899 | fail | 1.000 | pass |
+| paddy | 0.000 | 0.999 | 0.837 | fail | 0.912 | pass |
+| sediment | 0.000 | 0.910 | 0.851 | fail | 0.910 | fail |
+| wastewater | 0.000 | 0.996 | 0.915 | pass | 1.020 | pass |
 
-**Fault in the scoring code, seen only after the score.** `mock_report.py` adds 0.5 to the counted copies but not to the true ones. With few copies this lowers the
-slope: in manure every count is right and the slope is still 0.899. With 0.5 on both sides manure and paddy would pass and sediment
-would still fail on its rank correlation. The script is unchanged, because the public mocks were scored with it; the verdicts "as scored" stand
-until its repair is decided. The sediment error is real: *Marinobacter* norB 7 of 20 and *Methanoperedens* norB 4 of 11.
+**The fault was found after the scores were seen.** `mock_report.py` added 0.5 to the counted copies but not to the true ones, although its log2 error adds it to both.
+With few copies this lowers the slope: in manure every count is right and the slope was still 0.899. The repair adds 0.5 on both sides, which gives exactly 1 when
+all counts are right. The rules (`../README.md`) allow a repair of the scoring code when both results are reported. `mock_report.py` now prints both slopes.
+The limits, the counts and all gene verdicts are the same. The files in the sub-folders (`verdicts.tsv`) stay as first scored.
+
+- **Public mocks**, recomputed from their `abundance.tsv`: MSA-1002 slope -1.72 becomes -1.74, MSA-1003 0.64 becomes 0.68. Both still fail. D6322 has too few pairs for a slope.
+- **The sediment failure is real**: *Marinobacter* norB 7 of 20 and *Methanoperedens* norB 4 of 11.
 
 ## Next to other ways of counting
 

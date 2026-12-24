@@ -155,3 +155,16 @@ def test_panel_verdicts_with_second_look(tmp_path):
     am = row["amoA"]
     assert [am[c] for c in ("true", "fp", "precision", "verdict", "fp_2", "precision_2")] == ["0", "2", "0.0000", "too few", "0", "-"]
     assert lines[8] == ["# environment", "fail: nirK"] and lines[9][:2] == ["# abundance", "fail"]      # slope below 0.9
+
+
+def test_abundance_slope_is_one_when_every_count_is_right():
+    import pandas as pd
+
+    from mock_report import loglog_slope
+    few = pd.Series([1.0, 2.0, 5.0, 20.0])
+    assert loglog_slope(few, few) == pytest.approx(1.0)
+    # two points by hand: true + 0.5 = 10, 100 and counted + 0.5 = 10, 1000, so 2 decades over 1
+    assert loglog_slope(pd.Series([9.5, 99.5]), pd.Series([9.5, 999.5])) == pytest.approx(2.0)
+    # the old rule: true 1 and 10, counted 1.5 and 10.5, so log10(7) = 0.8451 although both counts are right
+    ten = pd.Series([1.0, 10.0])
+    assert loglog_slope(ten, ten, true_offset=0) == pytest.approx(0.8451, abs=1e-4)
