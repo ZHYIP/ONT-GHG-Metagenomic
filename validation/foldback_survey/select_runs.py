@@ -251,7 +251,7 @@ def check_one(x):
     fields = {"header_form": re.sub(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "<read uuid>", first[0])[:160]}
     for k, (v, where) in stated(sources).items():
         fields[k], fields[k + "_in"] = v, where
-    hit = re.search(AMPLIFIED, run_text + " | " + study, re.I)
+    hit = re.search(AMPLIFIED, (run_text + " | " + study).replace("_", " "), re.I)
     word = hit.group(0) if hit else "not stated"
     fields["amplification"] = "MDA (library_selection)" if x["library_selection"] == "MDA" else word
     return "", fields

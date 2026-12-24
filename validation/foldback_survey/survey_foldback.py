@@ -52,7 +52,7 @@ GROUP_COLS = ["by", "value", "runs", "reads", "median_foldback_share", "median_r
 # Types read from the literal words in runs.tsv. The flow cell codes and the kit suffix 114 are from Dorado's kits.cpp.
 TYPES = {
     "pore": {"R9": r"\bR9\b|dna_r9|FLO-(MIN106|MINSP6|PRO001|PRO002|FLG001)",
-             "R10": r"\bR10\b|dna_r10|FLO-(MIN|PRO|FLG)114|(LSK|NBD|RBK|RAD|ULK|RPB)[-_ ]?114"},
+             "R10": r"\bR10\b|dna_r10|FLO-(MIN|PRO|FLG)114|SQK[-_ ]?(LSK|NBD|RBK|RAD|ULK|RPB)[-_ ]?114"},
     "kit_type": {"ligation": "LSK|NBD", "rapid": "RBK|RAD[-_ ]?[0-9]|ULK", "rapid PCR": "RPB"},
     "caller": {x: x for x in ("albacore", "guppy", "bonito", "dorado")},
 }

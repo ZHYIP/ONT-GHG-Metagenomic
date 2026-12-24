@@ -190,6 +190,7 @@ def test_stated_types():
     assert sf.stated_type("pore", "R9.4.1 SQK-LSK109 not stated") == "R9"
     assert sf.stated_type("pore", "not stated SQK-NBD114.24") == "R10"
     assert sf.stated_type("pore", "R9.4.1; R10.4.1") == sf.NOT_STATED
+    assert sf.stated_type("pore", "EXP-NBD114; SQK-LSK109") == sf.NOT_STATED      # barcode set 114, not kit 14
     assert sf.stated_type("kit_type", "SQK-RBK110.96") == "rapid"
     assert sf.stated_type("caller", "not stated") == sf.NOT_STATED
 
