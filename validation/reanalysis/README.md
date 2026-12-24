@@ -55,6 +55,10 @@ not a search of the community: it fails test 5. Written when papers 102 and 125 
 pool ends first, those left out for their environment are taken in the same order until there are ten. A data set is used
 once. `considered.tsv` lists every paper of the pool with the reason it is in, out or not reached.
 
+**Outcome.** Europe PMC gave 169 hits and PMC 194: 198 papers together. Out by test 1: 6, by test 2: 38, by test 3: 46, by test 4:
+76. The other 32 were read: 16 pass, 16 do not. Ten were drawn (order 23 to 140), six more pass but were not needed.
+`considered.tsv` has every paper, `studies.tsv` the 60 runs.
+
 **Samples.** The usable samples of a study in run accession order (one run per sample, the lowest accession); six at evenly
 spaced places, the middle of each sixth. Submitters list treatments in blocks, so this spreads the six over the treatments
 without looking at them. They are in `studies.tsv`.
@@ -104,6 +108,10 @@ nosZ was 1.4 and 2.1 of 100,000 reads in two soils (Orellana et al. 2014,
 sample and 420 to 630 in a study. If half of the labels were wrong, the 95% interval of the share would be 14 points either way
 with 50 reads, 10 with 100 and 4 with 500. That is enough for a study and rough for a sample. A published figure for nirS was not
 found, so nirS may fall below the minimum in some studies; that is then the result for them.
+
+**Budget rule.** The search is expected to take 29 CPU-hours (section 7). S10, the smallest study, is run first. If its six
+searches take more than 40 minutes on 4 CPUs, twice the estimate, every study is run with the first 2,500,000 reads instead
+(`READS=2500000`, a new work folder). This is settled before anything is counted.
 
 The start of a FASTQ file is not a random sample: it holds the first tiles of the first lane, and a sorted file would be worse.
 Both label sets see the same reads, so this touches the gene counts more than the change between them. The halves of section 2
@@ -168,11 +176,24 @@ On the machine of `validation/scripts/setup_machine.sh`, after `source <dir>/act
 R=validation/reanalysis/run_reanalysis.sh; W=<dir>/reanalysis
 $R $W setup 4        # DIAMOND databases, 5 min
 $R $W models 4       # CDD models (1.3 GB) and the control proteins
-for s in S01 S02 S03 S04 S05 S06 S07 S08 S09 S10; do $R $W $s 4; done     # or one at a time
+$R $W S10 4          # first: see the budget rule in section 3; log/searches.tsv has the seconds
+for s in S01 S02 S03 S04 S05 S06 S07 S08 S09; do $R $W $s 4; done     # or one at a time
 $R $W count 4        # first table, "if the independent check agrees"
 $R $W check 4        # the independent look, some minutes
 $R $W count 4        # final tables and verdict in $W/out
 ```
+
+| Study | Database | Download | Search on 4 CPUs |
+| --- | --- | --- | --- |
+| S10 | NCycDB | 1.9 GB | 18 min |
+| S02, S04, S05, S07, S08 | NCycDB | 1.6 to 2.1 GB each | 23 to 28 min each |
+| S09 (250 bp reads) | NCycDB | 4.3 GB | 47 min |
+| S01, S03, S06 | both | 1.7 to 2.2 GB each | 78 min each |
+
+Together 22 GB of download, about 29 CPU-hours and about 9 hours on 4 CPUs: ENA gave 0.9 MB per second on 2026-12-24, so the
+short parts wait for the download. The search times are scaled by bases from the search of 638 Mb of the simulated panel on 4
+CPUs (NCycDB 4 min, MCycDB 7 min); those were long reads, so short reads may take longer. Memory about 4 GB (not measured on
+short reads). Disk about 3 GB: two samples of reads (0.25 GB each), DIAMOND databases, 1.3 GB of CDD models; hits stay small.
 
 A part that is stopped goes on where it was. Finished samples are skipped. Results: `out/samples.tsv`, `out/indices.tsv`,
 `out/studies.tsv`, `out/verdict.tsv`, `check/check.tsv`, `check/judged.tsv`, `log/searches.tsv` (hits and seconds per search).

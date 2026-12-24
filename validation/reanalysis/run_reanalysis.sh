@@ -8,14 +8,14 @@
 #   S01 .. S10    one study: six samples, one after the other (about 1 h each; reads are deleted after their search)
 #   check         the independent check of the changed labels, when all studies are searched
 #   count         all tables and the verdict, from the runs searched so far (and the check, when it exists)
-# Every part can be stopped and started again: finished samples are skipped.
+# Every part can be stopped and started again: finished samples are skipped. Two studies can run side by side.
 # Needs the machine of validation/scripts/setup_machine.sh (source its activate.sh first). Peak disk: about 3 GB in <workdir>.
 set -euo pipefail
 W="$(mkdir -p "${1:?workdir}" && cd "$1" && pwd)"; PART="${2:?part: setup, S01 to S10, check or count}"; CPUS="${3:-4}"
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"
 : "${NCYC_FAA:?source activate.sh of setup_machine.sh}" "${MCYC_FAA:?}" "${MCYC_MAP:?}"
 NMAP="${NCYC_MAP_2019:-$(dirname "$NCYC_FAA")/../src/ncyc/data/id2gene.map.2019Jul}"      # the map NCycProfiler.PL reads
-N=5000000; B="${DIAMOND_BLOCK:-0.5}"                                # reads per sample; block size for a machine with 16 GB
+N="${READS:-5000000}"; B="${DIAMOND_BLOCK:-0.5}"      # reads per sample (README.md, section 3); block size for a machine with 16 GB
 MAPS=(--ncyc-map "$NMAP" --mcyc-map "$MCYC_MAP" --relabel "$ROOT/assets/ghg_db_relabel.tsv" --aliases "$ROOT/assets/ghg_gene_aliases.tsv")
 mkdir -p "$W"/{db,reads,hits,out,log}; cd "$W"
 
@@ -55,10 +55,10 @@ S[0-9][0-9])
     for d in ${dbs//,/ }; do                                                       # the profilers' command
       [[ -s "hits/$run.$d.tsv.gz" ]] && continue
       t0=$SECONDS
-      diamond blastx -k 1 -e 1e-4 -q "reads/$run.fa.gz" -d "db/$d.dmnd" -o hits/d.tmp -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet
-      awk -F'\t' 'NR==FNR{k[$1]; next} $2 in k' db/ids.txt hits/d.tmp | gzip > "hits/$run.$d.tmp"
-      echo -e "$run\t$d\t$(wc -l < hits/d.tmp)\t$((SECONDS - t0))" >> log/searches.tsv      # run, database, all hits, seconds
-      rm hits/d.tmp; mv "hits/$run.$d.tmp" "hits/$run.$d.tsv.gz"
+      diamond blastx -k 1 -e 1e-4 -q "reads/$run.fa.gz" -d "db/$d.dmnd" -o "hits/$PART.tmp" -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet
+      awk -F'\t' 'NR==FNR{k[$1]; next} $2 in k' db/ids.txt "hits/$PART.tmp" | gzip > "hits/$run.$d.tmp"
+      echo -e "$run\t$d\t$(wc -l < "hits/$PART.tmp")\t$((SECONDS - t0))" >> log/searches.tsv      # run, database, all hits, seconds
+      rm "hits/$PART.tmp"; mv "hits/$run.$d.tmp" "hits/$run.$d.tsv.gz"
     done
     rm -f "reads/$run.fa.gz"; echo "$PART $run done, ${SECONDS} s since the start"
     wait || true                                                                   # a failed prefetch is tried again by fetch

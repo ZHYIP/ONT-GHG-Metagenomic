@@ -10,6 +10,7 @@ Outputs: --out FASTA (gzip), --info one line: run, reads, bases, bytes_read, fil
 """
 import argparse
 import gzip
+import http.client
 import os
 import re
 import sys
@@ -39,27 +40,28 @@ def fastq_records(chunks):
                     rec = []
 
 
-def stream(url, size, chunk=1 << 20, tries=30):
-    """The bytes of a file from its start, going on where a broken connection stopped."""
+def stream(url, size, chunk=1 << 20, tries=30, wait=10):
+    """The bytes of a file from its start, going on where a broken connection stopped. Gives up after `tries` connections
+    in a row without a byte."""
     pos, failed = 0, 0
     while pos < size:
+        before, why = pos, "no data"
         try:
             req = urllib.request.Request(url, headers={"Range": f"bytes={pos}-"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 m = re.search(r"bytes (\d+)-\d+/(\d+)", r.headers.get("Content-Range", ""))
                 if r.status != 206 or not m or int(m[1]) != pos or int(m[2]) != size:
                     sys.exit(f"{url}: ENA answers {r.status} {r.headers.get('Content-Range')}, expected {size} bytes")
-                while True:
-                    b = r.read(chunk)
-                    if not b:
-                        break
-                    pos, failed = pos + len(b), 0
+                while b := r.read(chunk):
+                    pos += len(b)
                     yield b
-        except OSError as e:
-            failed += 1
-            if failed == tries:
-                sys.exit(f"{url}: no data after {tries} tries at byte {pos}: {e}")
-            time.sleep(min(10 * failed, 60))
+        except (OSError, http.client.HTTPException) as e:
+            why = e
+        failed = 0 if pos > before else failed + 1
+        if failed == tries:
+            sys.exit(f"{url}: {tries} tries without data at byte {pos}: {why}")
+        if pos < size:
+            time.sleep(min(wait * (failed + 1), 60))
 
 
 def main():

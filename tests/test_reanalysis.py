@@ -131,6 +131,38 @@ def test_cut_gzip_gives_the_complete_records():
         list(tr.fastq_records([gzip.compress(b"@a\nACGT\n+\nIII\n")]))
 
 
+def test_broken_connection_goes_on_at_the_same_byte(monkeypatch):
+    data, asked = bytes(range(100)), []
+
+    class Answer:
+        status = 206
+
+        def __init__(self, start):
+            self.headers, self.left = {"Content-Range": f"bytes {start}-99/100"}, data[start:start + 40]      # cut after 40
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n):
+            out, self.left = self.left[:n], self.left[n:]
+            return out
+
+    def urlopen(req, timeout):
+        asked.append(req.get_header("Range"))
+        if len(asked) == 2:
+            raise ConnectionResetError
+        return Answer(int(asked[-1][6:-1]))
+
+    monkeypatch.setattr(tr.urllib.request, "urlopen", urlopen)
+    assert b"".join(tr.stream("https://x", 100, chunk=16, wait=0)) == data
+    assert asked == ["bytes=0-", "bytes=40-", "bytes=40-", "bytes=80-"]
+    with pytest.raises(SystemExit):                      # another file size than in studies.tsv: stop
+        list(tr.stream("https://x", 101, wait=0))
+
+
 # ---------------------------------------------------------------- labels
 
 FUSED = "nirK: B oversize: 858 aa > 540, SwissProt places nirK at 594-855"
@@ -290,3 +322,25 @@ def test_check_table():
     assert s.loc[("entry", "kept"), "confirmed"] == 1.0 and s.loc[("read", "kept"), "unclear"] == 4
     lo, hi = lc.wilson(1, 10)
     assert (round(lo, 3), round(hi, 3)) == (0.018, 0.404)
+
+
+# ---------------------------------------------------------------- the committed choice
+
+def test_committed_studies_follow_the_rules():
+    papers = sel.read(REA / "considered.tsv")
+    assert len(papers) == 198 and [int(p["order"]) for p in papers] == list(range(1, 199))
+    keys = [sel.draw_key(p["doi"], p["pmcid"]) for p in papers]
+    assert keys == sorted(keys)
+    for p in papers:
+        p["verdict"] = "pass" if p["decision"] in ("in", "passes, not drawn") else "out"
+    taken, _ = sel.draw(papers)
+    assert [p["study"] for p in taken] == [f"S{i:02d}" for i in range(1, 11)]
+    assert sum(p["decision"] == "in" for p in papers) == 10
+    runs = pd.read_csv(REA / "studies.tsv", sep="\t")
+    assert runs.groupby("study").size().tolist() == [6] * 10 and runs["sample"].is_unique and runs["md5"].is_unique
+    assert (runs["read_pairs"] >= 5_000_000).all() and (runs["read_len"] >= 100).all()
+    drawn = {p["study"]: p for p in taken}
+    for r in runs.itertuples():
+        p = drawn[r.study]
+        assert (r.doi, r.accession, r.environment, r.database) == (p["doi"], p["accession"], p["environment"], p["database"])
+        assert r.url.endswith(f"/{r.run}_1.fastq.gz")
