@@ -43,7 +43,7 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 | Kraken2 PlusPF | taxprofiler | Prebuilt indexes from the Langmead lab index page |
 | CheckM2 DIAMOND db | mag | `checkm2 database --download` |
 | GTDB-Tk r232 (~110 GB) | mag | Needed for the lineage roles in the GHG module |
-| NCycDB + MCycDB protein FASTA and `id2gene` maps | ghg (reads) | GitHub `qichao1984/NCyc` and `qichao1984/MCyc`. Concatenate both FASTAs and both maps. Keep the homolog decoys in the FASTA |
+| NCycDB + MCycDB protein FASTA and `id2gene` maps | ghg (reads) | `scripts/build_curated_db.sh ${DB}/ghg` downloads, checks and joins them (178 MB; writes the file names `run_pipeline.sh` expects). By hand: GitHub `qichao1984/NCyc` and `qichao1984/MCycDB`, both FASTAs and both maps concatenated, homolog decoys kept. See [database_release.md](database_release.md) |
 | KOfam `profiles/` + `ko_list` | ghg (MAGs) | `ftp.genome.jp/pub/db/kofam/`; only the 22 KOs in [assets/ghg_kos.tsv](../assets/ghg_kos.tsv) are run. Releases before 2026-11-30 have no K28504 (amoA): it is skipped with a note, because K10944 covers amoA there |
 
 ## 4. Run
