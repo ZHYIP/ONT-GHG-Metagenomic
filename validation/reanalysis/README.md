@@ -43,6 +43,11 @@ cannot follow what a study found.
 
 Added on 2026-12-23, after the pool was listed and before a paper was read: a retracted paper fails test 1.
 
+Added on 2026-12-24, after the first three excerpts, for two cases the rules did not cover. (a) When the excerpt does not say
+what the database was searched with, the other methods paragraphs on assembly, gene prediction and annotation are read too; when
+they do not say it either, the paper fails test 5. (b) When a data set holds several kinds of sample, more than half of them
+must be of one listed environment, which is then the environment of the study; otherwise it fails test 6.
+
 **Draw.** Down the order, a paper that passes is taken unless its environment has three studies already; stop at ten. If the
 pool ends first, those left out for their environment are taken in the same order until there are ten. A data set is used
 once. `considered.tsv` lists every paper of the pool with the reason it is in, out or not reached.
