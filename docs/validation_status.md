@@ -382,3 +382,19 @@ unless told otherwise. Test with that locus and the full database: one gene lost
 1,352 true copies (0.9 %), all of that one organism (`validation/panels/scored_env/RESULT.md`); how common such reads are in real
 samples is not known. The search is not changed yet, because the results above and the
 comparison with outside tools were made with it.
+
+## 14. Outside tools on the same reads and truth (2026-12-24)
+
+Three approaches that share neither the pipeline's databases nor the source of the truth: a marker search (DIAMOND on the Greening lab
+markers), HMMs directly on the reads (BATH), and assembly with HMMs (metaFlye, metaMDBG). Tools, settings and the wording of the verdict were
+fixed before any run. All tables: [validation/comparators/RESULT.md](../validation/comparators/RESULT.md).
+
+- **Panel of section 11: not better than BATH with the loose cutoffs.** It has the same F1 for mcrA, pmoA, amoA and nirS. The pipeline is better
+  for nirK (F1 0.88 against 0.65) and norB (0.98 against 0.96); for nosZ no difference is shown. Both pass 6 of 7 checks and fail nirK.
+- **The other seven rows are behind on the panel** and pass 0 to 4 checks. The marker search at half coverage is higher for one gene, nosZ (0.98 against 0.97).
+- **Real D6331 reads, norB only: not better than the marker search at half coverage, metaFlye or metaMDBG.** All find 86 of 86 copies without a
+  false call. BATH adds 16 false norB calls; the marker search at 80 % coverage finds 62.
+- **What may be claimed:** ahead of the published NCycDB and MCycDB profilers on both read sets, and of assembly at about 5x depth on the simulated
+  panel. Not: better than every other tool.
+- The label table was corrected after this panel had shown a fault. With the labels of 0.6.1 the verdicts are the same.
+- Not tested: outside tools on the environment panels of section 13, deep samples, and any gene but norB on real reads.

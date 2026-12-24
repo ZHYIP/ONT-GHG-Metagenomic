@@ -52,7 +52,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/run_benchmark_panel.sh` | The benchmark on such a panel, one command from accessions to table; rules fixed in its header |
 | `scripts/make_env_panels.py` | Chooses genomes and depths of the four environment panels by rule; rules in `panels/README.md` |
 | `scripts/truth_vs_swissprot.py` | SwissProt family of every truth gene of a panel; shown next to the scores, decides nothing |
-| `scripts/run_comparators.sh <workdir> <database dir> [cpus]` | Outside tools (marker search, two assemblers, HMM search on reads) on a finished folder of either benchmark; rules fixed in its header, call tables made by `scripts/comparator_calls.py` |
+| `scripts/run_comparators.sh <workdir> <database dir> [cpus]` | Outside tools (marker search, two assemblers, HMM search on reads) on a finished folder of either benchmark; rules fixed in its header, call tables made by `scripts/comparator_calls.py`, verdict by `scripts/comparator_verdict.py`. Result: [comparators/RESULT.md](comparators/RESULT.md) |
 | `scripts/read_guilds.py`, `scripts/guild_loo.py`, `scripts/score_guilds.py` | Guild of each counted mcrA and nosZ copy; the leave-one-out test that fixed its margin; its score on simulated panels. Rules: `guilds/README.md` |
 
 ## Worked example: scoring the public mock
