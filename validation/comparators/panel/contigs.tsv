@@ -1,0 +1,3 @@
+file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+outside/metaflye.contigs.fa	FASTA	DNA	1090	121843856	512	111783.4	731573
+outside/metamdbg.contigs.fa	FASTA	DNA	2456	110130964	325	44841.6	457300

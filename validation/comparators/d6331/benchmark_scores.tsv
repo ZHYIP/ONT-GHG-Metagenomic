@@ -1,0 +1,106 @@
+method	gene	tp	fp	fn	precision	precision_ci	recall	recall_ci	f1	precision_min	recall_min	verdict
+ont_ghg_meta	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+ont_ghg_meta	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+ont_ghg_meta	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+ont_ghg_meta	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+ont_ghg_meta	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+ont_ghg_meta	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+ont_ghg_meta	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_curation	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_curation	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+no_curation	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+no_curation	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+no_curation	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+no_curation	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+no_curation	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_counting_unit	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_counting_unit	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+no_counting_unit	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+no_counting_unit	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+no_counting_unit	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+no_counting_unit	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+no_counting_unit	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_foldback	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+no_foldback	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+no_foldback	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+no_foldback	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+no_foldback	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+no_foldback	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+no_foldback	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+regions_raw	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+regions_raw	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+regions_raw	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+regions_raw	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+regions_raw	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+regions_raw	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+regions_raw	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+per_read_best_hit	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+per_read_best_hit	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+per_read_best_hit	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+per_read_best_hit	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+per_read_best_hit	norB	83	0	3	1.0000	1.000-1.000	0.9651	0.930-1.000	0.9822	0.9000	0.8500	pass
+per_read_best_hit	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+per_read_best_hit	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+published_profiler	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+published_profiler	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+published_profiler	nirK	0	38	0	0.0000	0.000-0.000		nan-nan		0.9000	0.8500	fail
+published_profiler	nirS	0	42	0	0.0000	0.000-0.000		nan-nan		0.9500	0.9000	fail
+published_profiler	norB	83	39	3	0.6803	0.598-0.764	0.9651	0.921-1.000	0.7981	0.9000	0.8500	fail
+published_profiler	nosZ	0	22	0	0.0000	0.000-0.000		nan-nan		0.9500	0.8000	fail
+published_profiler	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+bath_loose	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+bath_loose	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+bath_loose	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+bath_loose	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+bath_loose	norB	86	16	0	0.8431	0.774-0.912	1.0000	1.000-1.000	0.9149	0.9000	0.8500	fail
+bath_loose	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+bath_loose	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+bath_strict	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+bath_strict	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+bath_strict	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+bath_strict	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+bath_strict	norB	86	16	0	0.8431	0.774-0.912	1.0000	1.000-1.000	0.9149	0.9000	0.8500	fail
+bath_strict	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+bath_strict	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+dmnd_markers_50	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+dmnd_markers_50	mcrA	1	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9800	0.9000	pass
+dmnd_markers_50	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+dmnd_markers_50	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+dmnd_markers_50	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+dmnd_markers_50	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+dmnd_markers_50	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+dmnd_markers_80	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+dmnd_markers_80	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+dmnd_markers_80	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+dmnd_markers_80	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+dmnd_markers_80	norB	62	0	24	1.0000	1.000-1.000	0.7209	0.628-0.814	0.8378	0.9000	0.8500	fail
+dmnd_markers_80	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+dmnd_markers_80	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metaflye_loose	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metaflye_loose	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+metaflye_loose	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+metaflye_loose	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+metaflye_loose	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+metaflye_loose	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+metaflye_loose	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metaflye_strict	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metaflye_strict	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+metaflye_strict	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+metaflye_strict	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+metaflye_strict	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+metaflye_strict	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+metaflye_strict	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metamdbg_loose	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metamdbg_loose	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+metamdbg_loose	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+metamdbg_loose	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+metamdbg_loose	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+metamdbg_loose	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+metamdbg_loose	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metamdbg_strict	amoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data
+metamdbg_strict	mcrA	0	0	1		nan-nan	0.0000	0.000-0.000		0.9800	0.9000	fail
+metamdbg_strict	nirK	0	0	0		nan-nan		nan-nan		0.9000	0.8500	no_data
+metamdbg_strict	nirS	0	0	0		nan-nan		nan-nan		0.9500	0.9000	no_data
+metamdbg_strict	norB	86	0	0	1.0000	1.000-1.000	1.0000	1.000-1.000	1.0000	0.9000	0.8500	pass
+metamdbg_strict	nosZ	0	0	0		nan-nan		nan-nan		0.9500	0.8000	no_data
+metamdbg_strict	pmoA	0	0	0		nan-nan		nan-nan		0.9500	0.8500	no_data

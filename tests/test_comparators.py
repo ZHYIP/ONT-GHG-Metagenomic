@@ -251,6 +251,7 @@ def test_comparison_verdict_follows_the_fixed_rules():
         add("ont_ghg_meta", g, 0.9, "0.850-0.950", "0.850-0.950", 80, true)            # ratio error log2(100/80) = 0.322
     add("ont_ghg_meta", "nirS", 0.5, "0.100-0.900", "0.100-0.900", 9, 19)              # 19 copies: not judged
     add("ont_ghg_meta", "amoA", float("nan"), "-", "-", 3, 0, fp=3)
+    s.append(("ont_ghg_meta", "pmoA", 0, "-", "-", float("nan")))                      # no true copy, no call: no copy row
     # tool_a: 2 of 4 genes at least as good, so "not better", although its gene ratios are worse
     add("tool_a", "mcrA", 0.9, "0.850-0.950", "0.850-0.950", 50, 100)                  # same F1
     add("tool_a", "nirK", 0.97, "0.960-0.990", "0.900-0.990", 50, 100)                 # higher, precision interval wholly above
@@ -265,6 +266,8 @@ def test_comparison_verdict_follows_the_fixed_rules():
     add("tool_b", "nosZ", float("nan"), "-", "0.000-0.000", 0, 100)
     add("tool_b", "nirS", 0.0, "-", "-", 0, 19)
     add("tool_b", "amoA", float("nan"), "-", "-", 7, 0, fp=7)
+    s.append(("tool_a", "pmoA", 0, "-", "-", float("nan")))
+    add("tool_b", "pmoA", float("nan"), "-", "-", 2, 0, fp=2)                          # counted although the pipeline has none
     add("no_curation", "mcrA", 1.0, "1.000-1.000", "1.000-1.000", 100, 100)             # not an outside tool: no row
     v = verdicts(pd.DataFrame(s, columns=["method", "gene", "fp", "precision_ci", "recall_ci", "f1"]),
                  pd.DataFrame(c, columns=["method", "gene", "called_copies", "true_copies"])).set_index("method")
@@ -274,4 +277,18 @@ def test_comparison_verdict_follows_the_fixed_rules():
     assert [a[g] for g in ("mcrA", "nirK", "norB", "nosZ")] == ["no difference shown", "worse", "better", "no difference shown"]
     assert (b.f1_same_or_higher, b.overall, b.ratio_error, b.ratios) == (1, "ahead", 0.0, "not better")
     assert [b[g] for g in ("mcrA", "nirK", "norB", "nosZ")] == ["outside F1 higher", "better", "better", "better"]
-    assert (a.false_calls_absent_genes, b.false_calls_absent_genes, a.pipeline_false_calls_absent_genes) == (1, 7, 3)
+    assert (a.false_calls_absent_genes, b.false_calls_absent_genes, a.pipeline_false_calls_absent_genes) == (1, 9, 3)
+
+
+def test_committed_comparison_verdicts_follow_from_the_committed_scores():
+    sys.path.insert(0, str(VAL))
+    from comparator_verdict import verdicts
+    folder, got = ROOT / "validation" / "comparators", {}
+    for d in ("panel", "d6331"):
+        read = lambda name: pd.read_csv(folder / d / f"{name}.tsv", sep="\t")
+        v = verdicts(read("benchmark_scores"), read("benchmark_copies"))
+        pd.testing.assert_frame_equal(v.reset_index(drop=True), read("verdict"), check_dtype=False)
+        assert len(v) == 8
+        got[d] = set(v[v.overall == "not better"].method)
+    assert got == {"panel": {"bath_loose"}, "d6331": {"dmnd_markers_50", "metaflye_loose", "metaflye_strict",
+                                                      "metamdbg_loose", "metamdbg_strict"}}

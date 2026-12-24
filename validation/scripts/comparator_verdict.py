@@ -3,7 +3,9 @@
 
 usage: comparator_verdict.py <benchmark_outside folder> [--out verdict.tsv]
 
-Written on 2026-12-24 before any score of an outside tool was opened. Per outside row, over the genes with at least 20 true copies:
+Written on 2026-12-24 before any score of an outside tool was opened. One fault was mended after that: a gene without a true
+copy was left out when the pipeline had no call of it, so false calls of other tools on it were not counted.
+Per outside row, over the genes with at least 20 true copies:
   f1_same_or_higher   genes where its F1 is the same or higher, and "not better" if that is half of them or more
   ratio_error         its median |log2(called / true)|, and "not better for gene ratios" if it is not above the pipeline's
   per gene            "better": the pipeline's F1 is higher and its interval of precision or of recall lies wholly above the
@@ -53,7 +55,9 @@ def ratio_error(copies, method, genes):
 def verdicts(scores, copies):
     scores, copies = scores.set_index(["method", "gene"]), copies.set_index(["method", "gene"])
     true = copies.loc[PIPELINE, "true_copies"]
-    genes, empty = sorted(true[true >= MIN_COPIES].index), sorted(true[true == 0].index)
+    genes = sorted(true[true >= MIN_COPIES].index)
+    # a gene that a method never called and that has no true copy has no row in the copy table
+    empty = sorted(g for g in set(scores.index.get_level_values(1)) if true.get(g, 0) == 0)
     mine = ratio_error(copies, PIPELINE, genes)
     rows = []
     for m in dict.fromkeys(scores.index.get_level_values(0)):

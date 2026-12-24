@@ -1,0 +1,9 @@
+method	genes	f1_same_or_higher	overall	ratio_error	pipeline_ratio_error	ratios	false_calls_absent_genes	pipeline_false_calls_absent_genes	norB
+bath_loose	1	0	ahead	0.246	0.0	ahead	0	0	better
+bath_strict	1	0	ahead	0.246	0.0	ahead	0	0	better
+dmnd_markers_50	1	1	not better	0.0	0.0	not better	0	0	no difference shown
+dmnd_markers_80	1	0	ahead	0.472	0.0	ahead	0	0	better
+metaflye_loose	1	1	not better	0.0	0.0	not better	0	0	no difference shown
+metaflye_strict	1	1	not better	0.0	0.0	not better	0	0	no difference shown
+metamdbg_loose	1	1	not better	0.0	0.0	not better	0	0	no difference shown
+metamdbg_strict	1	1	not better	0.0	0.0	not better	0	0	no difference shown
