@@ -1,0 +1,7 @@
+sample	arm	seconds	peak_GB	hits	foldback_seconds	calls
+kofam_truth_v1	default	880	5.25	596547	24	12571
+kofam_truth_v1	hsps0	796	5.26	599261	25	12608
+msa1002	default	673	5.13	967414	25	7631
+msa1002	hsps0	719	5.13	971159	25	7651
+d6322	default	945	6.46	1616825	34	9227
+d6322	hsps0	903	6.46	1622553	33	9241

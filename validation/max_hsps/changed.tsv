@@ -1,0 +1,4 @@
+sample	read_id	gene	true	default	hsps0
+kofam_truth_v1	07daa5c6-e0ac-cf72-417f-e3d2d63b142c	nosZ	2	1	2
+kofam_truth_v1	d50f406a-9d9e-8e7d-8d89-3db2924bd86f	nosZ	2	1	2
+kofam_truth_v1	f149859b-d650-5b59-87ca-71cce3a37eec	norB	2	1	2

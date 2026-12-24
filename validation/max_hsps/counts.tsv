@@ -1,0 +1,15 @@
+sample	gene	tp_default	fp_default	fn_default	tp_hsps0	fp_hsps0	fn_hsps0
+kofam_truth_v1	mcrA	26	0	0	26	0	0
+kofam_truth_v1	pmoA	46	0	0	46	0	0
+kofam_truth_v1	amoA	42	2	0	42	2	0
+kofam_truth_v1	nirK	90	12	12	90	12	12
+kofam_truth_v1	nirS	23	0	0	23	0	0
+kofam_truth_v1	norB	76	0	3	77	0	2
+kofam_truth_v1	nosZ	47	0	3	49	0	1
+msa1002	nirK	14	0	17	14	0	17
+msa1002	nirS	3	0	0	3	0	0
+msa1002	norB	19	1	0	19	1	0
+msa1002	nosZ	9	0	0	9	0	0
+d6322	nirS	5	0	0	5	0	0
+d6322	norB	2	0	0	2	0	0
+d6322	nosZ	13	0	0	13	0	0

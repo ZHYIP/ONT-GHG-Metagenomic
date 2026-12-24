@@ -29,3 +29,28 @@ On the mocks only calls on reads that align to a reference are scored, as in `va
 4. the search takes at most 1.5 times as long, and its peak memory grows by at most 20%.
 
 Otherwise it is not recommended and the failed point is named. The pipeline is not changed by this test; that is a decision of its own.
+
+## Result (2026-12-24, rules at 70828fd, DIAMOND 2.1.10)
+
+**Recommended: all four points hold in all three samples.** Three more right copies, no new false call in the seven genes, no more time or memory.
+
+| Sample | Default: right / false / missed | `--max-hsps 0`: right / false / missed | Search time | Peak memory, GB | Hits |
+| --- | --- | --- | --- | --- | --- |
+| kofam_truth_v1 | 350 / 14 / 18 | 353 / 14 / 15 | 880 -> 796 s (0.90) | 5.25 -> 5.26 | 596,547 -> 599,261 (+0.5%) |
+| msa1002 | 45 / 1 / 17 | 45 / 1 / 17 | 673 -> 719 s (1.07) | 5.13 -> 5.13 | 967,414 -> 971,159 (+0.4%) |
+| d6322 | 20 / 0 / 0 | 20 / 0 / 0 | 945 -> 903 s (0.96) | 6.46 -> 6.46 | 1,616,825 -> 1,622,553 (+0.4%) |
+
+`counts.tsv` has the genes, `changed.tsv` the calls that differ, `runs.tsv` the machine numbers.
+
+- **The three copies found**, all in the simulated sample, each on a read with two copies of the gene of which the default search reported one: two reads of
+  *Dechloromonas aromatica* with nosZ twice, one of *Methylomirabilis oxygeniifera* with norB twice. So the loss is not special to one organism. No call of the seven genes
+  went away, and in the two mocks none changed.
+- **Genes outside the seven**: counts of other genes rise by a few percent (for example acdB, torZ, nirB). Only ureB in MSA-1002 falls, from 30 to 29.
+  They have no truth here, so whether the extra calls are right was not checked.
+- **Fold-back reads**: the same number is recognised in both arms, and the same number of regions left uncounted (0, 8 and 37).
+- **Time**: one run per arm, so differences of some percent say nothing.
+
+**What this does not show.** The gain is small, 3 of 368 true copies, because few reads hold two similar copies. The mocks have 62 and 20 true copies and no such pair, so on real
+reads the test shows no harm but no gain. Samples of 0.5 to 0.6 Gb, one DIAMOND version, one machine. The databases' other genes were not scored.
+
+The pipeline is unchanged. To use the option, add `--max-hsps 0` to `DIAMOND_READS` in `main.nf`, and to the same command in `validation/scripts/run_benchmark_panel.sh`.
