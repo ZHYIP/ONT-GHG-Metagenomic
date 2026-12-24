@@ -57,7 +57,8 @@ once. `considered.tsv` lists every paper of the pool with the reason it is in, o
 
 **Outcome.** Europe PMC gave 169 hits and PMC 194: 198 papers together. Out by test 1: 6, by test 2: 38, by test 3: 46, by test 4:
 76. The other 32 were read: 16 pass, 16 do not. Ten were drawn (order 23 to 140), six more pass but were not needed.
-`considered.tsv` has every paper, `studies.tsv` the 60 runs.
+`considered.tsv` has every paper, `studies.tsv` the 60 runs. The first 64 kB of each of the 60 files were fetched on 2026-12-24:
+the size at ENA is the one in `studies.tsv`, byte ranges are served, and the data are FASTQ.
 
 **Samples.** The usable samples of a study in run accession order (one run per sample, the lowest accession); six at evenly
 spaced places, the middle of each sixth. Submitters list treatments in blocks, so this spreads the six over the treatments
@@ -117,6 +118,8 @@ The start of a FASTQ file is not a random sample: it holds the first tiles of th
 Both label sets see the same reads, so this touches the gene counts more than the change between them. The halves of section 2
 test it: a study is marked when the change of a gene differs between them by more than 0.32 (log2) and by more than three
 standard errors. It stays in the decision.
+In S01 to S07 the read names of the first file start at the first tile, so it is not sorted by sequence; in S08 to S10 the names
+were replaced by numbers and do not tell.
 
 ## 4. An independent look at the changed labels
 
