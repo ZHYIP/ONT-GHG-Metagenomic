@@ -52,7 +52,8 @@ def test_wrapper_stops_before_any_work_if_a_database_is_missing(tmp_path):
     fake.parent.mkdir()
     fake.write_text(f"#!/bin/sh\necho started >> {tmp_path}/started\n")
     fake.chmod(0o755)
-    env = os.environ | {"PATH": f"{fake.parent}:{os.environ['PATH']}", "RUN_DIR": str(tmp_path / "runs"),
+    from test_validation_and_contracts import clean_env
+    env = clean_env() | {"PATH": f"{fake.parent}:{os.environ['PATH']}", "RUN_DIR": str(tmp_path / "runs"),
                         "OUT": str(tmp_path / "out"), "DB": str(tmp_path / "db")}
 
     (tmp_path / "db" / "ghg").mkdir(parents=True)

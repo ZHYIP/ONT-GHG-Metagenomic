@@ -164,6 +164,15 @@ def test_check_contracts_values_and_inf(tmp_path):
 
 # ---------------------------------------------------------------- run_pipeline.sh
 
+def clean_env():
+    """The environment without the settings run_pipeline.sh reads (a machine set up with setup_machine.sh exports some)."""
+    import os
+    import re
+    mine = set(re.findall(r'^(\w+)="\$\{\1:-', (ROOT / "run_pipeline.sh").read_text(), re.M))
+    assert {"DB", "OUT", "GHG_DMND", "KOFAM_KO_LIST"} <= mine
+    return {k: v for k, v in os.environ.items() if k not in mine}
+
+
 def _run_pipeline(tmp_path, stage, **env):
     """run_pipeline.sh with a stand-in nextflow that records its arguments, one per line."""
     import os
@@ -172,7 +181,7 @@ def _run_pipeline(tmp_path, stage, **env):
     (fake / "nextflow").write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$FAKE_NF_LOG"\n')
     (fake / "nextflow").chmod(0o755)
     log = tmp_path / f"nf_{stage}.args"
-    e = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}", "FAKE_NF_LOG": str(log),
+    e = {**clean_env(), "PATH": f"{fake}:{os.environ['PATH']}", "FAKE_NF_LOG": str(log),
          "OUT": str(tmp_path / "results"), "RUN_DIR": str(tmp_path / "runs"), "DB": str(tmp_path / "db"), **env}
     res = subprocess.run(["bash", str(ROOT / "run_pipeline.sh"), stage], env=e, capture_output=True, text=True)
     args = log.read_text().splitlines() if log.exists() else []
