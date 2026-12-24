@@ -1,0 +1,121 @@
+# Environment panels: result (scored once on 2026-12-24, pipeline at commit 6948377)
+
+**Manure and wastewater pass. Paddy fails (mcrA, amoA, nirK). Sediment fails (nirK, norB).** 23 of 28 gene checks pass.
+The abundance verdict passes only in wastewater, but the slope test is biased low at these copy numbers (see below).
+Rules: `../README.md`, pushed before the first read. Reads and searches were made at ff3b548, before the curation correction, and
+scored after it. Nothing was changed because of a score. Tables in the sub-folders are the scripts' own output;
+`errors.tsv` lists every false call and every missed copy.
+
+| Environment | Gene | Right / false calls, all reads | Precision (exact 95% CI) | Found / missed, carriers >= 3x | Recall (exact 95% CI) | Recall, all carriers | Needed (P, R) | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| manure | mcrA | 29 / 0 | 1.000 (0.881-1.000) | 28 / 0 | 1.000 (0.877-1.000) | 1.000 | 0.98, 0.90 | pass |
+| manure | pmoA | 37 / 0 | 1.000 (0.905-1.000) | 28 / 0 | 1.000 (0.877-1.000) | 1.000 | 0.95, 0.85 | pass |
+| manure | amoA | 43 / 0 | 1.000 (0.918-1.000) | 33 / 0 | 1.000 (0.894-1.000) | 1.000 | 0.95, 0.85 | pass |
+| manure | nirK | 50 / 0 | 1.000 (0.929-1.000) | 44 / 0 | 1.000 (0.920-1.000) | 1.000 | 0.90, 0.85 | pass |
+| manure | nirS | 18 / 0 | 1.000 (0.815-1.000) | 16 / 0 | 1.000 (0.794-1.000) | 1.000 | 0.95, 0.90 | pass |
+| manure | norB | 36 / 0 | 1.000 (0.903-1.000) | 24 / 0 | 1.000 (0.858-1.000) | 1.000 | 0.90, 0.85 | pass |
+| manure | nosZ | 32 / 0 | 1.000 (0.891-1.000) | 29 / 0 | 1.000 (0.881-1.000) | 1.000 | 0.95, 0.80 | pass |
+| paddy | mcrA | 20 / 1 | 0.952 (0.762-0.999) | 14 / 0 | 1.000 (0.768-1.000) | 1.000 | 0.98, 0.90 | **fail** |
+| paddy | pmoA | 58 / 0 | 1.000 (0.938-1.000) | 52 / 0 | 1.000 (0.932-1.000) | 1.000 | 0.95, 0.85 | pass |
+| paddy | amoA | 32 / 2 | 0.941 (0.803-0.993) | 24 / 0 | 1.000 (0.858-1.000) | 1.000 | 0.95, 0.85 | **fail** |
+| paddy | nirK | 45 / 26 | 0.634 (0.511-0.745) | 32 / 0 | 1.000 (0.891-1.000) | 0.900 | 0.90, 0.85 | **fail** |
+| paddy | nirS | 25 / 0 | 1.000 (0.863-1.000) | 21 / 0 | 1.000 (0.839-1.000) | 1.000 | 0.95, 0.90 | pass |
+| paddy | norB | 161 / 1 | 0.994 (0.966-1.000) | 150 / 11 | 0.932 (0.881-0.965) | 0.915 | 0.90, 0.85 | pass |
+| paddy | nosZ | 30 / 0 | 1.000 (0.884-1.000) | 28 / 0 | 1.000 (0.877-1.000) | 1.000 | 0.95, 0.80 | pass |
+| sediment | mcrA | 50 / 0 | 1.000 (0.929-1.000) | 50 / 0 | 1.000 (0.929-1.000) | 1.000 | 0.98, 0.90 | pass |
+| sediment | pmoA | 39 / 0 | 1.000 (0.910-1.000) | 21 / 0 | 1.000 (0.839-1.000) | 1.000 | 0.95, 0.85 | pass |
+| sediment | amoA | 27 / 0 | 1.000 (0.872-1.000) | 26 / 0 | 1.000 (0.868-1.000) | 1.000 | 0.95, 0.85 | pass |
+| sediment | nirK | 56 / 24 | 0.700 (0.587-0.797) | 50 / 26 | 0.658 (0.540-0.763) | 0.659 | 0.90, 0.85 | **fail** |
+| sediment | nirS | 37 / 0 | 1.000 (0.905-1.000) | 31 / 0 | 1.000 (0.888-1.000) | 1.000 | 0.95, 0.90 | pass |
+| sediment | norB | 111 / 1 | 0.991 (0.951-1.000) | 104 / 24 | 0.812 (0.734-0.876) | 0.804 | 0.90, 0.85 | **fail** |
+| sediment | nosZ | 54 / 0 | 1.000 (0.934-1.000) | 50 / 0 | 1.000 (0.929-1.000) | 1.000 | 0.95, 0.80 | pass |
+| wastewater | mcrA | 31 / 0 | 1.000 (0.888-1.000) | 26 / 0 | 1.000 (0.868-1.000) | 0.969 | 0.98, 0.90 | pass |
+| wastewater | pmoA | 51 / 1 | 0.981 (0.897-1.000) | 40 / 0 | 1.000 (0.912-1.000) | 1.000 | 0.95, 0.85 | pass |
+| wastewater | amoA | 44 / 0 | 1.000 (0.920-1.000) | 40 / 1 | 0.976 (0.871-0.999) | 0.978 | 0.95, 0.85 | pass |
+| wastewater | nirK | 28 / 3 | 0.903 (0.742-0.980) | 18 / 2 | 0.900 (0.683-0.988) | 0.933 | 0.90, 0.85 | pass |
+| wastewater | nirS | 37 / 0 | 1.000 (0.905-1.000) | 28 / 0 | 1.000 (0.877-1.000) | 0.974 | 0.95, 0.90 | pass |
+| wastewater | norB | 49 / 2 | 0.961 (0.865-0.995) | 30 / 1 | 0.968 (0.833-0.999) | 0.980 | 0.90, 0.85 | pass |
+| wastewater | nosZ | 40 / 0 | 1.000 (0.912-1.000) | 34 / 0 | 1.000 (0.897-1.000) | 1.000 | 0.95, 0.80 | pass |
+
+The verdicts use the point estimates, as fixed. Many intervals reach below their limit, also for genes that pass: wastewater nirK has a
+precision of 0.903 against 0.90 on 31 calls, so one more false call would have failed it. Copies from one genome are not independent, so the real uncertainty is
+larger than the intervals say.
+
+**Second look, decides nothing** (no disputed copies, no `kofam_miss` calls): only paddy amoA changes, from 0.941 to 1.000 precision.
+
+**`nirS_unresolved`** (a row of its own, never added to nirS): paddy 18 counted calls, the other three panels 0. None of the 18 lies on a
+truth nirS gene. All come from one protein of *Methylobacter arcticus* (526 aa) that KOfam scores 397.4 against a threshold of 421.27.
+
+## Why five checks failed
+
+| Check | Cause, read by read | Pipeline or truth? |
+| --- | --- | --- |
+| paddy nirK, 26 false | One gene of *Methylobacter arcticus* (NZ_CP159583.1, about 2933830-2935050). Best hit: WP_051604114.1, no source label, relabelled nirK by curation rule F. In the genome the gene is broken into two reading frames (287 and 101 aa); KOfam scores them 141.1 and 96.0 against 187.87. Without the curation these 26 calls do not exist | A broken gene, which the frameshift-aware search joins. Truth follows its rule; whether the organism has a working NirK is not known |
+| sediment nirK, 24 false | One protein each of *Nitrosopumilus piranensis* (12), *N. cobalaminigenes* (11) and *N. adriaticus* (1), best hit 408404934 (nirK) at about 58% read identity. KOfam scores these proteins 185.5 to 186.3 against 187.87. The same kind of protein in *N. oxyclinae* scores 190.2 and is truth | Truth's threshold cuts through one protein family. Not decided here which side is right |
+| sediment nirK, 26 missed | A second, different protein of *N. cobalaminigenes* (17) and *N. piranensis* (9), KOfam 262.8 and 313.7. The nearest database entry is 39 to 44% identical; the search needs 50% | Pipeline: the database lacks this archaeal nirK |
+| sediment norB, 24 missed | 13 *Marinobacter similis*: norB is split into 257 and 188 aa pieces, both truth. In 11 cases one call spans both pieces, in 2 the hit is absent or too short. 7 *Methanoperedens* BLZ2: nearest entries 39% and 51% identical. 4 *Methylomirabilis oxygeniifera*: see "New finding" | *Marinobacter*: truth counts one broken gene twice. The other 11: pipeline |
+| paddy amoA, 2 false | *Nitrosotalea devaniterrae* amoA, 100% identical to an amoA entry; KOfam scores it 261.7 against 273.23. Announced in the README before the run | Truth |
+| paddy mcrA, 1 false | A real mcrA of *Methanosarcina acetivorans* with 49.8% of the gene on the read; truth needs 50%. With 21 calls a single false one already fails the 0.98 limit | Edge of the counting rule |
+
+No failure is taken back: truth stays KOfam's, and the checks stay failed.
+
+Errors in checks that passed: paddy norB, 15 missed (10 *M. oxygeniifera*, 4 *Methanoperedens*, 1 *M. arcticus*); paddy nirK, 5 missed below 3x (*Nitrososphaera
+gargensis*, nearest entries 39 to 50% identical); wastewater nirK, 3 false on a 202 aa *Rhodoferax ferrireducens* protein (best hit 266264.Rmet_4324, no
+KOfam hit) and 2 missed of *Propioniciclava* (58 to 61% identical entries: one hit of 650 aa stays under the entry's minimum of 772, one read has no hit to
+them); sediment nirK, 3 missed below 3x (2 *N. adriaticus*, 1 *N. oxyclinae*); sediment norB, 3 missed below 3x of *Desulfococcus multivorans*, whose own entry 1121405.dsmv_2519 has no label. The other 5 false calls
+(norB 4, pmoA 1) lie on real genes with 31 to 49.9% on the read; in the 2 of *Anaeromyxobacter*, the hit also runs through the neighbouring norC.
+The other 4 missed copies (wastewater amoA, mcrA, nirS, norB) have 50.2 to 51.4% of the gene on the read, and their hit is too short or absent.
+
+## New finding: the search can lose one of two similar neighbouring genes
+
+*M. oxygeniifera* has two similar genes 860 bp apart, both norB for KOfam and probably nod (UniProt entries named nod are close seconds). On the 18 reads
+that hold both, 22 of 36 copies were counted as norB and 2 were called nod. On the 7 reads that hold one of them, 7 of 7 were counted. For four of the reads the hit table was opened: DIAMOND
+reported hits for one locus only, although the database holds the other protein at 100% identity. Test on one of them: the lost gene, cut out and
+searched alone, is found at 98.3% over 808 aa. Why DIAMOND drops it was not established. Tandem copies on one read can thus be undercounted.
+
+## Abundance
+
+| Panel | Median abs. log2 error (max 0.32) | Slope (0.9 to 1.1) | Spearman (min 0.95) | Verdict as scored | Slope if every count were right | Slope with 0.5 added on both sides |
+| --- | --- | --- | --- | --- | --- | --- |
+| manure | 0.000 | 0.899 | 1.000 | fail | 0.899 | 1.000 |
+| paddy | 0.000 | 0.837 | 0.999 | fail | 0.922 | 0.912 |
+| sediment | 0.000 | 0.851 | 0.910 | fail | 0.934 | 0.910 |
+| wastewater | 0.000 | 0.915 | 0.996 | pass | 0.898 | 1.020 |
+
+**Fault in the scoring code, seen only after the score.** `mock_report.py` adds 0.5 to the counted copies but not to the true ones. With few copies this lowers the
+slope: in manure every count is right and the slope is still 0.899. With 0.5 on both sides manure and paddy would pass and sediment
+would still fail on its rank correlation. The script is unchanged, because the public mocks were scored with it; the verdicts "as scored" stand
+until its repair is decided. The sediment error is real: *Marinobacter* norB 7 of 20 and *Methanoperedens* norB 4 of 11.
+
+## Next to other ways of counting
+
+Checks passed out of 28, same reads and truth, recall on all carriers (`benchmark_scores.tsv`):
+
+| Method | Passed |
+| --- | --- |
+| Pipeline | **23** |
+| Pipeline without the fold-back rule | 23 (same scores) |
+| Pipeline without the counting unit | 19 |
+| Pipeline without the database curation | 17 |
+| Pipeline without all three | 14 |
+| One call per read from the pipeline's hits | 7 |
+| Published NCycDB and MCycDB profilers | 1 |
+
+The profilers use no identity or length filter, and score 0.22 to 0.32 precision for nirS and 0.27 to 0.34 for nirK.  The curation costs one thing here: paddy nirK has precision 1.00 without it and 0.63 with it (recall 0.84 and 0.90).
+
+## Against the older numbers (`docs/validation_status.md`, sections 2 and 3, "with R31 + R32")
+
+The older sets had other genomes and a truth from the pipeline's own database labels, so this is a comparison of conclusions, not of the same reads.
+
+- **Confirmed**: nirS at 1.00 precision and at least 0.97 recall everywhere, nosZ in paddy and sediment, pmoA in paddy, amoA in manure, sediment and wastewater; low norB recall in sediment (0.76 then, 0.81 now), with
+  *Methylomirabilis* and *Desulfococcus* again among the causes; false nirK calls from a 202 aa *Rhodoferax* protein.
+- **Not confirmed, now worse**: nirK in paddy (1.00 / 0.97 then, 0.63 / 1.00 now) and in sediment (1.00 / 1.00 then, 0.70 / 0.66 now). amoA in paddy (1.00 then, 0.94 now).
+- **Now better**: manure nirK recall (0.67 then) and nosZ precision (0.81 then), both 1.00; paddy norB recall (0.74 then, 0.93 now).
+
+nirK is the weak gene, above all in archaea. The old truth used the pipeline's own labels and so could hardly show it.
+
+## Limits
+
+- Simulated reads of complete genomes; see "What these panels cannot show" in `../README.md`.
+- One or two genomes cause most errors of a failed check, so the rates say little about other communities of the same environment.
+- The explanations were found after scoring, with KOfam and SwissProt searches of the loci in question. They change no number.

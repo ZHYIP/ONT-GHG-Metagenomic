@@ -1,0 +1,3 @@
+file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+panel/reads.fastq.gz	FASTQ	DNA	81212	652534294	10	8034.9	81707
+clean.fastq.gz	FASTQ	DNA	75308	649040195	1000	8618.5	81707

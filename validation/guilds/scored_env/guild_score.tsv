@@ -1,0 +1,12 @@
+gene	guild	genus_in_refs	genomes	genomes_right	copies	resolved	correct	accuracy_resolved	accuracy_low	accuracy_high	share_unresolved	unresolved_low	unresolved_high
+mcrA	anme	all	1	1	8	8	8	1.0000	0.6306	1.0000	0.0000	0.0000	0.3694
+mcrA	anme	yes	1	1	8	8	8	1.0000	0.6306	1.0000	0.0000	0.0000	0.3694
+mcrA	methanogen	all	11	10	122	89	89	1.0000	0.9594	1.0000	0.2705	0.1941	0.3584
+mcrA	methanogen	yes	1	1	1	1	1	1.0000	0.0250	1.0000	0.0000	0.0000	0.9750
+mcrA	methanogen	no	10	9	121	88	88	1.0000	0.9589	1.0000	0.2727	0.1957	0.3612
+nosZ	clade_I	all	9	9	63	63	63	1.0000	0.9431	1.0000	0.0000	0.0000	0.0569
+nosZ	clade_I	yes	1	1	15	15	15	1.0000	0.7820	1.0000	0.0000	0.0000	0.2180
+nosZ	clade_I	no	8	8	48	48	48	1.0000	0.9260	1.0000	0.0000	0.0000	0.0740
+nosZ	clade_II	all	10	10	73	73	73	1.0000	0.9507	1.0000	0.0000	0.0000	0.0493
+nosZ	clade_II	yes	1	1	1	1	1	1.0000	0.0250	1.0000	0.0000	0.0000	0.9750
+nosZ	clade_II	no	9	9	72	72	72	1.0000	0.9501	1.0000	0.0000	0.0000	0.0499
