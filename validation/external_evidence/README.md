@@ -93,8 +93,8 @@ Every query with its hit count is in `queries.tsv`, every dataset that was opene
 - **P08 (qPCR): no public dataset meets the rules.** One table gives copies per ng DNA for each sample with shotgun reads,
   but for 12 samples and with usable values for nirK and nirS only. No long-read dataset with per-sample qPCR was found.
 - **P14 (flux): one dataset meets the rules, for N2O and with short reads.** For CH4 none does. One is to check, three need a
-  request. No long-read dataset with a public flux table was found. The closest (432 cows, MinION) has CH4 as a
-  concentration in breath.
+  request. No long-read dataset with enough units and a public flux table was found: one sewage plant has six dates
+  (four with nanopore reads), and 432 cows (MinION) have CH4 only as a concentration in breath.
 
 So P08 and P14 stay open. What follows can test the database and its curation, not the long-read count.
 
