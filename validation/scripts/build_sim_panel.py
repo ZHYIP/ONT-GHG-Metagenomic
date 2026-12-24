@@ -81,7 +81,7 @@ def fetch(row, refs):
                     raise
                 time.sleep(3 * (i + 1))
         out.write_text(prefixed(row["genome"], text, acc))
-        time.sleep(0.4)                 # NCBI allows 3 requests a second
+        time.sleep(2)                   # well under the 3 requests a second NCBI allows
     return out
 
 
