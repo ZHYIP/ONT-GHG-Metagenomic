@@ -38,8 +38,8 @@ A **usable** run is WGS, METAGENOMIC and PAIRED on an Illumina, BGISEQ or DNBSEQ
 least 5 million read pairs and a mean read length of at least 100 bp. A sample with several runs counts once.
 
 What is read for tests 5 to 7: the title, the methods and data paragraphs that name the database or an accession, and ENA's
-titles. A paragraph that names the database elsewhere is shown with every digit masked. Abstracts are not read. So the choice
-cannot follow what a study found.
+titles. A paragraph that names the database elsewhere is shown with every digit masked. Abstracts are not read. This
+keeps results out of the choice as far as an excerpt allows; where it did not, see below.
 
 Added on 2026-12-23, after the pool was listed and before a paper was read: a retracted paper fails test 1.
 
@@ -50,6 +50,11 @@ must be of one listed environment, which is then the environment of the study; o
 (c) Two runs with the same number of reads and the same number of bases are the same
 reads deposited twice and count as one sample. (d) A search with a chosen part of the contigs only (viral or archaeal ones) is
 not a search of the community: it fails test 5. Written when papers 102 and 125 came up.
+
+**What these rules did to the draw.** (a) put out papers 7, 33 and 88, (b) paper 18, (d) papers 102 and 125. They were written
+while excerpts were read, so they are not blind to the papers they decided on. (d) changed the ten: without it paper 102
+(activated sludge) would have been S10, now it is paper 140. Digits were masked, but in some excerpts a finding could be read in
+words (S09 for example). Tests 5 to 7 were judged by one reader.
 
 **Draw.** Down the order, a paper that passes is taken unless its environment has three studies already; stop at ten. If the
 pool ends first, those left out for their environment are taken in the same order until there are ten. A data set is used
@@ -101,6 +106,10 @@ repair the labels?); first and second half of the reads.
 
 **Too few hits.** Under the original labels a gene needs 50 reads in a sample and 100 in a study. Below that the counts are
 printed and nothing is said. An index needs 50 reads on each side of its ratio.
+
+**Which correction table.** `assets/ghg_db_relabel.tsv` as it stands when the first read is searched; its md5 is in
+`run_reanalysis.sh`, which stops at any other. A correction of the table is planned once the three public mocks are scored
+(`validation/mocks/`). It goes in before the first search here, in a commit that also changes the md5, and never after it.
 
 ## 3. How many reads
 

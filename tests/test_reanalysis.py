@@ -276,7 +276,9 @@ def test_decision_rule():
     assert d([-0.50], [0.05], [0.0]) == "large for nirS, if the independent check agrees"
     good, bad = {"nirS": (0.10, 0.95)}, {"nirS": (0.40, 0.95)}
     assert d([-0.50], [0.05], [0.0], c=good) == "large for nirS"
-    assert d([-0.50], [0.05], [0.0], c=bad) == "large, but the independent check does not support it"
+    assert d([-0.50], [0.05], [0.0], c=bad) == \
+        "mixed: large change for nirS, but the independent check does not support it"
+    assert d([-0.10], [0.05], [0.0], []) == "mixed"                              # index not measured: not "small"
     assert d([-0.1] * 4, [0.0], [0.0]) == "not enough data"                      # nirS in four studies only
 
 

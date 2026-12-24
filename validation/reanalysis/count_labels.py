@@ -129,10 +129,10 @@ def decide(studies, n2o_shift, confirmed=None):
         if confirmed is None:
             return f"large for {', '.join(large)}, if the independent check agrees", med, idx
         ok = [g for g in large if g in confirmed and confirmed[g][0] <= CONFIRM_REMOVED and confirmed[g][1] >= CONFIRM_KEPT]
-        return (f"large for {', '.join(ok)}" if ok else "large, but the independent check does not support it"), med, idx
+        return (f"large for {', '.join(ok)}" if ok else f"mixed: large change for {', '.join(large)}, but the independent check does not support it"), med, idx
     if len(med) < len(MAIN):
         return "not enough data", med, idx
-    if max(med.values()) <= SMALL and not idx > SMALL and beyond <= 1:
+    if max(med.values()) <= SMALL and idx <= SMALL and beyond <= 1:
         return "small", med, idx
     return "mixed", med, idx
 
