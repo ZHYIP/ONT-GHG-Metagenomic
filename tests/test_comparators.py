@@ -237,3 +237,41 @@ def test_reads_for_metamdbg_hold_only_acgt():
     reads = "@r1 RYN\nACGTRYSWKMBDHVN\n+\nRYSWKMBDHVNACGT\n@r2\nTTGCA\n+\nNNNNN\n"
     out = subprocess.run(["bash", "-c", line + "\nacgt_only"], input=reads, capture_output=True, text=True, check=True).stdout
     assert out == reads.replace("ACGTRYSWKMBDHVN", "ACGTACCAGACAAAA")
+
+
+def test_comparison_verdict_follows_the_fixed_rules():
+    sys.path.insert(0, str(VAL))
+    from comparator_verdict import verdicts
+    s, c = [], []
+
+    def add(method, gene, f1, p_ci, r_ci, called, true, fp=0):
+        s.append((method, gene, fp, p_ci, r_ci, f1))
+        c.append((method, gene, called, true))
+    for g, true in (("mcrA", 100), ("nirK", 100), ("norB", 100), ("nosZ", 100)):
+        add("ont_ghg_meta", g, 0.9, "0.850-0.950", "0.850-0.950", 80, true)            # ratio error log2(100/80) = 0.322
+    add("ont_ghg_meta", "nirS", 0.5, "0.100-0.900", "0.100-0.900", 9, 19)              # 19 copies: not judged
+    add("ont_ghg_meta", "amoA", float("nan"), "-", "-", 3, 0, fp=3)
+    # tool_a: 2 of 4 genes at least as good, so "not better", although its gene ratios are worse
+    add("tool_a", "mcrA", 0.9, "0.850-0.950", "0.850-0.950", 50, 100)                  # same F1
+    add("tool_a", "nirK", 0.97, "0.960-0.990", "0.900-0.990", 50, 100)                 # higher, precision interval wholly above
+    add("tool_a", "norB", 0.5, "0.900-1.000", "0.300-0.500", 50, 100)                  # lower, recall interval wholly below
+    add("tool_a", "nosZ", 0.88, "0.800-0.940", "0.800-0.940", 50, 100)                 # lower, intervals overlap
+    add("tool_a", "nirS", 1.0, "1.000-1.000", "1.000-1.000", 19, 19)
+    add("tool_a", "amoA", float("nan"), "-", "-", 1, 0, fp=1)
+    # tool_b: one gene higher without separate intervals, one gene never called; its ratios are right in three of four
+    add("tool_b", "mcrA", 0.92, "0.860-0.960", "0.860-0.960", 100, 100)
+    add("tool_b", "nirK", 0.1, "0.050-0.200", "0.050-0.200", 100, 100)
+    add("tool_b", "norB", 0.1, "0.050-0.200", "0.050-0.200", 100, 100)
+    add("tool_b", "nosZ", float("nan"), "-", "0.000-0.000", 0, 100)
+    add("tool_b", "nirS", 0.0, "-", "-", 0, 19)
+    add("tool_b", "amoA", float("nan"), "-", "-", 7, 0, fp=7)
+    add("no_curation", "mcrA", 1.0, "1.000-1.000", "1.000-1.000", 100, 100)             # not an outside tool: no row
+    v = verdicts(pd.DataFrame(s, columns=["method", "gene", "fp", "precision_ci", "recall_ci", "f1"]),
+                 pd.DataFrame(c, columns=["method", "gene", "called_copies", "true_copies"])).set_index("method")
+    assert list(v.index) == ["tool_a", "tool_b"] and set(v.genes) == {4} and "nirS" not in v.columns
+    a, b = v.loc["tool_a"], v.loc["tool_b"]
+    assert (a.f1_same_or_higher, a.overall, a.ratio_error, a.pipeline_ratio_error, a.ratios) == (2, "not better", 1.0, 0.322, "ahead")
+    assert [a[g] for g in ("mcrA", "nirK", "norB", "nosZ")] == ["no difference shown", "worse", "better", "no difference shown"]
+    assert (b.f1_same_or_higher, b.overall, b.ratio_error, b.ratios) == (1, "ahead", 0.0, "not better")
+    assert [b[g] for g in ("mcrA", "nirK", "norB", "nosZ")] == ["outside F1 higher", "better", "better", "better"]
+    assert (a.false_calls_absent_genes, b.false_calls_absent_genes, a.pipeline_false_calls_absent_genes) == (1, 7, 3)
