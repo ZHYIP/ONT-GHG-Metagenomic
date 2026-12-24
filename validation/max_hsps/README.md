@@ -53,4 +53,5 @@ Otherwise it is not recommended and the failed point is named. The pipeline is n
 **What this does not show.** The gain is small, 3 of 368 true copies, because few reads hold two similar copies. The mocks have 62 and 20 true copies and no such pair, so on real
 reads the test shows no harm but no gain. Samples of 0.5 to 0.6 Gb, one DIAMOND version, one machine. The databases' other genes were not scored.
 
-The pipeline is unchanged. To use the option, add `--max-hsps 0` to `DIAMOND_READS` in `main.nf`, and to the same command in `validation/scripts/run_benchmark_panel.sh`.
+**Adopted on 2026-12-24** in `main.nf` (`DIAMOND_READS`), `run_benchmark_panel.sh` and `run_benchmark_d6331.sh`. Scores made before, the four environment panels included, used the
+default search and stay as they are.

@@ -224,10 +224,11 @@ process DIAMOND_READS {
 
     script:
     // --long-reads = frameshift-aware alignment (-F 15) + range culling along each read
+    // --max-hsps 0 = every alignment of a DB entry: with the default of 1, one of two similar copies on a read can be lost (validation/max_hsps)
     """
     diamond blastx \\
         -q ${reads} -d ${db} -o ${sample}.ghg_hits.tsv \\
-        --long-reads \\
+        --long-reads --max-hsps 0 \\
         --evalue ${params.ghg_evalue} \\
         --id ${params.ghg_min_id} \\
         --subject-cover ${params.ghg_min_scov} \\

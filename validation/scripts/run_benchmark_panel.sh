@@ -12,6 +12,7 @@
 #    KOfam disagree, the case is listed next to the score; the score stays.
 #    Known before the run: Methylomirabilis nod may be called norB by K04561 (the pipeline files it as a decoy).
 #  - QC and DIAMOND settings: the pipeline's defaults (block size 0.5, memory only). Truth is taken on reads that pass QC.
+#    Scores up to pipeline commit 6948377 were made without --max-hsps 0 (validation/max_hsps/README.md).
 #  - Every read is scored. All methods of benchmark_read_level.py are reported for every gene.
 #  - Several of these species were in earlier panels, so this panel tests the methods against an independent
 #    truth, not on unseen genomes.
@@ -49,7 +50,7 @@ cat "$NMAP" "$MMAP" > db/id2gene.map
 [[ -s db/ncyc.dmnd ]] || diamond makedb --in "$NCYC" --db db/ncyc --threads "$CPUS" --quiet
 [[ -s db/mcyc.dmnd ]] || diamond makedb --in "$MCYC" --db db/mcyc --threads "$CPUS" --quiet
 F=(6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen)
-[[ -e hits/$NAME.ghg_hits.tsv ]] || { diamond blastx -q clean.fastq.gz -d db/both.dmnd -o hits/a.tmp --long-reads --evalue 1e-10 --id 50 \
+[[ -e hits/$NAME.ghg_hits.tsv ]] || { diamond blastx -q clean.fastq.gz -d db/both.dmnd -o hits/a.tmp --long-reads --max-hsps 0 --evalue 1e-10 --id 50 \
     --subject-cover 50 -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet && mv hits/a.tmp "hits/$NAME.ghg_hits.tsv"; }
 for d in ncyc mcyc; do
   [[ -e hits/$NAME.${d}_k1.tsv ]] || { diamond blastx -k 1 -e 1e-4 -q clean.fastq.gz -d "db/$d.dmnd" -o hits/b.tmp \
