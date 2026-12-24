@@ -1,6 +1,8 @@
 """docs/try_it.md as a newcomer meets it: every option, file and number on the page is real."""
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -43,3 +45,19 @@ def test_files_on_the_page_exist_or_are_outputs():
     ids = [b["id"] for b in form["body"] if "id" in b]
     assert "run_report.yml" in PAGE and ids == ["outcome", "run_info", "platform", "chemistry", "basecaller", "sample_type",
                                                "reads", "resources", "problems", "public"]
+
+
+def test_wrapper_stops_before_any_work_if_a_database_is_missing(tmp_path):
+    fake = tmp_path / "bin" / "nextflow"
+    fake.parent.mkdir()
+    fake.write_text(f"#!/bin/sh\necho started >> {tmp_path}/started\n")
+    fake.chmod(0o755)
+    env = os.environ | {"PATH": f"{fake.parent}:{os.environ['PATH']}", "RUN_DIR": str(tmp_path / "runs"),
+                        "OUT": str(tmp_path / "out"), "DB": str(tmp_path / "db")}
+
+    (tmp_path / "db" / "ghg").mkdir(parents=True)
+    (tmp_path / "db" / "ghg" / "NCyc_MCyc_id2gene.map").write_text("x")
+    r = subprocess.run([ROOT / "run_pipeline.sh", "all"], env=env, capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 1 and not (tmp_path / "started").exists()
+    assert re.findall(r"^Not found: .*/db/(.*)$", r.stdout, re.M) == [
+        "ghg/NCyc_MCyc_combined.faa", "kofam/profiles", "kofam/ko_list"]

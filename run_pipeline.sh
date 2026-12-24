@@ -20,7 +20,7 @@ RUN_DIR="${RUN_DIR:-${PIPE_DIR}/runs}"                                 # Nextflo
 MAG_VERSION="${MAG_VERSION:-5.5.0}"
 TAXPROFILER_VERSION="${TAXPROFILER_VERSION:-1.2.6}"     # check https://nf-co.re/taxprofiler for newer
 NFCORE_PROFILE="${NFCORE_PROFILE:-docker}"              # docker | singularity | conda
-ADDON_PROFILE="${ADDON_PROFILE:-conda}"                 # conda | mamba | wave_docker | wave_singularity
+ADDON_PROFILE="${ADDON_PROFILE:-conda}"                 # conda | mamba | docker | singularity | apptainer | wave_*
 
 # GHG module databases
 GHG_FASTA="${GHG_FASTA:-${DB}/ghg/NCyc_MCyc_combined.faa}"
@@ -132,6 +132,13 @@ run_ghg() {   # $1 = mags (read level + MAG level) | reads (read level only)
     nextflow run "${PIPE_DIR}/main.nf" -profile "${ADDON_PROFILE}" -resume "${args[@]}"
 }
 
+check_ghg_files() {   # for 'all': stop now, not after days of assembly, if a file of the last stage is missing
+    local f missing=0 files=("${GHG_DMND:-${GHG_FASTA}}" "${GHG_ID2GENE}" "${KOFAM_PROFILES}" "${KOFAM_KO_LIST}")
+    if [[ -n "${ENV_METADATA}" ]]; then files+=("${ENV_METADATA}"); fi
+    for f in "${files[@]}"; do [[ -e "${f}" ]] || { echo "Not found: ${f}"; missing=1; }; done
+    [[ "${missing}" == 0 ]] || { echo "Set DB (now ${DB}) or the single paths at the top of $0; databases: docs/usage.md section 3"; exit 1; }
+}
+
 case "${STAGE}" in
     validate)    run_validate ;;
     preprocess)  run_preprocess ;;
@@ -139,6 +146,6 @@ case "${STAGE}" in
     mag)         run_mag ;;
     ghg)         run_ghg mags ;;
     ghg-reads)   run_ghg reads ;;
-    all)         run_validate; run_preprocess; run_taxprofiler; run_mag; run_ghg mags ;;
+    all)         check_ghg_files; run_validate; run_preprocess; run_taxprofiler; run_mag; run_ghg mags ;;
     *) echo "Usage: $0 [all|validate|preprocess|taxprofiler|mag|ghg|ghg-reads]"; exit 1 ;;
 esac
