@@ -359,7 +359,9 @@ Precision / recall (recall on carriers at 3x or more; bold = below its criterion
   187.87), so it counts as false. In paddy all 26 false calls lie on one gene of *Methylobacter arcticus* that is broken into two reading
   frames; the frameshift-tolerant search joins them. Its entry has been labelled nirK since 0.6.1, on SwissProt evidence, so this
   is not an effect of section 12.
-- **The correction of section 12 on new data.** nirS has no false call in any panel. In paddy, 18 calls on a cytochrome d1 protein that KOfam
+- **The correction of section 12 on new data.** On the same hits, right calls go from 1,221 to 1,270, false calls from 79 to 61 and missed
+  copies from 131 to 82; no gene got worse (`curation_before_after.tsv`). Most of the gain is norB (42 copies), whose real entries had acted
+  as decoys. nirS has no false call in any panel. In paddy, 18 calls on a cytochrome d1 protein that KOfam
   does not call nirS went to `nirS_unresolved`; counted as nirS they would have made nirS fail there (25 of 43 right).
 - **One or two genomes cause most errors of each failed check**, so the rates say little about other communities of the same type.
 - **Abundance** passed in wastewater only, as first scored. The slope test itself had a fault: `mock_report.py` added 0.5 to the counted copies
