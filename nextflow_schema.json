@@ -149,6 +149,12 @@
                     "minimum": 0,
                     "maximum": 1
                 },
+                "ghg_foldback_sample": {
+                    "type": "integer",
+                    "default": 20000,
+                    "description": "Reads per sample tested for bases that were read twice (fold-back reads). Their share leaves the per-Gb denominator. 0 keeps all bases.",
+                    "minimum": 0
+                },
                 "ghg_gene_lengths": {
                     "type": "string",
                     "default": "${projectDir}/assets/ghg_gene_lengths.tsv",

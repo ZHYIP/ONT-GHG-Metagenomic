@@ -224,6 +224,6 @@ To repeat the choice of runs: `select_runs.py query`, `draw`, `check`. ENA chang
   are therefore low rather than high.
 
 **What it means for gene counts.** The step is worth having: without it a quarter of these runs would get 1 to 13 % extra copies of every gene. Ratios of
-genes do not change on average. It also makes R45 matter: at R = 11 %, copies per Gb are 11 % too low until the returned bases leave the denominator.
+genes do not change on average. It also makes R45 matter: at R = 11 %, copies per Gb are 11 % too low until the returned bases leave the denominator (they do since 2026-12-24, after this survey).
 
 `survey_reads.tsv.gz` has one row per read with a mirrored stretch, with its ENA read name.

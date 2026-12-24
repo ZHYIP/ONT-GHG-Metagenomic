@@ -254,17 +254,20 @@ process FOLDBACK_READS {
     tuple val(sample), path(reads), path(hits)
 
     output:
-    path "${sample}.foldback.tsv"
+    path "${sample}.foldback.tsv", emit: reads
+    path "${sample}.returned_share.tsv", emit: share
 
     script:
     """
     ghg_foldback.py --hits ${hits} --reads ${reads} --sample ${sample} \\
-        --out ${sample}.foldback.tsv --threads ${task.cpus}
+        --out ${sample}.foldback.tsv --threads ${task.cpus} \\
+        --share-out ${sample}.returned_share.tsv --share-reads ${params.ghg_foldback_sample}
     """
 
     stub:
     """
     printf 'sample\\tread_id\\tread_len\\tfoldback\\tpal_start\\tpal_end\\n' > ${sample}.foldback.tsv
+    printf 'sample\\treads_tested\\tbases_tested\\tfoldback_reads\\treturned_bases\\treturned_share\\n${sample}\\t0\\t0\\t0\\t0\\t0.0\\n' > ${sample}.returned_share.tsv
     """
 }
 
@@ -276,6 +279,7 @@ process GHG_READ_TABLE {
     input:
     path hits
     path foldback
+    path returned_share
     path id2gene
     path read_stats
     path gene_lengths
@@ -297,6 +301,7 @@ process GHG_READ_TABLE {
         --aliases ${aliases} \\
         --relabel ${relabel} \\
         --foldback ${foldback} \\
+        --returned-share ${returned_share} \\
         --per-read-out ghg_reads_calls.tsv.gz \\
         --out-prefix ghg_reads
     """
@@ -743,7 +748,8 @@ workflow {
         FOLDBACK_READS(ch_clean.join(DIAMOND_READS.out))
         GHG_READ_TABLE(
             DIAMOND_READS.out.map { _sample, hits -> hits }.collect(),
-            FOLDBACK_READS.out.collect(),
+            FOLDBACK_READS.out.reads.collect(),
+            FOLDBACK_READS.out.share.collect(),
             file(params.ghg_id2gene, checkIfExists: true),
             ch_read_stats,
             file(params.ghg_gene_lengths, checkIfExists: true),
@@ -796,7 +802,7 @@ workflow {
         GHG_REPORT(
             ch_read_stats,
             GHG_READ_TABLE.out,
-            FOLDBACK_READS.out.collect(),
+            FOLDBACK_READS.out.reads.collect(),
             ch_mag,
             ch_env
         )

@@ -37,6 +37,7 @@ Made from `nextflow_schema.json` by `scripts/parameters_md.py`; do not edit by h
 | `--ghg_diamond_block` | number | `2.0` | DIAMOND block size, in billions of letters. The default ran out of 15 GB on 5 Gb of reads; use 0.5 below about 32 GB. |
 | `--ghg_diamond_chunks` | integer | `4` | DIAMOND index chunks; more need less memory. |
 | `--ghg_max_overlap` | number | `0.5` | Hits that overlap by more than this fraction on a read are one gene copy. |
+| `--ghg_foldback_sample` | integer | `20000` | Reads per sample tested for bases that were read twice (fold-back reads). Their share leaves the per-Gb denominator. 0 keeps all bases. |
 | `--ghg_gene_lengths` | string | `${projectDir}/assets/ghg_gene_lengths.tsv` | Usual length of each gene, in amino acids. |
 | `--ghg_min_gene_frac` | number | `0.5` | A region counts as a gene copy if it covers at least this fraction of the usual length. |
 | `--ghg_aliases` | string | `${projectDir}/assets/ghg_gene_aliases.tsv` | Database gene names that mean the same gene. |

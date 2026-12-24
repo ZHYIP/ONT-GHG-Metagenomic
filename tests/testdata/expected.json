@@ -5,6 +5,7 @@
     "qc_pass_reads": 13,
     "host_removed_reads": 7,
     "host_removed_bases": 23000,
+    "returned_bases": 0,
     "genes": {
       "mcrA": 4,
       "nirK": 1,
@@ -18,6 +19,7 @@
     "qc_pass_reads": 9,
     "host_removed_reads": 9,
     "host_removed_bases": 27600,
+    "returned_bases": 2000,
     "genes": {
       "mcrA": 2,
       "nirK": 3,
