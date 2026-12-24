@@ -79,8 +79,8 @@
 # Limits: 4 CPUs, 15 GB of memory, 6 h per assembly and try. An assembler that fails twice, or runs out of memory, is
 # reported as "did not run on this machine" with its last log lines. No other tool takes its place.
 #
-# When we say that the pipeline is not better. Per read set, on genes with at least 20 true copies, comparing
-# ont_ghg_meta with each outside row as a whole (never the best setting per gene):
+# When we say that the pipeline is not better. Per read set, on genes with at least 20 true copies (all seven on the
+# panel, only norB in D6331), comparing ont_ghg_meta with each outside row as a whole (never the best setting per gene):
 #  - An outside row has the same or a higher F1 for at least half of these genes: we write "not better than <tool>".
 #  - Its median |log2(called / true)| over these genes is the same or smaller: "not better for gene ratios".
 #  - A single gene with a higher outside F1 is named with both numbers, also when neither line above applies. So is an
