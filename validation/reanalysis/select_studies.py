@@ -157,12 +157,17 @@ def usable(run):
 
 
 def one_per_sample(runs):
-    """The lowest run accession of each sample, in run accession order."""
+    """The lowest run accession of each sample, in run accession order. Two runs with the same number of reads and of
+    bases are the same reads deposited twice: only the first one counts."""
     key = lambda r: (len(r["run_accession"]), r["run_accession"])      # noqa: E731  (SRR9... before SRR10...)
-    first = {}
+    samples, reads, out = set(), set(), []
     for r in sorted(runs, key=key):
-        first.setdefault(r["sample_accession"], r)
-    return sorted(first.values(), key=key)
+        size = (r["read_count"], r["base_count"])
+        if r["sample_accession"] not in samples and size not in reads:
+            out.append(r)
+        samples.add(r["sample_accession"])
+        reads.add(size)
+    return out
 
 
 def evenly(items, k=N_RUNS):
