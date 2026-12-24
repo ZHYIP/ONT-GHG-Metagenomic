@@ -71,7 +71,25 @@ The other 4 missed copies (wastewater amoA, mcrA, nirS, norB) have 50.2 to 51.4%
 *M. oxygeniifera* has two similar genes 860 bp apart, both norB for KOfam and probably nod (UniProt entries named nod are close seconds). On the 18 reads
 that hold both, 22 of 36 copies were counted as norB and 2 were called nod. On the 7 reads that hold one of them, 7 of 7 were counted. For four of the reads the hit table was opened: DIAMOND
 reported hits for one locus only, although the database holds the other protein at 100% identity. Test on one of them: the lost gene, cut out and
-searched alone, is found at 98.3% over 808 aa. Why DIAMOND drops it was not established. Tandem copies on one read can thus be undercounted.
+searched alone, is found at 98.3% over 808 aa. 
+**Measured afterwards, outside any score** (DIAMOND 2.1.10, the pipeline's search options; "lost" = no hit over at least half of the copy in the whole read, but a hit when it is searched alone):
+
+- **In the panels: 12 of 1,352 true copies (0.9%).** All 12 are among the 71 copies that share their read with another copy of the same gene, and all are *M. oxygeniifera*.
+  None of the 1,281 copies without such a neighbour is lost. The other neighbours on one read (*Methylobacter*, *Marinobacter* norB) lose nothing.
+- **It depends on similarity.** 456 test reads, each with two real copies of one gene joined 1 or 5 kb apart, 2% errors. The table counts pairs whose two copies are both found alone.
+  Always one copy of the two is lost, never both. The distance makes no difference (37 copies lost at 1 kb, 35 at 5 kb).
+
+| Protein identity of the two copies | below 60% | 60-70% | 70-80% | 80-90% | 90-99% | 99-100% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pairs that lose one copy | 0 of 106 | 8 of 108 | 8 of 80 | 22 of 72 | 14 of 56 | 20 of 28 |
+
+- **Cause: DIAMOND keeps one alignment per database entry and read** (`--max-hsps`, default 1). When both copies hit the same entries, one copy can be left with none.
+  With `--max-hsps 0` nothing is lost: 0 of 12 in the panel reads, 0 of 72 in the joined ones.
+- **Effect on counts**, same reads through the pipeline's counting: joined reads 828 of 912 right by default, 900 with `--max-hsps 0`, no false call in either. Panel reads with
+  neighbours 48 and 53 of 73, again no false call (the other recovered copies are called nod). These are only the reads with neighbours: whole samples were not tested, nor was the time.
+- **Not known**: how often real samples have two similar copies on one read. The joined reads are made up and say how large the loss is when they do, not how common it is.
+
+The pipeline is unchanged. Using the option would be a change of its own, to be validated on reads other than these panels.
 
 ## Abundance
 
