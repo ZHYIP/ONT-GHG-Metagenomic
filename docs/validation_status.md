@@ -362,9 +362,10 @@ Precision / recall (recall on carriers at 3x or more; bold = below its criterion
 - **The correction of section 12 on new data.** nirS has no false call in any panel. In paddy, 18 calls on a cytochrome d1 protein that KOfam
   does not call nirS went to `nirS_unresolved`; counted as nirS they would have made nirS fail there (25 of 43 right).
 - **One or two genomes cause most errors of each failed check**, so the rates say little about other communities of the same type.
-- **Abundance** passes in wastewater only, as scored. The slope test itself has a fault: `mock_report.py` adds 0.5 to the counted copies
-  and not to the true ones, so manure fails (0.899, limit 0.9) although all 21 of its counts are exactly right. Seen after the score. The
-  script and the verdicts are unchanged until its repair is decided.
+- **Abundance** passed in wastewater only, as first scored. The slope test itself had a fault: `mock_report.py` added 0.5 to the counted copies
+  and not to the true ones, so manure failed (0.899, limit 0.9) although all 21 of its counts are exactly right. Repaired after the
+  scores were seen, by the owner's decision, and both results are kept: manure 1.000 and paddy 0.912 now pass, wastewater 1.020 still passes,
+  sediment still fails (rank correlation 0.910, needs 0.95). No gene verdict and no mock verdict changes.
 
 **Guild calls** (R47, not in the pipeline yet; `validation/guilds/scored_env/RESULT.md`): nosZ clade I 63 of 63 and clade II 73 of 73 right, none
 unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach their marks. ANME has no verdict, because only one

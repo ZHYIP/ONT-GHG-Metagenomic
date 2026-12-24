@@ -229,3 +229,11 @@ def test_outside_calls_refuse_what_would_score_wrongly(tmp_path):
     assert "sample not in the truth table: other" in benchmark(tmp_path, "a", "--outside-calls", "x=x.tsv", ok=False)
     for spec in ("x.tsv", "ont_ghg_meta=x.tsv", "no name=x.tsv"):
         assert "is not NAME=TABLE" in benchmark(tmp_path, "b", "--outside-calls", spec, ok=False)
+
+
+def test_reads_for_metamdbg_hold_only_acgt():
+    # metaMDBG 1.4 crashes on any other letter; names and qualities must stay as they are
+    line = next(x for x in (VAL / "run_comparators.sh").read_text().splitlines() if x.startswith("acgt_only()"))
+    reads = "@r1 RYN\nACGTRYSWKMBDHVN\n+\nRYSWKMBDHVNACGT\n@r2\nTTGCA\n+\nNNNNN\n"
+    out = subprocess.run(["bash", "-c", line + "\nacgt_only"], input=reads, capture_output=True, text=True, check=True).stdout
+    assert out == reads.replace("ACGTRYSWKMBDHVN", "ACGTACCAGACAAAA")

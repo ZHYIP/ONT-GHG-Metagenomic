@@ -79,6 +79,14 @@
 # Limits: 4 CPUs, 15 GB of memory, 6 h per assembly and try. An assembler that fails twice, or runs out of memory, is
 # reported as "did not run on this machine" with its last log lines. No other tool takes its place.
 #
+# Changed on 2026-12-24 after the first tries, before any score of an outside tool was opened. Both changes only help the
+# outside tools to run:
+#  - metaMDBG 1.4 stops with a memory error on any letter other than A, C, G and T. Four of the 74,117 panel reads have one
+#    (Y, R), copied from a reference genome; the real D6331 reads have none. metaMDBG gets the same reads with each such letter
+#    replaced by the first base it stands for. All other tools read the original file.
+#  - metaFlye's sorting step asks for 4 x 4 GB at once and Linux refused, although the step uses far less. On a machine with
+#    less than about 20 GB run "sysctl -w vm.overcommit_memory=1" first.
+#
 # When we say that the pipeline is not better. Per read set, on genes with at least 20 true copies (all seven on the
 # panel, only norB in D6331), comparing ont_ghg_meta with each outside row as a whole (never the best setting per gene):
 #  - An outside row has the same or a higher F1 for at least half of these genes: we write "not better than <tool>".
@@ -187,6 +195,8 @@ for c in loose strict; do
     --sample "$NAME" --out "outside/calls/bath_$c.tsv"
 done
 
+acgt_only() { awk 'NR % 4 == 2 { gsub(/[RWMDHVN]/, "A"); gsub(/[YSB]/, "C"); gsub(/K/, "G") } 1'; }      # FASTQ in, FASTQ out
+
 # 5. B: assemblies. A failed one is left out of the scores and named at the end.
 assemble() { # tool, output folder
   if [[ "$1" == metaflye ]]; then
@@ -194,7 +204,8 @@ assemble() { # tool, output folder
     step metaflye timeout 6h flye --nano-hq "$READS" --meta --out-dir "$2" --threads "$CPUS" "${again[@]}" &&
       cp "$2/assembly.fasta" "$2.tmp"
   else
-    step metamdbg timeout 6h metaMDBG asm --in-ont "$READS" --out-dir "$2" --threads "$CPUS" &&
+    gzip -dc "$READS" | acgt_only | gzip -1 > "$2.reads.fastq.gz" &&
+      step metamdbg timeout 6h metaMDBG asm --in-ont "$2.reads.fastq.gz" --out-dir "$2" --threads "$CPUS" &&
       gzip -dc "$2/contigs.fasta.gz" > "$2.tmp"
   fi
 }
@@ -203,7 +214,7 @@ for a in metaflye metamdbg; do
   P="outside/$a"
   if ! done_ "$P.contigs.fa"; then
     if ! assemble "$a" "$P" > "$P.log" 2>&1; then FAILED+=("$a"); continue; fi
-    mv "$P.tmp" "$P.contigs.fa"; rm -r "$P"
+    mv "$P.tmp" "$P.contigs.fa"; rm -rf "$P" "$P.reads.fastq.gz"
   fi
   if ! done_ "$P.faa"; then
     step "$a.genes" pyrodigal -i "$P.contigs.fa" -p meta -j "$CPUS" -o /dev/null -a "$P.tmp"; mv "$P.tmp" "$P.faa"
