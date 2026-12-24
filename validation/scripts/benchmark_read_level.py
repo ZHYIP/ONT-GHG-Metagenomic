@@ -25,6 +25,10 @@ With --profiler-hits, published practice end to end, alignment included:
                       <sample>.ncyc_k1.tsv and <sample>.mcyc_k1.tsv, with DIAMOND_READS' columns.
                       The profilers' random subsampling to equal depth is left out: it adds noise only.
 
+With --outside-calls NAME=TABLE, one more method per table: the calls of a tool that shares neither the
+databases nor the counting (run_comparators.sh). A table has the columns sample, read_id, gene, one row
+per called copy, and is scored as it is.
+
 With --scored-reads (one read id per line) only those reads are scored: on real mock reads, the reads
 that align to a reference, since a call on any other read cannot be judged. Copies follow the same rule;
 the calls left out are counted in benchmark_unscored.tsv.
@@ -110,6 +114,23 @@ def best_hit_calls(hits, id2gene, aliases, name=sample_of):
     return pd.DataFrame(rows, columns=CALL_COLS)
 
 
+def outside_tables(specs):
+    tables = {}
+    for spec in specs:
+        name, _, path = spec.partition("=")
+        if not re.fullmatch(r"\w+", name) or not path or name in tables or name in METHODS + [PROFILER]:
+            sys.exit(f"--outside-calls: {spec} is not NAME=TABLE with a new method name")
+        tables[name] = path
+    return tables
+
+
+def outside_calls(path, samples):
+    calls = pd.read_csv(path, sep="\t", dtype=str)[CALL_COLS]
+    if set(calls["sample"]) - samples:       # a wrong sample name would score as false calls and misses
+        sys.exit(f"{path}: sample not in the truth table: {', '.join(sorted(set(calls['sample']) - samples))}")
+    return calls
+
+
 def copies(method, calls, truth):
     c = calls.groupby("gene").size()
     t = truth.groupby("gene").size()
@@ -128,6 +149,8 @@ def main():
     ap.add_argument("--hits", nargs="+", required=True, help="<sample>.ghg_hits.tsv files")
     ap.add_argument("--profiler-hits", nargs="*", default=[],
                     help="<sample>.ncyc_k1.tsv and <sample>.mcyc_k1.tsv; adds the published_profiler method")
+    ap.add_argument("--outside-calls", nargs="*", default=[], metavar="NAME=TABLE",
+                    help="call tables of outside tools (sample, read_id, gene); each adds the method NAME")
     ap.add_argument("--id2gene", required=True)
     ap.add_argument("--gene-lengths", required=True)
     ap.add_argument("--aliases")
@@ -155,10 +178,13 @@ def main():
     out = Path(a.out_dir)
     (out / "calls").mkdir(parents=True, exist_ok=True)
     scored = set(Path(a.scored_reads).read_text().split()) if a.scored_reads else None
-    methods = a.methods + ([PROFILER] if a.profiler_hits else [])
+    outside = outside_tables(a.outside_calls)
+    methods = a.methods + ([PROFILER] if a.profiler_hits else []) + list(outside)
     scores, cps, unscored = [], [], []
     for method in methods:
-        if method == PROFILER:
+        if method in outside:
+            calls = outside_calls(outside[method], set(truth["sample"]))
+        elif method == PROFILER:
             calls = best_hit_calls(a.profiler_hits, id2gene, aliases, profiler_sample).drop_duplicates()
         elif method == "per_read_best_hit":
             calls = best_hit_calls(a.hits, id2gene, aliases)
