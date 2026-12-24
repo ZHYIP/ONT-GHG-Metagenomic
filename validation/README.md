@@ -50,6 +50,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/run_benchmark_d6331.sh` | That benchmark on real D6331 reads, one command from download to table; rules fixed in its header |
 | `scripts/build_sim_panel.py` | Simulated panel from a table of NCBI accessions (`panels/*.tsv`): genomes, KOfam truth genes, Badread reads |
 | `scripts/run_benchmark_panel.sh` | The benchmark on such a panel, one command from accessions to table; rules fixed in its header |
+| `scripts/run_comparators.sh <workdir> <database dir> [cpus]` | Outside tools (marker search, two assemblers, HMM search on reads) on a finished folder of either benchmark; rules fixed in its header, call tables made by `scripts/comparator_calls.py` |
 
 ## Worked example: scoring the public mock
 
