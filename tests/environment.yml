@@ -8,6 +8,7 @@ dependencies:
   - numpy
   - pyyaml
   - pytest
+  - jsonschema
   - chopper=0.9.0
   - seqkit=2.8.2
   - pigz

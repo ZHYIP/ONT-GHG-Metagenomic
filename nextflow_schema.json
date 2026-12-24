@@ -1,0 +1,281 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/ZHYIP/ONT-GHG-Metagenomic/main/nextflow_schema.json",
+    "title": "ont-ghg-meta pipeline parameters",
+    "description": "ONT metagenomics for CH4/N2O cycling in environmental samples",
+    "type": "object",
+    "$defs": {
+        "general": {
+            "title": "General",
+            "type": "object",
+            "properties": {
+                "stage": {
+                    "type": "string",
+                    "default": "preprocess",
+                    "description": "Part of the pipeline to run. 'all' is preprocess, then ghg.",
+                    "enum": [
+                        "validate",
+                        "preprocess",
+                        "ghg",
+                        "all"
+                    ]
+                },
+                "input": {
+                    "type": "string",
+                    "description": "Samplesheet: sample,group,fastq,host (all, validate, preprocess) or the mag_samplesheet.csv that preprocess wrote (ghg).",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.csv$"
+                },
+                "outdir": {
+                    "type": "string",
+                    "default": "results",
+                    "description": "Folder for the results.",
+                    "format": "directory-path"
+                },
+                "help": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Show the help text and stop."
+                }
+            },
+            "required": [
+                "input"
+            ]
+        },
+        "preprocess": {
+            "title": "Read filtering and host removal",
+            "type": "object",
+            "properties": {
+                "hosts": {
+                    "type": "string",
+                    "default": "${projectDir}/config/hosts.csv",
+                    "description": "Table host,fasta: key used in the samplesheet, genome FASTA or minimap2 .mmi index.",
+                    "format": "file-path"
+                },
+                "default_host": {
+                    "type": "string",
+                    "default": "none",
+                    "description": "Host of samples without one in the samplesheet; 'none' skips host removal."
+                },
+                "min_q": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Lowest mean read quality kept (chopper).",
+                    "minimum": 0
+                },
+                "min_len": {
+                    "type": "integer",
+                    "default": 1000,
+                    "description": "Shortest read kept, in bases (chopper). Below about 1 kb a read cannot span half of a 1.7 kb gene.",
+                    "minimum": 0
+                },
+                "headcrop": {
+                    "type": "integer",
+                    "default": 0,
+                    "description": "Bases cut from the start of every read (chopper).",
+                    "minimum": 0
+                },
+                "ont_platform": {
+                    "type": "string",
+                    "default": "OXFORD_NANOPORE_HQ",
+                    "description": "Read type written to the nf-core/mag samplesheet: _HQ for R10.4.1 with sup basecalling, the other for R9.",
+                    "enum": [
+                        "OXFORD_NANOPORE_HQ",
+                        "OXFORD_NANOPORE"
+                    ]
+                }
+            }
+        },
+        "ghg_reads": {
+            "title": "Marker genes in reads",
+            "type": "object",
+            "properties": {
+                "read_stats": {
+                    "type": "string",
+                    "description": "read_retention.tsv from preprocess. Required for --stage ghg.",
+                    "format": "file-path"
+                },
+                "ghg_fasta": {
+                    "type": "string",
+                    "description": "NCycDB + MCycDB proteins, from scripts/build_curated_db.sh. This or --ghg_dmnd is required for ghg and all.",
+                    "format": "file-path"
+                },
+                "ghg_dmnd": {
+                    "type": "string",
+                    "description": "DIAMOND database built before from the same FASTA; used instead of --ghg_fasta.",
+                    "format": "file-path"
+                },
+                "ghg_id2gene": {
+                    "type": "string",
+                    "description": "Table entry id, gene, from scripts/build_curated_db.sh. Required for ghg and all.",
+                    "format": "file-path"
+                },
+                "ghg_evalue": {
+                    "type": "number",
+                    "default": 1e-10,
+                    "description": "Highest e-value of a DIAMOND hit.",
+                    "minimum": 0
+                },
+                "ghg_min_id": {
+                    "type": "number",
+                    "default": 50,
+                    "description": "Lowest amino acid identity of a hit, in %.",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "ghg_min_scov": {
+                    "type": "number",
+                    "default": 50,
+                    "description": "Lowest part of the reference protein that a hit covers, in %.",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "ghg_diamond_block": {
+                    "type": "number",
+                    "default": 2.0,
+                    "description": "DIAMOND block size, in billions of letters. The default ran out of 15 GB on 5 Gb of reads; use 0.5 below about 32 GB.",
+                    "exclusiveMinimum": 0
+                },
+                "ghg_diamond_chunks": {
+                    "type": "integer",
+                    "default": 4,
+                    "description": "DIAMOND index chunks; more need less memory.",
+                    "minimum": 1
+                },
+                "ghg_max_overlap": {
+                    "type": "number",
+                    "default": 0.5,
+                    "description": "Hits that overlap by more than this fraction on a read are one gene copy.",
+                    "minimum": 0,
+                    "maximum": 1
+                },
+                "ghg_gene_lengths": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_gene_lengths.tsv",
+                    "description": "Usual length of each gene, in amino acids.",
+                    "format": "file-path"
+                },
+                "ghg_min_gene_frac": {
+                    "type": "number",
+                    "default": 0.5,
+                    "description": "A region counts as a gene copy if it covers at least this fraction of the usual length.",
+                    "minimum": 0,
+                    "maximum": 1
+                },
+                "ghg_aliases": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_gene_aliases.tsv",
+                    "description": "Database gene names that mean the same gene.",
+                    "format": "file-path"
+                },
+                "ghg_relabel": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_db_relabel.tsv",
+                    "description": "Corrections to the database labels. Valid for NCyc_100 + MCycDB_2021 only.",
+                    "format": "file-path"
+                }
+            }
+        },
+        "ghg_mags": {
+            "title": "Marker genes in genomes (MAGs)",
+            "type": "object",
+            "properties": {
+                "bins": {
+                    "type": "string",
+                    "description": "Quoted pattern of the bins, for example 'mag/GenomeBinning/*/*.fa.gz'. Turns the MAG part on."
+                },
+                "checkm2_report": {
+                    "type": "string",
+                    "description": "CheckM2 quality report of these bins. Required with --bins.",
+                    "format": "file-path"
+                },
+                "gtdbtk_summary": {
+                    "type": "string",
+                    "description": "GTDB-Tk summary table, or two separated by a comma (bac120,ar53)."
+                },
+                "kofam_profiles": {
+                    "type": "string",
+                    "description": "The KOfam folder 'profiles'. Required with --bins.",
+                    "format": "directory-path"
+                },
+                "kofam_ko_list": {
+                    "type": "string",
+                    "description": "The KOfam file 'ko_list', unpacked. Required with --bins.",
+                    "format": "file-path"
+                },
+                "ghg_kos": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_kos.tsv",
+                    "description": "KEGG orthologs searched, with their genes.",
+                    "format": "file-path"
+                },
+                "lineage_roles": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/lineage_roles.tsv",
+                    "description": "Rules that turn genes and taxonomy into a role.",
+                    "format": "file-path"
+                },
+                "min_completeness": {
+                    "type": "number",
+                    "default": 50,
+                    "description": "Lowest completeness of a bin, in % (CheckM2).",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "max_contamination": {
+                    "type": "number",
+                    "default": 10,
+                    "description": "Highest contamination of a bin, in % (CheckM2).",
+                    "minimum": 0
+                },
+                "derep_ani": {
+                    "type": "number",
+                    "default": 95,
+                    "description": "Bins at least this similar are one genome, average nucleotide identity in % (galah).",
+                    "minimum": 0,
+                    "maximum": 100
+                }
+            }
+        },
+        "environment": {
+            "title": "Genes against environment data",
+            "type": "object",
+            "properties": {
+                "env_metadata": {
+                    "type": "string",
+                    "description": "CSV with sample, environment and measurements. Turns the comparison on.",
+                    "format": "file-path"
+                },
+                "env_hypotheses": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/env_hypotheses.tsv",
+                    "description": "Expectations written down before looking at results.",
+                    "format": "file-path"
+                },
+                "env_criteria": {
+                    "type": "string",
+                    "default": "${projectDir}/validation/acceptance_criteria.yaml",
+                    "description": "Thresholds for the verdicts.",
+                    "format": "file-path"
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/$defs/general"
+        },
+        {
+            "$ref": "#/$defs/preprocess"
+        },
+        {
+            "$ref": "#/$defs/ghg_reads"
+        },
+        {
+            "$ref": "#/$defs/ghg_mags"
+        },
+        {
+            "$ref": "#/$defs/environment"
+        }
+    ]
+}
