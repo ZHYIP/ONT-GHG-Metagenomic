@@ -96,9 +96,15 @@ def summaries(cache, taxid, refseq_reference):
 
 
 def replicons(cache, d):
-    link = "assembly_nuccore_refseq" if d["assemblyaccession"].startswith("GCF_") else "assembly_nuccore_insdc"
-    sets = ask(cache, "elink", dbfrom="assembly", db="nuccore", id=d["uid"], linkname=link)["linksets"][0].get("linksetdbs", [])
-    ids = [str(u) for x in sets for u in x["links"]]
+    """Accessions and length; the GenBank copy (same sequences) when NCBI links no RefSeq records to the assembly."""
+    ids = []
+    for link in (["assembly_nuccore_refseq"] if d["assemblyaccession"].startswith("GCF_") else []) + ["assembly_nuccore_insdc"]:
+        sets = ask(cache, "elink", dbfrom="assembly", db="nuccore", id=d["uid"], linkname=link)["linksets"][0].get("linksetdbs", [])
+        ids = ids or [str(u) for x in sets for u in x["links"]]
+        if ids:
+            break
+    if not ids:
+        sys.exit(f"{d['assemblyaccession']}: NCBI links no sequences to it")
     r = ask(cache, "esummary", db="nuccore", id=",".join(ids))["result"]
     total = int(re.search(r'category="total_length" sequence_tag="all">(\d+)<', d["meta"]).group(1))
     got = sum(int(r[u]["slen"]) for u in r["uids"])
