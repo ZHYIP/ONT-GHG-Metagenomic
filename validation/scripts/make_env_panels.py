@@ -65,13 +65,20 @@ def ask(cache, tool, **q):
         name = name[:100] + hashlib.md5(name.encode()).hexdigest()
     p = Path(cache) / (name + ".json")
     if not p.exists():
-        time.sleep(2)
-        p.write_text(json.dumps(fmr.ejson(tool, **q)))
+        part = {"esearch": "esearchresult", "esummary": "result", "elink": "linksets"}[tool]
+        for i in range(6):                  # NCBI sometimes answers with an error in place of the result
+            time.sleep(2 * (i + 1))
+            r = fmr.ejson(tool, **q)
+            if r.get(part) and "ERROR" not in r[part]:
+                break
+        else:
+            sys.exit(f"NCBI {tool} {q}: {str(r)[:300]}")
+        p.write_text(json.dumps(r))
     return json.loads(p.read_text())
 
 
 def taxon_id(cache, name, rank):
-    term = f'"{name}"[All Names]' + (f" AND {rank}[Rank]" if rank != "any" else "")
+    term = f'"{name}"[All Names]' + (f" AND {rank}[Rank]" if rank != "any" else "") + " NOT Eukaryota[Organism]"
     ids = ask(cache, "esearch", db="taxonomy", term=term)["esearchresult"]["idlist"]
     return ids[0] if len(ids) == 1 else None
 
