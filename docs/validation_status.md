@@ -210,6 +210,10 @@ assigned from its own genome.
    Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
    used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
    validation host.
+   **Decided 2026-12-24 by the rule fixed before the mocks: the labels stay.** Adopting the decoys asked for fewer false nirK calls over
+   all R10-class mocks. D6322 is the only R10-class one, it has no nirK gene and no false nirK call with or without the decoys. MSA-1002
+   and MSA-1003 (below R10-class) score the same either way. So the decoys have shown no benefit, and no harm; both scores are in the
+   three result folders (`nirk_rule_summary.md`).
 3. **nirS entries that vouch for each other (NirN part closed 2026-12-23).** Rule C of the curation keeps an entry without
    SwissProt evidence when 5 of its 10 nearest neighbours share its label, proven or not. 108 nirS entries stayed that way
    with no proven neighbour, among them a NirN family. NirN makes heme d1 and is not a nitrite reductase; SwissProt has it as
@@ -228,7 +232,8 @@ assigned from its own genome.
    419). They are 24 to 31% identical to both NirS and NirN, so SwissProt proves neither, and they keep their nirS label.
    **Seen on real reads (2026-12-24):** one of them, `f86ba0fb1026e3b3293f920159e4f3b2`, is a cytochrome d1 protein of
    *P. paraeruginosa* whose genome also has a real nirS. It gives all 33 false nirS calls on the MSA-1002 mock
-   (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there. To be fixed after MSA-1003 is scored.
+   (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there, and all 26 on MSA-1003,
+   which fails for the same reason. All three mocks are scored now, so the curation can be corrected; it then needs new data to be judged.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
 
@@ -257,7 +262,8 @@ nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfi
   NosZ-NosD fusion. Long entries now stay when SwissProt proves the gene in them, and only hits long enough to hold half of
   the gene count: nirK misses 12, nosZ 3, and no other number changes. **So the panel is no judge of this fix**; the public
   mocks (`validation/mocks/`) are: D6322 is scored (nosZ 46 of 47, no false call) and so is
-  MSA-1002 (nosZ 50 of 50, no false call, reads below R10-class); MSA-1003 is still to run.
+  MSA-1002 (nosZ 50 of 50) and MSA-1003 (nosZ 26 of 27), both without a false nosZ call and with reads below R10-class. The missed copy
+  is a read whose only hit is a fused entry: too little of it aligns for the rule above.
 - **A looser first version was rejected.** It also accepted neighbours' labels as proof and let in one fused NirN labelled
   nirS, which made 3 false nirS calls here. The rule now asks for SwissProt evidence only.
 - **What is still dropped:** 77 of the 160 long entries. KofamScan confirms 69 of them as nirK; SwissProt places them at
