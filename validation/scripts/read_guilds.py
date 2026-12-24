@@ -32,6 +32,12 @@ def read_refs(path):
         return {r["ref_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
 
 
+def left_out(path):
+    """ref_ids of column refs_left_out (comma-separated, '-' for none): references of the same species as a panel genome."""
+    with open(path) as fh:
+        return {x for r in csv.DictReader(fh, delimiter="\t") for x in r["refs_left_out"].split(",")} - {"-"}
+
+
 def counted_copies(calls):
     """Segment id -> (sample, read_id, qstart, qend, gene) for every counted copy of a guild gene, in table order."""
     out = {}
@@ -69,11 +75,11 @@ def write_segments(calls, reads, sample, out):
 
 
 def best_per_guild(hits, refs, gene_of):
-    """query -> guild -> best bitscore; hits on a reference of another gene are ignored."""
+    """query -> guild -> best bitscore; hits on a reference of another gene, or on one left out of refs, are ignored."""
     best = defaultdict(dict)
     for row in hits:
-        q, ref, score = row["qseqid"], refs[row["sseqid"]], float(row["bitscore"])
-        if ref["gene"] == gene_of(q) and score > best[q].get(ref["guild"], 0):
+        q, ref, score = row["qseqid"], refs.get(row["sseqid"]), float(row["bitscore"])
+        if ref and ref["gene"] == gene_of(q) and score > best[q].get(ref["guild"], 0):
             best[q][ref["guild"]] = score
     return best
 
@@ -84,7 +90,7 @@ def decide(scores, margin):
         return UNRESOLVED, "", 0.0
     order = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
     second = order[1][1] if len(order) > 1 else 0.0
-    seen = 1 - second / order[0][1]
+    seen = round(1 - second / order[0][1], 9)       # 1 - 80/100 must reach a margin of 0.2
     # a tie is never resolved, not even with --margin 0
     return (order[0][0] if seen >= margin and seen > 0 else UNRESOLVED), order[0][0], seen
 
@@ -107,6 +113,7 @@ def main():
     c.add_argument("--hits", nargs="+", required=True, help="DIAMOND table with columns " + " ".join(HIT_COLS))
     c.add_argument("--refs", required=True, help="validation/guilds/guild_refs.tsv")
     c.add_argument("--margin", type=float, required=True)
+    c.add_argument("--leave-out", help="validation only: table with column refs_left_out (validation/guilds/env_panels_v1.tsv)")
     c.add_argument("--samples", nargs="*", default=[], help="samples to list even when they have no copy")
     c.add_argument("--out-prefix", default="ghg_reads_guild")
     a = ap.parse_args()
@@ -115,6 +122,12 @@ def main():
         print(write_segments(a.calls, a.reads, a.sample, a.out), "segments", file=sys.stderr)
         return
     refs = read_refs(a.refs)
+    drop = left_out(a.leave_out) if a.leave_out else set()
+    if drop - set(refs):
+        sys.exit(f"{a.leave_out}: not a reference: {sorted(drop - set(refs))}")
+    # guilds are listed from the full table, so the output has the same rows whatever is left out
+    guilds = {g: sorted({r["guild"] for r in refs.values() if r["gene"] == g}) + [UNRESOLVED] for g in GENES}
+    refs = {k: r for k, r in refs.items() if k not in drop}
     copies = counted_copies(a.calls)
     best = best_per_guild((r for h in a.hits for r in read_hits(h)), refs, lambda q: q.rsplit("|", 1)[1])
     unknown = set(best) - set(copies)
@@ -127,7 +140,6 @@ def main():
             guild, top, seen = decide(best.get(seg), a.margin)
             counts[copy[0], copy[4], guild] += 1
             fh.write("\t".join((*copy, guild, top, f"{seen:.4f}")) + "\n")
-    guilds = {g: sorted({r["guild"] for r in refs.values() if r["gene"] == g}) + [UNRESOLVED] for g in GENES}
     with open(f"{a.out_prefix}s.tsv", "w") as fh:
         fh.write("sample\tgene\tguild\tcopies\n")
         for sample in sorted({copy[0] for copy in copies.values()} | set(a.samples)):

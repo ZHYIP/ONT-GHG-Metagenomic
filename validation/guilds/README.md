@@ -1,7 +1,7 @@
 # Guild of a counted mcrA or nosZ copy (readiness row P09)
 
 Status: rules, references and code. Nothing here has been scored on a validation genome or read.
-Sections 1 to 4 were committed before the first leave-one-out run, sections 5 and 6 before any validation run.
+Sections 1 to 4 were committed (6c2878d) before the first leave-one-out run, sections 4a to 7 before any validation run.
 
 ## 1. Definitions, and what decides the label
 
@@ -82,3 +82,100 @@ lineages the lineage) are left out. 10 fragments per reference, seed 1.
   guilds with at least 5 units, is at least 0.95. If no M reaches it, the one with the highest accuracy, the smaller on a tie, and it is said so.
 - One M for both genes: the larger of the two.
 - M is not changed after a validation run. A new M needs a new panel.
+
+### 4a. Result on the references: M = 0.19
+
+mcrA needs 0.19, nosZ 0.00, so M is 0.19 for both. At 10 % error, own unit left out, averaged over units:
+
+| guild | units | way (b), M 0.19: accuracy resolved / unresolved | way (b), M 0.09 | way (a), database entries, M 0.09 |
+| --- | --- | --- | --- | --- |
+| methanogen | 40 | 1.00 / 0.33 | 1.00 / 0.18 | 1.00 / 0.17 |
+| anme | 13 | 1.00 / 0.23 | 0.92 / 0.11 | 1.00 / 0.20 |
+| alkane_oxidiser | 7 | 0.86 / 0.14 | 0.83 / 0.04 | 0.75 / 0.84 |
+| nosZ clade_I, clade_II, haloarchaea | 34, 42, 5 | 1.00 / 0.00 | 1.00 / 0.00 | not run |
+
+(b) stays: (a) is not as accurate for every guild and hardly ever resolves an alkane oxidiser. For methanogens and ANME (a) is as good
+with fewer unresolved copies, because the database holds the genera our references leave out. (a) was run on mcrA only, against the 315
+entries of at least 275 aa; an entry took the guild of its nearest reference (below 5 % margin: unclear).
+
+What the averages hide:
+
+- About three quarters of the unresolved methanogen share is Methanosarcinaceae, Methanotrichaceae, Methanocellales and Methermicoccaceae, whose fragments score almost as well on ANME-2 or ANME-3.
+  *Methanosarcina*, *Methanothrix* and *Methanocella* are not in the references (section 2, rule 6), so most of their copies will be unresolved.
+- ANME accuracy rests on ANME-1 and the 2c-like references. ANME-2a with 2b, 2d and 3, each left out as a whole, are 100 % unresolved. ANME-2c is not
+  independent: the reference named "ANME-2" is close to it and stayed in.
+- **A lineage without any reference can be called wrong.** With all of ANME-1 left out, 48 of its 80 fragments are resolved and none is right.
+  The one wrong unit among the alkane oxidisers is GoM-Arc1, which has a single reference.
+
+## 5. Validation: rules fixed before any run
+
+Panels: `env_manure_v1`, `env_paddy_v1`, `env_sediment_v1`, `env_wastewater_v1` (made for another purpose, taken as they are). `env_panels_v1.tsv`
+lists every genome with a true mcrA or nosZ: 11 methanogens and 1 ANME; 9 clade I, 10 clade II and 1 disputed.
+
+1. **Same species: the reference is left out of the search result**, in all four panels alike (`--leave-out`): *Methanoplasma termitum*, *Methanoregula boonei*,
+   *Desulfomonile tiedjei*, *Hyphomicrobium denitrificans*, *Rhodoferax ferrireducens*, and KAB2943379.1, a *Methanoperedens* whose McrA is identical to
+   that of BLZ2. An unnamed species counts as the same when the protein is at least 95 % identical.
+2. **Same genus: the reference stays, and results are given apart** (column `genus_in_refs`): yes for *Methanoregula boonei*, *Methanoperedens* BLZ2, *Azospira restricta*
+   (reference *Dechlorosoma suillum*, now *Azospira oryzae*) and *Thiobacillus sedimenti*; no for the other 28.
+3. Truth for mcrA: the genus. Truth for nosZ: the clade of the genus in Graf 2014 Figure S5 when it stands in one clade, and the signal peptide must agree; when the
+   genus is absent or in both clades (*Thauera*), the signal peptide alone. Tat motif: `RR.[FLIVM][LIVMAFG]` in the first 80 residues. On the
+   references it finds 33 of 34 clade I and 3 of 42 clade II. Where the two disagree the genome is `disputed` and not scored:
+   *Rhodobacter xanthinilyticus*, whose genus is clade I and whose NosZ has no Tat motif.
+4. The gene, not the guild, comes from KOfam (the panel's own truth). Copies without a true gene on the read are counted apart: they are errors of the gene call.
+5. Reported per guild: accuracy among resolved copies and share unresolved, each with the exact 95 % interval, and genomes with most resolved copies right.
+
+Pass marks, on "all" genomes:
+
+| gene | accuracy among resolved | share unresolved | from |
+| --- | --- | --- | --- |
+| nosZ clade_I, clade_II | at least 0.90 in each | at most 0.20 in each | accuracy: `nosZ_clade_I_vs_II_min`; unresolved: proposed here |
+| mcrA methanogen | at least 0.95 | at most 0.50 | proposed here (`mcr_role_accuracy_min` 0.95 is for genomes) |
+| mcrA anme, alkane_oxidiser | at least 0.90 | at most 0.50 | proposed here; needs at least 5 genomes of 3 lineages |
+
+**The four panels cannot pass or fail the ANME guild**: one genome (BLZ2). They have no alkane oxidiser and no haloarchaeon. An add-on panel of ANME and alkane
+oxidiser contigs released since 2022 is needed; only one member was looked up (BAAJPY010000024.1, *Ca.* Methanophagaceae, mcrA at 28026..29765).
+No nanopore run of a known ANME enrichment or clade II isolate was looked for.
+
+Run, per panel, after `run_benchmark_panel.sh` (`N` = panel name, in its work directory; reads must not be looked at before):
+
+```bash
+R=<repo>; G=$R/validation/guilds
+# read_stats.tsv: as for the pipeline; only the calls table is used here
+python3 $R/bin/ghg_read_counts.py --hits hits/$N.ghg_hits.tsv --id2gene id2gene.map --read-stats read_stats.tsv --foldback hits/$N.foldback.tsv \
+  --gene-lengths $R/assets/ghg_gene_lengths.tsv --aliases $R/assets/ghg_gene_aliases.tsv --relabel $R/assets/ghg_db_relabel.tsv --per-read-out $N.calls.tsv.gz
+python3 $R/validation/scripts/read_guilds.py segments --calls $N.calls.tsv.gz --reads clean.fastq.gz --sample $N --out $N.seg.fna
+diamond makedb --in $G/guild_refs.faa -d guild_refs
+diamond blastx -q $N.seg.fna -d guild_refs -F 15 --very-sensitive -k0 -e 1e-5 --max-hsps 1 --outfmt 6 qseqid sseqid pident length bitscore -o $N.guild_hits.tsv
+python3 $R/validation/scripts/read_guilds.py call --calls $N.calls.tsv.gz --hits $N.guild_hits.tsv --refs $G/guild_refs.tsv --margin 0.19 \
+  --leave-out $G/env_panels_v1.tsv --out-prefix $N.guild
+python3 $R/validation/scripts/score_guilds.py --calls $N.guild_calls.tsv.gz --truth truth/truth.tsv --panel $G/env_panels_v1.tsv --out $N.guild_score.tsv
+```
+
+`score_guilds.py` takes the calls and truth tables of all four panels at once; the pass marks apply to that joint table. The search took under 2 minutes on one
+thread for 4,890 fragments, so the four panels need well under 0.5 CPU-hour, 1 GB of memory and 100 MB of disk on top of the panel runs.
+
+## 6. What this can never show
+
+- A methanogen's DNA is not methane production, and an ANME's DNA is not methane oxidation. ANME-1 may also make methane (Beulig 2019, Kevorkian 2021, abstracts),
+  and the pathway is reversible with little change in the enzymes (Chadwick 2022, text).
+- A nosZ clade is not a rate, and not a statement about the carrier's other genes.
+- Many copies stay unresolved by design. They are not split in proportion: the unresolved share is part of the result.
+- A new lineage, or the third NosZ family, has no guild of its own and may be called by its nearest neighbour.
+- Fragments with random errors are not nanopore reads, and references are not a community: section 4a is no estimate of accuracy on samples.
+
+## 7. How it would enter the pipeline (not done)
+
+1. A process `GHG_READ_GUILDS` after `GHG_READ_TABLE`: `ghg_reads_calls.tsv.gz` and the host_removed reads in, the three steps of section 5 without `--leave-out`.
+2. Contract first: `ghg/ghg_reads_guilds.tsv`, columns `sample, gene, guild, copies`, `guild` limited to the six guilds and `unresolved`, finite; and
+   `ghg/ghg_reads_guild_calls.tsv.gz`, columns `sample, read_id, qstart, qend, gene, guild, best_guild, margin`.
+3. Invariant to test: per sample and gene the copies add up to `ghg_reads_counts.tsv`. No existing output changes.
+4. `read_guilds.py` moves to `bin/`, the references to `assets/`, DIAMOND gets `${task.cpus}`, params `ghg_guild_margin` (0.19) and an off switch.
+5. Minidata: mcrA_ref as methanogen and mcrA2_ref as ANME in a two-line reference table; the fold-back read S1_m6 and contig ctgA give the expected rows.
+
+## Sources
+
+Full text opened, relevant passages read: Graf 2014 10.1371/journal.pone.0114118 (and Figure S5, Table S1); Chadwick 2022 10.1371/journal.pbio.3001508; Orellana 2014 10.1128/mbio.01193-14 (and Table S1);
+Hahn 2020 10.1128/mbio.00600-20; Laso-Perez 2019 10.1128/mbio.01814-19; Zehnle 2023 10.1038/s41564-023-01400-3; Bernabeu 2021 (PMC8301774); Bell 2024 (PMC11388526); Bakken 2026 (PMC13780361).
+Abstract only: Sanford 2012 10.1073/pnas.1211238109; Jones 2013 10.1038/ismej.2012.125; Hallam 2003 10.1128/AEM.69.9.5483-5491.2003; Loesekann 2007 10.1128/AEM.00016-07;
+Zhou 2022 10.1038/s41586-021-04235-2; Krukenberg 2024 10.1038/s41586-024-07829-8; Wu 2024 10.1038/s41586-024-07728-y; Nobu 2016 10.1038/ismej.2016.33;
+Beulig 2019 10.1038/s41396-018-0273-z; Kevorkian 2021 10.1111/1758-2229.12926. Title only: He 2025 10.1038/s41586-025-09401-4.

@@ -1,0 +1,33 @@
+genome	gene	guild	basis	genus_in_refs	refs_left_out
+Methanobacterium_paludis	mcrA	methanogen	genus of methanogens	no	-
+Methanobrevibacter_acididurans	mcrA	methanogen	genus of methanogens	no	-
+Methanocella_paludicola_SANAE	mcrA	methanogen	genus of methanogens	no	-
+Methanocorpusculum_labreanum_Z	mcrA	methanogen	genus of methanogens	no	-
+Methanoculleus_marisnigri_JR1	mcrA	methanogen	genus of methanogens	no	-
+Methanoplasma_termitum	mcrA	methanogen	genus of methanogens	no	WP_048111444.1
+Methanoregula_boonei_6A8	mcrA	methanogen	genus of methanogens	yes	WP_012106121.1
+Methanosarcina_acetivorans_C2A	mcrA	methanogen	genus of methanogens	no	-
+Methanothrix_harundinacea_6Ac	mcrA	methanogen	genus of methanogens	no	-
+Methanothrix_sp	mcrA	methanogen	genus of methanogens	no	-
+Methanothrix_thermoacetophila_PT	mcrA	methanogen	genus of methanogens	no	-
+Methanoperedens_sp_BLZ2	mcrA	anme	ANME-2d (Chadwick 2022, text)	yes	KAB2943379.1
+Accumulibacter_phosphatis	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Anaeromyxobacter_sp_Fw109-5	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Anaeromyxobacter_sp_K	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Aquabacterium_olei	nosZ	clade_I	genus not in the figure; Tat motif RRQFM	no	-
+Azospira_restricta	nosZ	clade_II	Graf 2014 Figure S5 (genus, as Dechlorosoma suillum) and no Tat motif	yes	-
+Dechloromonas_aquae	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Desulfomonile_tiedjei_DSM_6799	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	AFM23383.1
+Hyphomicrobium_denitrificans_ATCC_51888	nosZ	clade_I	Graf 2014 Figure S5 (genus) and Tat motif RRDML	no	YP_003756006.1
+Ignavibacterium_album_JCM_16511	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Methylocystis_echinoides	nosZ	clade_I	genus not in the figure; Tat motif RRGLL	no	-
+Rhodobacter_xanthinilyticus	nosZ	disputed	Graf 2014 Figure S5 has the genus in clade I, the protein has no Tat motif	no	-
+Rhodoferax_ferrireducens_T118	nosZ	clade_I	Graf 2014 Figure S5 (genus) and Tat motif RRNFL	no	YP_524439.1
+Sphaerotilus_microaerophilus	nosZ	clade_II	genus not in the figure; no Tat motif	no	-
+Stutzerimonas_stutzeri	nosZ	clade_I	Graf 2014 Figure S5 (species) and Tat motif RRNFL	no	-
+Sulfuritalea_hydrogenivorans_sk43H	nosZ	clade_II	genus not in the figure; no Tat motif	no	-
+Thauera_chlorobenzoica	nosZ	clade_I	Graf 2014 Figure S5 has the genus in both clades; Tat motif RRKFL	no	-
+Thauera_humireducens	nosZ	clade_I	Graf 2014 Figure S5 has the genus in both clades; Tat motif RRKFL	no	-
+Thiobacillus_sedimenti	nosZ	clade_I	Graf 2014 Figure S5 (genus) and Tat motif RRKFM	yes	-
+Thiocapsa_bogorovii	nosZ	clade_II	Graf 2014 Figure S5 (genus) and no Tat motif	no	-
+Zoogloea_caeni	nosZ	clade_I	genus not in the figure; Tat motif RRKFL	no	-
