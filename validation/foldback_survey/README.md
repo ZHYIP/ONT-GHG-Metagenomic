@@ -6,6 +6,8 @@ once. This survey asks how often they occur in real metagenomes, and so whether 
 
 **State: plan, runs, script and tests. No survey read has been tested yet.** The rules below were committed first.
 A change after the first result needs a dated line in section 9.
+One smoke test of the download (2026-12-24, after the definition was committed) used the first 300 reads of ERR17501756, a
+run that the rules exclude. It showed that the command works; it is not a result and changed no rule.
 
 | file | what it is |
 |---|---|
