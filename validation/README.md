@@ -52,6 +52,7 @@ Any later change needs a new tag and a reason in [CHANGELOG.md](../CHANGELOG.md)
 | `scripts/run_benchmark_panel.sh` | The benchmark on such a panel, one command from accessions to table; rules fixed in its header |
 | `scripts/make_env_panels.py` | Chooses genomes and depths of the four environment panels by rule; rules in `panels/README.md` |
 | `scripts/truth_vs_swissprot.py` | SwissProt family of every truth gene of a panel; shown next to the scores, decides nothing |
+| `scripts/run_comparators.sh <workdir> <database dir> [cpus]` | Outside tools (marker search, two assemblers, HMM search on reads) on a finished folder of either benchmark; rules fixed in its header, call tables made by `scripts/comparator_calls.py` |
 
 ## Worked example: scoring the public mock
 
