@@ -183,4 +183,47 @@ To repeat the choice of runs: `select_runs.py query`, `draw`, `check`. ENA chang
 
 ## 9. Changes after the first result
 
-None.
+- The rules, the runs and the script of the survey: none.
+- Added after the result: `check_turns.py`, two checks of the flagged reads by other means (section 10). It changes no rate and no verdict.
+  Its first version also flagged plain reads with an adapter at both ends (it asked for a mirrored span of 650 bp, not for an arm of 325 bp).
+  This was seen on 4 of the 12 runs, corrected, and all 12 were run again.
+
+## 10. Result (2026-12-24)
+
+**Common in some data, a finding.** 11 of 45 main runs (24 %) have R >= 1 %; the rule of section 6 asks for 1 in 10.
+
+| main group, 45 runs, 896,490 reads | median | middle half of the runs | highest |
+|---|---|---|---|
+| share of reads that are fold-backs | 0.81 % | 0.14-1.84 % | 26.6 % |
+| share of bases in the returned half, R | 0.38 % | 0.10-0.97 % | 11.4 % |
+
+- The lower end of the 95 % interval of R is >= 1 % in 9 of the 11 runs. R is 2 % or more in 6 runs and 5 % or more in 5; counting both strands
+  would add 3 to 13 extra copies per 100 in those 6.
+- R = 1 % or more occurs in every environment class (human 5 of 9, animal 2, soil and plant 2, water and sediment 1, engineered 1).
+  R is highest in the runs published since 2025 (median 0.97 %; 0.42 % in 2023-2024; 0.11 % before). Kits, basecallers and trimming changed together
+  over that time and are rarely stated, so the cause is not known.
+- Stated pore: R10 median 1.19 % (8 runs, 0.10-11.4 %), R9 0.50 % (5 runs). Few runs, not matched for anything else.
+- Amplified group (6 runs): median 1.36 %, highest 6.6 %. Some runs without stated amplification are above that, so it may not always be stated.
+- The turn lies in the middle of the read (45 to 55 % of its length) in 81 % of 26,190 fold-backs: the whole molecule is there twice. An adapter near the turn
+  is seen in 0.8 %, so few are two molecules that a splitter missed.
+- **Three of the 11 runs are no ordinary metagenomes:** a clam with its symbiont (SRR28036044), an insect with *Wolbachia* (SRR30206137) and a proximity-ligation
+  library (ERR18016248). The draw took them because their records say METAGENOMIC. Without the three, 8 of 42 runs (19 %) are at 1 % or more: the same answer.
+
+**Are they artefacts?** (`check_turns.py`, the 11 runs and one amplified run, same reads; `survey_turns.tsv`)
+
+| check | result, 11 main runs |
+|---|---|
+| Exact 13-mers find the same reads, without an aligner | 20,577 of 21,143 fold-backs (97.3 %) |
+| Another read holds the 500 bp in front of the turn and goes on for 300 bp or more | 4,110 turns |
+| ... and most of those reads run straight on: the genome has no turn there | **4,040 of 4,110 (98.3 %)** |
+
+- This is direct evidence that most of the flagged reads are artefacts, in the 6 runs with 30 or more such turns. In the other 5 the depth is too low to tell
+  (SRR37275202, SRR12959979 and ERR11596055 none, ERR16664747 3, ERR14822419 8).
+- The 13-mers also flag 4,853 reads that the survey does not. Of those looked at (SRR30206137, SRR37213731), some are fold-backs with more than 500 bp of
+  unmirrored sequence between the arms, which the definition leaves out, and some are plain reads with adapters at both ends and one chance match. The rates here
+  are therefore low rather than high.
+
+**What it means for gene counts.** The step is worth having: without it a quarter of these runs would get 1 to 13 % extra copies of every gene. Ratios of
+genes do not change on average. It also makes R45 matter: at R = 11 %, copies per Gb are 11 % too low until the returned bases leave the denominator.
+
+`survey_reads.tsv.gz` has one row per read with a mirrored stretch, with its ENA read name.
