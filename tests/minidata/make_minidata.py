@@ -2,7 +2,7 @@
 """
 Build a tiny, deterministic ONT-like dataset whose correct outputs are known exactly.
 
-Contents (seeded, error-free reads, Q40)
+Contents (seeded, error-free reads but for the fold-back read, Q40)
   host.fa            60 kb random "host" genome
   microbes.fa        ctgA (mcrA gene, + strand), ctgB (nirK gene, - strand),
                      ctgC (decoy: mcrA homolog at ~65% aa identity, not a target),
@@ -40,7 +40,10 @@ added; a separate seed keeps everything above byte-identical)
   expected_mag.json  exact expected reps, gene copies, roles, flags, CoverM zero pattern and ENV_LINK verdicts
 
 One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
-both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). One S1 read holds an inverted pair (two real mcrA copies in
+both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). That half has read errors in
+6 codons, each of which turns a residue of mcrA into that of mcrA2: DIAMOND aligns an entry only on the strand of its best seed
+hit, and with two equal halves the thread that comes first decides, so that the decoy or nothing was left on one of them in half of the
+searches with 2 threads. Now mcrA_ref clearly fits the first half better and mcrA2_ref the second. One S1 read holds an inverted pair (two real mcrA copies in
 opposite orientation, 2 kb apart): it also shows mcrA on both strands but must count twice (R38).
 
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
@@ -304,7 +307,14 @@ def main(out):
         clean_reads = clean_bases = returned = 0
         for k, (ctg, s, n, rev) in enumerate(plan):
             seq = contigs[ctg][s:s + n]
-            seq = seq + rc(seq) if rev == "fb" else (rc(seq) if rev else seq)
+            if rev == "fb":
+                back = seq
+                for aa in [a for a in range(GENE_AA) if mcr[a] != mcr2[a]][::7][:6]:      # read errors: mcrA -> mcrA2
+                    p = genes[ctg][1] - s + 3 * aa
+                    back = back[:p] + CODONS[mcr2[aa]][0] + back[p + 3:]
+                seq = seq + rc(back)
+            else:
+                seq = rc(seq) if rev else seq
             recs.append((f"{sample}_m{k}", seq))
             if len(seq) < 1000:
                 n_short += 1

@@ -81,8 +81,8 @@ if "counted" in calls.columns:
     ce = calls[(calls["sample"] == "S2") & calls["read_id"].isin(["S2_m7", "S2_m8"])]
     check(ce[["read_id", "gene", "counted"]].values.tolist() == [["S2_m7", "nirK", 1]],
           f"ctgE reads: calls {ce[['read_id', 'gene', 'counted']].values.tolist()} != [['S2_m7', 'nirK', 1]]")
-    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. Both halves hit mcrA_ref (R50), so the read
-    # shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
+    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. mcrA_ref fits the first half best and mcrA2_ref
+    # the second (see make_minidata.py), so the read shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
     fbr = calls[on_fb]
     got = sorted(fbr[["gene", "counted", "note"]].fillna("").values.tolist()) if "note" in calls.columns else []
     check(got == [["mcrA", 0, "foldback"], ["mcrA", 1, ""]], f"fold-back read S2_m5: regions {got}")

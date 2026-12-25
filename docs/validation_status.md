@@ -238,6 +238,15 @@ assigned from its own genome.
    earlier versions of these pages did, said too much: its function is unsettled.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
+4. **One strand per database protein (found 2026-12-25).** With `--long-reads`, DIAMOND 2.1.10 aligns each database protein only on the
+   strand of its best seed hit on the read (`Target::add` in its `banded_swipe_pipeline.cpp`). Two consequences:
+   - *Two real copies of a gene in opposite orientation on one read* are both found only if different database proteins fit them best. This is
+     usual with the full database, but a nearly identical inverted pair can lose a copy or leave it to a decoy protein. How often is not measured.
+     A search of each strand by itself (`--strand plus`, `--strand minus`) would remove the limit. It is not tested, and it needs rules fixed
+     beforehand, like `validation/max_hsps`.
+   - *When both strands fit equally well, thread timing decides.* The mini data had such a tie. On real scale no difference was seen: every read with a
+     target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
+     71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 
