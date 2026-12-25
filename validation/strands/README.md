@@ -74,3 +74,5 @@ one machine.
 
 **Adopted on 2026-12-25** (R51) in `main.nf` (`DIAMOND_READS`), `run_benchmark_panel.sh`, `run_benchmark_d6331.sh` and `run_guild_panel.sh`. "The pipeline's search" above is the one search of both
 strands used until then. Scores made before, the environment and ANME panels included, stay as they are.
+On the D6331 reads of `run_benchmark_d6331.sh` (real, 0.98 Gb, searched after the adoption, so not part of the rules) both searches give the same scores: norB 86 of 86, mcrA 1 of 1, no false
+call. 318 -> 885 fold-back reads are recognised, and 61 counted copies of other genes come and 18 go, of 13,998; 37 of the 61 are acs from the 61 amino acid entry.

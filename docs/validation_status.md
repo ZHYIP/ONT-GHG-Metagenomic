@@ -244,8 +244,8 @@ assigned from its own genome.
    - *Two real copies of a gene in opposite orientation on one read* were both found only if different database proteins fit them best. On made
      inverted pairs that search finds 805 of 926 copies (86.9 %), the search of each strand 890 (96.1 %). On the simulated panel and two real
      mocks both make the same calls of the seven genes, so such pairs are rare. The change was made by rules fixed beforehand (`validation/strands`);
-     it costs 4 to 8 % more time and 11 to 14 % more memory. Results in the sections below were made with the one search. The panel of section 11
-     was scored again with the new search: every method and every gene gets the same numbers.
+     it costs 4 to 8 % more time and 11 to 14 % more memory. Results in the sections below were made with the one search. The panel and the D6331
+     reads of section 11 were scored again with the new search: every method and every gene gets the same numbers.
    - *When both strands fit equally well, thread timing decided.* The mini data had such a tie. On real scale no difference was seen: every read with a
      target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
      71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
