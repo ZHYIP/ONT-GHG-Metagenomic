@@ -53,7 +53,7 @@ Remaining failures and their cause:
 | Failure | Cause | Pipeline or truth? |
 | --- | --- | --- |
 | manure nirK recall 0.67 | All 16 missed reads come from one 203-aa *N. eutropha* C91 protein that the truth calls nirK only through a 125-aa amplicon fragment at 70% identity; no SwissProt NirK similarity. The genome's real nirK (Q0AG81) is counted | Truth doubtful; see open item 2 |
-| manure nosZ precision 0.81 | The 3 "false" calls are the complete *P. aeruginosa* PAO1 nosZ (SwissProt NosZ Q9HYL2); the truth marked it partial because its best DB hit was the 1,064-aa entry R32 removes | Truth |
+| manure nosZ precision 0.81 | The 3 "false" calls are the complete *P. aeruginosa* PAO1 nosZ (SwissProt NosZ Q9HYL2); the truth marked it partial because its best DB hit was the 1,064-aa entry R32 then removed (a NosZ-NosD fusion, kept with a minimum hit length since 2026-12-23) | Truth |
 | paddy, sediment norB recall 0.74, 0.76 | NC10 *Methylomirabilis* "norB" (nod; the pipeline calls it non-target) and one *Desulfococcus* norB that the DB files as a decoy | Truth (nod) and DB (decoy) |
 | panel3 pmoA precision 0.76, amoA recall 0.79 | pmoA and amoA are one copper monooxygenase family; best-hit labels confuse them at read level | Pipeline limit |
 
@@ -210,3 +210,195 @@ assigned from its own genome.
    Deciding evidence still needed: score the entries with the KEGG nirK profile (KOfam K00368, already
    used at MAG level) or check for two cupredoxin domains with Pfam; neither was reachable from the
    validation host.
+   **Decided 2026-12-24 by the rule fixed before the mocks: the labels stay.** Adopting the decoys asked for fewer false nirK calls over
+   all R10-class mocks. D6322 is the only R10-class one, it has no nirK gene and no false nirK call with or without the decoys. MSA-1002
+   and MSA-1003 (below R10-class) score the same either way. So the decoys have shown no benefit, and no harm; both scores are in the
+   three result folders (`nirk_rule_summary.md`).
+3. **nirS entries that vouch for each other (NirN part closed 2026-12-23).** Rule C of the curation keeps an entry without
+   SwissProt evidence when 5 of its 10 nearest neighbours share its label, proven or not. 108 nirS entries stayed that way
+   with no proven neighbour, among them a NirN family. NirN makes heme d1 and is not a nitrite reductase; SwissProt has it as
+   "Dihydro-heme d1 dehydrogenase" (Q9I609). It is now a named decoy, like NirF, and 23 more nirS entries become decoys
+   (KOfam nirS scores 109 to 298 against a threshold of 421; none is KOfam-confirmed).
+   **How the 40% bar was chosen.** A NirN hit counts only at >= 40% identity. The first version had no bar, and the KOfam
+   check of its result showed that it also removed 5 KOfam-confirmed nirS entries (25 to 27% identical to both proteins). The
+   bar was added after seeing that. Its value was not fitted: it is the one the audit already used for NirS. KOfam is also
+   the benchmark's truth, so for these entries the two are not fully independent.
+   Targeted check: Badread reads (nanopore2023, 2 x 15x, seeds 1 and 2, 593 clean reads) over +-15 kb around the NirS-family
+   genes of *Cupriavidus metallidurans* CH34 (NC_007973.1), *Roseobacter denitrificans* OCh114 (NC_008209.1) and
+   *R. litoralis* Och149 (NC_015730.1), KOfam truth, 106 nirS copies. False nirS calls fall from 43 to 1 and the same 105
+   copies are found. The regions were chosen for their NirN, so this shows that the error is gone, not how common it is.
+   The panel and D6331 (section 11) do not change with this fix: neither could show the error.
+   **Still open:** 85 entries, 22 of them near full length: 7 confirmed by KOfam and 15 just under its threshold (384 to
+   419). They are 24 to 31% identical to both NirS and NirN, so SwissProt proves neither, and they keep their nirS label.
+   **Seen on real reads (2026-12-24):** one of them, `f86ba0fb1026e3b3293f920159e4f3b2`, is a cytochrome d1 protein of
+   *P. paraeruginosa* whose genome also has a real nirS. It gives all 33 false nirS calls on the MSA-1002 mock
+   (`validation/mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`), so nirS fails there, and all 26 on MSA-1003,
+   which fails for the same reason.
+   **Corrected 2026-12-24, after all three mocks were scored** (section 12; first result on new data in section 13). Calling this protein "mislabelled", as
+   earlier versions of these pages did, said too much: its function is unsettled.
+   The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
+   tightened for all genes.
+
+## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
+
+`validation/scripts/run_benchmark_panel.sh` on `validation/panels/kofam_truth_v1.tsv`: 30 whole genomes at 5x, Badread
+nanopore2023, 74,117 clean reads (638 Mb), 368 true gene copies on reads. Truth genes come from KofamScan, which shares
+nothing with NCycDB/MCycDB. "Published" is NCycProfiler and MCycDB_FunctionProfiler as their authors run them.
+
+| Gene (criterion P / R) | True copies | Pipeline P / R | Published P / R | Called / true: pipeline, published |
+| --- | --- | --- | --- | --- |
+| mcrA (0.98 / 0.90) | 26 | 1.00 / 1.00 pass | 1.00 / 0.50 fail | 1.00, 0.50 |
+| pmoA (0.95 / 0.85) | 46 | 1.00 / 1.00 pass | 1.00 / 0.17 fail | 1.00, 0.17 |
+| amoA (0.95 / 0.85) | 42 | 0.95 / 1.00 pass | 0.90 / 0.45 fail | 1.05, 0.50 |
+| nirK (0.90 / 0.85) | 102 | 0.88 / 0.88 **fail** | 0.47 / 0.86 fail | 1.00, 1.85 |
+| nirS (0.95 / 0.90) | 23 | 1.00 / 1.00 pass | 0.22 / 0.87 fail | 1.00, 4.04 |
+| norB (0.90 / 0.85) | 79 | 1.00 / 0.96 pass | 0.83 / 0.91 fail | 0.96, 1.10 |
+| nosZ (0.95 / 0.80) | 50 | 1.00 / 0.94 pass | 0.64 / 0.94 fail | 0.94, 1.48 |
+
+- **Why the published profilers lose genes:** they give each read one gene per database, and an 8 kb read often holds several.
+- **What each part adds here:** DB curation takes nirS precision from 0.51 to 1.00; the counting unit takes amoA from 0.91 to
+  0.95 and nirS from 0.96 to 1.00; the fold-back rule changes nothing (these reads are simulated without that artefact).
+- **The table shows the pipeline after a fix that this panel led to.** Rule B of `audit_ghg_db.py` dropped every entry longer
+  than 1.5x the usual gene. As first scored, nirK recall was 0.82 (18 missed) and nosZ 0.84 (8 missed), because
+  *Rhodanobacter denitrificans* has a 659-aa nirK and the closest *Pseudomonas aeruginosa* nosZ entry is a 1,064-aa
+  NosZ-NosD fusion. Long entries now stay when SwissProt proves the gene in them, and only hits long enough to hold half of
+  the gene count: nirK misses 12, nosZ 3, and no other number changes. **So the panel is no judge of this fix**; the public
+  mocks (`validation/mocks/`) are: D6322 is scored (nosZ 46 of 47, no false call) and so is
+  MSA-1002 (nosZ 50 of 50) and MSA-1003 (nosZ 26 of 27), both without a false nosZ call and with reads below R10-class. The missed copy
+  is a read whose only hit is a fused entry: too little of it aligns for the rule above.
+- **A looser first version was rejected.** It also accepted neighbours' labels as proof and let in one fused NirN labelled
+  nirS, which made 3 false nirS calls here. The rule now asks for SwissProt evidence only.
+- **What is still dropped:** 77 of the 160 long entries. KofamScan confirms 69 of them as nirK; SwissProt places them at
+  30.6 to 34.9% identity, below the 35% the curation asks for.
+- **nirK without curation** also fails (0.89 / 0.91): 7 of its 12 false calls are on reads with a *Nitrosopumilus* protein
+  that KOfam scores at 184.1, just under its threshold of 187.87.
+- **amoA:** both false calls are the real amoA of *Nitrososphaera viennensis*, which KOfam scores under its threshold
+  (260.0 against 273.23). By the rule fixed before scoring, KOfam's truth stays as it is.
+
+**Limits.** Simulated reads; the panel has been used to correct the pipeline once (above); several species were in earlier panels, so the genomes are not unseen; intervals are wide for
+genes with few copies (amoA precision 0.89 to 1.00, mcrA has 26 copies); one outside method only, and it searches the
+same databases as the pipeline.
+
+**The truth was corrected once after a first scoring** in which every method failed every gene: reads on the minus strand
+were misplaced (Badread 0.6.0 changed its coordinates) and amoA was absent (KOfam moved it to K28504). The corrected
+places agree with minimap2 for 324 of the 326 copies checked, against 154 of 313 before. No method, threshold or read changed.
+
+### Real R10.4.1 reads: D6331, about 1 Gb
+
+`validation/scripts/run_benchmark_d6331.sh`: 208,451 clean reads (0.98 Gb) of ERR15316007, 205,037 of them scored (aligned
+with MAPQ >= 20, or to any *E. coli* strain). KOfam truth genes: norB in *L. fermentum* and *V. rogosae*, two mcrA in
+*M. smithii*, no other target gene. The rules were committed before any read was scored with this script.
+
+| Gene | True copies | Pipeline: found / false | Published: found / false |
+| --- | --- | --- | --- |
+| norB | 86 | 86 / 0 | 83 / 39 |
+| mcrA | 1 | 1 / 0 | 0 / 0 |
+| nirK | 0 | - / 0 | - / 38 |
+| nirS | 0 | - / 0 | - / 42 |
+| nosZ | 0 | - / 0 | - / 22 |
+| pmoA, amoA | 0 | - / 0 | - / 0 |
+
+- The published profilers report nirK, nirS and nosZ in a community that has none of them.
+- **The counting parts make no difference here.** With curation, the counting unit and the fold-back rule all off, the
+  result is the same, and one best hit per read on the pipeline's own hits also has no false call (it misses 3 norB and the
+  mcrA copy). On this mock the gain comes from the alignment settings (`--long-reads`, identity >= 50%, subject cover
+  >= 50%, e-value 1e-10), which are ordinary DIAMOND options.
+- One mcrA copy says nothing about a rate, and this mock cannot test the recall of nirK, nirS, nosZ, pmoA or amoA.
+- An earlier version of the pipeline was scored on a 5 Gb subset of the same run (section 4), so this run is a check with
+  independent truth, not new data.
+
+## 12. Curation corrected after the three public mocks (2026-12-24)
+
+The mocks showed four kinds of error in `assets/ghg_db_relabel.tsv`. The rules that repair them use SwissProt, crystal structures
+and one published nirS clade; they do not use KOfam, which is the benchmarks' truth (rules in `validation/scripts/audit_ghg_db.py`).
+
+| Error | Correction | Entries |
+| --- | --- | --- |
+| Fused nirK dropped because its NirK part is < 35% identical to SwissProt (seen in *Cutibacterium acnes*) | A complete active site (nine residues of *Alcaligenes faecalis* NirK) proves nirK at any identity | 68 dropped entries count again (`min_aa:<N>`), 4 rejected labels stay, 44 unlabelled nirK found (30 of them fused, some at >= 35%) |
+| Real norB filed as "amoA homolog" without a label, so it acted as a decoy | Rule F covers norB: best SwissProt hit is NorB at >= 40% | 222, 52 to 100% identical |
+| nirS entries that only other unproven entries support | Counted in a row of their own, `nirS_unresolved`, not in nirS and not in an index | 69 |
+| NirS of denitrifying Campylobacterota rejected as NirF, because SwissProt has none of them | *Sulfurimonas denitrificans* NirS (heme d1 domain) as a literature reference (Murdock and Juniper 2017, doi:10.1128/AEM.02753-16) | 6 labels stay, 1 unlabelled found |
+
+**Checks of the evidence.** All 11 SwissProt NirK have the complete active site and none of its 148 multicopper oxidases has. A missing
+residue proves nothing (the NirK of *Thermus scotoductus* works without two of them, doi:10.1107/S2052252519000241), so the site never
+rejects an entry. Of the 222 norB, 219 have all seven active-site residues of NorB; none of 202 heme-copper oxidases has. There is no
+such test for nirS: 14 NirN entries carry the same three histidines.
+
+**Effect on data already seen (this is no validation).** Simulated panel and D6331: no count changes. MSA-1002: nirK 145 instead of 134
+of 367, nirS 48 of 48 with no false call, and 33 calls in `nirS_unresolved`. MSA-1003: norB 261 instead of 260 of 261, nirS 29 of 29, 26
+calls in `nirS_unresolved`. The verdicts of the mocks stay as scored: nirS and nirK fail on both.
+
+**What judges it:** the four environment panels (P04), whose genomes, truth and rules were fixed before this correction (section 13).
+**Not repaired:** nirK precision on the simulated panel (0.88, criterion 0.90), and the *Bacillus pacificus* gene behind most missed nirK
+copies of MSA-1002 and MSA-1003 (doubtful truth, `scored_msa1002/RESULT.md`).
+
+## 13. Four environment panels with KOfam truth (2026-12-24)
+
+They replace the simulated sets of sections 2 and 3, which cannot be rebuilt and took their truth from the pipeline's own database
+labels. 41 to 45 complete genomes each; genomes, truth genes and rules were pushed before any read was made, and each panel was scored
+once, at commit 6948377. All numbers, exact intervals and every error: `validation/panels/scored_env/RESULT.md` and `errors.tsv`.
+
+Precision / recall (recall on carriers at 3x or more; bold = below its criterion):
+
+| Gene | Manure | Paddy | Sediment | Wastewater |
+| --- | --- | --- | --- | --- |
+| mcrA | 1.00 / 1.00 | **0.95** / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| pmoA | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 0.98 / 1.00 |
+| amoA | 1.00 / 1.00 | **0.94** / 1.00 | 1.00 / 1.00 | 1.00 / 0.98 |
+| nirK | 1.00 / 1.00 | **0.63** / 1.00 | **0.70** / **0.66** | 0.90 / 0.90 |
+| nirS | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| norB | 1.00 / 1.00 | 0.99 / 0.93 | 0.99 / **0.81** | 0.96 / 0.97 |
+| nosZ | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+
+**Manure and wastewater pass, paddy and sediment fail.** 23 of 28 gene checks pass; on the same reads the pipeline without curation passes
+17, without the counting unit 19, and the published NCycDB and MCycDB profilers 1.
+
+- **nirK is the weak gene.** The perfect or near-perfect nirK of sections 2 and 3 in paddy and sediment is not confirmed; the old truth used the
+  pipeline's own labels and could hardly show it. Two causes in sediment: a second nirK of *Nitrosopumilus* is only 39 to 44% identical to
+  anything in the database (the search needs 50%), and another *Nitrosopumilus* protein scores just under KOfam's threshold (185.5 to 186.3 of
+  187.87), so it counts as false. In paddy all 26 false calls lie on one gene of *Methylobacter arcticus* that is broken into two reading
+  frames; the frameshift-tolerant search joins them. Its entry has been labelled nirK since 0.6.1, on SwissProt evidence, so this
+  is not an effect of section 12.
+- **The correction of section 12 on new data.** On the same hits, right calls go from 1,221 to 1,270, false calls from 79 to 61 and missed
+  copies from 131 to 82; no gene got worse (`curation_before_after.tsv`). Most of the gain is norB (42 copies), whose real entries had acted
+  as decoys. nirS has no false call in any panel. In paddy, 18 calls on a cytochrome d1 protein that KOfam
+  does not call nirS went to `nirS_unresolved`; counted as nirS they would have made nirS fail there (25 of 43 right).
+- **One or two genomes cause most errors of each failed check**, so the rates say little about other communities of the same type.
+- **Abundance** passed in wastewater only, as first scored. The slope test itself had a fault: `mock_report.py` added 0.5 to the counted copies
+  and not to the true ones, so manure failed (0.899, limit 0.9) although all 21 of its counts are exactly right. Repaired after the
+  scores were seen, by the owner's decision, and both results are kept: manure 1.000 and paddy 0.912 now pass, wastewater 1.020 still passes,
+  sediment still fails (rank correlation 0.910, needs 0.95). No gene verdict and no mock verdict changes.
+
+**Guild calls** (R47, not in the pipeline yet; `validation/guilds/scored_env/RESULT.md`): nosZ clade I 63 of 63 and clade II 73 of 73 right, none
+unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach their marks. ANME has no verdict, because only one
+genome carries it. *Methanosarcina acetivorans*, a methanogen, has an ANME reference as best hit on 5 of 5 manure copies; only the margin keeps
+these unresolved.
+
+**New weakness, cause found.** On reads that hold two similar neighbouring genes on the same strand (first seen on two norB-like genes of
+*Methylomirabilis oxygeniifera*, 860 bp apart), one of them can be missed. DIAMOND reports one hit region per database protein and read
+unless told otherwise. Test with that locus and the full database: one gene lost on 3 of 13 reads, an error-free one among them; with
+`--max-hsps 0` on none, in the same time. Two identical copies side by side: only one is found, both with `--max-hsps 0`
+(small database). So tandem copies are undercounted, for any gene. In the panels this lost 12 of
+1,352 true copies (0.9 %), all of that one organism (`validation/panels/scored_env/RESULT.md`); how common such reads are in real
+samples is not known. A whole-sample
+test with rules fixed beforehand recommends the option (`validation/max_hsps/README.md`): 3 more of 368 true copies on the panel of section 11,
+two of them *Dechloromonas aromatica* nosZ, no new false call of the seven genes, and no change on two real mocks, which hold no such pair.
+The pipeline uses the option since 2026-12-24 (R50). All results above were made without it. The panel of section 11 and the D6331 reads were
+searched again: on the panel nosZ goes from 47 to 49 and norB from 76 to 77 found copies, and nothing else changes on either.
+
+## 14. Outside tools on the same reads and truth (2026-12-24)
+
+Three approaches that share neither the pipeline's databases nor the source of the truth: a marker search (DIAMOND on the Greening lab
+markers), HMMs directly on the reads (BATH), and assembly with HMMs (metaFlye, metaMDBG). Tools, settings and the wording of the verdict were
+fixed before any run. All tables: [validation/comparators/RESULT.md](../validation/comparators/RESULT.md).
+
+- **Panel of section 11: not better than BATH with the loose cutoffs.** It has the same F1 for mcrA, pmoA, amoA and nirS. The pipeline is better
+  for nirK (F1 0.88 against 0.65) and norB (0.98 against 0.96); for nosZ no difference is shown. Both pass 6 of 7 checks and fail nirK.
+- **The other seven rows are behind on the panel** and pass 0 to 4 checks. The marker search at half coverage is higher for one gene, nosZ (0.98 against 0.97).
+- **Real D6331 reads, norB only: not better than the marker search at half coverage, metaFlye or metaMDBG.** All find 86 of 86 copies without a
+  false call. BATH adds 16 false norB calls; the marker search at 80 % coverage finds 62.
+- **What may be claimed:** ahead of the published NCycDB and MCycDB profilers on both read sets, and of assembly at about 5x depth on the simulated
+  panel. Not: better than every other tool.
+- The label table was corrected after this panel had shown a fault. With the labels of 0.6.1 the verdicts are the same.
+- With the search as it is now (`--max-hsps 0`) the verdicts are the same too, and nosZ is no longer lower than in the marker search (0.99 against 0.98).
+- Not tested: outside tools on the environment panels of section 13, deep samples, and any gene but norB on real reads.

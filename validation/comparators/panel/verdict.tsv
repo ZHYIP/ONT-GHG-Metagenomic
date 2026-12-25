@@ -1,0 +1,9 @@
+method	genes	f1_same_or_higher	overall	ratio_error	pipeline_ratio_error	ratios	false_calls_absent_genes	pipeline_false_calls_absent_genes	amoA	mcrA	nirK	nirS	norB	nosZ	pmoA
+bath_loose	7	4	not better	0.067	0.0	ahead	0	0	no difference shown	no difference shown	better	no difference shown	better	no difference shown	no difference shown
+bath_strict	7	1	ahead	0.241	0.0	ahead	0	0	no difference shown	better	better	no difference shown	better	no difference shown	better
+dmnd_markers_50	7	3	ahead	0.114	0.0	ahead	0	0	better	no difference shown	better	no difference shown	no difference shown	outside F1 higher	better
+dmnd_markers_80	7	1	ahead	0.304	0.0	ahead	0	0	better	no difference shown	better	no difference shown	better	no difference shown	better
+metaflye_loose	7	1	ahead	0.396	0.0	ahead	0	0	no difference shown	better	better	better	better	better	no difference shown
+metaflye_strict	7	0	ahead	0.397	0.0	ahead	0	0	better	better	better	better	better	no difference shown	better
+metamdbg_loose	7	1	ahead	0.322	0.0	ahead	0	0	better	no difference shown	better	better	better	no difference shown	no difference shown
+metamdbg_strict	7	0	ahead	0.434	0.0	ahead	0	0	better	no difference shown	better	better	better	no difference shown	better

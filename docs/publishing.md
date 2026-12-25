@@ -1,43 +1,60 @@
-# Publishing checklist
+# Release steps for the repository owner
 
-## Before the first push
+Only the owner can do these: they need your GitHub and Zenodo login. Do them in this order. Steps marked **final** cannot be
+taken back.
 
-- [ ] Replace `YOUR_GITHUB_USERNAME` everywhere: `grep -rl YOUR_GITHUB_USERNAME . | xargs sed -i 's/YOUR_GITHUB_USERNAME/<you>/g'`
-- [ ] Check name, affiliation and ORCID in `CITATION.cff` and `LICENSE`
-- [ ] Save the full protocol as `validation/PROTOCOL.md`
-- [ ] Confirm no reads, databases or unpublished results are in the folder: `git status --ignored`
-- [ ] Run `pytest -q tests` and `bash tests/stub/run_stub_tests.sh`
+## 1. Once: the tools image
 
-## First push
+1. GitHub → Actions → "Containers" → Run workflow, "publish" not ticked. It builds the image, runs `-profile test,docker` and
+   checks every answer. Fix what fails before you go on.
+2. Run it again with "publish" ticked.
+3. Your profile → Packages → `ont-ghg-meta-tools` → Package settings → Change visibility → Public. **Final**: a public package
+   cannot be made private again [1]. Until this step nobody else can pull the image.
+4. Copy the digest from the log into the table in [containers/README.md](../containers/README.md).
 
-```bash
-git init -b main
-git add .
-git commit -m "ont-ghg-meta v0.1.0: pipeline, validation framework, CI"
-git remote add origin https://github.com/<you>/<repo>.git   # create the empty repo on GitHub first
-git push -u origin main
-```
+## 2. Once: connect Zenodo
 
-Then check the Actions tab: both CI jobs should be green.
+Log in at zenodo.org with GitHub → account menu → GitHub → switch this repository on. Do this **before** the next release:
+Zenodo reacts to new releases only, so v0.6.1 and older get no DOI this way. [2]
 
-## Pre-register the criteria
+Zenodo reads the title, abstract, authors, keywords and licence from `CITATION.cff`, and the version from the release tag. If a
+`.zenodo.json` exists it wins and `CITATION.cff` is not read at all [3]. We therefore keep no `.zenodo.json`: one file, one truth.
 
-```bash
-git tag -a criteria-v1 -m "Validation criteria fixed before any validation run"
-git push origin criteria-v1
-```
+## 3. Each release
 
-## Release and DOI
+1. Same version in `nextflow.config` (`manifest.version`) and `CITATION.cff`, today's date in `date-released`; `CHANGELOG.md`:
+   rename `[Unreleased]`. `pytest -q tests` fails if the two versions differ.
+2. Gates G0 to G4 pass (`docs/DEVELOPMENT.md`), and the Containers workflow passes.
+3. GitHub → Releases → Draft a new release → new tag `vX.Y.Z` → paste the changelog section → Publish.
+4. Zenodo → GitHub → this repository: the release shows a DOI after a few minutes. If it shows an error instead, the message
+   names the field in `CITATION.cff`. **Final after 30 days**: until then you can delete the record or replace its files
+   yourself; after that only its access can be restricted, and files change only for copyright or personal data [4].
+5. Look on the record page for the DOI of this version and the one for all versions (that Zenodo gives both is not in the sources
+   below). Put the one for all versions into `CITATION.cff` (`doi:`) and as a badge into the README, with the next commit. A paper
+   cites the DOI of the version it used.
 
-1. Log in to Zenodo with GitHub and switch on this repository (Zenodo → GitHub settings).
-2. On GitHub: Releases → Draft a new release → tag `v0.1.0` → publish.
-3. Zenodo archives the release and mints a DOI. Add the DOI badge to the README and the `doi:` field to `CITATION.cff`.
+Never move or reuse a tag that has a DOI. The tags `criteria-v1`, `env-hypotheses-v1` and `mocks-v1` are evidence of what was
+fixed when: never move them either.
 
-## Later releases
+## 4. The curated database
 
-- Bump `version` in `CITATION.cff`, add a `CHANGELOG.md` entry, tag `vX.Y.Z`, publish a release.
-- Update the validation status table in `README.md` only from scored results logged in `validation/README.md`.
+A record of its own, made by hand: [database_release.md](database_release.md).
 
-## Keep private until you decide
+## 5. Bioconda: not now
 
-Push as a **private** repository first if the validation or manuscript is unpublished; switch to public when ready (Settings → Danger Zone → Change visibility).
+Bioconda takes packages specific to bioinformatics, from a tarball at a stable address with a checksum, a licence and a test [5].
+We could meet that, but there is nothing to install: the scripts in `bin/` are steps of this workflow, with no use of their own,
+and Nextflow already fetches the workflow, its scripts and the tools by version. A recipe would be a second copy to keep in step
+with every release. Look at it again when people ask for the counting step alone (`bin/ghg_read_counts.py` on their own DIAMOND
+hits); that would be a small `noarch: python` package.
+
+## Sources
+
+Read on 2026-12-24 in the source repositories of the services; the web pages themselves may have changed their wording.
+
+1. github/docs 4810584, `content/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility.md`
+2. inveniosoftware/invenio-github 8d02789, `invenio_github/templates` ("Flip the switch", "Create a release"). That older
+   releases get no DOI is our reading of "each new release".
+3. zenodo/zenodo-rdm 5d34445, `site/zenodo_rdm/vcs/release.py`, `build_metadata`; fields: `vcs/schemas.py`, `CitationMetadataSchema`
+4. zenodo/zenodo-rdm 5d34445, `site/zenodo_rdm/assets/semantic-ui/js/zenodo_rdm/src/support/faqData.js`
+5. bioconda/bioconda-docs cc786f1, `source/contributor/guidelines.rst`

@@ -27,11 +27,14 @@ nextflow run "$ROOT/main.nf" -stub-run -c "$ROOT/conf/test.config" \
 
 for f in preprocess/read_retention.tsv pipeline_info/samplesheet.validated.csv samplesheets/mag_samplesheet.csv samplesheets/taxprofiler_samplesheet.csv \
          ghg/ghg_reads_per_Gb.tsv ghg/ghg_reads_indices.tsv ghg/ghg_reads_calls.tsv.gz ghg/env_associations.tsv \
-         ghg/mag_ghg_genes.tsv ghg/mag_mapping_summary.tsv ghg/report.html; do
+         ghg/mag_ghg_genes.tsv ghg/mag_mapping_summary.tsv ghg/report.html \
+         pipeline_info/run_info_preprocess.txt pipeline_info/run_info_ghg.txt; do
     [[ -e "results/$f" ]] || { echo "MISSING: $f"; exit 1; }
 done
 [[ $(wc -l < results/samplesheets/mag_samplesheet.csv) -eq 4 ]] || { echo "bad samplesheet"; exit 1; }
 # CP_1 had an empty host -> default_host (cow); AP_1 -> none
 grep -q $'AP_1\tnone\thost_removed' results/preprocess/read_retention.tsv || { echo "host 'none' not applied"; exit 1; }
 grep -q $'CP_1\tcow\thost_removed'  results/preprocess/read_retention.tsv || { echo "default_host not applied"; exit 1; }
+grep -q '^success: true' results/pipeline_info/run_info_ghg.txt && grep -q 'diamond=' results/pipeline_info/run_info_ghg.txt \
+    || { echo "run_info_ghg.txt incomplete"; exit 1; }
 echo "Stub tests passed"

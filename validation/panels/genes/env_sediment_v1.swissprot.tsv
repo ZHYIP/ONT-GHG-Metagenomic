@@ -1,0 +1,77 @@
+genome	protein	gene	aa_len	best_hit	best_name	best_family	identity	aligned_aa	bitscore	best_four_families	disputed
+Methanosarcina_acetivorans_C2A	Methanosarcina_acetivorans_C2A|4771	mcrA	570	Q8THH1.1	Methyl-coenzyme M reductase subunit alpha	target:mcrA	100	570	1132	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanoculleus_marisnigri_JR1	Methanoculleus_marisnigri_JR1|370	mcrA	568	P58815.2	Methyl-coenzyme M reductase II subunit alpha	target:mcrA	65.0	560	746	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanoculleus_marisnigri_JR1	Methanoculleus_marisnigri_JR1|601	mcrA	568	Q8THH1.1	Methyl-coenzyme M reductase subunit alpha	target:mcrA	65.5	548	721	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanothrix_thermoacetophila_PT	Methanothrix_thermoacetophila_PT|587	mcrA	559	Q58256.2	Methyl-coenzyme M reductase I subunit alpha	target:mcrA	68.4	557	757	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanoplasma_termitum	Methanoplasma_termitum|192	mcrA	554	Q58256.2	Methyl-coenzyme M reductase I subunit alpha	target:mcrA	62.0	547	683	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanoperedens_sp_BLZ2	Methanoperedens_sp_BLZ2|995	norB	465	Q59647.1	Nitric oxide reductase subunit B	target:norB	35.2	454	291	target:norB,target:norB,other,other	no
+Methanoperedens_sp_BLZ2	Methanoperedens_sp_BLZ2|1770	norB	753	Q59647.1	Nitric oxide reductase subunit B	target:norB	31.4	452	178	target:norB,target:norB	no
+Methanoperedens_sp_BLZ2	Methanoperedens_sp_BLZ2|2184	mcrA	562	P07962.3	Methyl-coenzyme M reductase subunit alpha	target:mcrA	69.1	566	792	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanoperedens_sp_BLZ2	Methanoperedens_sp_BLZ2|4191	norB	753	Q59647.1	Nitric oxide reductase subunit B	target:norB	31.4	452	178	target:norB,target:norB	no
+Desulfococcus_multivorans	Desulfococcus_multivorans|3764	norB	756	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	451	160	target:norB,target:norB	no
+Methylomirabilis_oxygeniifera	Methylomirabilis_oxygeniifera|1614	norB	730	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.3	463	130	target:norB,target:norB	no
+Methylomirabilis_oxygeniifera	Methylomirabilis_oxygeniifera|2061	nirS	546	P24474.1	Nitrite reductase	target:nirS	53.8	520	576	target:nirS,target:nirS,target:nirS,target:nirS	no
+Methylomirabilis_oxygeniifera	Methylomirabilis_oxygeniifera|2078	norB	808	P98008.2	Nitric oxide reductase subunit B	target:norB	27.1	480	141	target:norB,target:norB	no
+Methylomirabilis_oxygeniifera	Methylomirabilis_oxygeniifera|2079	norB	810	P98008.2	Nitric oxide reductase subunit B	target:norB	27.1	487	138	target:norB,target:norB	no
+Methylomirabilis_oxygeniifera	Methylomirabilis_oxygeniifera|2087	pmoA	243	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	53.7	242	288	target:pmoA,target:amoA	no
+Ignavibacterium_album_JCM_16511	Ignavibacterium_album_JCM_16511|841	nosZ	648	P19573.1	Nitrous-oxide reductase	target:nosZ	32.8	629	292	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Anaeromyxobacter_oryzae	Anaeromyxobacter_oryzae|886	norB	443	Q59647.1	Nitric oxide reductase subunit B	target:norB	46.7	411	365	target:norB,target:norB	no
+Anaeromyxobacter_oryzae	Anaeromyxobacter_oryzae|1633	norB	764	Q59647.1	Nitric oxide reductase subunit B	target:norB	28.5	425	124	target:norB,target:norB	no
+Anaeromyxobacter_oryzae	Anaeromyxobacter_oryzae|5264	norB	761	Q59647.1	Nitric oxide reductase subunit B	target:norB	30.0	477	152	target:norB,target:norB	no
+Nitrosopumilus_piranensis	Nitrosopumilus_piranensis|847	nirK	470	Q92Z29.1	Copper-containing nitrite reductase	target:nirK	29.4	327	94	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_piranensis	Nitrosopumilus_piranensis|2054	nirK	449	Q02219.1	Copper-containing nitrite reductase	target:nirK	35.1	245	139	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_piranensis	Nitrosopumilus_piranensis|2116	amoA	216	-	-	none	-	-	-	-	no
+Flavobacterium_johnsoniae_UW101	Flavobacterium_johnsoniae_UW101|2474	norB	744	Q59647.1	Nitric oxide reductase subunit B	target:norB	23.3	468	109	target:norB,target:norB	no
+Flavobacterium_johnsoniae_UW101	Flavobacterium_johnsoniae_UW101|2479	nirK	479	Q9JYE1.1	Copper-containing nitrite reductase	target:nirK	61.1	311	408	target:nirK,target:nirK,target:nirK,target:nirK	no
+Arenimonas_sp	Arenimonas_sp|592	nirK	510	Q02219.1	Copper-containing nitrite reductase	target:nirK	58.3	374	427	target:nirK,target:nirK,target:nirK,target:nirK	no
+Arenimonas_sp	Arenimonas_sp|598	norB	759	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	481	121	target:norB,target:norB	no
+Thiobacillus_sedimenti	Thiobacillus_sedimenti|420	nirK	311	Q02219.1	Copper-containing nitrite reductase	target:nirK	34.8	287	164	target:nirK,target:nirK,target:nirK,target:nirK	no
+Thiobacillus_sedimenti	Thiobacillus_sedimenti|1296	nosZ	649	Q8XQB8.1	Nitrous-oxide reductase	target:nosZ	70.6	642	925	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Thiobacillus_sedimenti	Thiobacillus_sedimenti|2132	norB	761	Q59647.1	Nitric oxide reductase subunit B	target:norB	25.8	472	139	target:norB,target:norB	no
+Thermomonas_aquatica	Thermomonas_aquatica|2520	nirK	505	Q9JTB8.1	Copper-containing nitrite reductase	target:nirK	63.6	313	411	target:nirK,target:nirK,target:nirK,target:nirK	no
+Thermomonas_aquatica	Thermomonas_aquatica|2526	norB	762	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	477	137	target:norB,target:norB	no
+Desulfomonile_tiedjei_DSM_6799	Desulfomonile_tiedjei_DSM_6799|654	nosZ	633	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	36.6	655	374	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Desulfomonile_tiedjei_DSM_6799	Desulfomonile_tiedjei_DSM_6799|2513	norB	758	Q59647.1	Nitric oxide reductase subunit B	target:norB	28.3	427	155	target:norB,target:norB	no
+Syntrophobacter_fumaroxidans_MPOB	Syntrophobacter_fumaroxidans_MPOB|2976	norB	758	P98008.2	Nitric oxide reductase subunit B	target:norB	26.2	477	127	target:norB,target:norB	no
+Dechloromonas_aquae	Dechloromonas_aquae|1058	nosZ	763	Q01710.1	Nitrous-oxide reductase	target:nosZ	33.7	641	304	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Dechloromonas_aquae	Dechloromonas_aquae|2337	norB	458	Q59647.1	Nitric oxide reductase subunit B	target:norB	73.5	452	692	target:norB,target:norB,decoy:HCO	no
+Dechloromonas_aquae	Dechloromonas_aquae|2383	nirS	562	P24040.1	Nitrite reductase	target:nirS	74.1	536	840	target:nirS,target:nirS,target:nirS,target:nirS	no
+Rhodanobacter_glycinis	Rhodanobacter_glycinis|3126	norB	776	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.1	468	142	target:norB,target:norB	no
+Rhodanobacter_glycinis	Rhodanobacter_glycinis|3388	nirK	666	Q02219.1	Copper-containing nitrite reductase	target:nirK	41.5	272	196	target:nirK,target:nirK,target:nirK,target:nirK	no
+Phenylobacterium_zucineum_HLK1	Phenylobacterium_zucineum_HLK1|1030	nirK	344	Q9JTB8.1	Copper-containing nitrite reductase	target:nirK	55.6	293	315	target:nirK,target:nirK,target:nirK,target:nirK	no
+Phenylobacterium_zucineum_HLK1	Phenylobacterium_zucineum_HLK1|1035	norB	760	Q59647.1	Nitric oxide reductase subunit B	target:norB	24.7	490	128	target:norB,target:norB	no
+Methylocystis_heyeri	Methylocystis_heyeri|592	norB	796	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	474	159	target:norB,target:norB,other	no
+Methylocystis_heyeri	Methylocystis_heyeri|1255	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.9	238	327	target:pmoA,target:amoA	no
+Methylocystis_heyeri	Methylocystis_heyeri|2334	pmoA	256	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.5	243	326	target:pmoA,target:amoA	no
+Methylocystis_heyeri	Methylocystis_heyeri|3510	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.9	238	327	target:pmoA,target:amoA	no
+Hyphomicrobium_denitrificans_ATCC_51888	Hyphomicrobium_denitrificans_ATCC_51888|581	norB	449	P98008.2	Nitric oxide reductase subunit B	target:norB	54.9	450	497	target:norB,target:norB,other,other	no
+Hyphomicrobium_denitrificans_ATCC_51888	Hyphomicrobium_denitrificans_ATCC_51888|590	nirK	486	Q02219.1	Copper-containing nitrite reductase	target:nirK	50.8	297	299	target:nirK,target:nirK,target:nirK,target:nirK	no
+Hyphomicrobium_denitrificans_ATCC_51888	Hyphomicrobium_denitrificans_ATCC_51888|1885	nosZ	641	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	82.0	643	1086	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Aquabacterium_olei	Aquabacterium_olei|1063	nirS	573	P24474.1	Nitrite reductase	target:nirS	65.6	517	721	target:nirS,target:nirS,target:nirS,target:nirS	no
+Aquabacterium_olei	Aquabacterium_olei|1076	norB	478	Q59647.1	Nitric oxide reductase subunit B	target:norB	72.1	452	658	target:norB,target:norB,decoy:HCO	no
+Aquabacterium_olei	Aquabacterium_olei|1151	nosZ	644	Q8XQB8.1	Nitrous-oxide reductase	target:nosZ	84.4	639	1118	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Aquabacterium_olei	Aquabacterium_olei|3624	norB	459	Q59647.1	Nitric oxide reductase subunit B	target:norB	40.9	455	350	target:norB,target:norB	no
+Woeseia_oceani	Woeseia_oceani|1092	nirS	719	P24474.1	Nitrite reductase	target:nirS	66.4	538	761	target:nirS,target:nirS,target:nirS,target:nirS	no
+Woeseia_oceani	Woeseia_oceani|3257	norB	760	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.3	499	130	target:norB,target:norB	no
+Woeseia_oceani	Woeseia_oceani|3484	norB	767	Q59647.1	Nitric oxide reductase subunit B	target:norB	23.9	477	115	target:norB,target:norB	no
+Marinobacter_similis	Marinobacter_similis|3738	norB	257	Q59647.1	Nitric oxide reductase subunit B	target:norB	30.9	275	102	target:norB,target:norB	no
+Marinobacter_similis	Marinobacter_similis|3739	norB	264	-	-	none	-	-	-	-	no
+Marinobacter_similis	Marinobacter_similis|3740	norB	188	-	-	none	-	-	-	-	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|705	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.6	236	320	target:pmoA,target:amoA	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|1804	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.6	236	320	target:pmoA,target:amoA	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|2188	nirK	456	Q9JTB8.1	Copper-containing nitrite reductase	target:nirK	45.3	300	282	target:nirK,target:nirK,target:nirK,target:nirK	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|2836	pmoA	256	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	58.6	244	325	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|1266	pmoA	253	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	61.8	225	320	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|1528	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.1	238	322	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|2296	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.1	238	322	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|2968	pmoA	250	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	50.2	243	279	target:pmoA,target:amoA	no
+Nitrosopumilus_adriaticus	Nitrosopumilus_adriaticus|208	nirK	474	Q60214.1	Copper-containing nitrite reductase	target:nirK	29.2	332	97.1	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_adriaticus	Nitrosopumilus_adriaticus|393	amoA	216	-	-	none	-	-	-	-	no
+Nitrosopumilus_adriaticus	Nitrosopumilus_adriaticus|569	nirK	451	Q02219.1	Copper-containing nitrite reductase	target:nirK	31.1	267	128	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_adriaticus	Nitrosopumilus_adriaticus|677	nirK	470	Q60214.1	Copper-containing nitrite reductase	target:nirK	29.9	328	95.1	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_cobalaminigenes	Nitrosopumilus_cobalaminigenes|443	nirK	444	Q02219.1	Copper-containing nitrite reductase	target:nirK	27.6	312	112	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_cobalaminigenes	Nitrosopumilus_cobalaminigenes|1410	nirK	473	Q92Z29.1	Copper-containing nitrite reductase	target:nirK	29.8	326	92.8	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_cobalaminigenes	Nitrosopumilus_cobalaminigenes|1611	amoA	216	-	-	none	-	-	-	-	no
+Nitrosopumilus_oxyclinae	Nitrosopumilus_oxyclinae|332	nirK	352	Q02219.1	Copper-containing nitrite reductase	target:nirK	27.2	265	88.2	target:nirK,target:nirK,target:nirK,other	no
+Nitrosopumilus_oxyclinae	Nitrosopumilus_oxyclinae|1417	nirK	473	Q92Z29.1	Copper-containing nitrite reductase	target:nirK	29.5	329	97.1	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosopumilus_oxyclinae	Nitrosopumilus_oxyclinae|1595	amoA	216	-	-	none	-	-	-	-	no

@@ -1,0 +1,78 @@
+genome	protein	gene	aa_len	best_hit	best_name	best_family	identity	aligned_aa	bitscore	best_four_families	disputed
+Nitrosomonas_communis	Nitrosomonas_communis|224	amoA	305	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	89.4	274	546	target:amoA,target:pmoA	no
+Nitrosomonas_communis	Nitrosomonas_communis|1120	amoA	305	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	89.4	274	546	target:amoA,target:pmoA	no
+Nitrosomonas_communis	Nitrosomonas_communis|2216	norB	448	Q59647.1	Nitric oxide reductase subunit B	target:norB	53.9	451	478	target:norB,target:norB	no
+Nitrosospira_lacus	Nitrosospira_lacus|320	nirK	366	P38501.1	Copper-containing nitrite reductase	target:nirK	64.9	333	461	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosospira_lacus	Nitrosospira_lacus|520	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	85.3	272	514	target:amoA,target:pmoA	no
+Nitrosospira_lacus	Nitrosospira_lacus|631	nirK	366	P38501.1	Copper-containing nitrite reductase	target:nirK	64.9	333	461	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosospira_lacus	Nitrosospira_lacus|1251	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	85.3	272	514	target:amoA,target:pmoA	no
+Nitrosospira_lacus	Nitrosospira_lacus|3002	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	85.3	272	514	target:amoA,target:pmoA	no
+Nitrospira_inopinata	Nitrospira_inopinata|1707	amoA	281	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	60.0	265	356	target:amoA,target:pmoA	no
+Nitrospira_inopinata	Nitrospira_inopinata|2920	nirK	317	Q9JYE1.1	Copper-containing nitrite reductase	target:nirK	36.6	279	168	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrospira_allomarina	Nitrospira_allomarina|2261	nirK	325	Q02219.1	Copper-containing nitrite reductase	target:nirK	34.2	278	155	target:nirK,target:nirK,target:nirK,target:nirK	no
+Thauera_humireducens	Thauera_humireducens|453	nirS	575	P24474.1	Nitrite reductase	target:nirS	68.0	540	773	target:nirS,target:nirS,target:nirS,target:nirS	no
+Thauera_humireducens	Thauera_humireducens|1232	norB	459	Q59647.1	Nitric oxide reductase subunit B	target:norB	75.9	452	702	target:norB,target:norB,decoy:HCO	no
+Thauera_humireducens	Thauera_humireducens|1256	nirS	560	P24040.1	Nitrite reductase	target:nirS	83.7	553	960	target:nirS,target:nirS,target:nirS,target:nirS	no
+Thauera_humireducens	Thauera_humireducens|2454	nosZ	650	Q59105.1	Nitrous-oxide reductase	target:nosZ	79.7	635	1042	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Zoogloea_caeni	Zoogloea_caeni|566	norB	459	Q59647.1	Nitric oxide reductase subunit B	target:norB	75.7	452	704	target:norB,target:norB,decoy:HCO	no
+Zoogloea_caeni	Zoogloea_caeni|826	nirS	573	P24474.1	Nitrite reductase	target:nirS	64.6	567	776	target:nirS,target:nirS,target:nirS,target:nirS	no
+Zoogloea_caeni	Zoogloea_caeni|3942	nosZ	651	Q8XQB8.1	Nitrous-oxide reductase	target:nosZ	72.1	642	971	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Methanothrix_thermoacetophila_PT	Methanothrix_thermoacetophila_PT|587	mcrA	559	Q58256.2	Methyl-coenzyme M reductase I subunit alpha	target:mcrA	68.4	557	757	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanobrevibacter_acididurans	Methanobrevibacter_acididurans|183	mcrA	552	P11558.3	Methyl-coenzyme M reductase I subunit alpha	target:mcrA	79.5	550	905	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Rhodoferax_ferrireducens_T118	Rhodoferax_ferrireducens_T118|2181	norB	759	Q59647.1	Nitric oxide reductase subunit B	target:norB	27.4	470	142	target:norB,target:norB	no
+Rhodoferax_ferrireducens_T118	Rhodoferax_ferrireducens_T118|3519	nosZ	650	Q8XQB8.1	Nitrous-oxide reductase	target:nosZ	67.9	638	876	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Sulfuritalea_hydrogenivorans_sk43H	Sulfuritalea_hydrogenivorans_sk43H|2532	nosZ	764	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	34.7	631	313	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Sulfuritalea_hydrogenivorans_sk43H	Sulfuritalea_hydrogenivorans_sk43H|2545	nirS	558	P24040.1	Nitrite reductase	target:nirS	74.0	543	842	target:nirS,target:nirS,target:nirS,target:nirS	no
+Sulfuritalea_hydrogenivorans_sk43H	Sulfuritalea_hydrogenivorans_sk43H|2848	nirS	582	P24474.1	Nitrite reductase	target:nirS	64.8	568	760	target:nirS,target:nirS,target:nirS,target:nirS	no
+Accumulibacter_phosphatis	Accumulibacter_phosphatis|2576	norB	756	Q59647.1	Nitric oxide reductase subunit B	target:norB	24.6	468	141	target:norB,target:norB	no
+Accumulibacter_phosphatis	Accumulibacter_phosphatis|2742	nirS	560	P24040.1	Nitrite reductase	target:nirS	63.8	536	705	target:nirS,target:nirS,target:nirS,target:nirS	no
+Accumulibacter_phosphatis	Accumulibacter_phosphatis|3664	nosZ	765	P19573.1	Nitrous-oxide reductase	target:nosZ	33.7	658	309	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Dechloromonas_aquae	Dechloromonas_aquae|1058	nosZ	763	Q01710.1	Nitrous-oxide reductase	target:nosZ	33.7	641	304	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Dechloromonas_aquae	Dechloromonas_aquae|2337	norB	458	Q59647.1	Nitric oxide reductase subunit B	target:norB	73.5	452	692	target:norB,target:norB,decoy:HCO	no
+Dechloromonas_aquae	Dechloromonas_aquae|2383	nirS	562	P24040.1	Nitrite reductase	target:nirS	74.1	536	840	target:nirS,target:nirS,target:nirS,target:nirS	no
+Hydrogenophaga_crassostreae	Hydrogenophaga_crassostreae|3461	norB	489	Q59647.1	Nitric oxide reductase subunit B	target:norB	70.9	453	665	target:norB,target:norB,other	no
+Hydrogenophaga_crassostreae	Hydrogenophaga_crassostreae|3473	nirS	574	P24474.1	Nitrite reductase	target:nirS	65.8	571	785	target:nirS,target:nirS,target:nirS,target:nirS	no
+Sphaerotilus_microaerophilus	Sphaerotilus_microaerophilus|4521	norB	483	P98008.2	Nitric oxide reductase subunit B	target:norB	71.0	451	661	target:norB,target:norB,other,other	no
+Sphaerotilus_microaerophilus	Sphaerotilus_microaerophilus|4574	nirS	559	P24040.1	Nitrite reductase	target:nirS	79.8	539	914	target:nirS,target:nirS,target:nirS,target:nirS	no
+Sphaerotilus_microaerophilus	Sphaerotilus_microaerophilus|4608	nosZ	763	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	34.2	629	308	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Defluviicoccus_vanus	Defluviicoccus_vanus|911	norB	762	Q59647.1	Nitric oxide reductase subunit B	target:norB	25.8	493	141	target:norB,target:norB	no
+Defluviicoccus_vanus	Defluviicoccus_vanus|2575	norB	767	Q59647.1	Nitric oxide reductase subunit B	target:norB	24.8	472	122	target:norB,target:norB	no
+Azospira_restricta	Azospira_restricta|203	norB	759	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	478	135	target:norB,target:norB	no
+Azospira_restricta	Azospira_restricta|962	nirS	579	P24474.1	Nitrite reductase	target:nirS	68.6	516	768	target:nirS,target:nirS,target:nirS,target:nirS	no
+Azospira_restricta	Azospira_restricta|1626	nirS	548	P24040.1	Nitrite reductase	target:nirS	60.3	557	689	target:nirS,target:nirS,target:nirS,target:nirS	no
+Azospira_restricta	Azospira_restricta|1636	nosZ	766	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	33.8	628	307	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Propioniciclava_coleopterorum	Propioniciclava_coleopterorum|2303	nirK	898	Q02219.1	Copper-containing nitrite reductase	target:nirK	32.8	293	146	target:nirK,target:nirK,target:nirK,target:nirK	no
+Ottowia_oryzae	Ottowia_oryzae|1435	nirK	498	Q9JTB8.1	Copper-containing nitrite reductase	target:nirK	53.7	298	311	target:nirK,target:nirK,target:nirK,target:nirK	no
+Ottowia_oryzae	Ottowia_oryzae|1437	norB	760	Q59647.1	Nitric oxide reductase subunit B	target:norB	25.8	481	117	target:norB,target:norB	no
+Flavobacterium_johnsoniae_UW101	Flavobacterium_johnsoniae_UW101|2474	norB	744	Q59647.1	Nitric oxide reductase subunit B	target:norB	23.3	468	109	target:norB,target:norB	no
+Flavobacterium_johnsoniae_UW101	Flavobacterium_johnsoniae_UW101|2479	nirK	479	Q9JYE1.1	Copper-containing nitrite reductase	target:nirK	61.1	311	408	target:nirK,target:nirK,target:nirK,target:nirK	no
+Kouleothrix_sp_19917	Kouleothrix_sp_19917|1722	nirK	468	Q9JYE1.1	Copper-containing nitrite reductase	target:nirK	40.6	266	180	target:nirK,target:nirK,target:nirK,target:nirK	no
+Kouleothrix_sp_19917	Kouleothrix_sp_19917|7307	nirK	359	Q02219.1	Copper-containing nitrite reductase	target:nirK	53.6	289	327	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrotoga_arctica	Nitrotoga_arctica|91	nirK	314	Q02219.1	Copper-containing nitrite reductase	target:nirK	30.3	284	135	target:nirK,target:nirK,target:nirK,target:nirK	no
+Rhodobacter_xanthinilyticus	Rhodobacter_xanthinilyticus|2370	nosZ	761	P19573.1	Nitrous-oxide reductase	target:nosZ	31.6	658	300	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Rhodobacter_xanthinilyticus	Rhodobacter_xanthinilyticus|2507	nirS	587	Q51700.1	Nitrite reductase	target:nirS	75.7	593	907	target:nirS,target:nirS,target:nirS,target:nirS	no
+Rhodobacter_xanthinilyticus	Rhodobacter_xanthinilyticus|2512	norB	465	Q59647.1	Nitric oxide reductase subunit B	target:norB	56.1	451	486	target:norB,target:norB	no
+Methanothrix_harundinacea_6Ac	Methanothrix_harundinacea_6Ac|537	mcrA	559	Q8THH1.1	Methyl-coenzyme M reductase subunit alpha	target:mcrA	66.6	563	749	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methanothrix_sp	Methanothrix_sp|1472	mcrA	559	Q58256.2	Methyl-coenzyme M reductase I subunit alpha	target:mcrA	68.8	557	759	target:mcrA,target:mcrA,target:mcrA,target:mcrA	no
+Methylocystis_heyeri	Methylocystis_heyeri|592	norB	796	Q59647.1	Nitric oxide reductase subunit B	target:norB	26.6	474	159	target:norB,target:norB,other	no
+Methylocystis_heyeri	Methylocystis_heyeri|1255	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.9	238	327	target:pmoA,target:amoA	no
+Methylocystis_heyeri	Methylocystis_heyeri|2334	pmoA	256	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.5	243	326	target:pmoA,target:amoA	no
+Methylocystis_heyeri	Methylocystis_heyeri|3510	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.9	238	327	target:pmoA,target:amoA	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|705	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.6	236	320	target:pmoA,target:amoA	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|1804	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.6	236	320	target:pmoA,target:amoA	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|2188	nirK	456	Q9JTB8.1	Copper-containing nitrite reductase	target:nirK	45.3	300	282	target:nirK,target:nirK,target:nirK,target:nirK	no
+Methylocystis_iwaonis	Methylocystis_iwaonis|2836	pmoA	256	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	58.6	244	325	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|1266	pmoA	253	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	61.8	225	320	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|1528	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.1	238	322	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|2296	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.1	238	322	target:pmoA,target:amoA	no
+Methylocystis_bryophila	Methylocystis_bryophila|2968	pmoA	250	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	50.2	243	279	target:pmoA,target:amoA	no
+Methylocystis_echinoides	Methylocystis_echinoides|985	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.8	237	323	target:pmoA,target:amoA	no
+Methylocystis_echinoides	Methylocystis_echinoides|1555	nirK	195	Q02219.1	Copper-containing nitrite reductase	target:nirK	28.6	276	126	target:nirK,target:nirK,target:nirK,target:nirK	no
+Methylocystis_echinoides	Methylocystis_echinoides|2242	pmoA	252	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	60.8	237	323	target:pmoA,target:amoA	no
+Methylocystis_echinoides	Methylocystis_echinoides|3529	pmoA	250	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	48.3	234	269	target:pmoA,target:amoA	no
+Methylocystis_echinoides	Methylocystis_echinoides|4136	nosZ	642	Q89XJ6.1	Nitrous-oxide reductase	target:nosZ	68.4	649	926	target:nosZ,target:nosZ,target:nosZ,target:nosZ	no
+Methylocystis_echinoides	Methylocystis_echinoides|4540	pmoA	250	Q607G3.1	Particulate methane monooxygenase beta subunit	target:pmoA	48.5	233	270	target:pmoA,target:amoA	no
+Nitrosomonas_ureae	Nitrosomonas_ureae|124	nirK	366	P25006.2	Copper-containing nitrite reductase	target:nirK	63.8	334	445	target:nirK,target:nirK,target:nirK,target:nirK	no
+Nitrosomonas_ureae	Nitrosomonas_ureae|271	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	84.2	272	501	target:amoA,target:pmoA	no
+Nitrosomonas_ureae	Nitrosomonas_ureae|1479	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	84.2	272	501	target:amoA,target:pmoA	no
+Nitrosomonas_ureae	Nitrosomonas_ureae|2815	amoA	274	Q04507.2	Ammonia monooxygenase alpha subunit	target:amoA	84.2	272	501	target:amoA,target:pmoA	no

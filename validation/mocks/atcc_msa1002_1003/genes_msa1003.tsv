@@ -1,0 +1,11 @@
+contig	start	end	gene	genome	protein	ko	score	threshold	aa_len
+Bacillus_pacificus__AE017195.1	182546	184210	nirK	Bacillus_pacificus	Bacillus_pacificus|5469	K00368	223.1	187.87	554
+Cutibacterium_acnes__NC_017550.1	573702	576035	norB	Cutibacterium_acnes	Cutibacterium_acnes|526	K04561	969.5	134.17	777
+Cutibacterium_acnes__NC_017550.1	1100595	1103348	nirK	Cutibacterium_acnes	Cutibacterium_acnes|1001	K00368	457.7	187.87	917
+Neisseria_meningitidis__NC_003112.2	1685330	1687585	norB	Neisseria_meningitidis	Neisseria_meningitidis|1581	K04561	985.2	134.17	751
+Neisseria_meningitidis__NC_003112.2	1687956	1689128	nirK	Neisseria_meningitidis	Neisseria_meningitidis|1582	K00368	476.0	187.87	390
+Pseudomonas_paraeruginosa__NZ_NIQD01000010.1	195819	197729	nosZ	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|4000	K00376	893.7	359.47	636
+Pseudomonas_paraeruginosa__NZ_NIQD01000011.1	142000	143706	nirS	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|4245	K15864	914.3	421.27	568
+Pseudomonas_paraeruginosa__NZ_NIQD01000011.1	146061	147458	norB	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|4250	K04561	483.7	134.17	465
+Cereibacter_sphaeroides__NC_009049.1	2083336	2084676	norB	Cereibacter_sphaeroides	Cereibacter_sphaeroides|2099	K04561	442.9	134.17	446
+Schaalia_odontolytica__NZ_DS264586.1	608117	609637	nirK	Schaalia_odontolytica	Schaalia_odontolytica|510	K00368	436.8	187.87	506

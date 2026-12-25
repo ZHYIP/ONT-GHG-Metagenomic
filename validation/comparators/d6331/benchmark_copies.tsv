@@ -1,0 +1,34 @@
+method	gene	called_copies	true_copies	ratio
+ont_ghg_meta	mcrA	1	1	1.0000
+ont_ghg_meta	norB	86	86	1.0000
+no_curation	mcrA	1	1	1.0000
+no_curation	norB	86	86	1.0000
+no_counting_unit	mcrA	1	1	1.0000
+no_counting_unit	norB	86	86	1.0000
+no_foldback	mcrA	1	1	1.0000
+no_foldback	norB	86	86	1.0000
+regions_raw	mcrA	1	1	1.0000
+regions_raw	norB	86	86	1.0000
+per_read_best_hit	mcrA	0	1	0.0000
+per_read_best_hit	norB	83	86	0.9651
+published_profiler	mcrA	0	1	0.0000
+published_profiler	nirK	38	0	
+published_profiler	nirS	42	0	
+published_profiler	norB	122	86	1.4186
+published_profiler	nosZ	22	0	
+bath_loose	mcrA	1	1	1.0000
+bath_loose	norB	102	86	1.1860
+bath_strict	mcrA	0	1	0.0000
+bath_strict	norB	102	86	1.1860
+dmnd_markers_50	mcrA	1	1	1.0000
+dmnd_markers_50	norB	86	86	1.0000
+dmnd_markers_80	mcrA	0	1	0.0000
+dmnd_markers_80	norB	62	86	0.7209
+metaflye_loose	mcrA	0	1	0.0000
+metaflye_loose	norB	86	86	1.0000
+metaflye_strict	mcrA	0	1	0.0000
+metaflye_strict	norB	86	86	1.0000
+metamdbg_loose	mcrA	0	1	0.0000
+metamdbg_loose	norB	86	86	1.0000
+metamdbg_strict	mcrA	0	1	0.0000
+metamdbg_strict	norB	86	86	1.0000

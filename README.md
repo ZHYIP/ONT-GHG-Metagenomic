@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and one real R10 mock community.** 37 of 42 requirements are tested with exact expected outputs, 2 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each.** 43 of 50 requirements are tested with exact expected outputs, 3 partly, 4 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -128,6 +128,7 @@ Details and how to add your own: [docs/usage.md](docs/usage.md#2-pick-a-preset-a
 ```bash
 git clone https://github.com/ZHYIP/ONT-GHG-Metagenomic.git
 cd ONT-GHG-Metagenomic
+nextflow run . -profile test,conda --outdir out_test   # does it work here? every step on 400 kB of made-up data, known answers
 # 1. set PRESET and paths at the top of run_pipeline.sh (or as environment variables); host genomes in config/hosts.csv
 # 2. fill assets/samplesheet_example.csv  (sample,group,fastq,host)
 ./run_pipeline.sh all
@@ -162,16 +163,16 @@ bash tests/minidata/run_minidata_test.sh         # G4 real tools, exact expected
 
 Criteria were fixed in [validation/acceptance_criteria.yaml](validation/acceptance_criteria.yaml) before any validation data were run. Status is tracked **per environment**; add a column per environment as results come in.
 
-Read level: simulated environments (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel) and real reads: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School). MAG level: role logic on 24 genomes of known lineage and assembly of the D6331 reads, with substitute annotation (KofamScan, GTDB-Tk and CheckM2 not run). Numbers, causes of each failure and what is not verified: [docs/validation_status.md](docs/validation_status.md).
+Read level: simulated environments (manure, paddy, sediment, wastewater, digester, a sealed genome-disjoint panel) and real reads: ZymoBIOMICS D6331 R10.4.1 reads, ENA ERR15316007 (study PRJEB88618, Warwick Medical School). MAG level: role logic on 24 genomes of known lineage and assembly of the D6331 reads, with substitute annotation (KofamScan, GTDB-Tk and CheckM2 not run). Three public mocks were scored once under rules fixed beforehand ([mocks](validation/mocks/README.md)); only D6322 is R10-class. Compared with outside tools on the same reads, the pipeline is ahead of a marker search and of two assemblers on a simulated panel, but **not better than BATH**, an HMM search on the reads ([comparison](validation/comparators/RESULT.md)). Numbers, causes of each failure and what is not verified: [docs/validation_status.md](docs/validation_status.md).
 
 | Gene | Read level | MAG level | Paralog / clade | External (qPCR, flux) |
 | --- | --- | --- | --- | --- |
-| mcrA | pass in all 5 sets with the gene; real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen vs ANME: not yet tested | not yet tested |
-| pmoA/amoA | pass as one family; amoA pass in 4/4 environments; split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
-| nirK | pass in paddy, sediment, wastewater, sealed panel; manure recall **fail** (doubtful truth gene) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
-| nirS | pass in all 5 sets | not yet tested | — | not yet tested |
-| norB | pass in manure, wastewater, sealed panel; real D6331 reads 487/487; paddy, sediment recall **fail** | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
-| nosZ | pass in 4/5 sets; manure precision **fail** (truth artifact) | not yet tested | clade I vs II: not yet tested | not yet tested |
+| mcrA | pass in all 5 older sets; rebuilt panels: pass in manure, sediment, wastewater, **paddy precision fail** (1 false of 21 calls); real D6331 reads 4/4 | carrier at 1.6x: no MAG (read level only); role logic 6/6 | held-out lineage; methanogen calls 89/89 right, 27% unresolved; ANME: not yet tested | not yet tested |
+| pmoA/amoA | pass as one family; rebuilt panels: pmoA pass in 4/4, amoA in 3/4 (**paddy precision fail**, 2 calls that the truth misses); split fails on the sealed panel | role logic 13/13 with R33 (11/13 before) | pmoA vs amoA: **fail** at read level | not planned |
+| nirK | rebuilt panels: pass in manure and wastewater, **paddy precision fail, sediment precision and recall fail**; older sets: manure recall fail; **real mocks MSA-1002 and MSA-1003 recall fail** (most missed copies are one gene with a doubtful truth label) | not yet tested | decoy rejection: open item (unsupported nirK-labelled DB entries) | not yet tested |
+| nirS | pass in all 5 older sets and 4/4 rebuilt panels; real mocks: D6322 pass (55/55), **MSA-1002 and MSA-1003 precision fail** (all 59 calls that count as false lie on one gene whose function is unsettled) | not yet tested | — | not yet tested |
+| norB | rebuilt panels: pass in manure, paddy, wastewater, **sediment recall fail**; real reads: D6331 487/487, mocks D6322 41/45, MSA-1002 217/218, MSA-1003 260/261; older sets: paddy, sediment recall fail | both D6331 qNOR carriers recovered as MAGs (>= 99% complete) | — | not planned |
+| nosZ | pass in 4/4 rebuilt panels; older sets 4/5 (manure precision fail, truth artifact); real mocks D6322 46/47, MSA-1002 50/50, MSA-1003 26/27 | not yet tested | clade I 63/63 and II 73/73 right (not in the pipeline yet) | not yet tested |
 
 ```mermaid
 flowchart LR
@@ -181,7 +182,7 @@ flowchart LR
     S --> T1["Tuning half<br/>thresholds frozen"]
     T1 --> T2["Test half<br/>scored once"]
     W --> SC
-    X["Public mocks, rules pre-registered (planned)<br/>Zymo D6322 · ATCC MSA-1002 · MSA-1003"] --> SC
+    X["Public mocks, rules pre-registered<br/>Zymo D6322 · ATCC MSA-1002 · MSA-1003 (scored)"] --> SC
     Y["Public real samples (planned)<br/>digester · soil · activated sludge"] --> SC
     T2 --> SC{"Score vs criteria"}
     SC -->|pass| E["Own samples<br/>spike-in · qPCR · CH₄/N₂O flux"]

@@ -38,8 +38,8 @@ def main():
         i, action = l.rstrip("\n").split("\t")[:2]
         if action in ("drop", "non_target"):
             label.pop(i, None)
-        else:
-            label[i] = action
+        elif not action.startswith("min_aa:"):          # a fused entry keeps its own label
+            label[i] = action.split(";")[0]               # nirK;min_aa:<N>: a fused entry with a new label
     hit = {l.split("\t", 1)[0] for l in open(a.vs_sprot) if l.strip()}
     lengths = read_fasta_lengths(a.targets_faa)
     keep = sorted(i for i, n in lengths.items()

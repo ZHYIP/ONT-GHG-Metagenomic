@@ -1,0 +1,4 @@
+genome	gene	counted	true	log2_error
+Pseudomonas_aeruginosa_complete_genome	nirS	54	55.0000	-0.0262
+Pseudomonas_aeruginosa_complete_genome	norB	41	45.0000	-0.1328
+Pseudomonas_aeruginosa_complete_genome	nosZ	46	47.0000	-0.0307

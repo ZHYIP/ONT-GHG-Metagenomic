@@ -7,6 +7,9 @@ NCycDB/MCycDB. A protein is a target copy of a gene when KofamScan marks its hit
 KO as significant ('*', score above the KO's threshold). When a protein is significant for more
 than one target KO the higher score wins.
 
+pmoA is K10944 and amoA is K28504 (KOfam of 2026-11-30). In older KOfam releases K10944 covers both and
+K28504 does not exist: do not use those here, they would call every amoA a pmoA.
+
 Steps (run where KofamScan and its profiles are installed):
   1. annotate_mock_refs.py proteins --genomes refs/*.fasta --out refs.faa --coords refs.coords.tsv
   2. exec_annotation -p <profiles> -k <ko_list> --cpu 8 -f detail-tsv -o refs.kofam.tsv refs.faa
@@ -19,7 +22,7 @@ Output genes.tsv: contig, start, end, gene, genome, protein, ko, score, threshol
 import argparse
 import os
 
-KO_GENE = {"K00399": "mcrA", "K10944": "pmoA_amoA", "K00368": "nirK",
+KO_GENE = {"K00399": "mcrA", "K10944": "pmoA", "K28504": "amoA", "K00368": "nirK",
            "K15864": "nirS", "K04561": "norB", "K00376": "nosZ"}
 
 
@@ -34,6 +37,11 @@ def read_fasta(path):
             seq.append(line.strip())
     if name:
         yield name, "".join(seq)
+
+
+def contig_name(genome, contig):
+    """<genome>__<contig>; references already written that way (fetch_mock_refs.py) keep their name."""
+    return contig if contig.startswith(genome + "__") else f"{genome}__{contig}"
 
 
 def proteins(genomes, out_faa, out_coords):
@@ -53,7 +61,7 @@ def proteins(genomes, out_faa, out_coords):
                     pid = f"{genome}|{n}"
                     prot = g.translate().rstrip("*")
                     fa.write(f">{pid}\n{prot}\n")
-                    co.write(f"{pid}\t{genome}\t{genome}__{contig}\t{g.begin}\t{g.end}\t"
+                    co.write(f"{pid}\t{genome}\t{contig_name(genome, contig)}\t{g.begin}\t{g.end}\t"
                              f"{'+' if g.strand == 1 else '-'}\t{len(prot)}\n")
 
 

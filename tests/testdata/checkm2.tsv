@@ -1,0 +1,8 @@
+Name	Completeness	Contamination	Completeness_Model_Used
+M_methanogen	98	1	Neural Network (Specific Model)
+M_methanogen_dup	80	2	Neural Network (Specific Model)
+M_anme	95	1	Neural Network (Specific Model)
+M_denit	92	1	Neural Network (Specific Model)
+M_decoy	90	2	Neural Network (Specific Model)
+M_low	40	1	Neural Network (Specific Model)
+M_nogenes	91	1	Neural Network (Specific Model)

@@ -1,0 +1,162 @@
+env	gene	kind	genome	contig	start	end	db_entry	db_label	relabel	pident	aa	note	at	truth_sp
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933829	2935037	WP_051604114.1		nirK	80.0	403		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933816	2935023	WP_051604114.1		nirK	79.9	401		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933832	2935029	WP_051604114.1		nirK	77.0	400		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933857	2935068	WP_051604114.1		nirK	78.7	403		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2094942	2097374	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|810aa
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 0.873 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933842	2935043	WP_051604114.1		nirK	80.2	400		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 0.684 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994621	996177	697282.Mettu_3239	nirS	nirS_unresolved	85.0	511		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994611	996172	697282.Mettu_3239	nirS	nirS_unresolved	85.1	519		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933878	2935052	WP_051604114.1		nirK	80.9	391		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994564	996147	697282.Mettu_3239	nirS	nirS_unresolved	91.8	526		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933797	2934992	WP_051604114.1		nirK	78.5	401		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933775	2935053	WP_051604114.1		nirK	75.1	429		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933845	2935054	WP_051604114.1		nirK	79.7	403		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933834	2935043	WP_051604114.1		nirK	78.0	403		no true copy counted here	
+paddy	norB	missed	Methylobacter_arcticus	NZ_CP159583.1	1939645	1941420	-	-	-	-	-	-	no hit; 0.515 of gene on read	SP Nitric oxide reductase subunit B|target:norB|23.1|591aa
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2094942	2097374	A0A1L5YNH0	nod	-	77.8	787		called nod, counted 1; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|810aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	995208	996176	697282.Mettu_3239	nirS	nirS_unresolved	89.6	327		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933850	2935054	WP_051604114.1		nirK	80.2	402		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994586	996162	697282.Mettu_3239	nirS	nirS_unresolved	89.4	523		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933840	2935049	WP_051604114.1		nirK	80.0	403		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994593	996156	697282.Mettu_3239	nirS	nirS_unresolved	85.2	518		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933854	2935058	WP_051604114.1		nirK	78.2	401		no true copy counted here	
+paddy	mcrA	false	Methanosarcina_acetivorans_C2A	NC_003552.1	5597544	5598384	20093330	mcrA	-	95.8	283		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994577	996152	697282.Mettu_3239	nirS	nirS_unresolved	90.7	525		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994614	996190	697282.Mettu_3239	nirS	nirS_unresolved	92.0	525		no true copy counted here	
+paddy	norB	missed <3x	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994562	996124	697282.Mettu_3239	nirS	nirS_unresolved	92.0	525		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933814	2934679	WP_051604114.1		nirK	83.8	289		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994582	996147	697282.Mettu_3239	nirS	nirS_unresolved	90.6	520		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933871	2935075	WP_051604114.1		nirK	79.3	403		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2934408	2935043	WP_051604114.1		nirK	63.3	210		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933836	2935041	WP_051604114.1		nirK	74.8	401		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2094942	2097374	-	-	-	-	-	-	no hit; 0.663 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|810aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933854	2935060	WP_051604114.1		nirK	80.2	402		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933829	2935037	WP_051604114.1		nirK	77.7	402		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994600	996177	697282.Mettu_3239	nirS	nirS_unresolved	87.3	524		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933834	2935039	WP_051604114.1		nirK	76.5	402		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 0.618 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933821	2935029	WP_051604114.1		nirK	80.7	403		no true copy counted here	
+paddy	nirK	missed <3x	Nitrososphaera_gargensis_Ga9_2	NC_018719.1	2255509	2256918	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.4|469aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994620	996200	697282.Mettu_3239	nirS	nirS_unresolved	89.9	524		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	norB	missed <3x	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994586	996185	697282.Mettu_3239	nirS	nirS_unresolved	78.8	526		no true copy counted here	
+paddy	norB	false	Anaeromyxobacter_sp_Fw109-5	NC_009675.1	3198382	3199748	e36661f1f821b9754c70eb1e85271cf9	norB	-	97.4	455		no true copy counted here	
+paddy	nirK	missed <3x	Nitrososphaera_gargensis_Ga9_2	NC_018719.1	2255509	2256918	1123258.AQXZ01000004_gene12	mauC	-	51.4	70		called mauC, counted 1; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.4|469aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933840	2935046	WP_051604114.1		nirK	80.7	403		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933844	2935045	WP_051604114.1		nirK	77.2	401		no true copy counted here	
+paddy	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 0.639 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994611	996172	697282.Mettu_3239	nirS	nirS_unresolved	91.2	522		no true copy counted here	
+paddy	amoA	false	Nitrosotalea_devaniterrae	LN890280.1	1524935	1525580	A0A128A5A7	amoA_A	-	100.0	216		no true copy counted here	
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994591	996162	697282.Mettu_3239	nirS	nirS_unresolved	90.6	521		no true copy counted here	
+paddy	nirK	missed <3x	Nitrososphaera_gargensis_Ga9_2	NC_018719.1	1869328	1870407	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|28.6|359aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994583	996158	697282.Mettu_3239	nirS	nirS_unresolved	91.8	525		no true copy counted here	
+paddy	norB	missed <3x	Methanoperedens_sp_BLZ2	OZ412453.1	1627068	1629329	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|31.4|753aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994618	996185	697282.Mettu_3239	nirS	nirS_unresolved	88.4	520		no true copy counted here	
+paddy	norB	missed <3x	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933838	2935042	WP_051604114.1		nirK	80.0	404		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933830	2935037	WP_051604114.1		nirK	78.7	402		no true copy counted here	
+paddy	nirK	false	Methylobacter_arcticus	NZ_CP159583.1	2933851	2935052	WP_051604114.1		nirK	78.0	402		no true copy counted here	
+paddy	nirK	missed <3x	Nitrososphaera_gargensis_Ga9_2	NC_018719.1	2255509	2256918	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.4|469aa
+paddy	nirK	missed <3x	Nitrososphaera_gargensis_Ga9_2	NC_018719.1	1601850	1603178	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.6|442aa
+paddy	nirS_unresolved	false	Methylobacter_arcticus	NZ_CP159583.1	994578	996154	697282.Mettu_3239	nirS	nirS_unresolved	87.9	524		no true copy counted here	
+paddy	amoA	false	Nitrosotalea_devaniterrae	LN890280.1	1524931	1525575	A0A128A5A7	amoA_A	-	98.6	216		no true copy counted here	
+sediment	norB	missed <3x	Desulfococcus_multivorans	NZ_CP015381.1	4334630	4336900	1121405.dsmv_2519		-	82.1	736		called non_target, counted 0; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|26.6|756aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed <3x	Nitrosopumilus_oxyclinae	NZ_CP026994.1	302176	303234	-	-	-	-	-	-	no hit; 0.506 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.2|352aa
+sediment	norB	missed <3x	Desulfococcus_multivorans	NZ_CP015381.1	4334630	4336900	1121405.dsmv_2519		-	89.8	753		called non_target, counted 0; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|26.6|756aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3183563	3184357	A0A0P7Z605	norB	-	87.0	741		one call for two truth genes; 1.000 of gene on read	SP -|none|-|264aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	87.0	741		one call for two truth genes; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3183563	3184357	A0A0P7Z605	norB	-	93.0	674		one call for two truth genes; 1.000 of gene on read	SP -|none|-|264aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	93.0	674		one call for two truth genes; 0.778 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	A0A1L5YNG9	nod	-	91.3	803		called nod, counted 1; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343358	344352	408404934	nirK	-	60.2	331		no true copy counted here	
+sediment	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2091655	2094081	-	-	-	-	-	-	no hit; 0.974 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|808aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343367	344404	408404934	nirK	-	59.0	347		no true copy counted here	
+sediment	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2094942	2097374	-	-	-	-	-	-	no hit; 0.505 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|810aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307624	308511	408404934	nirK	-	58.7	295		no true copy counted here	
+sediment	norB	missed <3x	Desulfococcus_multivorans	NZ_CP015381.1	4334630	4336900	1121405.dsmv_2519		-	97.6	749		called non_target, counted 0; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|26.6|756aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	norB	false	Anaeromyxobacter_oryzae	NZ_AP025591.1	1032723	1034269	e36661f1f821b9754c70eb1e85271cf9	norB	-	57.6	517		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343510	344365	408404934	nirK	-	57.8	283		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343569	344377	408404934	nirK	-	65.2	270		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343482	344390	408404934	nirK	-	63.1	303		no true copy counted here	
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	1267005.KB911257_gene795	mauC	-	50.7	70		called mauC, counted 1; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307502	308491	408404934	nirK	-	57.9	333		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307520	308515	408404934	nirK	-	57.0	332		no true copy counted here	
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 0.703 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	1267005.KB911257_gene795	mauC	-	50.7	70		called mauC, counted 1; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Methylomirabilis_oxygeniifera	NC_013260.1	2094942	2097374	-	-	-	-	-	-	no hit; 0.796 of gene on read	SP Nitric oxide reductase subunit B|target:norB|27.1|810aa
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 0.869 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	1267005.KB911257_gene795	mauC	-	50.7	66		called mauC, counted 1; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3183563	3184357	A0A0P7Z605	norB	-	90.5	753		one call for two truth genes; 1.000 of gene on read	SP -|none|-|264aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	90.5	753		one call for two truth genes; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307521	308519	408404934	nirK	-	57.9	333		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343497	344061	408404934	nirK	-	61.8	190		no true copy counted here	
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	92.3	618		one call for two truth genes; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3183563	3184357	A0A0P7Z605	norB	-	88.8	741		one call for two truth genes; 1.000 of gene on read	SP -|none|-|264aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	88.8	741		one call for two truth genes; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343466	344348	408404934	nirK	-	61.1	293		no true copy counted here	
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	1267005.KB911257_gene795	mauC	-	50.7	68		called mauC, counted 1; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307506	308501	408404934	nirK	-	58.2	333		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307530	308528	408404934	nirK	-	56.4	331		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307515	308515	408404934	nirK	-	57.0	332		no true copy counted here	
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3183563	3184357	A0A0P7Z605	norB	-	91.7	757		one call for two truth genes; 1.000 of gene on read	SP -|none|-|264aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	A0A0P7Z605	norB	-	91.7	757		one call for two truth genes; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307556	308466	408404934	nirK	-	60.5	299		no true copy counted here	
+sediment	nirK	missed	Nitrosopumilus_piranensis	NZ_CP010868.1	1642595	1643944	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|35.1|449aa
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343365	344347	408404934	nirK	-	59.3	328		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_adriaticus	NZ_CP011070.1	1540783	1541472	408404934	nirK	-	59.2	230		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343353	344396	408404934	nirK	-	57.6	346		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343447	344379	408404934	nirK	-	57.6	309		no true copy counted here	
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3184354	3184920	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP -|none|-|188aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Marinobacter_similis	NZ_CP007151.1	3182727	3183500	W5YM66	norB	-	99.3	147	partial	called norB, counted 0; 0.574 of gene on read	SP Nitric oxide reductase subunit B|target:norB|30.9|257aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 0.900 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307595	308495	408404934	nirK	-	61.3	298		no true copy counted here	
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	1627068	1629329	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|31.4|753aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307506	308506	408404934	nirK	-	56.4	333		no true copy counted here	
+sediment	nirK	missed	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	396625	397959	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|27.6|444aa
+sediment	nirK	missed <3x	Nitrosopumilus_adriaticus	NZ_CP011070.1	474082	475437	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.1|451aa
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343338	344377	408404934	nirK	-	59.6	347		no true copy counted here	
+sediment	nirK	false	Nitrosopumilus_piranensis	NZ_CP010868.1	343570	344361	408404934	nirK	-	53.2	264		no true copy counted here	
+sediment	norB	missed	Methanoperedens_sp_BLZ2	OZ412453.1	900639	902036	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Nitric oxide reductase subunit B|target:norB|35.2|465aa
+sediment	nirK	false	Nitrosopumilus_cobalaminigenes	NZ_CP026993.1	307518	308514	408404934	nirK	-	57.6	332		no true copy counted here	
+sediment	nirK	missed <3x	Nitrosopumilus_adriaticus	NZ_CP011070.1	474082	475437	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|31.1|451aa
+wastewater	amoA	missed	Nitrosomonas_communis	NZ_CP011451.1	253516	254433	-	-	-	-	-	-	no hit; 0.514 of gene on read	SP Ammonia monooxygenase alpha subunit|target:amoA|89.4|305aa
+wastewater	nirK	missed	Propioniciclava_coleopterorum	NZ_CP049865.1	2348327	2351023	-	-	-	-	-	-	no hit; 0.725 of gene on read	SP Copper-containing nitrite reductase|target:nirK|32.8|898aa
+wastewater	nirK	false	Rhodoferax_ferrireducens_T118	NC_007908.1	4601613	4602187	266264.Rmet_4324	nirK	-	50.5	192		no true copy counted here	
+wastewater	nirS	missed <3x	Azospira_restricta	NZ_CP064781.1	1685641	1687287	A0A011PMW9	nirS	-	72.9	275	partial	called nirS, counted 0; 0.511 of gene on read	SP Nitrite reductase|target:nirS|60.3|548aa
+wastewater	norB	false	Rhodobacter_xanthinilyticus	NZ_CP017781.1	2580566	2581264	A0A1D9ME45	norB	-	99.1	234		no true copy counted here	
+wastewater	pmoA	false	Methylocystis_iwaonis	NZ_AP027142.1	1891190	1891567	W6DH29	pmoA	-	94.4	125		no true copy counted here	
+wastewater	nirK	false	Rhodoferax_ferrireducens_T118	NC_007908.1	4601593	4602171	266264.Rmet_4324	nirK	-	50.0	192		no true copy counted here	
+wastewater	norB	false	Rhodobacter_xanthinilyticus	NZ_CP017781.1	2579849	2580530	328542200	norB	-	86.8	228		no true copy counted here	
+wastewater	nirK	false	Rhodoferax_ferrireducens_T118	NC_007908.1	4601561	4602142	266264.Rmet_4324	nirK	-	50.0	192		no true copy counted here	
+wastewater	norB	missed	Nitrosomonas_communis	NZ_CP011451.1	2330964	2332310	A0A0F7KH15	norB	-	97.3	224	partial	called norB, counted 0; 0.506 of gene on read	SP Nitric oxide reductase subunit B|target:norB|53.9|448aa
+wastewater	mcrA	missed <3x	Methanobrevibacter_acididurans	NZ_CP166991.1	199795	201453	mmil:sm9_2027	mcrA	-	85.9	274	partial	called mcrA, counted 0; 0.502 of gene on read	SP Methyl-coenzyme M reductase I subunit alpha|target:mcrA|79.5|552aa
+wastewater	nirK	missed	Propioniciclava_coleopterorum	NZ_CP049865.1	2348327	2351023	-	-	-	-	-	-	no hit; 1.000 of gene on read	SP Copper-containing nitrite reductase|target:nirK|32.8|898aa

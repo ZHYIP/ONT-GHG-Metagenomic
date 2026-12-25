@@ -198,9 +198,9 @@ def main():
     sections.append(
         "<h2>Read-level GHG genes</h2>"
         f'<div class="card"><h3>Per-sample summary</h3>'
-        f"{render_table(rs, right_cols={'clean_reads', 'clean_bases', 'clean_Gb', 'target_gene_copies', 'non_target_regions'})}"
+        f"{render_table(rs, right_cols={'clean_reads', 'clean_bases', 'clean_Gb', 'returned_share', 'unique_Gb', 'target_gene_copies', 'non_target_regions'})}"
         f"{gene_chart}"
-        f"<h3>Copies per Gb of host-removed reads</h3>"
+        f"<h3>Copies per Gb of host-removed reads (bases read twice left out: unique_Gb)</h3>"
         f"{render_table(pg, right_cols=set(pg.columns[1:]) if pg is not None else set())}"
         f"<h3>Read-level CH&#8324; and N&#8322;O indices</h3>"
         f"{render_table(idx, right_cols={'CuMMO_pmoA_amoA_per_Gb', 'CH4_balance_index', 'N2O_reduction_index'})}"
