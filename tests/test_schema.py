@@ -28,7 +28,7 @@ def config_params(path):
 
 def test_same_parameters_and_defaults_as_the_config():
     config = config_params("nextflow.config")
-    assert len(config) == 38
+    assert len(config) == 42
     assert {n: p.get("default") for n, p in PROPS.items()} == config
 
 

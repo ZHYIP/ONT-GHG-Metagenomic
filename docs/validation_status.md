@@ -238,6 +238,15 @@ assigned from its own genome.
    earlier versions of these pages did, said too much: its function is unsettled.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
+4. **One strand per database protein (found 2026-12-25).** With `--long-reads`, DIAMOND 2.1.10 aligns each database protein only on the
+   strand of its best seed hit on the read (`Target::add` in its `banded_swipe_pipeline.cpp`). Two consequences:
+   - *Two real copies of a gene in opposite orientation on one read* are both found only if different database proteins fit them best. This is
+     usual with the full database, but a nearly identical inverted pair can lose a copy or leave it to a decoy protein. How often is not measured.
+     A search of each strand by itself (`--strand plus`, `--strand minus`) would remove the limit. It is not tested, and it needs rules fixed
+     beforehand, like `validation/max_hsps`.
+   - *When both strands fit equally well, thread timing decides.* The mini data had such a tie. On real scale no difference was seen: every read with a
+     target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
+     71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 
@@ -369,9 +378,9 @@ Precision / recall (recall on carriers at 3x or more; bold = below its criterion
   scores were seen, by the owner's decision, and both results are kept: manure 1.000 and paddy 0.912 now pass, wastewater 1.020 still passes,
   sediment still fails (rank correlation 0.910, needs 0.95). No gene verdict and no mock verdict changes.
 
-**Guild calls** (R47, not in the pipeline yet; `validation/guilds/scored_env/RESULT.md`): nosZ clade I 63 of 63 and clade II 73 of 73 right, none
-unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach their marks. ANME has no verdict, because only one
-genome carries it. *Methanosarcina acetivorans*, a methanogen, has an ANME reference as best hit on 5 of 5 manure copies; only the margin keeps
+**Guild calls** (R47; `validation/guilds/scored_env/RESULT.md`): nosZ clade I 63 of 63 and clade II 73 of 73 right, none
+unresolved; methanogen mcrA 89 of 89 right with 27% unresolved. All three reach their marks. ANME has no verdict here, because only one
+genome carries it (section 15 has the add-on panel). *Methanosarcina acetivorans*, a methanogen, has an ANME reference as best hit on 5 of 5 manure copies; only the margin keeps
 these unresolved.
 
 **New weakness, cause found.** On reads that hold two similar neighbouring genes on the same strand (first seen on two norB-like genes of
@@ -402,3 +411,18 @@ fixed before any run. All tables: [validation/comparators/RESULT.md](../validati
 - The label table was corrected after this panel had shown a fault. With the labels of 0.6.1 the verdicts are the same.
 - With the search as it is now (`--max-hsps 0`) the verdicts are the same too, and nosZ is no longer lower than in the marker search (0.99 against 0.98).
 - Not tested: outside tools on the environment panels of section 13, deep samples, and any gene but norB on real reads.
+
+## 15. ANME and alkane oxidisers (2026-12-25)
+
+An add-on panel for the guild call (R47): 17 ANME genomes of 4 lineages and 5 alkane oxidisers of 3, released since 2022, picked by rules fixed before any read was
+simulated. Scored once. Result and tables: [validation/guilds/scored_anme/RESULT.md](../validation/guilds/scored_anme/RESULT.md).
+
+- **ANME passes:** 61 of 61 named copies are right, 9 of 70 stay unresolved. With section 13, four guilds have reached their marks (methanogen, ANME, nosZ clade I and II),
+  and the pipeline names only these.
+- **A lineage without a reference stayed unresolved, not wrong:** all 9 copies of ANME-2c, whose references had to be left out. This is not certain for every lineage:
+  with all of ANME-1 left out, more than half of its fragments got a wrong guild (`validation/guilds/README.md`, section 4a).
+- **The mcrA count holds almost no alkane oxidisers:** 1 of their 64 genes was counted, against 70 of 70 of the ANME. Their own guild has no verdict for this reason.
+- Four of the genomes looked at carry a wrong name at NCBI; they were found by comparing whole proteomes and left out.
+- **Real reads, a look without a mark:** all 76 counted nosZ copies of the mocks MSA-1002 and MSA-1003 are named clade I, which is right; the genus has no reference
+  ([validation/guilds/real_mocks/RESULT.md](../validation/guilds/real_mocks/RESULT.md)).
+- Not tested: ANME-3, real reads of any mcrA carrier, clade II on real reads, haloarchaeal nosZ.

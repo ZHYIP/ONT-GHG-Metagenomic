@@ -81,8 +81,8 @@ if "counted" in calls.columns:
     ce = calls[(calls["sample"] == "S2") & calls["read_id"].isin(["S2_m7", "S2_m8"])]
     check(ce[["read_id", "gene", "counted"]].values.tolist() == [["S2_m7", "nirK", 1]],
           f"ctgE reads: calls {ce[['read_id', 'gene', 'counted']].values.tolist()} != [['S2_m7', 'nirK', 1]]")
-    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. Both halves hit mcrA_ref (R50), so the read
-    # shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
+    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. mcrA_ref fits the first half best and mcrA2_ref
+    # the second (see make_minidata.py), so the read shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
     fbr = calls[on_fb]
     got = sorted(fbr[["gene", "counted", "note"]].fillna("").values.tolist()) if "note" in calls.columns else []
     check(got == [["mcrA", 0, "foldback"], ["mcrA", 1, ""]], f"fold-back read S2_m5: regions {got}")
@@ -112,6 +112,17 @@ if "S2" in fbt:   # the fold-back read shows hits on both strands and must be fl
     row = fbt["S2"][fbt["S2"]["read_id"] == "S2_m5"]
     check(len(row) == 1 and int(row["foldback"].iloc[0]) == 1,
           f"fold-back read S2_m5 checked but not flagged: {row.to_dict('records')}")
+
+# guilds (R47): the copies of a gene split by carrier, nothing added or lost; S1_m8 holds the only ANME mcrA and the only nosZ
+gt = pd.read_csv(res / "ghg/ghg_reads_guilds.tsv", sep="\t")
+for s, e in exp.items():
+    for gene, want in e["guilds"].items():
+        got = gt[(gt["sample"] == s) & (gt["gene"] == gene)].set_index("guild")["copies"].to_dict()
+        check(got == want, f"{s} {gene} guilds {got} != {want}")
+        check(sum(got.values()) == e["genes"][gene], f"{s} {gene}: guilds add up to {sum(got.values())}, counted are {e['genes'][gene]}")
+gc = pd.read_csv(res / "ghg/ghg_reads_guild_calls.tsv.gz", sep="\t")
+got = gc.loc[gc["read_id"] == "S1_m8", ["qstart", "qend", "gene", "guild"]].values.tolist()
+check(sorted(got) == [[1001, 1900, "mcrA", "anme"], [3501, 4400, "nosZ", "clade_I"]], f"S1_m8: guild calls {got}")
 
 # thread propagation: every real command of these tools must carry the configured cpus
 patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b",

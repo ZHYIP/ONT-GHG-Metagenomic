@@ -1,0 +1,6 @@
+gene	guild	genus_in_refs	genomes	genomes_right	copies	resolved	correct	accuracy_resolved	accuracy_low	accuracy_high	share_unresolved	unresolved_low	unresolved_high
+mcrA	alkane_oxidiser	all	1	1	1	1	1	1.0000	0.0250	1.0000	0.0000	0.0000	0.9750
+mcrA	alkane_oxidiser	yes	1	1	1	1	1	1.0000	0.0250	1.0000	0.0000	0.0000	0.9750
+mcrA	anme	all	16	14	70	61	61	1.0000	0.9413	1.0000	0.1286	0.0605	0.2301
+mcrA	anme	yes	14	14	61	61	61	1.0000	0.9413	1.0000	0.0000	0.0000	0.0587
+mcrA	anme	no	2	0	9	0	0				1.0000	0.6637	1.0000

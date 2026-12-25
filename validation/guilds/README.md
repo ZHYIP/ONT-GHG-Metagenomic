@@ -1,7 +1,8 @@
 # Guild of a counted mcrA or nosZ copy (readiness row P09)
 
-Status: rules, references and code. Nothing here has been scored on a validation genome or read.
-Sections 1 to 4 were committed (6c2878d) before the first leave-one-out run, sections 4a to 7 before any validation run.
+Status: in the pipeline (`bin/ghg_read_guilds.py`, audit row R47). Scored once on the environment panels ([scored_env](scored_env/RESULT.md)) and once on the add-on
+panel ([scored_anme](scored_anme/RESULT.md)): methanogen, ANME and both nosZ clades reach their marks; alkane oxidisers and haloarchaea have no verdict and are not named.
+Sections 1 to 4 were committed (6c2878d) before the first leave-one-out run, sections 4a to 6 before any validation run, 5a and 5b before any read of the add-on panel.
 
 ## 1. Definitions, and what decides the label
 
@@ -30,7 +31,7 @@ A third NosZ family (He 2025, named "clade III" in Bakken 2026) has no reference
 inferred to be methanogenic or not (Nezhaarchaeota, mcr-bearing Archaeoglobi) are left out. A copy of any of these is
 unresolved or gets the name of the nearest guild.
 
-## 2. References: `guild_refs.tsv`, `guild_refs.faa`
+## 2. References: `assets/ghg_guild_refs.tsv`, `assets/ghg_guild_refs.faa`
 
 163 proteins: mcrA 51 methanogen, 16 ANME, 15 alkane oxidiser; nosZ 34 clade I, 42 clade II, 5 haloarchaea.
 
@@ -143,16 +144,51 @@ R=<repo>; G=$R/validation/guilds
 # read_stats.tsv: as for the pipeline; only the calls table is used here
 python3 $R/bin/ghg_read_counts.py --hits hits/$N.ghg_hits.tsv --id2gene id2gene.map --read-stats read_stats.tsv --foldback hits/$N.foldback.tsv \
   --gene-lengths $R/assets/ghg_gene_lengths.tsv --aliases $R/assets/ghg_gene_aliases.tsv --relabel $R/assets/ghg_db_relabel.tsv --per-read-out $N.calls.tsv.gz
-python3 $R/validation/scripts/read_guilds.py segments --calls $N.calls.tsv.gz --reads clean.fastq.gz --sample $N --out $N.seg.fna
-diamond makedb --in $G/guild_refs.faa -d guild_refs
+python3 $R/bin/ghg_read_guilds.py segments --calls $N.calls.tsv.gz --reads clean.fastq.gz --sample $N --out $N.seg.fna
+diamond makedb --in $R/assets/ghg_guild_refs.faa -d guild_refs
 diamond blastx -q $N.seg.fna -d guild_refs -F 15 --very-sensitive -k0 -e 1e-5 --max-hsps 1 --outfmt 6 qseqid sseqid pident length bitscore -o $N.guild_hits.tsv
-python3 $R/validation/scripts/read_guilds.py call --calls $N.calls.tsv.gz --hits $N.guild_hits.tsv --refs $G/guild_refs.tsv --margin 0.19 \
+python3 $R/bin/ghg_read_guilds.py call --calls $N.calls.tsv.gz --hits $N.guild_hits.tsv --refs $R/assets/ghg_guild_refs.tsv --margin 0.19 \
   --leave-out $G/env_panels_v1.tsv --out-prefix $N.guild
 python3 $R/validation/scripts/score_guilds.py --calls $N.guild_calls.tsv.gz --truth truth/truth.tsv --panel $G/env_panels_v1.tsv --out $N.guild_score.tsv
 ```
 
 `score_guilds.py` takes the calls and truth tables of all four panels at once; the pass marks apply to that joint table. The search took under 2 minutes on one
 thread for 4,890 fragments, so the four panels need well under 0.5 CPU-hour, 1 GB of memory and 100 MB of disk on top of the panel runs.
+
+### 5a. Add-on panel of ANME and alkane oxidisers: rules fixed before any sequence was opened
+
+Written on 2026-12-25 from names, release dates and assembly sizes only. Script: `validation/scripts/pick_anme_panel.py`; it writes every
+candidate with its verdict to `anme_candidates_v1.tsv` and the panel to `validation/panels/anme_v1.tsv`.
+
+1. Candidates: NCBI assemblies released from 2022-01-01 on (the ANME references were published before 2022), contig N50 at least 10 kb (reads are 8 kb on average).
+2. Guild from the NCBI taxonomy, never from a sequence: `anme` = order Methanophagales (ANME-1), families Methanocomedenaceae (ANME-2a, 2b) and
+   Methanogasteraceae (ANME-2c), genus *Methanoperedens* (ANME-2d); `alkane_oxidiser` = orders Syntropharchaeales and Alkanophagales, genus
+   *Ethanoperedens* (GoM-Arc1).
+3. Left out: records with only the family name Methanoperedentaceae, because an ethane oxidiser is filed under it (GB37, section 2);
+   Hadarchaeota and Bathyarchaeota, where a name does not say whether the genome has an mcr and which kind. ANME-3 has no candidate.
+4. Per lineage, from the highest contig N50 down: a genome is taken when KOfam finds an mcrA in it (K00399 above its own threshold, at least 480 aa) and its best
+   one is less than 95 % identical to that of every genome taken before and of BLZ2, which the environment panels hold. Stop at 5 per lineage.
+5. Every genome at 5x, seed 1, the read model and search of `run_benchmark_panel.sh`. Truth for the gene: KOfam, as in section 5.
+6. References at least 95 % identical to a McrA of the panel are left out of the search result (section 5, rule 1). `genus_in_refs` is by lineage here,
+   because most records have no genus: yes when a reference of the same lineage as in `ghg_guild_refs.tsv` is left after that.
+7. M stays 0.19. The pass marks are those of section 5: accuracy at least 0.90 among resolved and at most 0.50 unresolved, given only with at least 5 genomes
+   of 3 lineages. The guild enters the pipeline (R47) with these marks met; a guild that misses them is reported as `unresolved`, not dropped in silence.
+8. Scored once. The four environment panels stay as they were scored.
+
+### 5b. Three corrections of 5a, made on 2026-12-25 after the genomes were annotated and before any read was simulated
+
+1. **KOfam has no model of the alkane oxidisers' gene (acrA).** All 21 such genes in the seven correctly named genomes score 582 to 658 on K00399, whose threshold is
+   741.47. By rule 4 no alkane oxidiser could enter. For the three alkane-oxidiser lineages the true gene is therefore a protein that scores 500 or more on K00399 and stays below
+   the threshold. The guild call is scored on it. That KOfam does not call it mcrA is kept as a result of its own: a pipeline that counts it as mcrA counts an alkane oxidiser as if it made or used methane.
+2. **NCBI names can be wrong.** Three "Alkanophagales" records of one submission (PRJNA1126655) are 78 to 80 % identical to ANME-1 genomes over all shared proteins,
+   and less than 60 % to *Alkanophaga*; one "*Methanoperedens* sp." (GCA_057668225.1) is 46 % identical to its nearest *Methanoperedens*. A genome is now taken only when its mean protein identity
+   (best hits, mcr-like genes left out, at least 200 proteins) to a genome of the same lineage from another BioProject is at least 60 %. The correctly named ones lie
+   above 66 %. *Ethanoperedens* has one genome, so its name could not be checked this way.
+3. **Alkane oxidisers carry several copies.** Rule 4 compared the best gene of each genome, so two genomes of one *Syntropharchaeum* species (96 to 98 % identical) both entered, each with
+   another copy as its best. The best gene is now compared with every gene of the genomes taken before.
+
+The files follow from these: `anme_candidates_v1.tsv` (every candidate and its verdict), `anme_panel_v1.tsv` (guild, references left out), `anme_genes_v1.tsv` (true genes, used in
+place of the panel's own KOfam table), `../panels/anme_v1.tsv` (genomes).
 
 ## 6. What this can never show
 
@@ -163,14 +199,15 @@ thread for 4,890 fragments, so the four panels need well under 0.5 CPU-hour, 1 G
 - A new lineage, or the third NosZ family, has no guild of its own and may be called by its nearest neighbour.
 - Fragments with random errors are not nanopore reads, and references are not a community: section 4a is no estimate of accuracy on samples.
 
-## 7. How it would enter the pipeline (not done)
+## 7. In the pipeline
 
-1. A process `GHG_READ_GUILDS` after `GHG_READ_TABLE`: `ghg_reads_calls.tsv.gz` and the host_removed reads in, the three steps of section 5 without `--leave-out`.
-2. Contract first: `ghg/ghg_reads_guilds.tsv`, columns `sample, gene, guild, copies`, `guild` limited to the six guilds and `unresolved`, finite; and
-   `ghg/ghg_reads_guild_calls.tsv.gz`, columns `sample, read_id, qstart, qend, gene, guild, best_guild, margin`.
-3. Invariant to test: per sample and gene the copies add up to `ghg_reads_counts.tsv`. No existing output changes.
-4. `read_guilds.py` moves to `bin/`, the references to `assets/`, DIAMOND gets `${task.cpus}`, params `ghg_guild_margin` (0.19) and an off switch.
-5. Minidata: mcrA_ref as methanogen and mcrA2_ref as ANME in a two-line reference table; the fold-back read S1_m6 and contig ctgA give the expected rows.
+1. After `GHG_READ_TABLE`: `GUILD_SEGMENTS` cuts the counted copies out of the host_removed reads, `DIAMOND_GUILDS` searches them against the references with the settings
+   of section 5, `GHG_READ_GUILDS` makes the call. No reference is left out. No other output changes.
+2. `ghg/ghg_reads_guilds.tsv` (copies per sample, gene and guild; per sample and gene they add up to `ghg_reads_counts.tsv`) and
+   `ghg/ghg_reads_guild_calls.tsv.gz` (one row per copy).
+3. `ghg_guilds` lists the guilds that may be named: those with a passed validation. A copy whose best guild is another one is unresolved, and `best_guild` still shows it.
+   A test compares the list with the committed scores.
+4. Gate G4 has one read with an ANME mcrA and a clade I nosZ; all other mcrA copies of the mini data are methanogen, and the split must be exact.
 
 ## Sources
 

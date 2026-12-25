@@ -1,0 +1,134 @@
+lineage	guild	assembly	bioproject	organism	released	contig_n50	lineage_aai	gene_copies	best_gene_aa	closest_identity	verdict
+ANME-1	anme	GCA_025962715.1	PRJNA721962	Candidatus Methanospirare jalkutatii	2022-11-02	575605	95.2	1	561	52.2	taken
+ANME-1	anme	GCA_026133975.1	PRJNA875076	Candidatus Methanophagales archaeon	2022-11-10	202111	66.6	1	574	74.6	taken
+ANME-1	anme	GCA_026134045.1	PRJNA875076	Candidatus Methanospirare jalkutatii	2022-11-10	183749	95.1	1	561	100.0	same as one taken
+ANME-1	anme	GCA_025966535.1	PRJNA721962	Candidatus Methanospirare jalkutatii	2022-11-02	173536	94.8	1	561	98.6	same as one taken
+ANME-1	anme	GCA_060648225.1	PRJNA1469111	Candidatus Methanospirareceae archaeon	2026-08-31	146442	68.5	1	563	78.9	taken
+ANME-1	anme	GCA_056443705.1	PRJNA1301820	Candidatus Methanoxibalbensis sp.	2026-03-30	125121	72.1	0			no gene
+ANME-1	anme	GCA_024699715.1	PRJNA805391	Candidatus Methanophagales archaeon	2022-08-15	109767	95.8	1	561	98.8	same as one taken
+ANME-1	anme	GCA_026134065.1	PRJNA875076	Candidatus Methanospirare jalkutatii	2022-11-10	79451	95.3	1	561	99.1	same as one taken
+ANME-1	anme	GCA_060546785.1	PRJNA1469111	Candidatus Methanospirareceae archaeon	2026-08-28	73013	64.4	1	563	88.3	taken
+ANME-1	anme	GCA_053938205.1	PRJNA1244896	Candidatus Methanoxibalbensis ujae	2025-12-12	66613	96.1	1	561	95.9	same as one taken
+ANME-1	anme	GCA_057538365.1	PRJDB39723	Candidatus Methanophagaceae archaeon	2026-01-30	65794	68.1	1	579	90.4	taken
+ANME-1	anme	GCA_026134005.1	PRJNA875076	Candidatus Methanophagales archaeon	2022-11-10	40328					not needed
+ANME-1	anme	GCA_026134085.1	PRJNA875076	Candidatus Methanoxibalbensis ujae	2022-11-10	38708					not needed
+ANME-1	anme	GCA_025966495.1	PRJNA721962	Candidatus Methanophagales archaeon	2022-11-02	38037					not needed
+ANME-1	anme	GCA_030602585.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	37610					not needed
+ANME-1	anme	GCA_056394925.1	PRJNA1391031	Candidatus Methanophagales archaeon	2026-03-29	37220					not needed
+ANME-1	anme	GCA_025966595.1	PRJNA721962	Candidatus Methanophagales archaeon	2022-11-02	35141					not needed
+ANME-1	anme	GCA_026133965.1	PRJNA875076	Candidatus Methanophagales archaeon	2022-11-10	31399					not needed
+ANME-1	anme	GCA_049975405.1	PRJNA1250554	Candidatus Methanospirareceae archaeon	2025-04-28	28135					not needed
+ANME-1	anme	GCA_056444805.1	PRJNA1301820	Candidatus Methanospirareceae archaeon	2026-03-30	26193					not needed
+ANME-1	anme	GCA_056446865.1	PRJNA1301824	Candidatus Methanospirareceae archaeon	2026-03-31	25073					not needed
+ANME-1	anme	GCA_025966515.1	PRJNA721962	Candidatus Methanophagales archaeon	2022-11-02	23627					not needed
+ANME-1	anme	GCA_053985815.1	PRJNA1244896	Candidatus Methanospirareceae archaeon	2025-12-16	23029					not needed
+ANME-1	anme	GCA_054798735.1	PRJNA1112871	Candidatus Methanospirareceae archaeon	2026-01-28	21666					not needed
+ANME-1	anme	GCA_025966575.1	PRJNA721962	Candidatus Methanoxibalbensis ujae	2022-11-02	20113					not needed
+ANME-1	anme	GCA_030612635.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	18722					not needed
+ANME-1	anme	GCA_053938105.1	PRJNA1244896	Candidatus Methanospirareceae archaeon	2025-12-12	17856					not needed
+ANME-1	anme	GCA_029241965.1	PRJNA831433	Candidatus Methanophagales archaeon	2023-03-17	16776					not needed
+ANME-1	anme	GCA_030612835.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	16075					not needed
+ANME-1	anme	GCA_025966525.1	PRJNA721962	Candidatus Methanophagales archaeon	2022-11-02	15944					not needed
+ANME-1	anme	GCA_030612405.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	14951					not needed
+ANME-1	anme	GCA_025966475.1	PRJNA721962	Candidatus Methanophagales archaeon	2022-11-02	14908					not needed
+ANME-1	anme	GCA_030595305.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	14875					not needed
+ANME-1	anme	GCA_028572065.1	PRJNA831433	Candidatus Methanophagales archaeon	2023-02-09	14866					not needed
+ANME-1	anme	GCA_055145505.1	PRJNA308326	Candidatus Methanophagales archaeon ANME-1-THS	2026-02-14	14127					not needed
+ANME-1	anme	GCA_025435355.1	PRJNA678468	Candidatus Methanophagales archaeon	2022-09-27	14010					not needed
+ANME-1	anme	GCA_028571495.1	PRJNA831433	Candidatus Methanophagales archaeon	2023-02-09	12884					not needed
+ANME-1	anme	GCA_053992755.1	PRJNA1244896	Candidatus Methanospirareceae archaeon	2025-12-16	12611					not needed
+ANME-1	anme	GCA_053987215.1	PRJNA1244896	Candidatus Methanospirareceae archaeon	2025-12-16	12370					not needed
+ANME-1	anme	GCA_055144745.1	PRJNA308326	Candidatus Methanophagales archaeon ANME-1-THS	2026-02-14	12313					not needed
+ANME-1	anme	GCA_965195275.1	PRJEB70288	uncultured ANME-1 euryarchaeote	2025-03-08	12231					not needed
+ANME-1	anme	GCA_058525085.1	PRJNA1467875	Candidatus Methanospirareceae archaeon	2026-06-27	11076					not needed
+ANME-1	anme	GCA_023131215.1	PRJNA707313	Candidatus Methanophagales archaeon	2022-04-26	11033					not needed
+ANME-1	anme	GCA_055141415.1	PRJNA308326	Candidatus Methanophagales archaeon ANME-1-THS	2026-02-14	10599					not needed
+ANME-1	anme	GCA_055141645.1	PRJNA308326	Candidatus Methanophagales archaeon ANME-1-THS	2026-02-14	10481					not needed
+ANME-1	anme	GCA_055142285.1	PRJNA308326	Candidatus Methanophagales archaeon ANME-1-THS	2026-02-14	10434					not needed
+ANME-1	anme	GCA_030640785.1	PRJNA950938	Candidatus Methanophagales archaeon	2023-08-03	10433					not needed
+ANME-1	anme	GCA_056455785.1	PRJNA1301837	Candidatus Methanospirareceae archaeon	2026-03-31	10405					not needed
+ANME-1	anme	GCA_975901865.1	PRJEB96880	Candidatus Methanospirareceae archaeon	2025-10-09	10399					not needed
+ANME-2ab	anme	GCA_055178635.1	PRJNA1176337	Candidatus Methanocomedens sp.	2026-02-14	16483	84.4	1	575	77.2	taken
+ANME-2ab	anme	GCA_984581745.1	PRJEB112204	Candidatus Methanocomedenaceae archaeon	2026-06-18	16323	82.9	1	573	93.9	taken
+ANME-2ab	anme	GCA_059870125.1	PRJNA1468499	Candidatus Methanocomedenaceae archaeon	2026-08-05	16127	83.9	1	573	93.0	taken
+ANME-2ab	anme	GCA_057341645.1	PRJNA1430164	Candidatus Methanocomedenaceae archaeon	2026-05-07	15887	69.9	1	574	93.4	taken
+ANME-2ab	anme	GCA_059870155.1	PRJNA1468499	Candidatus Methanocomedenaceae archaeon	2026-08-05	14221	82.3	1	573	95.3	same as one taken
+ANME-2ab	anme	GCA_055162015.1	PRJNA1176337	Candidatus Methanocomedens sp.	2026-02-14	12879	84.4	0			no gene
+ANME-2ab	anme	GCA_054970485.1	PRJNA1176337	Candidatus Methanocomedenaceae archaeon	2026-02-11	12302	86.1	1	574	92.5	taken
+ANME-2ab	anme	GCA_062115939.1	PRJNA1380460	Candidatus Methanocomedens sp.	2026-12-08	11860					not needed
+ANME-2ab	anme	GCA_054970365.1	PRJNA1176337	Candidatus Methanocomedens sp.	2026-02-11	11239					not needed
+ANME-2c	anme	GCA_057542695.1	PRJDB39723	Candidatus Methanogasteraceae archaeon	2026-01-30	36922	73.8	1	561	63.5	taken
+ANME-2c	anme	GCA_056455445.1	PRJNA1301837	Candidatus Methanogaster sp.	2026-03-31	22726	74.5	1	561	93.8	taken
+ANME-2c	anme	GCA_054799415.1	PRJNA1112871	Candidatus Methanogasteraceae archaeon	2026-01-28	11625	77.1	0			no gene
+ANME-2d	anme	GCA_979672525.1	PRJEB97457	Candidatus Methanoperedens sp. BLZ2	2026-02-14	3802081	83.9	1	562	100.0	same as one taken
+ANME-2d	anme	GCA_988232875.1	PRJEB98224	Candidatus Methanoperedens sp. BLZ2	2026-09-08	3411800	83.6	1	566	95.4	same as one taken
+ANME-2d	anme	GCA_030069165.1	PRJNA836951	Candidatus Methanoperedens sp.	2023-05-24	3315713	72.9	1	567	89.2	taken
+ANME-2d	anme	GCA_057668245.1	PRJNA1247515	Candidatus Methanoperedens sp.	2026-05-20	2758291	89.7	1	562	94.0	taken
+ANME-2d	anme	GCA_057668225.1	PRJNA1247515	Candidatus Methanoperedens sp.	2026-05-20	2019111	45.4	1			genome is not of this lineage
+ANME-2d	anme	GCA_040223915.1	PRJNA1119519	Candidatus Methanoperedens sp.	2024-06-17	1361937	99.9	1	566	92.7	taken
+ANME-2d	anme	GCA_041480985.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-26	328926	91.4	1	566	94.3	taken
+ANME-2d	anme	GCA_041494705.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-27	328636	91.4	1	566	100.0	same as one taken
+ANME-2d	anme	GCA_027460535.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	123071	76.2	1	566	92.9	taken
+ANME-2d	anme	GCA_027945805.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-12-12	104799					not needed
+ANME-2d	anme	GCA_027945785.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-12-12	103903					not needed
+ANME-2d	anme	GCA_027460525.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	99961					not needed
+ANME-2d	anme	GCA_041648475.1	PRJNA823399	Candidatus Methanoperedens sp.	2024-08-29	99483					not needed
+ANME-2d	anme	GCA_049690315.1	PRJNA1071982	Candidatus Methanoperedens sp.	2025-04-16	78202					not needed
+ANME-2d	anme	GCA_049303315.1	PRJNA1071982	Candidatus Methanoperedens sp.	2025-04-04	77551					not needed
+ANME-2d	anme	GCA_027460495.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	75715					not needed
+ANME-2d	anme	GCA_053537695.1	PRJNA763045	Candidatus Methanoperedens sp.	2025-11-18	72728					not needed
+ANME-2d	anme	GCA_026552875.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	71522					not needed
+ANME-2d	anme	GCA_062121583.1	PRJNA1437522	Candidatus Methanoperedens nitratireducens	2026-12-09	67128					not needed
+ANME-2d	anme	GCA_026552925.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	62600					not needed
+ANME-2d	anme	GCA_030834615.1	PRJNA995526	Candidatus Methanoperedens sp.	2023-08-18	60673					not needed
+ANME-2d	anme	GCA_058517165.1	PRJNA1467875	Candidatus Methanoperedens sp.	2026-06-27	60594					not needed
+ANME-2d	anme	GCA_053530515.1	PRJNA763045	Candidatus Methanoperedens sp.	2025-11-18	55217					not needed
+ANME-2d	anme	GCA_041489935.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-26	54047					not needed
+ANME-2d	anme	GCA_026552955.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	53833					not needed
+ANME-2d	anme	GCA_026552975.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	51061					not needed
+ANME-2d	anme	GCA_053537715.1	PRJNA763045	Candidatus Methanoperedens sp.	2025-11-18	44260					not needed
+ANME-2d	anme	GCA_053530535.1	PRJNA763045	Candidatus Methanoperedens sp.	2025-11-18	42025					not needed
+ANME-2d	anme	GCA_023249105.1	PRJNA699054	Candidatus Methanoperedens sp.	2022-05-06	41389					not needed
+ANME-2d	anme	GCA_036567605.1	PRJNA983538	Candidatus Methanoperedens sp.	2024-02-12	38098					not needed
+ANME-2d	anme	GCA_028715885.1	PRJNA900590	Candidatus Methanoperedens sp.	2023-02-18	35241					not needed
+ANME-2d	anme	GCA_027945765.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-12-12	34225					not needed
+ANME-2d	anme	GCA_035562735.1	PRJNA983538	Candidatus Methanoperedens sp.	2024-01-11	34150					not needed
+ANME-2d	anme	GCA_062056015.1	PRJNA1294421	Candidatus Methanoperedens sp.	2026-10-23	29042					not needed
+ANME-2d	anme	GCA_026552855.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	27735					not needed
+ANME-2d	anme	GCA_028717345.1	PRJNA900590	Candidatus Methanoperedens sp.	2023-02-18	26584					not needed
+ANME-2d	anme	GCA_027460585.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	25937					not needed
+ANME-2d	anme	GCA_033549205.1	PRJNA1034605	Candidatus Methanoperedens sp.	2023-11-12	24161					not needed
+ANME-2d	anme	GCA_021409295.1	PRJNA714430	Candidatus Methanoperedens sp.	2022-01-10	23897					not needed
+ANME-2d	anme	GCA_041491305.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-26	22990					not needed
+ANME-2d	anme	GCA_049301735.1	PRJNA1071982	Candidatus Methanoperedens sp.	2025-04-04	22161					not needed
+ANME-2d	anme	GCA_027460465.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	22065					not needed
+ANME-2d	anme	GCA_041476085.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-26	21630					not needed
+ANME-2d	anme	GCA_030650845.1	PRJNA700657	Candidatus Methanoperedens sp.	2023-08-05	21594					not needed
+ANME-2d	anme	GCA_035288085.1	PRJNA983538	Candidatus Methanoperedens sp.	2024-01-09	19797					not needed
+ANME-2d	anme	GCA_021409285.1	PRJNA714430	Candidatus Methanoperedens sp.	2022-01-10	19045					not needed
+ANME-2d	anme	GCA_027460565.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	18553					not needed
+ANME-2d	anme	GCA_027460425.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	18083					not needed
+ANME-2d	anme	GCA_053537735.1	PRJNA763045	Candidatus Methanoperedens sp.	2025-11-18	17883					not needed
+ANME-2d	anme	GCA_026552815.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	17661					not needed
+ANME-2d	anme	GCA_057129425.1	PRJNA1430164	Candidatus Methanoperedens sp.	2026-04-30	17424					not needed
+ANME-2d	anme	GCA_026552835.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	17301					not needed
+ANME-2d	anme	GCA_057336025.1	PRJNA1430164	Candidatus Methanoperedens sp.	2026-05-07	16715					not needed
+ANME-2d	anme	GCA_027460615.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	16072					not needed
+ANME-2d	anme	GCA_026552915.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	15160					not needed
+ANME-2d	anme	GCA_027460605.1	PRJNA866293	Candidatus Methanoperedens sp.	2022-12-27	12720					not needed
+ANME-2d	anme	GCA_964465515.1	PRJEB82487	uncultured Candidatus Methanoperedens sp.	2025-01-08	12592					not needed
+ANME-2d	anme	GCA_030692585.1	PRJNA700657	Candidatus Methanoperedens sp.	2023-08-08	12290					not needed
+ANME-2d	anme	GCA_023249275.1	PRJNA699054	Candidatus Methanoperedens sp.	2022-05-06	11768					not needed
+ANME-2d	anme	GCA_041488735.1	PRJNA1142551	Candidatus Methanoperedens sp.	2024-08-26	11360					not needed
+ANME-2d	anme	GCA_026552885.1	PRJNA850006	Candidatus Methanoperedens sp.	2022-11-30	10335					not needed
+ANME-2d	anme	GCA_057136025.1	PRJNA1430164	Candidatus Methanoperedens nitratireducens	2026-04-30	10182					not needed
+Syntropharchaeales	alkane_oxidiser	GCA_026134025.1	PRJNA875076	Candidatus Syntropharchaeum sp.	2022-11-10	38086	96.4	4	554	41.2	taken
+Syntropharchaeales	alkane_oxidiser	GCA_054474315.1	PRJNA1244896	Candidatus Syntropharchaeum sp.	2026-01-12	26443	74.2	4	554	85.6	taken
+Syntropharchaeales	alkane_oxidiser	GCA_061442755.1	PRJNA1492604	Candidatus Syntropharchaeum sp.	2026-09-20	20943	97.8	3	562	99.3	same as one taken
+Alkanophagales	alkane_oxidiser	GCA_057505105.1	PRJNA1126655	Candidatus Alkanophagales archaeon	2026-05-14	1484857	56.0	1			genome is not of this lineage
+Alkanophagales	alkane_oxidiser	GCA_057505445.1	PRJNA1126655	Candidatus Alkanophagales archaeon	2026-05-14	655210	55.5	1			genome is not of this lineage
+Alkanophagales	alkane_oxidiser	GCA_057505525.1	PRJNA1126655	Candidatus Alkanophagales archaeon	2026-05-14	71687	56.6	2			genome is not of this lineage
+Alkanophagales	alkane_oxidiser	GCA_029259535.1	PRJNA862876	Candidatus Alkanophaga liquidiphilum	2023-03-17	36554	98.3	3	554	60.3	taken
+Alkanophagales	alkane_oxidiser	GCA_029259545.1	PRJNA862876	Candidatus Alkanophaga volatiphilum	2023-03-17	31598	83.1	3	554	94.9	taken
+Alkanophagales	alkane_oxidiser	GCF_053996935.1	PRJNA1244896	Candidatus Alkanophaga liquidiphilum	2025-12-16	27929	98.9	3	554	100.0	same as one taken
+GoM-Arc1	alkane_oxidiser	GCA_030611785.1	PRJNA950938	Candidatus Ethanoperedens thermophilum	2023-08-03	25095	-	1	640	41.0	taken

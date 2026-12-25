@@ -2,7 +2,7 @@
 """
 Build a tiny, deterministic ONT-like dataset whose correct outputs are known exactly.
 
-Contents (seeded, error-free reads, Q40)
+Contents (seeded, error-free reads but for the fold-back read, Q40)
   host.fa            60 kb random "host" genome
   microbes.fa        ctgA (mcrA gene, + strand), ctgB (nirK gene, - strand),
                      ctgC (decoy: mcrA homolog at ~65% aa identity, not a target),
@@ -10,14 +10,16 @@ Contents (seeded, error-free reads, Q40)
                      ctgE (a second nirK, fused behind a 500 aa domain that is not nirK)
                      ctgF (a protein that the DB calls nirS and the curation finds unresolved)
                      ctgG (two nirK genes for the same protein side by side, + strand, 600 bp apart)
+                     ctgH (mcrA3 = mcrA at 55% aa, and a nosZ gene)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
                      nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene),
-                     cd1_ref (ctgF's protein)
-  id2gene.map        mcrA_ref, mcrA2_ref -> mcrA; nirK_ref, nirK_frag, nirK_fused -> nirK; cd1_ref -> nirS (decoy_ref
+                     cd1_ref (ctgF's protein), mcrA3_ref, nosZ_ref (ctgH's proteins)
+  id2gene.map        mcrA_ref, mcrA2_ref, mcrA3_ref -> mcrA; nosZ_ref -> nosZ; nirK_ref, nirK_frag, nirK_fused -> nirK; cd1_ref -> nirS (decoy_ref
                      deliberately unmapped)
   relabel.tsv        DB curation: nirK_fused counts only on hits of >= 650 aa (500 aa of domain + half of nirK);
                      cd1_ref is counted as nirS_unresolved
   gene_lengths.tsv   canonical lengths (300 aa) for the counting unit
+  guild_refs.tsv/faa mcrA_ref = methanogen, mcrA3_ref = anme, nosZ_ref = clade_I, a nosZ at 55% aa = clade_II (R47)
   S1.fastq.gz        host 'cow': microbial reads + host reads + 2 short reads
   S2.fastq.gz        host 'none': microbial reads incl. decoy reads + 1 short read
   samplesheet.csv, hosts.csv
@@ -38,7 +40,10 @@ added; a separate seed keeps everything above byte-identical)
   expected_mag.json  exact expected reps, gene copies, roles, flags, CoverM zero pattern and ENV_LINK verdicts
 
 One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
-both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). One S1 read holds an inverted pair (two real mcrA copies in
+both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). That half has read errors in
+6 codons, each of which turns a residue of mcrA into that of mcrA2: DIAMOND aligns an entry only on the strand of its best seed
+hit, and with two equal halves the thread that comes first decides, so that the decoy or nothing was left on one of them in half of the
+searches with 2 threads. Now mcrA_ref clearly fits the first half better and mcrA2_ref the second. One S1 read holds an inverted pair (two real mcrA copies in
 opposite orientation, 2 kb apart): it also shows mcrA on both strands but must count twice (R38).
 
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
@@ -49,6 +54,8 @@ is 62% of nirK_fused, so it passes --subject-cover 50 too, but it holds no nirK 
 One S2 read holds ctgF's gene: one nirS_unresolved, no nirS, and no change of the N2O index.
 One S2 read holds both genes of ctgG. nirK_ref is the only entry that covers half of nirK, so a search that keeps one
 alignment per entry and read (DIAMOND's default) finds one copy; both must count (R50).
+One S1 read holds both genes of ctgH: its mcrA is anme and its nosZ clade_I. Every other mcrA copy, the mcrA2 of ctgD (85% aa to
+mcrA_ref, less than half to mcrA3_ref) included, is methanogen; none is unresolved (R47).
 """
 import gzip
 import json
@@ -235,18 +242,28 @@ def main(out):
     seq = rand_dna(rng_g, 15_000)
     contigs["ctgG"] = (seq[:4000] + back_translate(rng_g, nir) + seq[4900:5500] + back_translate(rng_g, nir) + seq[6400:])
     pair["ctgG"] = [(4000, "nirK"), (5500, "nirK")]
+    rng_h = random.Random(23)            # ctgH: mcrA3 at 4000 and nosZ at 6500, both +, own seed again
+    mcr3, nos = mutate(rng_h, mcr, 0.45), "M" + "".join(rng_h.choice(AA) for _ in range(GENE_AA - 1))
+    nos2 = mutate(rng_h, nos, 0.45)
+    seq = rand_dna(rng_h, 15_000)
+    contigs["ctgH"] = (seq[:4000] + back_translate(rng_h, mcr3) + seq[4900:6500] + back_translate(rng_h, nos) + seq[7400:])
+    pair["ctgH"] = [(4000, "mcrA"), (6500, "nosZ")]
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
     (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>mcrA2_ref\n{mcr2}\n>nirK_ref\n{nir}\n"
                                  f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n>nirK_fused\n{fused}\n"
-                                 f">cd1_ref\n{cd1}\n")
+                                 f">cd1_ref\n{cd1}\n>mcrA3_ref\n{mcr3}\n>nosZ_ref\n{nos}\n")
+    guild_refs = [("mcrA_ref", "mcrA", "methanogen", mcr), ("mcrA3_ref", "mcrA", "anme", mcr3),
+                  ("nosZ_ref", "nosZ", "clade_I", nos), ("nosZ2_ref", "nosZ", "clade_II", nos2)]
+    (out / "guild_refs.faa").write_text("".join(f">{r}\n{s}\n" for r, _, _, s in guild_refs))
+    (out / "guild_refs.tsv").write_text("ref_id\tgene\tguild\n" + "".join(f"{r}\t{g}\t{x}\n" for r, g, x, _ in guild_refs))
     (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nmcrA2_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n"
-                                     "nirK_fused\tnirK\ncd1_ref\tnirS\n")
+                                     "nirK_fused\tnirK\ncd1_ref\tnirS\nmcrA3_ref\tmcrA\nnosZ_ref\tnosZ\n")
     (out / "relabel.tsv").write_text(f"id\taction\treason\nnirK_fused\tmin_aa:{500 + GENE_AA // 2}\tnirK: B oversize\n"
                                      "cd1_ref\tnirS_unresolved\tnirS: U unresolved\n")
     (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n"
-                                          f"nirS\t{GENE_AA}\nnirS_unresolved\t{GENE_AA}\n")
+                                          f"nirS\t{GENE_AA}\nnirS_unresolved\t{GENE_AA}\nnosZ\t{GENE_AA}\n")
 
     def cover(ctg, rs, re_):
         name, gs, _ = genes[ctg]
@@ -262,7 +279,8 @@ def main(out):
                ("ctgB", 12000, 3000, False),  # no gene
                ("ctgB", 8580, 3000, False),   # nirK ~36% (its N-terminal 107 aa): not counted
                ("ctgD", 4500, 5000, False),   # inverted pair: mcrA 100% (+) and mcrA2 100% (-) -> two copies
-               ("ctgA", 5000, 600, False)],   # short read: removed by chopper
+               ("ctgA", 5000, 600, False),    # short read: removed by chopper
+               ("ctgH", 3000, 5500, False)],  # mcrA3 100% -> anme, nosZ 100% -> clade_I
         "S2": [("ctgA", 3500, 4000, True),    # mcrA 100%
                ("ctgB", 7500, 2000, False),   # nirK 100%
                ("ctgB", 8200, 2500, True),    # nirK ~78%
@@ -275,16 +293,28 @@ def main(out):
                ("ctgF", 4000, 3000, True),    # cd1 protein 100% -> nirS_unresolved, not nirS
                ("ctgG", 3000, 4500, False)],  # two nirK 100%, same strand -> two copies
     }
+    def guilds(plan, n):
+        on_h = sum(ctg == "ctgH" for ctg, *_ in plan)          # its reads hold both genes whole
+        return {"mcrA": {"methanogen": n["mcrA"] - on_h, "anme": on_h, "unresolved": 0},
+                "nosZ": {"clade_I": n["nosZ"], "clade_II": 0, "unresolved": 0}}
+
     host_reads = {"S1": [(h, 3000) for h in (1000, 9000, 20000, 33000, 41000, 52000)], "S2": []}
 
     expected, sheet = {}, ["sample,group,fastq,host"]
     for i, (sample, plan) in enumerate(plans.items()):
-        recs, gene_counts = [], {"mcrA": 0, "nirK": 0, "nirS": 0, "nirS_unresolved": 0}
+        recs, gene_counts = [], {"mcrA": 0, "nirK": 0, "nirS": 0, "nirS_unresolved": 0, "nosZ": 0}
         n_host = n_short = 0
         clean_reads = clean_bases = returned = 0
         for k, (ctg, s, n, rev) in enumerate(plan):
             seq = contigs[ctg][s:s + n]
-            seq = seq + rc(seq) if rev == "fb" else (rc(seq) if rev else seq)
+            if rev == "fb":
+                back = seq
+                for aa in [a for a in range(GENE_AA) if mcr[a] != mcr2[a]][::7][:6]:      # read errors: mcrA -> mcrA2
+                    p = genes[ctg][1] - s + 3 * aa
+                    back = back[:p] + CODONS[mcr2[aa]][0] + back[p + 3:]
+                seq = seq + rc(back)
+            else:
+                seq = rc(seq) if rev else seq
             recs.append((f"{sample}_m{k}", seq))
             if len(seq) < 1000:
                 n_short += 1
@@ -315,6 +345,7 @@ def main(out):
             "host_removed_bases": clean_bases,
             "returned_bases": returned,
             "genes": gene_counts,
+            "guilds": guilds(plan, gene_counts),
         }
         sheet.append(f"{sample},{i},{out / (sample + '.fastq.gz')},"
                      f"{'cow' if sample == 'S1' else 'none'}")

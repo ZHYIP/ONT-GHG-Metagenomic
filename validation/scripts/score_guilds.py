@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score guild calls (read_guilds.py call) of simulated panels. Rules and pass marks: validation/guilds/README.md, section 5.
+"""Score guild calls (bin/ghg_read_guilds.py call) of simulated panels. Rules and pass marks: validation/guilds/README.md, section 5.
 
 A counted copy is scored when make_read_truth.py has the same gene for the same read and all its rows of that gene come
 from one genome. The guild of the genome is read from the panel table; copies of 'disputed' genomes are counted, not scored.
@@ -13,8 +13,8 @@ from collections import defaultdict
 from math import comb
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import read_guilds as rg       # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bin"))
+import ghg_read_guilds as rg   # noqa: E402
 
 COLS = ["gene", "guild", "genus_in_refs", "genomes", "genomes_right", "copies", "resolved", "correct", "accuracy_resolved",
         "accuracy_low", "accuracy_high", "share_unresolved", "unresolved_low", "unresolved_high"]

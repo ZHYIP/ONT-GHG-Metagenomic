@@ -1,16 +1,29 @@
 {
   "S1": {
     "host": "cow",
-    "raw_reads": 14,
-    "qc_pass_reads": 13,
-    "host_removed_reads": 7,
-    "host_removed_bases": 23000,
+    "raw_reads": 15,
+    "qc_pass_reads": 14,
+    "host_removed_reads": 8,
+    "host_removed_bases": 28500,
     "returned_bases": 0,
     "genes": {
-      "mcrA": 4,
+      "mcrA": 5,
       "nirK": 1,
       "nirS": 0,
-      "nirS_unresolved": 0
+      "nirS_unresolved": 0,
+      "nosZ": 1
+    },
+    "guilds": {
+      "mcrA": {
+        "methanogen": 4,
+        "anme": 1,
+        "unresolved": 0
+      },
+      "nosZ": {
+        "clade_I": 1,
+        "clade_II": 0,
+        "unresolved": 0
+      }
     }
   },
   "S2": {
@@ -24,7 +37,20 @@
       "mcrA": 2,
       "nirK": 5,
       "nirS": 0,
-      "nirS_unresolved": 1
+      "nirS_unresolved": 1,
+      "nosZ": 0
+    },
+    "guilds": {
+      "mcrA": {
+        "methanogen": 2,
+        "anme": 0,
+        "unresolved": 0
+      },
+      "nosZ": {
+        "clade_I": 0,
+        "clade_II": 0,
+        "unresolved": 0
+      }
     }
   }
 }
