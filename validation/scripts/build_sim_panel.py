@@ -73,8 +73,11 @@ def fetch(row, refs):
         acc = row["accessions"].split(",")
         for i in range(5):
             try:
-                with urllib.request.urlopen(EFETCH + ",".join(acc), timeout=180) as r:
-                    text = r.read().decode()
+                text = ""
+                for j in range(0, len(acc), 100):       # draft genomes have more contigs than one address can hold
+                    with urllib.request.urlopen(EFETCH + ",".join(acc[j:j + 100]), timeout=180) as r:
+                        text += r.read().decode()
+                    time.sleep(0.5)
                 break
             except OSError:
                 if i == 4:

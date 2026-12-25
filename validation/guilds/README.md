@@ -174,6 +174,21 @@ candidate with its verdict to `anme_candidates_v1.tsv` and the panel to `validat
    of 3 lineages. The guild enters the pipeline (R47) with these marks met; a guild that misses them is reported as `unresolved`, not dropped in silence.
 8. Scored once. The four environment panels stay as they were scored.
 
+### 5b. Three corrections of 5a, made on 2026-12-25 after the genomes were annotated and before any read was simulated
+
+1. **KOfam has no model of the alkane oxidisers' gene (acrA).** All 21 such genes in the seven correctly named genomes score 582 to 658 on K00399, whose threshold is
+   741.47. By rule 4 no alkane oxidiser could enter. For the three alkane-oxidiser lineages the true gene is therefore a protein that scores 500 or more on K00399 and stays below
+   the threshold. The guild call is scored on it. That KOfam does not call it mcrA is kept as a result of its own: a pipeline that counts it as mcrA counts an alkane oxidiser as if it made or used methane.
+2. **NCBI names can be wrong.** Three "Alkanophagales" records of one submission (PRJNA1126655) are 78 to 80 % identical to ANME-1 genomes over all shared proteins,
+   and less than 60 % to *Alkanophaga*; one "*Methanoperedens* sp." (GCA_057668225.1) is 46 % identical to its nearest *Methanoperedens*. A genome is now taken only when its mean protein identity
+   (best hits, mcr-like genes left out, at least 200 proteins) to a genome of the same lineage from another BioProject is at least 60 %. The correctly named ones lie
+   above 66 %. *Ethanoperedens* has one genome, so its name could not be checked this way.
+3. **Alkane oxidisers carry several copies.** Rule 4 compared the best gene of each genome, so two genomes of one *Syntropharchaeum* species (96 to 98 % identical) both entered, each with
+   another copy as its best. The best gene is now compared with every gene of the genomes taken before.
+
+The files follow from these: `anme_candidates_v1.tsv` (every candidate and its verdict), `anme_panel_v1.tsv` (guild, references left out), `anme_genes_v1.tsv` (true genes, used in
+place of the panel's own KOfam table), `../panels/anme_v1.tsv` (genomes).
+
 ## 6. What this can never show
 
 - A methanogen's DNA is not methane production, and an ANME's DNA is not methane oxidation. ANME-1 may also make methane (Beulig 2019, Kevorkian 2021, abstracts),

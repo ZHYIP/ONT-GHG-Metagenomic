@@ -195,18 +195,45 @@ def test_score_table(tmp_path):
 
 
 def test_anme_panel_takes_the_first_different_genomes_of_a_lineage():
-    """Rules 4 of validation/guilds/README.md 5a: order kept, near-identical and incomplete McrA passed over, five per lineage."""
+    """Rules 4 of validation/guilds/README.md 5a and 2 of 5b: order kept; near-identical genes, incomplete genes and wrongly named genomes passed over."""
     import pick_anme_panel as pick
-    rows = [dict(lineage="ANME-1", assembly=f"GCA_{i}.1") for i in range(9)]
+    rows = [dict(lineage="ANME-1", assembly=f"GCA_{i}.1") for i in range(10)]
     name = pick.genome_name
-    found = {name(r): [(900.0, "p", c * 500)] for r, c in zip(rows, "KABCDEFGH")}
-    found[name(rows[1])] = []                                                      # no mcrA
+    found = {name(r): [(900.0, "p", c * 500)] for r, c in zip(rows, "KABCDEFGHI")}
+    found[name(rows[1])] = []                                                      # no gene
     found[name(rows[2])] = [(900.0, "p", "B" * 479)]                               # cut off
     found[name(rows[3])] = [(950.0, "p", "X" * 100), (900.0, "q", "C" * 500)]      # the best complete one counts
     found[name(rows[4])] = [(900.0, "p", "C" * 500)]                               # as rows[3]
+    support = {name(r): 60.0 for r in rows} | {name(rows[5]): 59.9, name(rows[6]): None}   # None: nothing to compare with
     taken = ["K" * 500]                                                            # known from another panel
-    n = pick.walk(rows, found, taken, lambda q, others: 95.0 if q in others else 94.9)
-    assert [r["verdict"] for r in rows] == ["same as one taken", "no mcrA", "no complete mcrA", "taken", "same as one taken"] + ["taken"] * 4
-    assert n == 5 and len(taken) == 6 and rows[3]["mcrA_copies"] == 2 and rows[3]["best_mcrA_aa"] == 500
+    n = pick.walk(rows, found, support, taken, lambda q, others: 95.0 if q in others else 94.9)
+    assert [r["verdict"] for r in rows] == ["same as one taken", "no gene", "no complete gene", "taken", "same as one taken",
+                                            "genome is not of this lineage"] + ["taken"] * 4
+    assert n == 5 and len(taken) == 7 and rows[3]["gene_copies"] == 2 and rows[3]["best_gene_aa"] == 500 and rows[6]["lineage_aai"] == "-"
+    paralogues = {name(rows[0]): [(9.0, "p", "A" * 500), (8.0, "q", "B" * 500)], name(rows[1]): [(9.0, "p", "B" * 500)]}
+    pick.walk(rows[:2], paralogues, {}, [], lambda q, others: 95.0 if q in others else 0.0)
+    assert rows[1]["verdict"] == "same as one taken"                               # compared with every gene of a genome, not only its best
     more = [dict(lineage="ANME-1", assembly="GCA_10.1")]
-    assert pick.walk(rows[3:] + more, found, [], lambda q, o: 0.0) == 5 and more[0]["verdict"] == "not needed"
+    assert pick.walk(rows[3:5] + rows[6:] + more, found, {}, [], lambda q, o: 0.0) == 5 and more[0]["verdict"] == "not needed"
+
+
+def test_a_genome_is_supported_by_its_lineage_from_another_project_only():
+    import pick_anme_panel as pick
+    rows = [dict(lineage=x, bioproject=p, assembly=a + ".1") for x, p, a in (("A", "P1", "g1"), ("A", "P1", "g2"), ("A", "P2", "g3"), ("B", "P3", "g4"))]
+    aai = {("A_g1", "A_g2"): 95.0, ("A_g1", "A_g3"): 57.0, ("A_g2", "A_g1"): 95.0, ("A_g3", "A_g1"): 58.0, ("A_g1", "B_g4"): 79.0}
+    assert pick.lineage_support(rows, aai) == {"A_g1": 57.0, "A_g2": 0.0, "A_g3": 58.0, "B_g4": None}
+
+
+def test_wgs_master_names_every_contig():
+    import pick_anme_panel as pick
+    assert pick.wgs_contigs("LOCUS x\nWGS         JAOQIL010000009-JAOQIL010000011\nORIGIN") == ["JAOQIL010000009", "JAOQIL010000010", "JAOQIL010000011"]
+    assert pick.wgs_contigs("WGS  ABCD02000001") == ["ABCD02000001"]
+
+
+def test_panel_table_leaves_near_identical_references_out_for_every_genome():
+    import pick_anme_panel as pick
+    refs = [dict(ref_id=i, lineage=x, seq=s) for i, x, s in (("r1", "ANME-2a", "A"), ("r2", "ANME-1", "B"), ("r3", "Syntropharchaeum", "C"), ("r4", "ANME-1", "D"))]
+    taken = [("g1", "ANME-2ab", "anme", ["A"]), ("g2", "ANME-1", "anme", ["x", "B"]), ("g3", "Syntropharchaeales", "alkane_oxidiser", ["y"])]
+    rows = list(pick.guild_rows(taken, refs, lambda p, seqs: [95.0 if s == p else 94.9 for s in seqs]))
+    assert rows == [["g1", "mcrA", "anme", "ANME-2ab", "no", "r1"], ["g2", "mcrA", "anme", "ANME-1", "yes", "r2"],
+                    ["g3", "mcrA", "alkane_oxidiser", "Syntropharchaeales", "yes", "-"]]
