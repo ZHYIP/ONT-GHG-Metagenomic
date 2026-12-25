@@ -192,3 +192,21 @@ def test_score_table(tmp_path):
     assert [rows["yes"][c] for c in cols] == ["1", "0", "1", "1", "0", "0.0000", "0.0000"]
     assert r.stdout.splitlines() == ["not scored: 1 mcrA (no truth)", "not scored: 1 mcrA (several genomes)",
                                      "not scored: 1 nosZ (disputed genome, called clade_I)"]
+
+
+def test_anme_panel_takes_the_first_different_genomes_of_a_lineage():
+    """Rules 4 of validation/guilds/README.md 5a: order kept, near-identical and incomplete McrA passed over, five per lineage."""
+    import pick_anme_panel as pick
+    rows = [dict(lineage="ANME-1", assembly=f"GCA_{i}.1") for i in range(9)]
+    name = pick.genome_name
+    found = {name(r): [(900.0, "p", c * 500)] for r, c in zip(rows, "KABCDEFGH")}
+    found[name(rows[1])] = []                                                      # no mcrA
+    found[name(rows[2])] = [(900.0, "p", "B" * 479)]                               # cut off
+    found[name(rows[3])] = [(950.0, "p", "X" * 100), (900.0, "q", "C" * 500)]      # the best complete one counts
+    found[name(rows[4])] = [(900.0, "p", "C" * 500)]                               # as rows[3]
+    taken = ["K" * 500]                                                            # known from another panel
+    n = pick.walk(rows, found, taken, lambda q, others: 95.0 if q in others else 94.9)
+    assert [r["verdict"] for r in rows] == ["same as one taken", "no mcrA", "no complete mcrA", "taken", "same as one taken"] + ["taken"] * 4
+    assert n == 5 and len(taken) == 6 and rows[3]["mcrA_copies"] == 2 and rows[3]["best_mcrA_aa"] == 500
+    more = [dict(lineage="ANME-1", assembly="GCA_10.1")]
+    assert pick.walk(rows[3:] + more, found, [], lambda q, o: 0.0) == 5 and more[0]["verdict"] == "not needed"

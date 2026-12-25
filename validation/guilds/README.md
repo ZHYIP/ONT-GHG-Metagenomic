@@ -154,6 +154,26 @@ python3 $R/validation/scripts/score_guilds.py --calls $N.guild_calls.tsv.gz --tr
 `score_guilds.py` takes the calls and truth tables of all four panels at once; the pass marks apply to that joint table. The search took under 2 minutes on one
 thread for 4,890 fragments, so the four panels need well under 0.5 CPU-hour, 1 GB of memory and 100 MB of disk on top of the panel runs.
 
+### 5a. Add-on panel of ANME and alkane oxidisers: rules fixed before any sequence was opened
+
+Written on 2026-12-25 from names, release dates and assembly sizes only. Script: `validation/scripts/pick_anme_panel.py`; it writes every
+candidate with its verdict to `anme_candidates_v1.tsv` and the panel to `validation/panels/anme_v1.tsv`.
+
+1. Candidates: NCBI assemblies released from 2022-01-01 on (the ANME references were published before 2022), contig N50 at least 10 kb (reads are 8 kb on average).
+2. Guild from the NCBI taxonomy, never from a sequence: `anme` = order Methanophagales (ANME-1), families Methanocomedenaceae (ANME-2a, 2b) and
+   Methanogasteraceae (ANME-2c), genus *Methanoperedens* (ANME-2d); `alkane_oxidiser` = orders Syntropharchaeales and Alkanophagales, genus
+   *Ethanoperedens* (GoM-Arc1).
+3. Left out: records with only the family name Methanoperedentaceae, because an ethane oxidiser is filed under it (GB37, section 2);
+   Hadarchaeota and Bathyarchaeota, where a name does not say whether the genome has an mcr and which kind. ANME-3 has no candidate.
+4. Per lineage, from the highest contig N50 down: a genome is taken when KOfam finds an mcrA in it (K00399 above its own threshold, at least 480 aa) and its best
+   one is less than 95 % identical to that of every genome taken before and of BLZ2, which the environment panels hold. Stop at 5 per lineage.
+5. Every genome at 5x, seed 1, the read model and search of `run_benchmark_panel.sh`. Truth for the gene: KOfam, as in section 5.
+6. References at least 95 % identical to a McrA of the panel are left out of the search result (section 5, rule 1). `genus_in_refs` is by lineage here,
+   because most records have no genus: yes when a reference of the same lineage as in `guild_refs.tsv` is left after that.
+7. M stays 0.19. The pass marks are those of section 5: accuracy at least 0.90 among resolved and at most 0.50 unresolved, given only with at least 5 genomes
+   of 3 lineages. The guild enters the pipeline (R47) with these marks met; a guild that misses them is reported as `unresolved`, not dropped in silence.
+8. Scored once. The four environment panels stay as they were scored.
+
 ## 6. What this can never show
 
 - A methanogen's DNA is not methane production, and an ANME's DNA is not methane oxidation. ANME-1 may also make methane (Beulig 2019, Kevorkian 2021, abstracts),
