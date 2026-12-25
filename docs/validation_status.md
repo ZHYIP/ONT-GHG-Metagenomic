@@ -414,4 +414,6 @@ simulated. Scored once. Result and tables: [validation/guilds/scored_anme/RESULT
   with all of ANME-1 left out, more than half of its fragments got a wrong guild (`validation/guilds/README.md`, section 4a).
 - **The mcrA count holds almost no alkane oxidisers:** 1 of their 64 genes was counted, against 70 of 70 of the ANME. Their own guild has no verdict for this reason.
 - Four of the genomes looked at carry a wrong name at NCBI; they were found by comparing whole proteomes and left out.
-- Not tested: ANME-3, real reads of any ANME, haloarchaeal nosZ.
+- **Real reads, a look without a mark:** all 76 counted nosZ copies of the mocks MSA-1002 and MSA-1003 are named clade I, which is right; the genus has no reference
+  ([validation/guilds/real_mocks/RESULT.md](../validation/guilds/real_mocks/RESULT.md)).
+- Not tested: ANME-3, real reads of any mcrA carrier, clade II on real reads, haloarchaeal nosZ.

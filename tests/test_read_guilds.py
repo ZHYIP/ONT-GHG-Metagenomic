@@ -119,6 +119,14 @@ def test_committed_anme_score_follows_from_the_committed_calls(tmp_path):
         "anme": (70, 70), "alkane_oxidiser": (1, 64)}
 
 
+def test_real_mock_calls_are_as_reported():
+    for mock, copies in (("msa1002", 50), ("msa1003", 26)):
+        rows = list(csv.DictReader(gzip.open(G / "real_mocks" / f"{mock}.guild_calls.tsv.gz", "rt"), delimiter="\t"))
+        assert [(r["gene"], r["guild"]) for r in rows] == [("nosZ", "clade_I")] * copies
+        assert round(min(float(r["margin"]) for r in rows), 2) == 0.46
+    assert not [r for r in rg.read_refs(ROOT / "assets" / "ghg_guild_refs.tsv").values() if "Pseudomonas" in r["organism"]]
+
+
 def test_hits_of_an_unknown_segment_stop_the_call(d):
     (d / "hits.tsv").write_text("S1|r3|1|4|mcrA\tM1\t80\t2\t500\n")
     r = run(d, "call", "--calls", "calls.tsv", "--hits", "hits.tsv", "--refs", "refs.tsv", "--margin", "0.1")
