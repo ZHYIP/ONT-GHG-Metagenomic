@@ -43,6 +43,23 @@ outputs:
     values:
       counted: ["0", "1"]
       note: ["", partial, foldback]
+  ghg/ghg_reads_guilds.tsv:
+    producer: GHG_READ_GUILDS
+    built_from: every counted mcrA and nosZ copy of ghg_reads_calls, cut out of the host_removed read and searched against assets/ghg_guild_refs.faa; the best guild is named when the second best scores at least ghg_guild_margin lower and it is one of ghg_guilds, otherwise unresolved. Per sample and gene the copies add up to ghg_reads_counts
+    columns: [sample, gene, guild, copies]
+    values:
+      gene: [mcrA, nosZ]
+      guild: [methanogen, anme, alkane_oxidiser, clade_I, clade_II, haloarchaea, unresolved]
+    finite: [copies]
+  ghg/ghg_reads_guild_calls.tsv.gz:
+    producer: GHG_READ_GUILDS
+    built_from: one row per counted mcrA and nosZ copy of ghg_reads_calls, same sample, read_id, qstart, qend; best_guild is empty for a copy without a hit on a reference and can be a guild outside ghg_guilds; margin = 1 - second best / best bitscore
+    columns: [sample, read_id, qstart, qend, gene, guild, best_guild, margin]
+    values:
+      gene: [mcrA, nosZ]
+      guild: [methanogen, anme, alkane_oxidiser, clade_I, clade_II, haloarchaea, unresolved]
+      best_guild: ["", methanogen, anme, alkane_oxidiser, clade_I, clade_II, haloarchaea]
+    finite: [margin]
   ghg/foldback/{sample}.foldback.tsv:
     producer: FOLDBACK_READS
     built_from: reads with DIAMOND hits on both strands, each aligned to its own reverse complement (minimap2/mappy map-ont, forward strand only); foldback = 1 if a matched stretch is its own mirror (>= 50% overlap with its reverse-complement partner); pal_start/pal_end = that stretch, 1-based inclusive like DIAMOND qstart/qend

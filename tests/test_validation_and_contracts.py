@@ -252,6 +252,13 @@ def test_benchmarks_search_with_the_pipelines_command():
     wanted = re.search(r"(--long-reads .*?) -b ", pipeline).group(1)
     assert wanted == "--long-reads --max-hsps 0 --evalue 1e-10 --id 50 --subject-cover 50"
     columns = re.search(r"--outfmt (6 [a-z ]+?) --threads", pipeline).group(1)
+    guild_panel = " ".join((ROOT / "validation" / "scripts" / "run_guild_panel.sh").read_text().replace("\\\n", " ").split())
+    assert f"-d db/both.dmnd -o hits/a.tmp {wanted} -b " in guild_panel and f"--outfmt {columns} " in guild_panel
+    validated = "-F 15 --very-sensitive -k0 -e 1e-5 --max-hsps 1 --outfmt 6 qseqid sseqid pident length bitscore"
+    assert validated in guild_panel                                                # and the guild search, in any order of its options
+    block = re.search(r"process DIAMOND_GUILDS \{.*?\n        diamond blastx (.*?)\n    else", main, re.S).group(1)
+    assert not [o for o in re.findall(r"--?[A-Za-z][\w-]*(?: [\w.-]+(?= |$))?", validated.replace("-e 1e-5", "--evalue 1e-5").split(" --outfmt")[0]) if o not in block]
+    assert "--outfmt 6 qseqid sseqid pident length bitscore" in block
     for script in ("run_benchmark_panel.sh", "run_benchmark_d6331.sh"):
         text = (ROOT / "validation" / "scripts" / script).read_text()
         search = re.search(r"diamond blastx -q \S+ -d db/both\.dmnd -o hits/a\.tmp (.*?) -b ", text, re.S).group(1)

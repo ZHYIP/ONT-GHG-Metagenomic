@@ -42,6 +42,10 @@ Made from `nextflow_schema.json` by `scripts/parameters_md.py`; do not edit by h
 | `--ghg_min_gene_frac` | number | `0.5` | A region counts as a gene copy if it covers at least this fraction of the usual length. |
 | `--ghg_aliases` | string | `${projectDir}/assets/ghg_gene_aliases.tsv` | Database gene names that mean the same gene. |
 | `--ghg_relabel` | string | `${projectDir}/assets/ghg_db_relabel.tsv` | Corrections to the database labels. Valid for NCyc_100 + MCycDB_2021 only. |
+| `--ghg_guild_refs` | string | `${projectDir}/assets/ghg_guild_refs.tsv` | Reference proteins of the guild call: which are methanogen, ANME, alkane oxidiser (mcrA), clade I, clade II, haloarchaea (nosZ). |
+| `--ghg_guild_fasta` | string | `${projectDir}/assets/ghg_guild_refs.faa` | Sequences of those reference proteins. |
+| `--ghg_guilds` | string | `methanogen,anme,clade_I,clade_II` | Guilds that are named in the output, comma-separated: those that passed their validation. alkane_oxidiser and haloarchaea exist too, untested; such a copy is unresolved. |
+| `--ghg_guild_margin` | number | `0.19` | A guild is named when the next best one scores at least this fraction lower; otherwise the copy is unresolved. |
 
 ## Marker genes in genomes (MAGs)
 

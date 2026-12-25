@@ -26,7 +26,7 @@ nextflow run "$ROOT/main.nf" -stub-run -c "$ROOT/conf/test.config" \
     --kofam_profiles kofam/profiles --kofam_ko_list kofam/ko_list --env_metadata env.csv --outdir "$T/results"
 
 for f in preprocess/read_retention.tsv pipeline_info/samplesheet.validated.csv samplesheets/mag_samplesheet.csv samplesheets/taxprofiler_samplesheet.csv \
-         ghg/ghg_reads_per_Gb.tsv ghg/ghg_reads_indices.tsv ghg/ghg_reads_calls.tsv.gz ghg/env_associations.tsv \
+         ghg/ghg_reads_per_Gb.tsv ghg/ghg_reads_indices.tsv ghg/ghg_reads_calls.tsv.gz ghg/ghg_reads_guilds.tsv ghg/env_associations.tsv \
          ghg/mag_ghg_genes.tsv ghg/mag_mapping_summary.tsv ghg/report.html \
          pipeline_info/run_info_preprocess.txt pipeline_info/run_info_ghg.txt; do
     [[ -e "results/$f" ]] || { echo "MISSING: $f"; exit 1; }

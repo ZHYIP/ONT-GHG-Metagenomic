@@ -15,7 +15,7 @@ DATA = ROOT / "tests" / "testdata"
 def test_profile_names_files_that_exist_and_stay_small():
     text = (ROOT / "conf" / "test_profile.config").read_text()
     paths = re.findall(r"\$\{projectDir\}/([^\",]+)", text)
-    assert len(paths) == 14
+    assert len(paths) == 16
     for p in paths:
         assert list(ROOT.glob(p)), f"{p}: not in the repository"
     assert sum(f.stat().st_size for f in DATA.rglob("*") if f.is_file()) < 500_000
@@ -34,7 +34,7 @@ def test_shipped_data_equal_the_generator(tmp_path):
     out = tmp_path / "d"
     subprocess.run([sys.executable, ROOT / "tests" / "minidata" / "make_minidata.py", out], check=True, capture_output=True)
     shipped = sorted(str(f.relative_to(DATA)) for f in DATA.rglob("*") if f.is_file())
-    assert len(shipped) == 26
+    assert len(shipped) == 28
     for name in shipped:
         want, got = (out / name).read_bytes(), (DATA / name).read_bytes()
         if name.endswith(".gz"):                                   # gzip writes the time of day into its header

@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each.** 43 of 50 requirements are tested with exact expected outputs, 3 partly, 4 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each.** 44 of 50 requirements are tested with exact expected outputs, 3 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 
@@ -95,6 +95,7 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
                          mag_ghg_sample_potential.tsv,   ghg_reads_calls.tsv.gz, contradicted /
                          mag_mapping_summary.tsv★,       ghg_reads_indices.tsv★, below detection /
                          community potential %)          ghg/foldback/*.tsv,     not measured)
+                                                         ghg_reads_guilds.tsv★,
                                                          report.html★)
 ```
 

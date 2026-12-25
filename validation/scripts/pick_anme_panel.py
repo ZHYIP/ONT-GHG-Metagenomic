@@ -31,7 +31,7 @@ LINEAGES = [                            # lineage, guild, NCBI name searched, te
     ("Syntropharchaeales", "alkane_oxidiser", "Syntropharchaeales", ""),
     ("Alkanophagales", "alkane_oxidiser", "Alkanophagales", ""),
     ("GoM-Arc1", "alkane_oxidiser", "Candidatus Ethanoperedens", "Ethanoperedens")]
-REF_LINEAGES = {"ANME-2ab": ("ANME-2a", "ANME-2b"), "Syntropharchaeales": ("Syntropharchaeum",)}      # names in guild_refs.tsv
+REF_LINEAGES = {"ANME-2ab": ("ANME-2a", "ANME-2b"), "Syntropharchaeales": ("Syntropharchaeum",)}      # names in assets/ghg_guild_refs.tsv
 MIN_N50, MIN_AA, MAX_IDENTITY, PER_LINEAGE = 10_000, 480, 95.0, 5
 MIN_AAI, MIN_SHARED = 60.0, 200         # genome identity to its lineage: mean over at least this many proteins
 ACR_SCORE = 500.0                       # K00399 score of an alkane oxidiser's gene: from here up to the KO's own threshold
@@ -193,7 +193,7 @@ def walk(rows, found, support, taken_seqs, closest):
 
 
 def guild_rows(taken, refs, near):
-    """Rows of the scorer's panel table. taken: (genome, lineage, guild, McrA proteins); refs: rows of guild_refs.tsv with `seq`;
+    """Rows of the scorer's panel table. taken: (genome, lineage, guild, McrA proteins); refs: rows of ghg_guild_refs.tsv with `seq`;
     near(protein, seqs) -> identities. A reference close to any McrA of the panel is left out for all; a lineage counts as
     'in the references' when one of its references is still there."""
     drop = {}
@@ -241,8 +241,8 @@ def main():
           [[genome_name(r), ",".join(contigs[genome_name(r)]), "-", "-", r["guild"], r["assembly"],
             f"{r['organism']}, {r['lineage']}, contig N50 {r['contig_n50']}"] for r in panel])
     write("anme_genes_v1.tsv", "contig start end gene genome protein ko score threshold aa_len".split(), [g[3] for r in panel for g in found[genome_name(r)]])
-    seqs = dict(amr.read_fasta(HERE.parent / "guilds" / "guild_refs.faa"))
-    with open(HERE.parent / "guilds" / "guild_refs.tsv") as fh:
+    seqs = dict(amr.read_fasta(HERE.parents[1] / "assets" / "ghg_guild_refs.faa"))
+    with open(HERE.parents[1] / "assets" / "ghg_guild_refs.tsv") as fh:
         refs = [dict(r, seq=seqs[r["ref_id"]]) for r in csv.DictReader(fh, delimiter="\t") if r["gene"] == "mcrA"]
     write("anme_panel_v1.tsv", "genome gene guild basis genus_in_refs refs_left_out".split(),
           guild_rows([(genome_name(r), r["lineage"], r["guild"], [g[2] for g in found[genome_name(r)]]) for r in panel], refs, lambda q, s: identities(q, s, work)))

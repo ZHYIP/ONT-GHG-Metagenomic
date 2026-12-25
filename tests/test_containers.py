@@ -35,7 +35,7 @@ def image_versions(image):
 
 def test_conda_and_container_lines_name_the_same_versions():
     procs = processes()
-    assert len(procs) == 17
+    assert len(procs) == 20
     for name, (conda, image) in procs.items():
         have = image_versions(image)
         assert {p: have.get(p) for p in conda} == conda, f"{name}: {image} against {conda}"

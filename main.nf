@@ -308,6 +308,88 @@ process GHG_READ_TABLE {
     """
 }
 
+// R47: which kind of organism each counted mcrA and nosZ copy comes from (methanogen, ANME, alkane oxidiser; nosZ clade).
+// The copies stay those of GHG_READ_TABLE; the search against the guild references only names them
+process GUILD_SEGMENTS {
+    tag "${sample}"
+    conda 'conda-forge::python=3.11'
+    container 'quay.io/biocontainers/python:3.11'
+
+    input:
+    tuple val(sample), path(reads)
+    path calls
+
+    output:
+    path "${sample}.guild_segments.fna"
+
+    script:
+    """
+    ghg_read_guilds.py segments --calls ${calls} --reads ${reads} --sample ${sample} --out ${sample}.guild_segments.fna
+    """
+
+    stub:
+    """
+    touch ${sample}.guild_segments.fna
+    """
+}
+
+process DIAMOND_GUILDS {
+    label 'medium'
+    conda 'bioconda::diamond=2.1.10'
+    container 'quay.io/biocontainers/diamond:2.1.10--h5ca1c30_3'
+
+    input:
+    path segments
+    path guild_fasta
+
+    output:
+    path 'guild_hits.tsv'
+
+    script:
+    // the settings the margin was fixed with (validation/guilds/README.md); no copy in any sample = no query to search
+    """
+    cat ${segments} > all_segments.fna
+    if [ -s all_segments.fna ]; then
+        diamond makedb --in ${guild_fasta} --db guild_refs -p ${task.cpus}
+        diamond blastx \\
+            -q all_segments.fna -d guild_refs -o guild_hits.tsv \\
+            -F 15 --very-sensitive -k0 --max-hsps 1 --evalue 1e-5 \\
+            -b ${params.ghg_diamond_block} -c ${params.ghg_diamond_chunks} \\
+            --outfmt 6 qseqid sseqid pident length bitscore \\
+            --threads ${task.cpus}
+    else
+        touch guild_hits.tsv
+    fi
+    """
+
+    stub:
+    """
+    touch guild_hits.tsv
+    """
+}
+
+process GHG_READ_GUILDS {
+    publishDir "${params.outdir}/ghg", mode: 'copy'
+    conda 'conda-forge::python=3.11'
+    container 'quay.io/biocontainers/python:3.11'
+
+    input:
+    path calls
+    path hits
+    path guild_refs
+    val samples
+
+    output:
+    path 'ghg_reads_guilds.tsv'
+    path 'ghg_reads_guild_calls.tsv.gz'
+
+    script:
+    """
+    ghg_read_guilds.py call --calls ${calls} --hits ${hits} --refs ${guild_refs} \\
+        --named ${params.ghg_guilds} --margin ${params.ghg_guild_margin} --samples ${samples.join(' ')} --out-prefix ghg_reads_guild
+    """
+}
+
 process ENV_LINK {
     publishDir "${params.outdir}/ghg", mode: 'copy'
     conda 'conda-forge::python=3.11 conda-forge::pandas=2.2 conda-forge::numpy=2.4.6 conda-forge::pyyaml=6.0.5'
@@ -606,7 +688,7 @@ workflow {
           --ghg_evalue ${params.ghg_evalue}   --ghg_min_id ${params.ghg_min_id}   --ghg_min_scov ${params.ghg_min_scov}
           --ghg_diamond_block ${params.ghg_diamond_block}   --ghg_diamond_chunks ${params.ghg_diamond_chunks}   (DIAMOND memory)
           --ghg_gene_lengths ${params.ghg_gene_lengths}   --ghg_min_gene_frac ${params.ghg_min_gene_frac}   --ghg_aliases ${params.ghg_aliases}
-          --ghg_relabel ${params.ghg_relabel}
+          --ghg_relabel ${params.ghg_relabel}   --ghg_guild_margin ${params.ghg_guild_margin}
           --bins --checkm2_report --gtdbtk_summary (comma-separated: bac120,ar53) --kofam_profiles --kofam_ko_list
           --env_metadata --env_hypotheses ${params.env_hypotheses}
           --min_completeness ${params.min_completeness}   --max_contamination ${params.max_contamination}   --derep_ani ${params.derep_ani}
@@ -757,6 +839,13 @@ workflow {
             file(params.ghg_aliases, checkIfExists: true),
             file(params.ghg_relabel, checkIfExists: true)
         )
+
+        // ---- which guild each counted mcrA and nosZ copy belongs to ----
+        ch_calls = GHG_READ_TABLE.out.flatten().filter { f -> f.name == 'ghg_reads_calls.tsv.gz' }.first()
+        GUILD_SEGMENTS(ch_clean, ch_calls)
+        DIAMOND_GUILDS(GUILD_SEGMENTS.out.collect(), file(params.ghg_guild_fasta, checkIfExists: true))
+        GHG_READ_GUILDS(ch_calls, DIAMOND_GUILDS.out, file(params.ghg_guild_refs, checkIfExists: true),
+            ch_clean.map { sample, _reads -> sample }.collect(sort: true))
 
         // ---- gene abundance vs environment metadata (pre-registered expectations) ----
         if (params.env_metadata) {

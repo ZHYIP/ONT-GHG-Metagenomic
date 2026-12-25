@@ -1,7 +1,8 @@
-"""Read-level guild call (validation/scripts/read_guilds.py, guild_loo.py) and its references. Answers worked out by hand."""
+"""Read-level guild call (bin/ghg_read_guilds.py, validation/scripts/guild_loo.py) and its references. Answers worked out by hand."""
 import csv
 import gzip
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,9 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 S = ROOT / "validation" / "scripts"
 G = ROOT / "validation" / "guilds"
-sys.path.insert(0, str(S))
+sys.path[:0] = [str(S), str(ROOT / "bin")]
 import guild_loo as loo            # noqa: E402
-import read_guilds as rg           # noqa: E402
+import ghg_read_guilds as rg       # noqa: E402
 import score_guilds as sg          # noqa: E402
 
 REFS = ("ref_id\tgene\tguild\tlineage\tholdout_unit\torganism\tlength_aa\tsource\n"
@@ -42,7 +43,7 @@ def d(tmp_path):
 
 
 def run(d, *args):
-    return subprocess.run([sys.executable, str(S / "read_guilds.py"), *map(str, args)], cwd=d, capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "ghg_read_guilds.py"), *map(str, args)], cwd=d, capture_output=True, text=True)
 
 
 def test_segments_are_the_counted_intervals(d):
@@ -75,6 +76,47 @@ def test_call_table_and_totals(d):
     # totals are the counted copies: S1 mcrA 2, nosZ 1; S2 mcrA 1; S0 none
     assert sum(v for (s, g, _), v in got.items() if (s, g) == ("S1", "mcrA")) == 2
     assert sum(v for (s, _, _), v in got.items() if s == "S0") == 0
+
+
+def test_only_guilds_that_passed_their_test_are_named(d):
+    """R47: a guild outside --named is unresolved in the counts, and the calls table still shows it as the best one."""
+    r = run(d, "call", "--calls", "calls.tsv", "--hits", "hits.tsv", "--refs", "refs.tsv", "--margin", "0.1", "--named", "anme,clade_II")
+    assert r.returncode == 0, r.stderr
+    rows = [x.split("\t") for x in gzip.open(d / "ghg_reads_guild_calls.tsv.gz", "rt").read().splitlines()[1:]]
+    assert [x[5:8] for x in rows] == [["unresolved", "methanogen", "0.2500"], ["clade_II", "clade_II", "1.0000"],
+                                      ["unresolved", "anme", "0.0500"], ["unresolved", "", "0.0000"]]
+    listed = {(r["gene"], r["guild"]) for r in csv.DictReader(open(d / "ghg_reads_guilds.tsv"), delimiter="\t")}
+    assert listed == {("mcrA", "anme"), ("mcrA", "unresolved"), ("nosZ", "clade_II"), ("nosZ", "unresolved")}
+    r = run(d, "call", "--calls", "calls.tsv", "--hits", "hits.tsv", "--refs", "refs.tsv", "--margin", "0.1", "--named", "anme,cladeII")
+    assert r.returncode != 0 and "cladeII" in r.stderr
+
+
+def test_the_pipeline_names_the_guilds_that_reached_their_marks():
+    """The committed scores of both panel runs against the pass marks of validation/guilds/README.md, section 5."""
+    marks = {"clade_I": (0.90, 0.20, 1), "clade_II": (0.90, 0.20, 1), "methanogen": (0.95, 0.50, 1), "anme": (0.90, 0.50, 5), "alkane_oxidiser": (0.90, 0.50, 5)}
+    passed = set()
+    for run_ in ("scored_env", "scored_anme"):
+        for r in csv.DictReader(open(G / run_ / "guild_score.tsv"), delimiter="\t"):
+            acc, unresolved, genomes = marks[r["guild"]]
+            if r["genus_in_refs"] == "all" and int(r["genomes"]) >= genomes:
+                assert float(r["accuracy_resolved"]) >= acc and float(r["share_unresolved"]) <= unresolved, r
+                passed.add(r["guild"])
+    named = re.search(r"ghg_guilds\s*=\s*'([^']+)'", (ROOT / "nextflow.config").read_text()).group(1)
+    assert set(named.split(",")) == passed == {"methanogen", "anme", "clade_I", "clade_II"}
+
+
+def test_committed_anme_score_follows_from_the_committed_calls(tmp_path):
+    a = G / "scored_anme"
+    r = subprocess.run([sys.executable, str(S / "score_guilds.py"), "--calls", str(a / "anme_v1.guild_calls.tsv.gz"), "--truth", str(a / "truth.tsv"),
+                        "--panel", str(G / "anme_panel_v1.tsv"), "--out", str(tmp_path / "s.tsv")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "s.tsv").read_text() == (a / "guild_score.tsv").read_text()
+    # how many true genes the pipeline counted at all: 70 of 70 ANME, 1 of 64 alkane oxidiser
+    guild = {r["genome"]: r["guild"] for r in csv.DictReader(open(G / "anme_panel_v1.tsv"), delimiter="\t")}
+    counted = {r["read_id"] for r in csv.DictReader(gzip.open(a / "anme_v1.guild_calls.tsv.gz", "rt"), delimiter="\t")}
+    true = [(guild[r["contig"].split("__")[0]], r["read_id"]) for r in csv.DictReader(open(a / "truth.tsv"), delimiter="\t")]
+    assert {g: (sum(x == g and read in counted for x, read in true), sum(x == g for x, _ in true)) for g in set(guild.values())} == {
+        "anme": (70, 70), "alkane_oxidiser": (1, 64)}
 
 
 def test_hits_of_an_unknown_segment_stop_the_call(d):
@@ -118,8 +160,8 @@ def test_errors_and_codons():
 
 
 def test_reference_files_agree_and_hold_no_validation_genus():
-    refs = rg.read_refs(G / "guild_refs.tsv")
-    fasta = loo.read_fasta(G / "guild_refs.faa")
+    refs = rg.read_refs(ROOT / "assets" / "ghg_guild_refs.tsv")
+    fasta = loo.read_fasta(ROOT / "assets" / "ghg_guild_refs.faa")
     assert list(fasta) == list(refs) and all(len(fasta[k]) == int(r["length_aa"]) for k, r in refs.items())
     n = {}
     for r in refs.values():
@@ -145,7 +187,7 @@ def test_left_out_references_do_not_count(d):
 
 
 def test_panel_table_fits_the_references():
-    refs = rg.read_refs(G / "guild_refs.tsv")
+    refs = rg.read_refs(ROOT / "assets" / "ghg_guild_refs.tsv")
     rows = list(csv.DictReader(open(G / "env_panels_v1.tsv"), delimiter="\t"))
     drop = rg.left_out(G / "env_panels_v1.tsv")
     assert len(rows) == 32 and len(drop) == 6 and drop <= set(refs)

@@ -179,6 +179,31 @@
                     "default": "${projectDir}/assets/ghg_db_relabel.tsv",
                     "description": "Corrections to the database labels. Valid for NCyc_100 + MCycDB_2021 only.",
                     "format": "file-path"
+                },
+                "ghg_guild_refs": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_guild_refs.tsv",
+                    "description": "Reference proteins of the guild call: which are methanogen, ANME, alkane oxidiser (mcrA), clade I, clade II, haloarchaea (nosZ).",
+                    "format": "file-path"
+                },
+                "ghg_guild_fasta": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/ghg_guild_refs.faa",
+                    "description": "Sequences of those reference proteins.",
+                    "format": "file-path"
+                },
+                "ghg_guilds": {
+                    "type": "string",
+                    "default": "methanogen,anme,clade_I,clade_II",
+                    "description": "Guilds that are named in the output, comma-separated: those that passed their validation. alkane_oxidiser and haloarchaea exist too, untested; such a copy is unresolved.",
+                    "pattern": "^[A-Za-z_]+(,[A-Za-z_]+)*$"
+                },
+                "ghg_guild_margin": {
+                    "type": "number",
+                    "default": 0.19,
+                    "description": "A guild is named when the next best one scores at least this fraction lower; otherwise the copy is unresolved.",
+                    "minimum": 0,
+                    "maximum": 1
                 }
             }
         },

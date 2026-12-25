@@ -26,10 +26,10 @@ python3 "$ROOT/bin/ghg_read_counts.py" --hits "hits/$N.ghg_hits.tsv" --id2gene d
     --gene-lengths "$ROOT/assets/ghg_gene_lengths.tsv" --aliases "$ROOT/assets/ghg_gene_aliases.tsv" --relabel "$ROOT/assets/ghg_db_relabel.tsv" \
     --per-read-out "out/$N.calls.tsv.gz" --out-prefix "out/$N"
 
-python3 "$V/read_guilds.py" segments --calls "out/$N.calls.tsv.gz" --reads clean.fastq.gz --sample "$N" --out "out/$N.seg.fna"
-diamond makedb --in "$G/guild_refs.faa" -d db/guild_refs --quiet
+python3 "$ROOT/bin/ghg_read_guilds.py" segments --calls "out/$N.calls.tsv.gz" --reads clean.fastq.gz --sample "$N" --out "out/$N.seg.fna"
+diamond makedb --in "$ROOT/assets/ghg_guild_refs.faa" -d db/guild_refs --quiet
 diamond blastx -q "out/$N.seg.fna" -d db/guild_refs -F 15 --very-sensitive -k0 -e 1e-5 --max-hsps 1 --outfmt 6 qseqid sseqid pident length bitscore \
     --threads "$CPUS" --quiet -o "out/$N.guild_hits.tsv"
-python3 "$V/read_guilds.py" call --calls "out/$N.calls.tsv.gz" --hits "out/$N.guild_hits.tsv" --refs "$G/guild_refs.tsv" --margin 0.19 \
+python3 "$ROOT/bin/ghg_read_guilds.py" call --calls "out/$N.calls.tsv.gz" --hits "out/$N.guild_hits.tsv" --refs "$ROOT/assets/ghg_guild_refs.tsv" --margin 0.19 \
     --leave-out "$G/anme_panel_v1.tsv" --out-prefix "out/$N.guild"
 python3 "$V/score_guilds.py" --calls "out/$N.guild_calls.tsv.gz" --truth truth/truth.tsv --panel "$G/anme_panel_v1.tsv" --out "out/$N.guild_score.tsv"

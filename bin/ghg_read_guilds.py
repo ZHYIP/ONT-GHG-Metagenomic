@@ -2,10 +2,10 @@
 """Guild of each mcrA and nosZ copy the pipeline counted on a read: which kind of carrier it came from.
 
 mcrA: methanogen, anme, alkane_oxidiser. nosZ: clade_I, clade_II, haloarchaea. Or unresolved.
-Definitions, references and the margin rule: validation/guilds/README.md.
+Definitions, references, the margin rule and its tests: validation/guilds/README.md.
 
   segments  cut the counted copies out of the reads (interval of the per-read calls table of ghg_read_counts.py)
-  (DIAMOND) diamond blastx of the segments against validation/guilds/guild_refs.faa, frameshift-aware
+  (DIAMOND) diamond blastx of the segments against assets/ghg_guild_refs.faa, frameshift-aware
   call      best bitscore per guild; the best guild is called when the next one scores at least --margin lower,
             as a share of the best score; otherwise the copy stays unresolved
 
@@ -111,8 +111,10 @@ def main():
     c = sub.add_parser("call")
     c.add_argument("--calls", required=True)
     c.add_argument("--hits", nargs="+", required=True, help="DIAMOND table with columns " + " ".join(HIT_COLS))
-    c.add_argument("--refs", required=True, help="validation/guilds/guild_refs.tsv")
+    c.add_argument("--refs", required=True, help="assets/ghg_guild_refs.tsv")
     c.add_argument("--margin", type=float, required=True)
+    c.add_argument("--named", help="comma-separated guilds that may be named; a copy whose best guild is another one stays unresolved "
+                   "and keeps it in best_guild (default: every guild of --refs)")
     c.add_argument("--leave-out", help="validation only: table with column refs_left_out (validation/guilds/env_panels_v1.tsv)")
     c.add_argument("--samples", nargs="*", default=[], help="samples to list even when they have no copy")
     c.add_argument("--out-prefix", default="ghg_reads_guild")
@@ -126,7 +128,11 @@ def main():
     if drop - set(refs):
         sys.exit(f"{a.leave_out}: not a reference: {sorted(drop - set(refs))}")
     # guilds are listed from the full table, so the output has the same rows whatever is left out
-    guilds = {g: sorted({r["guild"] for r in refs.values() if r["gene"] == g}) + [UNRESOLVED] for g in GENES}
+    known = {r["guild"] for r in refs.values()}
+    named = set(a.named.split(",")) if a.named else known
+    if named - known:
+        sys.exit(f"--named: no reference of guild {', '.join(sorted(named - known))}; known are {', '.join(sorted(known))}")
+    guilds = {g: sorted({r["guild"] for r in refs.values() if r["gene"] == g} & named) + [UNRESOLVED] for g in GENES}
     refs = {k: r for k, r in refs.items() if k not in drop}
     copies = counted_copies(a.calls)
     best = best_per_guild((r for h in a.hits for r in read_hits(h)), refs, lambda q: q.rsplit("|", 1)[1])
@@ -138,6 +144,7 @@ def main():
         fh.write("sample\tread_id\tqstart\tqend\tgene\tguild\tbest_guild\tmargin\n")
         for seg, copy in copies.items():
             guild, top, seen = decide(best.get(seg), a.margin)
+            guild = guild if guild in named else UNRESOLVED
             counts[copy[0], copy[4], guild] += 1
             fh.write("\t".join((*copy, guild, top, f"{seen:.4f}")) + "\n")
     with open(f"{a.out_prefix}s.tsv", "w") as fh:

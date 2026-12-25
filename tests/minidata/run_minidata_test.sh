@@ -20,6 +20,7 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config" -work-dir "$T/work")
 "${NF[@]}" --stage ghg --input results/samplesheets/mag_samplesheet.csv \
     --read_stats results/preprocess/read_retention.tsv \
     --ghg_fasta data/ghg.faa --ghg_id2gene data/id2gene.map --ghg_gene_lengths data/gene_lengths.tsv --ghg_relabel data/relabel.tsv \
+    --ghg_guild_refs data/guild_refs.tsv --ghg_guild_fasta data/guild_refs.faa \
     --ghg_diamond_block 0.4 --ghg_diamond_chunks 1 \
     --bins "data/mags/*.fa.gz" --checkm2_report data/checkm2.tsv --gtdbtk_summary data/gtdbtk.bac120.summary.tsv,data/gtdbtk.ar53.summary.tsv \
     --kofam_profiles data/kofam/profiles --kofam_ko_list data/kofam/ko_list --ghg_kos data/ghg_kos.tsv \

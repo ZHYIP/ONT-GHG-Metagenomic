@@ -113,6 +113,17 @@ if "S2" in fbt:   # the fold-back read shows hits on both strands and must be fl
     check(len(row) == 1 and int(row["foldback"].iloc[0]) == 1,
           f"fold-back read S2_m5 checked but not flagged: {row.to_dict('records')}")
 
+# guilds (R47): the copies of a gene split by carrier, nothing added or lost; S1_m8 holds the only ANME mcrA and the only nosZ
+gt = pd.read_csv(res / "ghg/ghg_reads_guilds.tsv", sep="\t")
+for s, e in exp.items():
+    for gene, want in e["guilds"].items():
+        got = gt[(gt["sample"] == s) & (gt["gene"] == gene)].set_index("guild")["copies"].to_dict()
+        check(got == want, f"{s} {gene} guilds {got} != {want}")
+        check(sum(got.values()) == e["genes"][gene], f"{s} {gene}: guilds add up to {sum(got.values())}, counted are {e['genes'][gene]}")
+gc = pd.read_csv(res / "ghg/ghg_reads_guild_calls.tsv.gz", sep="\t")
+got = gc.loc[gc["read_id"] == "S1_m8", ["qstart", "qend", "gene", "guild"]].values.tolist()
+check(sorted(got) == [[1001, 1900, "mcrA", "anme"], [3501, 4400, "nosZ", "clade_I"]], f"S1_m8: guild calls {got}")
+
 # thread propagation: every real command of these tools must carry the configured cpus
 patterns = {"minimap2 -ax": rf"-t {cpus}\b", "chopper": rf"-t {cpus}\b", "diamond blastx": rf"--threads {cpus}\b",
             "seqkit stats": rf"-j {cpus}\b", "samtools fastq": rf"-@ {cpus}\b", "pigz": rf"pigz -p {cpus}\b"}

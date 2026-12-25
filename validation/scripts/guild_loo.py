@@ -20,8 +20,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import read_guilds as rg       # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bin"))
+import ghg_read_guilds as rg   # noqa: E402
 
 BASES = "TCAG"
 AMINO = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
