@@ -16,13 +16,16 @@ from score_read_level import load_calls           # noqa: E402
 
 PAIRS, WHOLE, ARMS = "inverted_pairs_v1", ("kofam_truth_v1", "msa1002", "d6322"), ("pipeline", "strands")
 PARTS = {"pipeline": ("both",), "strands": ("plus", "minus")}
-STOPS = {"TAA", "TAG", "TGA"}
+STARTS, STOPS = {"ATG", "GTG", "TTG"}, {"TAA", "TAG", "TGA"}
 
 
 def orientation(gene):
-    """+1 when the sequence reads as a protein as it stands, -1 when its reverse complement does (fewer stop codons in frame 1)."""
-    n = [sum(s[i:i + 3] in STOPS for i in range(0, len(s) - 2, 3)) for s in (gene, rc(gene))]
-    return 1 if n[0] <= n[1] else -1
+    """+1 when the sequence reads as a protein as it stands, -1 when its reverse complement does: fewer stop codons before the last codon,
+    then a stop codon at the end, then a start codon."""
+    def faults(s):
+        codons = [s[i:i + 3] for i in range(0, len(s) - 2, 3)]
+        return sum(c in STOPS for c in codons[:-1]), codons[-1] not in STOPS, codons[0] not in STARTS
+    return 1 if faults(gene) <= faults(rc(gene)) else -1
 
 
 def pair_reads(truth, seqs):

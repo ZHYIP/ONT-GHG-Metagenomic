@@ -241,12 +241,17 @@ assigned from its own genome.
 4. **One strand per database protein (found 2026-12-25).** With `--long-reads`, DIAMOND 2.1.10 aligns each database protein only on the
    strand of its best seed hit on the read (`Target::add` in its `banded_swipe_pipeline.cpp`). Two consequences:
    - *Two real copies of a gene in opposite orientation on one read* are both found only if different database proteins fit them best. This is
-     usual with the full database, but a nearly identical inverted pair can lose a copy or leave it to a decoy protein. How often is not measured.
-     A search of each strand by itself (`--strand plus`, `--strand minus`) would remove the limit. It is not tested, and it needs rules fixed
-     beforehand, like `validation/max_hsps`.
+     usual with the full database, but an identical inverted pair can lose a copy or leave it to a decoy protein. On made inverted pairs the
+     pipeline finds 805 of 926 copies (86.9 %), a search of each strand by itself 890 (96.1 %). On the simulated panel and two real mocks both
+     searches make the same calls of the seven genes, so such pairs are rare. By rules fixed beforehand the two-strand search is recommended
+     (4 to 8 % more time, 11 to 14 % more memory; `validation/strands`). The pipeline does not use it yet.
    - *When both strands fit equally well, thread timing decides.* The mini data had such a tie. On real scale no difference was seen: every read with a
      target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
      71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
+5. **No length rule for genes outside the length table (measured 2026-12-25).** A copy must cover half of the gene's usual length, but only the genes in
+   `assets/ghg_gene_lengths.tsv` have one: the seven target genes and their variants. For every other gene (acs, pfkA, narH and so on) a hit on a short fragment in
+   the database counts in full. In the panel of section 11, MSA-1002 and D6322, 5.0 %, 10.0 % and 14.4 % of the counted copies of these genes cover less
+   than half of the median length of the gene's database entries. Their counts are therefore too high to an unknown degree. The seven target genes are not affected.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 

@@ -48,6 +48,13 @@ def test_reads_with_two_copies():
     assert cs.pair_reads(truth, seqs) == ({("r1", "nirK")}, {("r2", "nirK")})
 
 
+def test_orientation_without_stops_on_either_strand():
+    gene = "ATG" + "GCC" * 60 + "TAA"                                         # neither strand has a stop codon before its last codon
+    assert (cs.orientation(gene), cs.orientation(rc(gene))) == (1, -1)
+    shut = "ATG" + "GCC" * 60 + "CTA" + "TAA"                                 # its reverse complement starts TTA TAG: one stop on the way
+    assert (cs.orientation(shut), cs.orientation(rc(shut))) == (1, -1)
+
+
 def test_rule_a():
     assert cs.needed(100, {"pipeline": 60, "strands": 80}) == []              # 20 of 40 missed: just half
     assert [x[0] for x in cs.needed(100, {"pipeline": 60, "strands": 79})] == ["A"]

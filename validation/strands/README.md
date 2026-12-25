@@ -33,3 +33,41 @@ in the two-strand search and would count twice. The pipeline is not changed by t
 
 **Known before the run:** the mini data (the tied fold-back read gives the same pair of hits in 100 of 100 two-strand searches), and that `kofam_truth_v1` has one natural pair in opposite
 orientation close enough for one read (*Nitrospira moscoviensis* nirK, 11.9 kb apart).
+
+## Result (2026-12-25, rules of 14:52 UTC, first search 15:03 UTC, DIAMOND 2.1.10)
+
+**Recommended: point A holds, and point B holds in all three whole samples.** The search on each strand finds copies that the pipeline's search cannot see, and it changes no call of the seven
+genes in the whole samples. The same zero says that such copies are rare: on these samples nothing is gained either.
+
+**A. Made inverted pairs** (71 genes, 463 reads that hold both copies):
+
+| | Right copies of 926 | Share |
+| --- | --- | --- |
+| Pipeline's search | 805 | 86.9 % |
+| Each strand by itself | 890 | 96.1 % |
+
+It finds 85 of the 121 copies that the pipeline's search misses (70 %). The other 36 are all nirK, 32 of them of the two archaea *Nitrosopumilus maritimus* and *Nitrososphaera viennensis*, whose
+nirK the databases hardly hold. False calls on all reads of this sample: 4 in both arms.
+
+**B. Whole samples:**
+
+| Sample | Right / false / missed, both arms | Search time | Peak memory, GB | Hits |
+| --- | --- | --- | --- | --- |
+| kofam_truth_v1 | 353 / 14 / 15 | 913 -> 947 s (1.04) | 5.25 -> 5.96 (+14 %) | 599,261 -> 601,632 (+0.4 %) |
+| msa1002 | 45 / 1 / 17 | 769 -> 799 s (1.04) | 5.10 -> 5.82 (+14 %) | 971,159 -> 973,501 (+0.2 %) |
+| d6322 | 20 / 0 / 0 | 1048 -> 1127 s (1.08) | 6.46 -> 7.18 (+11 %) | 1,622,553 -> 1,642,063 (+1.2 %) |
+
+`counts.tsv` has the genes, `pairs.tsv` the reads with two copies, `runs.tsv` the machine numbers. `changed.tsv` is empty because no call of the seven genes differs.
+
+- **Cost**: each one-strand search takes about half the time, so two cost 4 to 8 % more. One run per arm.
+- **Natural pairs**: in `kofam_truth_v1` two reads hold two copies of a gene in opposite orientation, and both searches find all four copies. The mocks have none.
+- **Fold-back reads**: more are recognised, 67 -> 68, 49 -> 65 and 368 -> 584, because hits on both strands now show. The feared double count of the seven genes did not happen.
+- **Genes outside the seven** (no truth here): 9, 15 and 87 counted copies more, 4, 4 and 23 fewer. Of the 111 more, 91 are acs or ackA. 90 of these come from two database entries of 61 and
+  55 amino acids, and 89 lie where Pyrodigal finds no gene. They are most likely false. The pipeline's search counts such short entries too: the length rule covers only the genes in
+  `assets/ghg_gene_lengths.tsv` (`docs/validation_status.md`, section 10, item 5).
+
+**Corrected after the first scoring.** The scorer took both copies of 11 of the 71 made pairs for the same orientation, because neither strand has a stop codon on the way. By construction all 71 are
+inverted. It now also looks at the last and the first codon. First scoring for point A: 684 and 758 of 790 copies, 74 of 106 missed copies found, the same verdict. Nothing else changed.
+
+**What this does not show.** How often nature has such pairs, and a gain on real reads. The made copies are identical and 3 kb apart, the worst case. Samples of 0.5 to 0.6 Gb, one DIAMOND version,
+one machine. The pipeline still uses the one search.

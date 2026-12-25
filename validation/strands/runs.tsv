@@ -1,0 +1,9 @@
+sample	arm	seconds	peak_GB	hits	foldback_candidates	foldback_reads	foldback_seconds	calls
+inverted_pairs_v1	pipeline	83	2.27	84189	490	0	4	2237
+inverted_pairs_v1	strands	107	1.5	101867	537	0	4	2359
+kofam_truth_v1	pipeline	913	5.25	599261	5681	67	27	12608
+kofam_truth_v1	strands	947	5.96	601632	5873	68	27	12613
+msa1002	pipeline	769	5.1	971159	4894	49	27	7651
+msa1002	strands	799	5.82	973501	5098	65	29	7662
+d6322	pipeline	1048	6.46	1622553	8627	368	40	9241
+d6322	strands	1127	7.18	1642063	9137	584	42	9305
