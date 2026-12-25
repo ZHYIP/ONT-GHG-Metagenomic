@@ -238,14 +238,15 @@ assigned from its own genome.
    earlier versions of these pages did, said too much: its function is unsettled.
    The same rule is right for nosZ (KOfam confirms 133 of 133) and mostly for nirK (130 of 148), so it cannot simply be
    tightened for all genes.
-4. **One strand per database protein (found 2026-12-25).** With `--long-reads`, DIAMOND 2.1.10 aligns each database protein only on the
-   strand of its best seed hit on the read (`Target::add` in its `banded_swipe_pipeline.cpp`). Two consequences:
-   - *Two real copies of a gene in opposite orientation on one read* are both found only if different database proteins fit them best. This is
-     usual with the full database, but an identical inverted pair can lose a copy or leave it to a decoy protein. On made inverted pairs the
-     pipeline finds 805 of 926 copies (86.9 %), a search of each strand by itself 890 (96.1 %). On the simulated panel and two real mocks both
-     searches make the same calls of the seven genes, so such pairs are rare. By rules fixed beforehand the two-strand search is recommended
-     (4 to 8 % more time, 11 to 14 % more memory; `validation/strands`). The pipeline does not use it yet.
-   - *When both strands fit equally well, thread timing decides.* The mini data had such a tie. On real scale no difference was seen: every read with a
+4. **One strand per database protein (found and fixed 2026-12-25, R51).** With `--long-reads`, DIAMOND 2.1.10 aligns each database protein only on the
+   strand of its best seed hit on the read (`Target::add` in its `banded_swipe_pipeline.cpp`). The pipeline now searches each strand by itself
+   and joins the hits. What the one search of both strands did:
+   - *Two real copies of a gene in opposite orientation on one read* were both found only if different database proteins fit them best. On made
+     inverted pairs that search finds 805 of 926 copies (86.9 %), the search of each strand 890 (96.1 %). On the simulated panel and two real
+     mocks both make the same calls of the seven genes, so such pairs are rare. The change was made by rules fixed beforehand (`validation/strands`);
+     it costs 4 to 8 % more time and 11 to 14 % more memory. Results in the sections below were made with the one search. The panel of section 11
+     was scored again with the new search: every method and every gene gets the same numbers.
+   - *When both strands fit equally well, thread timing decided.* The mini data had such a tie. On real scale no difference was seen: every read with a
      target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
      71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
 5. **No length rule for genes outside the length table (measured 2026-12-25).** A copy must cover half of the gene's usual length, but only the genes in

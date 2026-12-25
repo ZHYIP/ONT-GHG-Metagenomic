@@ -28,17 +28,17 @@
   },
   "S2": {
     "host": "none",
-    "raw_reads": 11,
-    "qc_pass_reads": 10,
-    "host_removed_reads": 10,
-    "host_removed_bases": 32100,
+    "raw_reads": 12,
+    "qc_pass_reads": 11,
+    "host_removed_reads": 11,
+    "host_removed_bases": 38100,
     "returned_bases": 2000,
     "genes": {
       "mcrA": 2,
       "nirK": 5,
       "nirS": 0,
       "nirS_unresolved": 1,
-      "nosZ": 0
+      "nosZ": 2
     },
     "guilds": {
       "mcrA": {
@@ -47,7 +47,7 @@
         "unresolved": 0
       },
       "nosZ": {
-        "clade_I": 0,
+        "clade_I": 2,
         "clade_II": 0,
         "unresolved": 0
       }

@@ -3,6 +3,7 @@
 Run: pytest -q tests
 """
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -730,11 +731,7 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
     write(tmp_path / "reads.fa", f">plus\n{fwd}\n>minus\n{rc(fwd)}\n>fold\n{fwd + rc(fwd_err)}\n"
                                  f">invpair\n{invpair}\n")
     subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["diamond", "blastx", "-q", "reads.fa", "-d", "db", "-o", "S1.ghg_hits.tsv", *_read_search_mode(),
-                    "--evalue", "1e-10", "--id", "50", "--subject-cover", "50", "--quiet", "--outfmt", "6",
-                    "qseqid", "sseqid", "pident", "length", "qstart", "qend", "sstart", "send", "evalue",
-                    "bitscore", "slen"], cwd=tmp_path, check=True)
-    hits = pd.read_csv(tmp_path / "S1.ghg_hits.tsv", sep="\t", header=None)
+    hits = _read_search(tmp_path, "reads.fa", "db", "S1")
     assert (hits[hits[0] == "plus"][4] < hits[hits[0] == "plus"][5]).all() and (hits[0] == "plus").any()
     assert (hits[hits[0] == "minus"][4] > hits[hits[0] == "minus"][5]).all() and (hits[0] == "minus").any()
     write(tmp_path / "id2gene.map", "A\tmcrA\nB\tmcrA\nC\tmcrA\n")
@@ -751,16 +748,23 @@ def test_diamond_strand_convention_and_foldback(tmp_path):
     assert calls.groupby("read_id").counted.sum().to_dict() == {"fold": 1, "invpair": 2, "minus": 1, "plus": 1}
 
 
-def _read_search_mode():
-    """The options of main.nf's read search that decide how many alignments a read keeps: the line with --long-reads."""
-    process = (ROOT / "main.nf").read_text().split("process DIAMOND_READS {")[1].split("stub:")[0]
-    line = next(x for x in process.splitlines() if x.strip().startswith("--long-reads"))
-    return line.replace("\\", "").split()
+def _read_search(folder, reads, db, sample, **params):
+    """Run the script of main.nf's DIAMOND_READS itself, as Nextflow would write it, with the default search settings."""
+    script = (ROOT / "main.nf").read_text().split("process DIAMOND_READS {")[1].split('"""')[1]
+    config = (ROOT / "nextflow.config").read_text()
+    values = {"reads": reads, "db": db, "sample": sample, "task.cpus": 2, "params.ghg_diamond_block": 0.4, "params.ghg_diamond_chunks": 1, **params}
+    for name in ("ghg_evalue", "ghg_min_id", "ghg_min_scov"):
+        values[f"params.{name}"] = re.search(rf"\b{name}\s*=\s*(\S+)", config).group(1)
+    script = re.sub(r"(?<!\\)\$\{([\w.]+)\}", lambda m: str(values[m.group(1)]), script).replace("\\\\", "\\").replace("\\$", "$")
+    subprocess.run(["bash", "-ue", "-c", script], cwd=folder, check=True, capture_output=True)
+    assert not (folder / "strand.tsv").exists()
+    return pd.read_csv(folder / f"{sample}.ghg_hits.tsv", sep="\t", header=None)
 
 
 def test_two_similar_copies_on_one_read_both_count(tmp_path):
     # one DB entry; the read "pair" holds its gene twice, 1 kb apart, the second copy with 5% of its amino acids changed.
     # By default DIAMOND reports one alignment per entry and read, so one copy would be lost (validation/max_hsps).
+    # "inverted" holds the same two in opposite orientation, 2 kb apart: one search of both strands finds one of them (validation/strands).
     import random
     import shutil
     if not shutil.which("diamond"):
@@ -773,18 +777,17 @@ def test_two_similar_copies_on_one_read_both_count(tmp_path):
     one, two = ("".join(codon[c] for c in p) + "TAA" for p in (prot, near))
     flank = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
     write(tmp_path / "db.faa", f">A\n{prot}\n")
-    write(tmp_path / "reads.fa", f">single\n{flank(600) + one + flank(600)}\n>pair\n{flank(600) + one + flank(1000) + two + flank(600)}\n")
+    write(tmp_path / "reads.fa", f">single\n{flank(600) + one + flank(600)}\n>pair\n{flank(600) + one + flank(1000) + two + flank(600)}\n"
+                                 f">inverted\n{flank(600) + one + flank(2000) + two[::-1].translate(str.maketrans('ACGT', 'TGCA')) + flank(600)}\n")
     subprocess.run(["diamond", "makedb", "--in", "db.faa", "-d", "db", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["diamond", "blastx", "-q", "reads.fa", "-d", "db", "-o", "S1.ghg_hits.tsv", *_read_search_mode(), "--evalue", "1e-10",
-                    "--id", "50", "--subject-cover", "50", "--quiet", "--outfmt", "6", *"qseqid sseqid pident length qstart qend sstart send "
-                    "evalue bitscore slen".split()], cwd=tmp_path, check=True)
+    _read_search(tmp_path, "reads.fa", "db", "S1")
     write(tmp_path / "id2gene.map", "A\tnosZ\n")
     write(tmp_path / "len.tsv", "gene\taa_length\nnosZ\t400\n")
     write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t2\t1000000000\n")
     run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats", "stats.tsv", "--gene-lengths",
         "len.tsv", "--per-read-out", "calls.tsv", "--out-prefix", "out", cwd=tmp_path)
     calls = pd.read_csv(tmp_path / "calls.tsv", sep="\t", keep_default_na=False)
-    assert calls.groupby("read_id").counted.sum().to_dict() == {"pair": 2, "single": 1}
+    assert calls.groupby("read_id").counted.sum().to_dict() == {"inverted": 2, "pair": 2, "single": 1}
 
 
 def _turning_reads():

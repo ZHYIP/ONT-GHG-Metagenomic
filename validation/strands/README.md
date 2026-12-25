@@ -70,4 +70,7 @@ nirK the databases hardly hold. False calls on all reads of this sample: 4 in bo
 inverted. It now also looks at the last and the first codon. First scoring for point A: 684 and 758 of 790 copies, 74 of 106 missed copies found, the same verdict. Nothing else changed.
 
 **What this does not show.** How often nature has such pairs, and a gain on real reads. The made copies are identical and 3 kb apart, the worst case. Samples of 0.5 to 0.6 Gb, one DIAMOND version,
-one machine. The pipeline still uses the one search.
+one machine.
+
+**Adopted on 2026-12-25** (R51) in `main.nf` (`DIAMOND_READS`), `run_benchmark_panel.sh`, `run_benchmark_d6331.sh` and `run_guild_panel.sh`. "The pipeline's search" above is the one search of both
+strands used until then. Scores made before, the environment and ANME panels included, stay as they are.

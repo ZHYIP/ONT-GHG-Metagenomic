@@ -11,6 +11,7 @@ Contents (seeded, error-free reads but for the fold-back read, Q40)
                      ctgF (a protein that the DB calls nirS and the curation finds unresolved)
                      ctgG (two nirK genes for the same protein side by side, + strand, 600 bp apart)
                      ctgH (mcrA3 = mcrA at 55% aa, and a nosZ gene)
+                     ctgI (inverted pair of one protein: nosZ on +, 2 kb spacer, the same nosZ on -)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
                      nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene),
                      cd1_ref (ctgF's protein), mcrA3_ref, nosZ_ref (ctgH's proteins)
@@ -41,9 +42,8 @@ added; a separate seed keeps everything above byte-identical)
 
 One S2 read is a fold-back (a region followed by its reverse complement): its mcrA copy shows on
 both strands and must count once (R37), and its second half leaves the per-Gb denominator (R45). That half has read errors in
-6 codons, each of which turns a residue of mcrA into that of mcrA2: DIAMOND aligns an entry only on the strand of its best seed
-hit, and with two equal halves the thread that comes first decides, so that the decoy or nothing was left on one of them in half of the
-searches with 2 threads. Now mcrA_ref clearly fits the first half better and mcrA2_ref the second. One S1 read holds an inverted pair (two real mcrA copies in
+6 codons, as a real one would. (In one search of both strands DIAMOND aligns an entry only on the strand of its best seed hit; between two equal halves
+the thread that came first decided, R51.) One S1 read holds an inverted pair (two real mcrA copies in
 opposite orientation, 2 kb apart): it also shows mcrA on both strands but must count twice (R38).
 
 Reads either cover a gene by >= 75% (must be counted) or <= 36% (must not be),
@@ -54,6 +54,8 @@ is 62% of nirK_fused, so it passes --subject-cover 50 too, but it holds no nirK 
 One S2 read holds ctgF's gene: one nirS_unresolved, no nirS, and no change of the N2O index.
 One S2 read holds both genes of ctgG. nirK_ref is the only entry that covers half of nirK, so a search that keeps one
 alignment per entry and read (DIAMOND's default) finds one copy; both must count (R50).
+One S2 read holds both genes of ctgI. nosZ_ref is the only entry for them, so one search of both strands finds one copy; a search of each
+strand by itself finds both, and both must count (R51). The read is no fold-back (R38).
 One S1 read holds both genes of ctgH: its mcrA is anme and its nosZ clade_I. Every other mcrA copy, the mcrA2 of ctgD (85% aa to
 mcrA_ref, less than half to mcrA3_ref) included, is methanogen; none is unresolved (R47).
 """
@@ -248,6 +250,10 @@ def main(out):
     seq = rand_dna(rng_h, 15_000)
     contigs["ctgH"] = (seq[:4000] + back_translate(rng_h, mcr3) + seq[4900:6500] + back_translate(rng_h, nos) + seq[7400:])
     pair["ctgH"] = [(4000, "mcrA"), (6500, "nosZ")]
+    rng_i = random.Random(29)            # ctgI: nosZ at 4000 (+) and again at 6900 (-), 2 kb apart, own seed again
+    seq = rand_dna(rng_i, 15_000)
+    contigs["ctgI"] = seq[:4000] + back_translate(rng_i, nos) + seq[4900:6900] + rc(back_translate(rng_i, nos)) + seq[7800:]
+    pair["ctgI"] = [(4000, "nosZ"), (6900, "nosZ")]
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
@@ -291,7 +297,8 @@ def main(out):
                ("ctgE", 3000, 4000, False),   # fused nirK 100% -> nirK
                ("ctgE", 2400, 3100, True),    # only the 500 aa domain (nirK 0%): not counted
                ("ctgF", 4000, 3000, True),    # cd1 protein 100% -> nirS_unresolved, not nirS
-               ("ctgG", 3000, 4500, False)],  # two nirK 100%, same strand -> two copies
+               ("ctgG", 3000, 4500, False),   # two nirK 100%, same strand -> two copies
+               ("ctgI", 3000, 6000, False)],  # two nosZ 100%, opposite strands -> two copies
     }
     def guilds(plan, n):
         on_h = sum(ctg == "ctgH" for ctg, *_ in plan)          # its reads hold both genes whole

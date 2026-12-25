@@ -10,7 +10,8 @@
 # Rules, fixed before any read was scored:
 #  - Reads: each read of the whole run kept with probability FRAC (default 0.0811, about 1 Gb), seqkit seed 1.
 #  - QC and DIAMOND settings: the pipeline's defaults (block size 0.5, memory only). No host.
-#    Scores up to pipeline commit 6948377 were made without --max-hsps 0 (validation/max_hsps/README.md).
+#    Scores up to pipeline commit 6948377 were made without --max-hsps 0 (validation/max_hsps/README.md),
+#    those up to e63d42a with one search of both strands (validation/strands/README.md).
 #  - Truth genes: KofamScan hits above the KO's own threshold on pyrodigal genes of Zymo's references
 #    (annotate_mock_refs.py). Shares nothing with NCycDB/MCycDB. D6331 should carry no pmoA/amoA; the run
 #    stops if one is found, or if the profiles lack amoA (K28504, split from K10944 in KOfam of 2026-11-30).
@@ -68,8 +69,13 @@ done_ db/both.dmnd || { cat "$NCYC" "$MCYC" > db/both.faa; diamond makedb --in d
 done_ db/ncyc.dmnd || diamond makedb --in "$NCYC" --db db/ncyc --threads "$CPUS" --quiet
 done_ db/mcyc.dmnd || diamond makedb --in "$MCYC" --db db/mcyc --threads "$CPUS" --quiet
 F=(6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen)
-[[ -e hits/D6331.ghg_hits.tsv ]] || { diamond blastx -q reads/clean.fastq.gz -d db/both.dmnd -o hits/a.tmp --long-reads --max-hsps 0 --evalue 1e-10 --id 50 \
-    --subject-cover 50 -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet && mv hits/a.tmp hits/D6331.ghg_hits.tsv; }
+[[ -e hits/D6331.ghg_hits.tsv ]] || { : > hits/a.tmp      # one search per strand, as in the pipeline
+  for strand in plus minus; do
+    diamond blastx -q reads/clean.fastq.gz -d db/both.dmnd -o hits/s.tmp --strand $strand --long-reads --max-hsps 0 --evalue 1e-10 --id 50 \
+        --subject-cover 50 -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet
+    cat hits/s.tmp >> hits/a.tmp
+  done
+  rm hits/s.tmp; mv hits/a.tmp hits/D6331.ghg_hits.tsv; }
 for d in ncyc mcyc; do
   [[ -e hits/D6331.${d}_k1.tsv ]] || { diamond blastx -k 1 -e 1e-4 -q reads/clean.fastq.gz -d "db/$d.dmnd" -o hits/b.tmp \
       -b "$B" -c 4 --outfmt "${F[@]}" --threads "$CPUS" --quiet && mv hits/b.tmp "hits/D6331.${d}_k1.tsv"; }

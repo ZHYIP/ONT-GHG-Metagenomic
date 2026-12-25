@@ -58,14 +58,18 @@ def test_sheet_paths_fall_back_to_the_folder_of_the_sheet(tmp_path):
 
 @pytest.mark.skipif(not shutil.which("diamond"), reason="needs diamond")
 def test_read_search_of_the_shipped_reads_is_the_same_every_time(tmp_path):
-    """DIAMOND aligns an entry on one strand of a long read only; when both fit equally well, thread timing decides (G4 failed on it)."""
+    """The pipeline searches each strand by itself: in one search of both, thread timing decides between two equal strands (G4 failed on it)."""
     db = tmp_path / "db"
     subprocess.run(["diamond", "makedb", "--in", DATA / "ghg.faa", "-d", db, "--quiet"], check=True)
-    for sample, hits in (("S1", 9), ("S2", 12)):
+    for sample, hits in (("S1", 9), ("S2", 14)):
         found = set()
         for threads in ["1"] + ["4"] * 25:
-            r = subprocess.run(["diamond", "blastx", "-q", DATA / f"{sample}.fastq.gz", "-d", db, "--long-reads", "--max-hsps", "0", "--evalue", "1e-10",
-                                "--id", "50", "--subject-cover", "50", "-b", "0.4", "-c", "1", "--threads", threads, "--quiet"], check=True, capture_output=True, text=True)
-            found.add("".join(sorted(r.stdout.splitlines(True))))
+            lines = []
+            for strand in ("plus", "minus"):
+                r = subprocess.run(["diamond", "blastx", "-q", DATA / f"{sample}.fastq.gz", "-d", db, "--strand", strand, "--long-reads", "--max-hsps", "0",
+                                    "--evalue", "1e-10", "--id", "50", "--subject-cover", "50", "-b", "0.4", "-c", "1", "--threads", threads, "--quiet"],
+                                   check=True, capture_output=True, text=True)
+                lines += r.stdout.splitlines(True)
+            found.add("".join(sorted(lines)))
         assert len(found) == 1, f"{sample}: {len(found)} different results"
         assert len(found.pop().splitlines()) == hits
