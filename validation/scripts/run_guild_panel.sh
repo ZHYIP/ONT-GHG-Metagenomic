@@ -17,9 +17,13 @@ python3 "$V/make_read_truth.py" --mode badread --input clean.fastq.gz --referenc
 
 cat "$NMAP" "$MMAP" > db/id2gene.map
 [[ -s db/both.dmnd ]] || { cat "$NCYC" "$MCYC" > db/both.faa; diamond makedb --in db/both.faa --db db/both --threads "$CPUS" --quiet; rm db/both.faa; }
-[[ -e hits/$N.ghg_hits.tsv ]] || { diamond blastx -q clean.fastq.gz -d db/both.dmnd -o hits/a.tmp --long-reads --max-hsps 0 --evalue 1e-10 --id 50 \
-    --subject-cover 50 -b "$B" -c 4 --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen --threads "$CPUS" --quiet \
-    && mv hits/a.tmp "hits/$N.ghg_hits.tsv"; }
+[[ -e hits/$N.ghg_hits.tsv ]] || { : > hits/a.tmp      # one search per strand, as in the pipeline
+  for strand in plus minus; do
+    diamond blastx -q clean.fastq.gz -d db/both.dmnd -o hits/s.tmp --strand $strand --long-reads --max-hsps 0 --evalue 1e-10 --id 50 \
+        --subject-cover 50 -b "$B" -c 4 --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen --threads "$CPUS" --quiet
+    cat hits/s.tmp >> hits/a.tmp
+  done
+  rm hits/s.tmp; mv hits/a.tmp "hits/$N.ghg_hits.tsv"; }
 python3 "$ROOT/bin/ghg_foldback.py" --hits "hits/$N.ghg_hits.tsv" --reads clean.fastq.gz --sample "$N" --out "hits/$N.foldback.tsv" --threads "$CPUS"
 seqkit stats -T clean.fastq.gz | awk -v s="$N" 'BEGIN{print "sample\tnum_seqs\tsum_len"} NR==2{print s"\t"$4"\t"$5}' > read_stats.tsv
 python3 "$ROOT/bin/ghg_read_counts.py" --hits "hits/$N.ghg_hits.tsv" --id2gene db/id2gene.map --read-stats read_stats.tsv --foldback "hits/$N.foldback.tsv" \

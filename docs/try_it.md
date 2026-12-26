@@ -34,7 +34,7 @@ gene	S1	S2
 mcrA	5	2
 nirK	1	5
 nirS_unresolved	0	1
-nosZ	1	0
+nosZ	1	2
 ```
 
 The test runs every step on made-up reads and genomes with known answers. It shows that your installation works. It does not show

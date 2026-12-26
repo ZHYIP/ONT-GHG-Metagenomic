@@ -225,16 +225,22 @@ process DIAMOND_READS {
     script:
     // --long-reads = frameshift-aware alignment (-F 15) + range culling along each read
     // --max-hsps 0 = every alignment of a DB entry: with the default of 1, one of two similar copies on a read can be lost (validation/max_hsps)
+    // one search per strand: a search of both aligns a DB entry only on the strand of its best seed hit, so one of two copies in
+    // opposite orientation can be lost, and thread timing decides between equal strands (validation/strands)
     """
-    diamond blastx \\
-        -q ${reads} -d ${db} -o ${sample}.ghg_hits.tsv \\
-        --long-reads --max-hsps 0 \\
-        --evalue ${params.ghg_evalue} \\
-        --id ${params.ghg_min_id} \\
-        --subject-cover ${params.ghg_min_scov} \\
-        -b ${params.ghg_diamond_block} -c ${params.ghg_diamond_chunks} \\
-        --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen \\
-        --threads ${task.cpus}
+    for strand in plus minus; do
+        diamond blastx \\
+            -q ${reads} -d ${db} -o strand.tsv --strand \$strand \\
+            --long-reads --max-hsps 0 \\
+            --evalue ${params.ghg_evalue} \\
+            --id ${params.ghg_min_id} \\
+            --subject-cover ${params.ghg_min_scov} \\
+            -b ${params.ghg_diamond_block} -c ${params.ghg_diamond_chunks} \\
+            --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen \\
+            --threads ${task.cpus}
+        cat strand.tsv >> ${sample}.ghg_hits.tsv
+    done
+    rm strand.tsv
     """
 
     stub:

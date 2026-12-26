@@ -1,0 +1,9 @@
+sample	orientation	reads	true_copies	right_pipeline	right_strands
+inverted_pairs_v1	opposite	463	926	805	890
+inverted_pairs_v1	same	0	0	0	0
+kofam_truth_v1	opposite	2	4	4	4
+kofam_truth_v1	same	14	28	27	27
+msa1002	opposite	0	0	0	0
+msa1002	same	0	0	0	0
+d6322	opposite	0	0	0	0
+d6322	same	0	0	0	0

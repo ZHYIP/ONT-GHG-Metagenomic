@@ -81,8 +81,8 @@ if "counted" in calls.columns:
     ce = calls[(calls["sample"] == "S2") & calls["read_id"].isin(["S2_m7", "S2_m8"])]
     check(ce[["read_id", "gene", "counted"]].values.tolist() == [["S2_m7", "nirK", 1]],
           f"ctgE reads: calls {ce[['read_id', 'gene', 'counted']].values.tolist()} != [['S2_m7', 'nirK', 1]]")
-    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. mcrA_ref fits the first half best and mcrA2_ref
-    # the second (see make_minidata.py), so the read shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
+    # fold-back read (R37): S2_m5 holds one mcrA copy, read there and back. Both halves hit mcrA_ref,
+    # so the read shows two mcrA regions on opposite strands: one counts, the other is marked foldback.
     fbr = calls[on_fb]
     got = sorted(fbr[["gene", "counted", "note"]].fillna("").values.tolist()) if "note" in calls.columns else []
     check(got == [["mcrA", 0, "foldback"], ["mcrA", 1, ""]], f"fold-back read S2_m5: regions {got}")
@@ -103,6 +103,10 @@ if "S1" in fbt:
 tan = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m10")]
 got = sorted(tan.loc[(tan["gene"] == "nirK") & (tan["counted"] == 1), ["qstart", "qend"]].values.tolist())
 check(got == [[1001, 1900], [2501, 3400]], f"neighbouring nirK copies on S2_m10: counted at {got}")
+# inverted pair of one protein (R51): S2_m11 holds the same nosZ protein on both strands, at bases 1001-1900 and 3901-4800
+one = calls[(calls["sample"] == "S2") & (calls["read_id"] == "S2_m11")]
+got = sorted(one.loc[(one["gene"] == "nosZ") & (one["counted"] == 1), ["qstart", "qend"]].values.tolist())
+check(got == [[1001, 1900], [3901, 4800]], f"nosZ copies in opposite orientation on S2_m11: counted at {got}")
 inv = calls[(calls["sample"] == "S1") & (calls["read_id"] == "S1_m6")]
 check(int(inv.loc[inv["gene"] == "mcrA", "counted"].sum()) == 2,
       f"inverted pair S1_m6: {int(inv.loc[inv['gene'] == 'mcrA', 'counted'].sum())} mcrA copies counted, expected 2")
@@ -112,8 +116,10 @@ if "S2" in fbt:   # the fold-back read shows hits on both strands and must be fl
     row = fbt["S2"][fbt["S2"]["read_id"] == "S2_m5"]
     check(len(row) == 1 and int(row["foldback"].iloc[0]) == 1,
           f"fold-back read S2_m5 checked but not flagged: {row.to_dict('records')}")
+    got = dict(zip(fbt["S2"]["read_id"], fbt["S2"]["foldback"]))
+    check(got == {"S2_m5": 1, "S2_m11": 0}, f"S2 reads with hits on both strands: {got}")
 
-# guilds (R47): the copies of a gene split by carrier, nothing added or lost; S1_m8 holds the only ANME mcrA and the only nosZ
+# guilds (R47): the copies of a gene split by carrier, nothing added or lost; S1_m8 holds the only ANME mcrA and the only nosZ of S1
 gt = pd.read_csv(res / "ghg/ghg_reads_guilds.tsv", sep="\t")
 for s, e in exp.items():
     for gene, want in e["guilds"].items():
