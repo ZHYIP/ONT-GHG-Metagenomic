@@ -293,3 +293,33 @@ def test_a_share_of_a_remote_fastq_is_random_complete_and_checked(tmp_path, monk
     with pytest.raises(SystemExit, match="expected 0000"):
         srf.main()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_cut_download_goes_on_where_it_broke(monkeypatch):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    monkeypatch.syspath_prepend(str(ROOT / "validation" / "scripts"))
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    import sample_remote_fastq as srf
+    data, asked = bytes(range(256)) * 4, []
+
+    class Flaky(BaseHTTPRequestHandler):
+        def do_GET(self):            # promises the range, sends at most 300 bytes of it and hangs up; every third request fails
+            a, b = map(int, self.headers["Range"][6:].split("-"))
+            asked.append(a)
+            if self.path == "/gone" or len(asked) % 3 == 0:
+                return self.send_error(503)
+            self.send_response(206)
+            self.send_header("Content-Length", str(b - a + 1))
+            self.end_headers()
+            self.wfile.write(data[a:min(b + 1, a + 300)])
+
+        def log_message(self, *_):
+            pass
+    server = HTTPServer(("127.0.0.1", 0), Flaky)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}"
+    assert srf.fetch(url + "/x", 100, 999, wait=0) == data[100:1000] and asked == [100, 400, 700, 700]
+    with pytest.raises(SystemExit, match="bytes 0-9 failed"):
+        srf.fetch(url + "/gone", 0, 9, wait=0)
+    server.shutdown()

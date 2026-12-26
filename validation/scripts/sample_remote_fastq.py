@@ -6,10 +6,11 @@ Random share of a large gzipped FASTQ on a server, without room for the file its
 
 The file comes in ranges, 6 at a time, and is read in order. A read is kept when the crc32 of its id is below share x 2^32: a random
 sample that depends neither on the order of the reads nor on the machine. Share 1 keeps all. The md5 is that of the whole file; if it
-does not match, or a range fails 12 times, nothing is written.
+does not match, or a range cannot be had, nothing is written.
 """
 import gzip
 import hashlib
+import http.client
 import os
 import sys
 import time
@@ -21,17 +22,24 @@ from concurrent.futures import ThreadPoolExecutor
 RANGE, AT_ONCE, AHEAD = 32 * 1024 * 1024, 6, 10
 
 
-def fetch(url, a, b):
-    for k in range(12):
+def fetch(url, a, b, wait=2):
+    """Bytes a to b. A cut connection goes on where it broke; 12 tries in a row without one new byte end the run."""
+    got, misses = b"", 0
+    while len(got) < b - a + 1:
+        part = b""
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={a}-{b}"}), timeout=300) as r:
-                data = r.read()
-            if len(data) == b - a + 1:
-                return data
-        except OSError:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={a + len(got)}-{b}"}), timeout=60) as r:
+                part = r.read() if r.status == 206 else b""         # 200 = the whole file from its start
+        except http.client.IncompleteRead as e:
+            part = e.partial
+        except (OSError, http.client.HTTPException):
             pass
-        time.sleep(min(10, 2 * (k + 1)))
-    raise SystemExit(f"{url}: bytes {a}-{b} failed")
+        got, misses = got + part, 0 if part else misses + 1
+        if misses == 12:
+            raise SystemExit(f"{url}: bytes {a}-{b} failed")
+        if len(got) < b - a + 1:
+            time.sleep(min(5, misses + 1) * wait)
+    return got
 
 
 def blocks(url, total):
