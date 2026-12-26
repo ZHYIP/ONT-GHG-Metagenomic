@@ -1,0 +1,39 @@
+# Do the other genes need a length rule?
+
+The pipeline counts a gene copy only when the hit covers at least half of the gene's usual length. `assets/ghg_gene_lengths.tsv` holds that length for the seven target genes and
+their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, pfkA, narH and so on) a hit on a short fragment in the database counts as a full copy
+(`docs/validation_status.md`, section 10, item 5). This test asks whether the same rule, with a length for every gene, removes wrong copies and keeps the right ones.
+
+## Rules, fixed before any copy was judged
+
+**The usual length** (`build_lengths.py`, uses no read): 20 random database entries per label are searched with the 11,801 models of KOfam's own prokaryote list. A label belongs to every model that fits at least 10 % of its
+entries best, and its usual length is that of the *shortest* of these models. A label whose entries mostly hit no model gets no length and stays as it is. The median length of the entries
+themselves is no yardstick: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240).
+
+**Samples.** Judged first: `kofam_truth_v1` (simulated, 30 genomes), MSA-1002 and D6322 (real), with the hits of `validation/strands`. **Held back: D6331** (real, hits of
+`run_benchmark_d6331.sh`). It is judged once, after the length table is final.
+
+**Two arms on the same hits**, both with `bin/ghg_read_counts.py` as the pipeline runs it: the length table as it is, and the table with the new lengths added. Half of the length, as for the seven.
+
+**Every counted copy of the other genes is held against the annotated genomes** (`judge_copies.py`; Pyrodigal genes, KOfam models at KofamScan's own thresholds): *right* when a gene of one of the
+label's families lies there and the read covers at least half of it, *part* when the read covers less than half of it, *wrong* when no such gene lies there. Reads without a unique place and labels
+without a family are not judged. KOfam gives both the lengths and the truth, but the truth comes from a model's score, not from a length.
+
+**The rule is recommended when all points hold in each of the three samples:**
+
+1. No call of the seven target genes changes.
+2. At most 1 % of the right copies are lost.
+3. At least 1 % of the judged copies are removed, and at least 9 of 10 removed copies are *part* or *wrong*.
+
+A label that loses more than 5 % of 20 or more right copies (three samples together) gets no length, and the points are judged again without it. More than 10 such labels: not recommended.
+
+**Then D6331**, with that table and no further change: the three points must hold there too. If they do not, the rule is not recommended.
+
+Otherwise the failed point is named. The pipeline is not changed by this test; that is a decision of its own.
+
+**Known before the run.** 5.0 %, 10.0 % and 14.4 % of the counted copies of these genes in the three samples cover less than half of the *median entry length*. That is the reason for this test. In the test of
+`validation/strands`, 91 of 111 extra copies were acs or ackA, 90 of them from two entries of 61 and 55 amino acids, and 89 lay where Pyrodigal finds no gene. On D6331, 37 of 61 extra copies were acs from the same 61
+amino acid entry. No copy that the pipeline counts was judged right or wrong before.
+
+**Changed once, before the first search had finished:** the first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of the
+same KEGG symbol for 302 of the 304 labels that have one (not for NR and gs_K00264).
