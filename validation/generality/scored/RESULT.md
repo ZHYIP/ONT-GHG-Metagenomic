@@ -72,6 +72,19 @@ Same reads, SCycDB as published, lengths by the automatic rule, no other curatio
 | 5 % | 36 | dsrA in a gap of the draft genome of *Desulfovibrio piger*, known before the run (`../README.md`) |
 | 1 % | 8 | 3 are true genes of which the read covers less than half; 5 fit no model |
 
+**SCycDB's own way of counting, on the same reads** (`diamond blastx -k 1 -e 1e-4`, one count per read, as its script does; no verdict by the rules; tables in `mock001_hifi/sulfur_scycdb_way`)
+
+| | Right calls | False calls | True copies found, of 2,785 | Genes that meet their marks | Median error in log2 | Slope | Spearman |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| This pipeline | 1,921 | 693 | 1,891 (68 %) | 3 of 10 | 0.021 | 1.096 | 0.664 |
+| The same hits without the length table | 2,045 | 4,433 | 2,014 (72 %) | 1 of 10 | 0.126 | 1.103 | 0.701 |
+| SCycDB's own way | 1,199 | 2,751 | 1,181 (42 %) | 0 of 10 | 1.054 | 0.757 | 0.447 |
+
+- That script was written for short reads. A HiFi read holds several genes and gets one count: of the 1,604 copies missed, 1,256 lie on a read that was counted for another gene, and 30 are the second copy of a gene on a read that
+  was counted once. 317 lie on a read without a labelled hit, and one read was set aside because its longest alignment lies in a genome under 3x.
+- 1,675 of its 2,751 false calls (61 %) are hits under 50 % identity or over less than half of the entry, which this pipeline does not count.
+- The comparison shows what the way of counting adds when the database is the same. It does not say how that script does on short reads.
+
 **What this says**
 
 - The reads and the way of counting are not the cause. On the same reads the seven curated genes pass, and most sulfur errors come from what the database holds and how it is labelled:
