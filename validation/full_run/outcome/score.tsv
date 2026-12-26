@@ -1,0 +1,12 @@
+check	sample	verdict	numbers
+E	env	passed	reports 1
+E	mock	passed	reports 1
+E	env2	passed	reports 1
+G	mock	passed	mcrA 8, norB 438, nirS 0, nirK 1, nosZ 0, pmoA 0, amoA 0
+J	env	passed	mcrA 0, norB 3, nirS 0, nirK 0, nosZ 0, pmoA 0, amoA 0
+J	env2	passed	mcrA 0, norB 224, nirS 95, nirK 288, nosZ 94, pmoA 0, amoA 0
+H	mock	passed	genomes 12, clean 11
+I	mock	passed	norB 2, nirS 0, nosZ 0, pmoA-amoA 0
+K	env	passed	retention 3008144458, ghg 3008144458, binned_plus_unmapped 100.0
+K	mock	passed	retention 4881199560, ghg 4881199560, binned_plus_unmapped 100.0
+K	env2	passed	retention 4764722877, ghg 4764722877, binned_plus_unmapped 100.0

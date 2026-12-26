@@ -1,0 +1,6 @@
+gene	env	mock	env2	env_per_Gb	mock_per_Gb	env2_per_Gb
+mcrA	0	8	0	0.0	1.66	0.0
+nirK	0	1	288	0.0	0.21	62.08
+nirS	0	0	95	0.0	0.0	20.48
+norB	3	438	224	1.0	91.18	48.28
+nosZ	0	0	94	0.0	0.0	20.26
