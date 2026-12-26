@@ -1,0 +1,7 @@
+sample	gene	guild	copies
+mock001_hifi	mcrA	anme	0
+mock001_hifi	mcrA	methanogen	551
+mock001_hifi	mcrA	unresolved	6
+mock001_hifi	nosZ	clade_I	7
+mock001_hifi	nosZ	clade_II	226
+mock001_hifi	nosZ	unresolved	0
