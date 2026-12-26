@@ -4,7 +4,8 @@
 #        run_test.sh <workdir> reads <sample>                          mock001_hifi | mock001_r9 | msa1003_hifi
 #        run_test.sh <workdir> run <sample> <seven|sulfur>             the pipeline itself (main.nf), then the truth and the score
 #        run_test.sh <workdir> profiler <sample>                       SCycDB's own way of counting, same reads
-#        run_test.sh <workdir> labels <profiles.tar.gz> <outdir> <sample> ...     every sulfur label, without and with its length, by validation/gene_lengths/judge_copies.py
+#        run_test.sh <workdir> labels <profiles.tar.gz> <outdir> <sample> ...     every sulfur label, without and with its length, by validation/gene_lengths/judge_copies.py;
+#                                                                      then what each false call and each missed gene of the ten is (explain_calls.py)
 # Environment: GHG_DMND and GHG_ID2GENE (the pipeline's database), KOFAM_PROFILES (the seven KOs), KO_LIST (for labels), PYRODIGAL_PY, NF_RESOURCES (a config that only lowers resourceLimits), CPUS (4).
 set -euo pipefail
 W="$(mkdir -p "$1" && cd "$1" && pwd)"; PART="$2"; shift 2
@@ -91,7 +92,13 @@ labels)
     read -r _ _ _ _ _ _ C < <(sample "$s"); mkdir -p "$s"; sed "s/^>/>$s~/" "$W/$C/refs.faa" >> refs.faa; ln -sf "$W/$C/refs.coords.tsv" "$W/$s/reads.paf" "$s/"
     ln -sf "$W/$s/sulfur/no_lengths.calls.tsv.gz" "$s/now.calls.tsv.gz"; ln -sf "$W/$s/sulfur/ghg/ghg_reads_calls.tsv.gz" "$s/rule.calls.tsv.gz"
   done
-  python3 "$B" search "$PROF" refs.faa refs.tbl kos.txt; python3 "$R/validation/gene_lengths/judge_copies.py" "$L" "$O" "$@" ;;
+  [[ -s refs.tbl && "$(cat refs.of)" == "$*" ]] || { python3 "$B" search "$PROF" refs.faa refs.tbl kos.txt; echo "$*" > refs.of; }
+  [[ -s "$1/reads.paf" ]] || { echo "families of the genomes are ready; run the samples first"; exit 0; }
+  python3 "$R/validation/gene_lengths/judge_copies.py" "$L" "$O" "$@"
+  for s in "$@"; do
+    read -r _ _ _ _ _ _ C < <(sample "$s")
+    python3 "$H/explain_calls.py" "$L" "$s" "$W/$s/sulfur/ghg/ghg_reads_calls.tsv.gz" "$W/$s/sulfur/score" "$H/genes_${C}_sulfur.tsv" "$H/sulfur_ko.tsv" "$W/sulfur.id2gene.map" "$O/$s" > "$O/$s.explain.txt"
+  done ;;
 score)       # <sample> <set> <calls> <outdir> <criteria>
   read -r _ _ _ _ _ _ C < <(sample "$1"); cd "$W/$1"; O="$4"; mkdir -p "$O"
   python3 "$V/make_read_truth.py" --mode paf --input reads.paf --genes "$W/$C/genes_$2.tsv" --sample "$1" --min-mapq 20 --out "$O/truth.tsv"

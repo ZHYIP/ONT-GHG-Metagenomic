@@ -47,3 +47,5 @@ searched in any read. MSA-1003 was scored before with Nanopore reads (`validatio
 protein has about 366.
 
 **Run.** `run_test.sh`, parts `prep`, `reads`, `run`, `profiler`, `labels`.
+
+**After the rules were pushed, before the first real read was scored:** the script was tried once on 908 artificial reads cut from the MOCK_001 genomes, to find crashes. `explain_calls.py` (point 4) was written then.

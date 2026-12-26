@@ -19,27 +19,26 @@ import zlib
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
-RANGE, AT_ONCE, AHEAD = 32 * 1024 * 1024, 6, 10
+RANGE, AT_ONCE, AHEAD = 32 * 1024 * 1024, 4, 8            # more connections at once and the archive resets them
 
 
 def fetch(url, a, b, wait=2):
-    """Bytes a to b. A cut connection goes on where it broke; 12 tries in a row without one new byte end the run."""
-    got, misses = b"", 0
+    """Bytes a to b. A cut connection goes on where it broke; 20 tries in a row without one new byte end the run."""
+    got, misses = bytearray(), 0
     while len(got) < b - a + 1:
-        part = b""
+        before = len(got)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={a + len(got)}-{b}"}), timeout=60) as r:
-                part = r.read() if r.status == 206 else b""         # 200 = the whole file from its start
-        except http.client.IncompleteRead as e:
-            part = e.partial
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={a + len(got)}-{b}"}), timeout=30) as r:
+                while r.status == 206 and (part := r.read1(1 << 20)):        # 200 = the whole file from its start
+                    got += part
         except (OSError, http.client.HTTPException):
             pass
-        got, misses = got + part, 0 if part else misses + 1
-        if misses == 12:
+        misses = 0 if len(got) > before else misses + 1
+        if misses == 20:
             raise SystemExit(f"{url}: bytes {a}-{b} failed")
         if len(got) < b - a + 1:
-            time.sleep(min(5, misses + 1) * wait)
-    return got
+            time.sleep(min(10, misses + 1) * wait)
+    return bytes(got)
 
 
 def blocks(url, total):
