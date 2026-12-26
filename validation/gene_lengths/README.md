@@ -50,3 +50,32 @@ would have removed every real narI. The length now comes from complete proteins.
 (3) It was then the median, and labels of rare families got no length. The table showed families with a short and a long form (amoB of archaea has about 190 amino acids, the median is 416; hxlA is alike), and that
 the 136 labels without a length hold about a third of the counted copies. Hence 9 of 10 proteins, and the database entries where the genomes have too few. These looks used the tables of lengths and the
 number of counted copies per label. The table was then committed, before the first copy was judged.
+
+## Result (2026-12-26, table frozen 01:58:39 UTC, first copy judged 01:58:45 UTC)
+
+**Recommended: all three points hold in the three samples and in D6331.** The rule removes 3,368 of 41,299 judged copies. 40 of these are right, of 27,054 right copies in all.
+
+| Sample | Right copies | Partial copies | Wrong copies | Judged copies removed | Of these partial or wrong |
+| --- | --- | --- | --- | --- | --- |
+| kofam_truth_v1 | 8,710 -> 8,696 | 82 -> 35 | 3,454 -> 3,041 | 3.9 % | 97.0 % |
+| msa1002 | 4,995 -> 4,987 | 239 -> 66 | 2,323 -> 1,897 | 8.0 % | 98.7 % |
+| d6322 | 5,465 -> 5,459 | 506 -> 152 | 3,312 -> 2,412 | 13.6 % | 99.5 % |
+| **D6331, held back** | 7,884 -> 7,872 | 247 -> 98 | 4,082 -> 3,216 | 8.4 % | 98.8 % |
+
+No call of the seven target genes changes. `counts.tsv` has every label, `removed.tsv` every removed copy.
+
+- **frmB and hcp have no length.** In the first scoring they lost 12 of 31 and 11 of 177 right copies, more than 5 %, so the rules take their length away. With them the three points held too. The cause: a
+  database fragment of 77 to 170 amino acids that is almost identical to the gene scores better than the complete entries, and the complete gene on the read then looks partial. Such copies could be kept by
+  asking the next longer hit of the same gene. That needs a test of its own.
+- **torD** lost 6 of 92 right copies when D6331 is added. It stays in the table, because the rules allow no change after D6331 was opened.
+- **What the removed copies are** (`explain_wrong.py`, a look after the verdict): 43 % of the removed wrong copies lie where the genome has no gene, against 3 % of the wrong copies that stay. The rule takes away 1,124
+  of the 1,412 counted copies that lie where no gene is.
+
+**What the rule does not solve.** After it, 28.8 % of the judged copies of these genes are still not confirmed (10,566 *wrong*, 351 *partial* of 37,931). Most are not noise: 65 % lie on a gene that fits the label's own family
+but stays below its threshold, so it may be a related enzyme or a true one that KOfam is too strict for. This test cannot tell. 20 labels hold 76 % of them (pta, acdA, gpmB, nmo, mdh, serA, mdh-K00024, folA, acs and
+others). Of the 180 labels with 20 or more judged copies, 112 have 90 % or more right copies and 29 have less than half. **Counts of genes outside the seven should be read with `counts.tsv` at hand.**
+
+**Limits.** Four samples of known genomes, 63 species, most of them well studied. Truth and lengths both come from KOfam. 1,794 counted copies on reads without a unique place were not judged. A label's families come from its database entries, so a
+label that is wrong for most of its entries counts as right here (narW holds narI-like proteins, fdoG formate dehydrogenase N).
+
+**The pipeline still counts without this rule.** To adopt it, the rows of `lengths.tsv` go into `assets/ghg_gene_lengths.tsv`; no code changes.

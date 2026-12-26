@@ -1,4 +1,5 @@
 """validation/gene_lengths: usual lengths per label, and the judge of every counted copy (README.md there)."""
+import csv
 import sys
 from collections import Counter
 from pathlib import Path
@@ -76,3 +77,17 @@ def test_verdict_points():
     assert cmp.verdict(good, {"s": True}) == ([], [])
     bad, out = cmp.verdict({"s": {"acs": arms((1000, 5, 5), (980, 0, 0)), "x": arms((20, 0, 0), (18, 0, 0))}}, {"s": False})
     assert out == ["x"] and [b[:2] for b in bad] == ["1,", "2,", "3,"]
+
+
+def test_the_recorded_verdict_follows_from_the_tables():
+    rows = list(csv.DictReader(open(ROOT / "validation" / "gene_lengths" / "counts.tsv"), delimiter="\t"))
+    table = {}
+    for r in rows:
+        table.setdefault(r["sample"], {})[r["gene"]] = {a: Counter({k: int(r[f"{k}_{a}"]) for k in ("right", "part", "wrong")}) for a in ("now", "rule")}
+    held_back = table.pop("D6331")
+    same = dict.fromkeys(table, True)
+    assert list(table) == ["kofam_truth_v1", "msa1002", "d6322"] and cmp.verdict(table, same) == ([], [])
+    assert cmp.verdict({"D6331": held_back}, {"D6331": True})[0] == []
+    total = sum((arms["now"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
+    rule = sum((arms["rule"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
+    assert (total["right"], total["right"] - rule["right"], sum(total.values()) - sum(rule.values())) == (27054, 40, 3368)
