@@ -1,4 +1,5 @@
 """validation/gene_lengths: usual lengths per label, and the judge of every counted copy (README.md there)."""
+import csv
 import sys
 from collections import Counter
 from pathlib import Path
@@ -12,12 +13,33 @@ import judge_copies as cmp      # noqa: E402
 
 
 def test_usual_length_is_that_of_the_shortest_family_of_a_label():
-    mlen = {"K1": 900, "K2": 300, "K3": 80}
     best = {f"e{i}": "K1" for i in range(12)} | {f"e{i}": "K2" for i in range(12, 18)} | {"e18": "K3"}
     share, fam = bl.families([f"e{i}" for i in range(20)], best)
     assert share == 0.95 and fam["K1"] == pytest.approx(12 / 19) and list(fam) == ["K1", "K2", "K3"]
-    assert bl.usual_length(share, fam, mlen) == (["K1", "K2"], 300)          # K3 holds 1 of 19 entries, below 10 %
-    assert bl.usual_length(0.45, fam, mlen) == (["K1", "K2"], None)          # most entries fit no model
+    assert bl.usual_length(share, ["K1", "K2"], {"K1": 900, "K2": 300}) == 300
+    assert bl.usual_length(0.45, ["K1", "K2"], {"K1": 900, "K2": 300}) is None          # most entries fit no model
+    assert bl.usual_length(share, ["K1", "K2"], {"K1": 900}) is None                    # nobody knows how short K2 is
+
+
+def test_only_whole_proteins_of_a_genome_are_measured():
+    text = (">a [location=1..30] [gbkey=CDS]\nMKK\nLL\n>b [pseudo=true] [location=40..60]\n\n>c [location=<1..30]\nMK\n>d [partial=5'] [location=1..9]\nMK\n"
+            ">e [location=complement(70..99)]\nMV\n")
+    assert bl.complete_only(text, "G") == [">G|1\nMKK\nLL\n", ">G|5\nMV\n"]
+
+
+def test_lengths_come_from_complete_proteins_or_else_from_the_entries(tmp_path):
+    (tmp_path / "gene_ko.tsv").write_text("gene\tentries\thit_share\tko\tko_share\tdefinition\nx\t20\t1.00\tK1\t0.80\t-\nx\t20\t1.00\tK2\t0.20\t-\ny\t20\t1.00\tK1\t1.00\t-\nw\t20\t1.00\tK1\t1.00\t-\nz\t20\t0.00\t-\t0.00\t-\n")
+    (tmp_path / "kos.txt").write_text("K1\nK2\n")
+    (tmp_path / "ko_list").write_text("knum\tthreshold\tscore_type\tmlen\tdefinition\nK1\t50\tfull\t999\t-\nK2\t50\tfull\t999\t-\n")
+    size = {"K1": (100, 200, 210, 220, 900), "K2": (90, 90, 90, 90)}
+    (tmp_path / "p.faa").write_text("".join(f">G|{k}{i}\n{'M' * n}\n" for k, x in size.items() for i, n in enumerate(x)))
+    (tmp_path / "t.tbl").write_text("".join(f"G|{k}{i} - {k} - 0 60 0 0 60 0 0 0 0 0 0 0 0 0 -\n" for k, x in size.items() for i in range(len(x))))
+    entries = {"x": range(300, 311), "y": [150] * 11, "w": [50] * 9 + [900], "z": [70] * 4}
+    (tmp_path / "db.faa").write_text("".join(f">{g}{i}\n{'M' * n}\n" for g, x in entries.items() for i, n in enumerate(x)))
+    (tmp_path / "map").write_text("".join(f"{g}{i}\t{g}\n" for g, x in entries.items() for i in range(len(x))) + "no_sequence\tx\n")
+    bl.lengths(tmp_path / "t.tbl", tmp_path / "ko_list", tmp_path / "p.faa", tmp_path / "db.faa", tmp_path / "map", tmp_path)
+    # y: shortest of the 5 complete proteins; x: K2 has only 4, so 9 of 10 of its 11 entries; w: nearly all entries are far shorter; z: no model and too few entries
+    assert (tmp_path / "all_gene_lengths.tsv").read_text() == "gene\taa_length\tfrom\nw\t50\tcap\nx\t301\tentries\ny\t100\tgenomes\n"
 
 
 def test_region_of_a_read_is_put_on_the_genome():
@@ -55,3 +77,17 @@ def test_verdict_points():
     assert cmp.verdict(good, {"s": True}) == ([], [])
     bad, out = cmp.verdict({"s": {"acs": arms((1000, 5, 5), (980, 0, 0)), "x": arms((20, 0, 0), (18, 0, 0))}}, {"s": False})
     assert out == ["x"] and [b[:2] for b in bad] == ["1,", "2,", "3,"]
+
+
+def test_the_recorded_verdict_follows_from_the_tables():
+    rows = list(csv.DictReader(open(ROOT / "validation" / "gene_lengths" / "counts.tsv"), delimiter="\t"))
+    table = {}
+    for r in rows:
+        table.setdefault(r["sample"], {})[r["gene"]] = {a: Counter({k: int(r[f"{k}_{a}"]) for k in ("right", "part", "wrong")}) for a in ("now", "rule")}
+    held_back = table.pop("D6331")
+    same = dict.fromkeys(table, True)
+    assert list(table) == ["kofam_truth_v1", "msa1002", "d6322"] and cmp.verdict(table, same) == ([], [])
+    assert cmp.verdict({"D6331": held_back}, {"D6331": True})[0] == []
+    total = sum((arms["now"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
+    rule = sum((arms["rule"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
+    assert (total["right"], total["right"] - rule["right"], sum(total.values()) - sum(rule.values())) == (27054, 40, 3368)

@@ -19,18 +19,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_lengths import hits, ko_table        # noqa: E402
+from build_lengths import hits, ko_table, significant        # noqa: E402
 
 SEVEN = {"mcrA", "pmoA", "amoA", "amoA_A", "amoA_B", "nirK", "nirS", "nirS_unresolved", "norB", "nosZ"}
 KINDS = ("right", "part", "wrong", "unplaced", "no_family")
-
-
-def significant(full, domain, row):
-    """KofamScan's own rule: the score named by score_type reaches the model's threshold; a model without a threshold confirms nothing."""
-    try:
-        return (domain if row["score_type"] == "domain" else full) >= float(row["threshold"])
-    except ValueError:
-        return False
 
 
 def load_places(paf):

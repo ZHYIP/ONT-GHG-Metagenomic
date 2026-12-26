@@ -1,0 +1,385 @@
+ko	proteins	genomes	p10	median	p90	model_positions	definition
+K00015	21	21	326	331	336	445	glyoxylate reductase [EC:1.1.1.26]
+K00018	30	30	313	318	324	379	glycerate dehydrogenase [EC:1.1.1.29]
+K00024	83	78	310	322	329	459	malate dehydrogenase [EC:1.1.1.37]
+K00049	0	0	-	-	-	454	glyoxylate/hydroxypyruvate reductase [EC:1.1.1.79 1.1.1.81]
+K00058	117	90	313	412	531	503	D-3-phosphoglycerate dehydrogenase / 2-oxoglutarate reductase [EC:1.1.1.95 1.1.1.399]
+K00114	18	12	563	591	626	835	alcohol dehydrogenase (cytochrome c) [EC:1.1.2.8]
+K00121	41	40	368	369	374	525	S-(hydroxymethyl)glutathione dehydrogenase / alcohol dehydrogenase [EC:1.1.1.284 1.1.1.1]
+K00124	64	29	215	303	354	329	formate dehydrogenase iron-sulfur subunit
+K00125	13	7	383	412	414	399	formate dehydrogenase (coenzyme F420) beta subunit [EC:1.17.98.3 1.8.98.6]
+K00126	16	14	68	76	88	126	formate dehydrogenase subunit delta [EC:1.17.1.9]
+K00127	36	27	207	242	497	314	formate dehydrogenase subunit gamma
+K00148	11	10	379	398	404	395	glutathione-independent formaldehyde dehydrogenase [EC:1.2.1.46]
+K00169	34	25	370	391	417	666	pyruvate ferredoxin oxidoreductase alpha subunit [EC:1.2.7.1]
+K00170	31	23	292	300	331	409	pyruvate ferredoxin oxidoreductase beta subunit [EC:1.2.7.1]
+K00171	21	15	81	86	98	142	pyruvate ferredoxin oxidoreductase delta subunit [EC:1.2.7.1]
+K00172	30	23	175	182	202	318	pyruvate ferredoxin oxidoreductase gamma subunit [EC:1.2.7.1]
+K00192	9	6	783	805	809	782	anaerobic carbon-monoxide dehydrogenase, CODH/ACS complex subunit alpha [EC:1.2.7.4]
+K00193	8	6	461	468	469	458	acetyl-CoA decarbonylase/synthase, CODH/ACS complex subunit beta [EC:2.3.1.169]
+K00194	15	12	314	436	523	337	acetyl-CoA decarbonylase/synthase, CODH/ACS complex subunit delta [EC:2.1.1.245]
+K00195	8	6	170	181	182	172	anaerobic carbon-monoxide dehydrogenase, CODH/ACS complex subunit epsilon
+K00196	16	14	157	168	199	198	anaerobic carbon-monoxide dehydrogenase iron sulfur subunit
+K00197	14	12	445	458	470	460	acetyl-CoA decarbonylase/synthase, CODH/ACS complex subunit gamma [EC:2.1.1.245]
+K00198	25	15	624	633	672	691	anaerobic carbon-monoxide dehydrogenase catalytic subunit [EC:1.2.7.4]
+K00201	34	20	370	432	458	552	formylmethanofuran dehydrogenase subunit B [EC:1.2.7.12]
+K00202	28	20	256	268	283	403	formylmethanofuran dehydrogenase subunit C [EC:1.2.7.12]
+K00203	20	10	123	131	137	132	formylmethanofuran dehydrogenase subunit D [EC:1.2.7.12]
+K00204	2	2	151	151	151	155	4Fe-4S ferredoxin
+K00205	18	10	332	363	429	403	4Fe-4S ferredoxin
+K00248	59	41	376	380	389	538	butyryl-CoA dehydrogenase [EC:1.3.8.1]
+K00260	4	4	415	421	424	416	glutamate dehydrogenase [EC:1.4.1.2]
+K00261	31	25	417	428	470	656	glutamate dehydrogenase (NAD(P)+) [EC:1.4.1.3]
+K00262	57	52	445	448	451	781	glutamate dehydrogenase (NADP+) [EC:1.4.1.4]
+K00265	68	66	1491	1536	1577	1634	glutamate synthase (NADPH) large chain [EC:1.4.1.13]
+K00266	95	84	470	486	508	807	glutamate synthase (NADPH) small chain [EC:1.4.1.13]
+K00284	11	8	1528	1536	1589	1538	glutamate synthase (ferredoxin) [EC:1.4.7.1]
+K00287	83	79	160	167	178	302	dihydrofolate reductase [EC:1.5.1.3]
+K00297	98	88	277	296	318	482	methylenetetrahydrofolate reductase (NADH) [EC:1.5.1.54]
+K00300	6	6	285	286	286	286	methylenetetrahydrofolate/methylenetetrahydromethanopterin dehydrogenase (NADP+) [EC:1.5.1.5 1.5.1.-]
+K00319	10	10	274	276	280	276	methylenetetrahydromethanopterin dehydrogenase [EC:1.5.98.1]
+K00320	19	17	318	328	340	376	5,10-methylenetetrahydromethanopterin reductase [EC:1.5.98.2]
+K00326	0	0	-	-	-	474	cytochrome-b5 reductase [EC:1.6.2.2]
+K00330	99	81	118	121	141	242	NADH-quinone oxidoreductase subunit A [EC:7.1.1.2]
+K00331	87	71	158	175	224	353	NADH-quinone oxidoreductase subunit B [EC:7.1.1.2]
+K00332	63	59	174	202	247	388	NADH-quinone oxidoreductase subunit C [EC:7.1.1.2]
+K00333	87	70	380	417	570	487	NADH-quinone oxidoreductase subunit D [EC:7.1.1.2]
+K00335	107	76	425	452	617	691	NADH-quinone oxidoreductase subunit F [EC:7.1.1.2]
+K00337	93	78	329	350	423	622	NADH-quinone oxidoreductase subunit H [EC:7.1.1.2]
+K00338	102	82	161	169	212	233	NADH-quinone oxidoreductase subunit I [EC:7.1.1.2]
+K00339	91	77	169	200	219	294	NADH-quinone oxidoreductase subunit J [EC:7.1.1.2]
+K00340	108	88	99	101	107	156	NADH-quinone oxidoreductase subunit K [EC:7.1.1.2]
+K00341	107	89	630	666	709	873	NADH-quinone oxidoreductase subunit L [EC:7.1.1.2]
+K00342	85	68	492	503	535	632	NADH-quinone oxidoreductase subunit M [EC:7.1.1.2]
+K00343	111	89	471	489	520	690	NADH-quinone oxidoreductase subunit N [EC:7.1.1.2]
+K00360	1	1	515	515	515	596	assimilatory nitrate reductase electron transfer subunit [EC:1.7.99.-]
+K00361	0	0	-	-	-	1353	nitrite reductase [NAD(P)H] [EC:1.7.1.4]
+K00362	14	14	841	848	856	1122	nitrite reductase (NADH) large subunit [EC:1.7.1.15]
+K00363	14	14	112	118	132	157	nitrite reductase (NADH) small subunit [EC:1.7.1.15]
+K00366	10	10	511	540	613	719	ferredoxin-nitrite reductase [EC:1.7.7.1]
+K00367	5	5	727	730	733	941	ferredoxin-nitrate reductase [EC:1.7.7.2]
+K00368	40	27	325	448	498	480	nitrite reductase (NO-forming) [EC:1.7.2.1]
+K00370	35	29	515	1235	1270	1833	nitrate reductase / nitrite oxidoreductase, alpha subunit [EC:1.7.5.1 1.7.99.-]
+K00371	31	30	485	510	544	934	nitrate reductase / nitrite oxidoreductase, beta subunit [EC:1.7.5.1 1.7.99.-]
+K00372	28	28	880	906	958	951	assimilatory nitrate reductase catalytic subunit [EC:1.7.99.-]
+K00373	30	29	181	227	251	299	nitrate reductase molybdenum cofactor assembly chaperone NarJ/NarW
+K00374	29	27	225	236	259	504	nitrate reductase gamma subunit [EC:1.7.5.1 1.7.99.-]
+K00376	20	20	633	649	765	745	nitrous-oxide reductase [EC:1.7.2.4]
+K00380	17	13	573	595	860	1003	sulfite reductase (NADPH) flavoprotein alpha-component [EC:1.8.1.2]
+K00387	2	2	353	353	353	651	sulfite oxidase [EC:1.8.3.1]
+K00392	9	9	561	583	624	1001	sulfite reductase (ferredoxin) [EC:1.8.7.1]
+K00399	13	11	552	559	568	555	methyl-coenzyme M reductase alpha subunit [EC:2.8.4.1]
+K00401	13	11	434	437	442	444	methyl-coenzyme M reductase beta subunit [EC:2.8.4.1]
+K00402	13	11	249	254	257	256	methyl-coenzyme M reductase gamma subunit [EC:2.8.4.1]
+K00436	30	28	474	487	497	475	NAD-reducing hydrogenase large subunit [EC:1.12.1.2]
+K00440	9	7	405	438	455	412	coenzyme F420 hydrogenase subunit alpha [EC:1.12.98.1]
+K00441	31	17	291	362	464	519	coenzyme F420 hydrogenase subunit beta [EC:1.12.98.1]
+K00442	11	10	157	170	186	160	coenzyme F420 hydrogenase subunit delta
+K00443	8	7	232	253	268	258	coenzyme F420 hydrogenase subunit gamma [EC:1.12.98.1]
+K00459	84	55	314	327	359	528	nitronate monooxygenase [EC:1.13.12.16]
+K00531	2	2	116	116	116	117	nitrogenase delta subunit [EC:1.18.6.1]
+K00560	83	80	263	266	315	443	thymidylate synthase [EC:2.1.1.45]
+K00577	25	17	155	240	246	242	tetrahydromethanopterin S-methyltransferase subunit A [EC:7.2.1.4]
+K00578	10	10	94	103	116	102	tetrahydromethanopterin S-methyltransferase subunit B [EC:7.2.1.4]
+K00579	10	10	262	270	283	267	tetrahydromethanopterin S-methyltransferase subunit C [EC:7.2.1.4]
+K00580	10	10	229	235	283	240	tetrahydromethanopterin S-methyltransferase subunit D [EC:7.2.1.4]
+K00581	10	10	293	301	304	293	tetrahydromethanopterin S-methyltransferase subunit E [EC:7.2.1.4]
+K00582	10	10	62	69	75	69	tetrahydromethanopterin S-methyltransferase subunit F [EC:7.2.1.4]
+K00583	7	7	68	78	84	79	tetrahydromethanopterin S-methyltransferase subunit G [EC:7.2.1.4]
+K00584	14	10	302	311	339	310	tetrahydromethanopterin S-methyltransferase subunit H [EC:7.2.1.4]
+K00600	127	113	412	419	437	707	glycine hydroxymethyltransferase [EC:2.1.2.1]
+K00625	47	38	323	446	473	408	phosphate acetyltransferase [EC:2.3.1.8]
+K00672	23	20	295	301	307	305	formylmethanofuran--tetrahydromethanopterin N-formyltransferase [EC:2.3.1.101]
+K00831	86	83	359	363	381	482	phosphoserine aminotransferase [EC:2.6.1.52]
+K00850	26	23	319	323	351	822	6-phosphofructokinase 1 [EC:2.7.1.11]
+K00895	10	10	399	554	700	655	diphosphate-dependent phosphofructokinase [EC:2.7.1.90]
+K00918	5	4	417	426	476	469	ADP-dependent phosphofructokinase/glucokinase [EC:2.7.1.146 2.7.1.147]
+K00925	104	78	391	400	418	570	acetate kinase [EC:2.7.2.1]
+K01007	94	71	769	803	875	1003	pyruvate, water dikinase [EC:2.7.9.2]
+K01070	40	40	276	281	288	889	S-formylglutathione hydrolase [EC:3.1.2.12]
+K01079	63	63	227	290	411	435	phosphoserine phosphatase [EC:3.1.3.3]
+K01086	8	8	359	362	364	358	fructose-1,6-bisphosphatase I / sedoheptulose-1,7-bisphosphatase [EC:3.1.3.11 3.1.3.37]
+K01407	1	1	962	962	962	957	protease III [EC:3.4.24.55]
+K01408	0	0	-	-	-	1162	insulysin [EC:3.4.24.56]
+K01424	74	63	321	340	424	681	L-asparaginase [EC:3.5.1.1]
+K01425	28	25	302	315	602	717	glutaminase [EC:3.5.1.2]
+K01427	0	0	-	-	-	1181	urease [EC:3.5.1.5]
+K01428	40	40	566	570	575	736	urease subunit alpha [EC:3.5.1.5]
+K01429	39	38	101	105	128	220	urease subunit beta [EC:3.5.1.5]
+K01430	36	36	100	100	100	188	urease subunit gamma [EC:3.5.1.5]
+K01499	22	20	314	321	331	501	methenyltetrahydromethanopterin cyclohydrolase [EC:3.5.4.27]
+K01500	16	16	209	210	563	214	methenyltetrahydrofolate cyclohydrolase [EC:3.5.4.9]
+K01595	79	73	879	922	951	1646	phosphoenolpyruvate carboxylase [EC:4.1.1.31]
+K01624	98	78	287	354	379	600	fructose-bisphosphate aldolase, class II [EC:4.1.2.13]
+K01644	101	63	280	304	346	415	citrate lyase subunit beta / citryl-CoA lyase [EC:4.1.3.34]
+K01689	126	115	418	427	432	609	enolase 1/2/3 [EC:4.2.1.11]
+K01895	106	88	633	652	662	842	acetyl-CoA synthetase [EC:6.2.1.1]
+K01902	107	88	290	294	302	414	succinyl-CoA synthetase alpha subunit [EC:6.2.1.5]
+K01903	100	81	386	388	399	478	succinyl-CoA synthetase beta subunit [EC:6.2.1.5]
+K01908	29	27	628	633	643	761	propionyl-CoA synthetase [EC:6.2.1.17]
+K01915	206	116	442	469	493	621	glutamine synthetase [EC:6.3.1.2]
+K01953	198	93	403	612	650	734	asparagine synthase (glutamine-hydrolysing) [EC:6.3.5.4]
+K02199	113	62	170	183	210	253	cytochrome c biogenesis protein CcmG, thiol:disulfide interchange protein DsbE
+K02203	23	23	202	204	205	203	phosphoserine / homoserine phosphotransferase [EC:3.1.3.3 2.7.1.39]
+K02305	16	14	141	146	240	234	nitric oxide reductase subunit C
+K02371	20	17	309	316	332	551	enoyl-[acyl-carrier protein] reductase II [EC:1.3.1.9]
+K02446	19	17	321	331	336	420	fructose-1,6-bisphosphatase II [EC:3.1.3.11]
+K02567	17	15	795	847	852	849	nitrate reductase (cytochrome) [EC:1.9.6.1]
+K02568	14	12	143	154	162	237	nitrate reductase (cytochrome), electron transfer subunit
+K02569	14	11	193	198	209	264	NapC/NirT family cytochrome c
+K02574	30	20	285	318	545	459	ferredoxin-type protein NapH
+K02586	28	26	481	494	546	518	nitrogenase molybdenum-iron protein alpha chain [EC:1.18.6.1]
+K02587	28	25	452	468	918	685	nitrogenase molybdenum-cofactor synthesis protein NifE
+K02588	50	33	264	276	297	403	nitrogenase iron protein NifH
+K02591	36	26	454	462	519	442	nitrogenase molybdenum-iron protein beta chain [EC:1.18.6.1]
+K02592	29	26	450	463	918	523	nitrogenase molybdenum-iron protein NifN
+K02595	13	13	104	110	113	152	nitrogenase-stabilizing/protective protein
+K02635	6	6	215	222	440	419	cytochrome b6
+K02638	11	11	108	134	166	213	plastocyanin
+K03385	16	12	468	498	533	545	nitrite reductase (cytochrome c-552) [EC:1.7.2.2]
+K03388	58	19	659	1002	1139	834	heterodisulfide reductase subunit A2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+K03389	22	16	283	294	303	603	heterodisulfide reductase subunit B2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+K03390	30	22	154	192	211	218	heterodisulfide reductase subunit C2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+K03396	1	1	194	194	194	270	S-(hydroxymethyl)glutathione synthase [EC:4.4.1.22]
+K03421	11	11	198	207	212	204	methyl-coenzyme M reductase subunit C
+K03422	14	11	144	157	170	158	methyl-coenzyme M reductase subunit D
+K03532	2	2	390	390	390	392	trimethylamine-N-oxide reductase (cytochrome c), cytochrome c-type subunit TorC
+K03533	2	2	198	198	198	257	TorA specific chaperone
+K03605	64	39	155	164	195	328	hydrogenase maturation protease [EC:3.4.23.-]
+K03612	36	26	188	217	234	272	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit G
+K03613	35	25	206	225	236	412	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit E
+K03614	37	26	321	340	360	421	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit D [EC:7.1.1.11 7.2.1.2]
+K03615	34	25	440	487	572	772	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit C [EC:7.1.1.11 7.2.1.2]
+K03616	57	45	176	226	303	320	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit B [EC:7.1.1.11 7.2.1.2]
+K03617	38	27	190	193	263	386	H+/Na+-translocating ferredoxin:NAD+ oxidoreductase subunit A
+K03778	32	28	329	332	336	600	D-lactate dehydrogenase [EC:1.1.1.28]
+K03841	59	48	325	337	360	424	fructose-1,6-bisphosphatase I [EC:3.1.3.11]
+K03891	6	5	537	541	580	572	quinol---cytochrome-c reductase cytochrome b subunit [EC:7.1.1.8]
+K03935	0	0	-	-	-	802	NADH dehydrogenase (ubiquinone) Fe-S protein 2 [EC:7.1.1.2]
+K03940	0	0	-	-	-	289	NADH dehydrogenase (ubiquinone) Fe-S protein 7 [EC:7.1.1.2]
+K04013	1	1	5805	5805	5805	226	cytochrome c-type protein NrfB
+K04014	0	0	-	-	-	241	protein NrfC
+K04015	0	0	-	-	-	354	protein NrfD
+K04041	11	10	629	655	666	650	fructose-1,6-bisphosphatase III [EC:3.1.3.11]
+K04072	18	17	865	876	900	860	acetaldehyde dehydrogenase / alcohol dehydrogenase [EC:1.2.1.10 1.1.1.1]
+K04480	6	4	455	461	461	463	methanol---5-hydroxybenzimidazolylcobamide Co-methyltransferase [EC:2.1.1.90]
+K04561	47	35	449	756	769	747	nitric oxide reductase subunit B [EC:1.7.2.5]
+K05560	29	25	109	114	126	172	multicomponent K+:H+ antiporter subunit C
+K05566	60	49	138	934	978	284	multicomponent Na+:H+ antiporter subunit B
+K05567	17	16	113	125	163	284	multicomponent Na+:H+ antiporter subunit C
+K05569	33	30	157	164	175	293	multicomponent Na+:H+ antiporter subunit E
+K05572	4	4	372	372	372	448	NAD(P)H-quinone oxidoreductase subunit 1 [EC:7.1.1.2]
+K05575	16	4	496	527	562	664	NAD(P)H-quinone oxidoreductase subunit 4 [EC:7.1.1.2]
+K05578	4	4	199	201	206	242	NAD(P)H-quinone oxidoreductase subunit 6 [EC:7.1.1.2]
+K05579	5	4	394	394	394	430	NAD(P)H-quinone oxidoreductase subunit H [EC:7.1.1.2]
+K05582	4	4	235	240	241	271	NAD(P)H-quinone oxidoreductase subunit K [EC:7.1.1.2]
+K05597	8	8	341	358	366	360	glutamin-(asparagin-)ase [EC:3.5.1.38]
+K05601	38	29	430	542	557	629	hydroxylamine reductase [EC:1.7.99.1]
+K05710	35	30	102	105	111	214	3-phenylpropionate/trans-cinnamate dioxygenase ferredoxin component
+K05796	1	1	175	175	175	182	electron transport protein HydN
+K05927	0	0	-	-	-	650	quinone-reactive Ni/Fe-hydrogenase small subunit [EC:1.12.5.1]
+K06135	14	13	23	24	24	55	pyrroloquinoline quinone biosynthesis protein A
+K06136	42	21	243	282	309	619	pyrroloquinoline quinone biosynthesis protein B
+K06137	38	36	210	247	257	377	pyrroloquinoline-quinone synthase [EC:1.3.3.11]
+K06138	30	27	86	94	479	138	pyrroloquinoline quinone biosynthesis protein D
+K06139	21	19	377	384	480	480	PqqA peptide cyclase [EC:1.21.98.4]
+K06196	64	51	231	245	325	367	cytochrome c-type biogenesis protein
+K06282	44	30	317	364	391	427	hydrogenase small subunit [EC:1.12.99.6]
+K06862	9	9	218	222	226	218	energy-converting hydrogenase B subunit Q
+K07306	3	2	808	811	811	803	anaerobic dimethyl sulfoxide reductase subunit A [EC:1.8.5.3]
+K07811	2	2	839	839	839	824	trimethylamine-N-oxide reductase (cytochrome c) [EC:1.7.2.3]
+K07812	0	0	-	-	-	806	trimethylamine-N-oxide reductase (cytochrome c) [EC:1.7.2.3]
+K07821	0	0	-	-	-	365	trimethylamine-N-oxide reductase (cytochrome c), cytochrome c-type subunit TorY
+K08093	15	15	211	428	430	319	3-hexulose-6-phosphate synthase [EC:4.1.2.43]
+K08094	15	12	175	194	204	186	6-phospho-3-hexuloisomerase [EC:5.3.1.27]
+K08264	10	6	383	442	579	548	heterodisulfide reductase subunit D [EC:1.8.98.1]
+K08265	4	4	250	250	250	257	heterodisulfide reductase subunit E [EC:1.8.98.1]
+K08302	3	3	284	286	286	296	tagatose 1,6-diphosphate aldolase GatY/KbaY [EC:4.1.2.40]
+K08348	1	1	1015	1015	1015	1016	formate dehydrogenase-N, alpha subunit [EC:1.17.5.3]
+K08349	1	1	294	294	294	295	formate dehydrogenase-N, beta subunit
+K08350	1	1	217	217	217	220	formate dehydrogenase-N, gamma subunit
+K08358	8	8	236	250	270	297	tetrathionate reductase subunit B
+K08685	4	4	527	533	583	539	quinohemoprotein amine dehydrogenase [EC:1.4.9.1]
+K08691	26	20	315	324	351	322	malyl-CoA/(S)-citramalyl-CoA lyase [EC:4.1.3.24 4.1.3.25]
+K09470	1	1	474	474	474	457	gamma-glutamylputrescine synthase [EC:6.3.1.11]
+K10535	38	20	444	567	570	521	hydroxylamine dehydrogenase [EC:1.7.2.6]
+K10713	45	20	168	179	396	177	5,6,7,8-tetrahydromethanopterin hydro-lyase [EC:4.2.1.147]
+K10714	10	9	296	300	304	301	methylene-tetrahydromethanopterin dehydrogenase [EC:1.5.1.-]
+K10944	15	5	250	252	253	250	methane monooxygenase subunit A [EC:1.14.18.3]
+K10945	38	17	189	416	420	413	methane/ammonia monooxygenase subunit B
+K10946	61	17	187	258	271	266	methane/ammonia monooxygenase subunit C
+K11260	15	11	76	90	154	141	4Fe-4S ferredoxin
+K11261	45	22	153	200	251	231	formylmethanofuran dehydrogenase subunit E [EC:1.2.7.12]
+K11311	1	1	344	344	344	341	anthranilate 1,2-dioxygenase reductase component [EC:1.18.1.-]
+K11529	57	55	412	432	455	668	glycerate 2-kinase [EC:2.7.1.165]
+K11532	7	7	317	323	330	326	fructose-1,6-bisphosphatase II / sedoheptulose-1,7-bisphosphatase [EC:3.1.3.11 3.1.3.37]
+K11645	19	18	302	349	356	294	fructose-bisphosphate aldolase, class I [EC:4.1.2.13]
+K13371	0	0	-	-	-	182	aralkylamine dehydrogenase light chain [EC:1.4.9.2]
+K13788	25	23	683	699	714	772	phosphate acetyltransferase [EC:2.3.1.8]
+K13812	10	10	392	396	406	489	bifunctional enzyme Fae/Hps [EC:4.2.1.147 4.1.2.43]
+K13942	1	1	342	342	342	338	5,10-methenyltetrahydromethanopterin hydrogenase [EC:1.12.98.2]
+K13954	13	11	382	387	393	391	alcohol dehydrogenase [EC:1.1.1.1]
+K13990	7	7	510	541	567	677	glutamate formiminotransferase / formiminotetrahydrofolate cyclodeaminase [EC:2.1.2.5 4.3.1.4]
+K14028	6	6	604	623	624	624	methanol dehydrogenase (cytochrome c) subunit 1 [EC:1.1.2.7]
+K14029	6	6	87	96	96	103	methanol dehydrogenase (cytochrome c) subunit 2 [EC:1.1.2.7]
+K14067	14	14	389	393	398	393	malate-CoA ligase subunit beta [EC:6.2.1.9]
+K14070	3	2	371	383	383	391	methanophenazine hydrogenase [EC:1.12.98.3]
+K14080	9	4	339	346	353	344	[methyl-Co(III) methanol/glycine betaine-specific corrinoid protein]:coenzyme M methyltransferase [EC:2.1.1.246 2.1.1.377]
+K14081	6	4	249	258	260	258	methanol corrinoid protein
+K14082	1	1	339	339	339	339	[methyl-Co(III) methylamine-specific corrinoid protein]:coenzyme M methyltransferase [EC:2.1.1.247]
+K14084	3	1	216	217	217	219	trimethylamine corrinoid protein
+K14086	5	5	633	636	638	628	ech hydrogenase subunit A
+K14087	5	5	283	289	292	282	ech hydrogenase subunit B
+K14088	6	6	144	156	163	165	ech hydrogenase subunit C
+K14089	5	5	111	126	127	126	ech hydrogenase subunit D
+K14090	6	5	358	359	360	381	ech hydrogenase subunit E
+K14091	5	5	112	132	137	153	ech hydrogenase subunit F
+K14092	2	2	106	106	106	106	energy-converting hydrogenase A subunit A
+K14093	4	4	161	162	167	162	energy-converting hydrogenase A subunit B
+K14094	4	4	79	80	82	81	energy-converting hydrogenase A subunit C
+K14095	4	4	78	79	89	90	energy-converting hydrogenase A subunit D
+K14096	4	4	79	80	86	86	energy-converting hydrogenase A subunit E
+K14097	4	4	154	160	170	156	energy-converting hydrogenase A subunit F
+K14098	4	4	200	206	223	216	energy-converting hydrogenase A subunit G
+K14099	4	4	213	222	226	222	energy-converting hydrogenase A subunit H
+K14100	3	3	67	69	69	68	energy-converting hydrogenase A subunit I
+K14101	4	4	281	285	286	287	energy-converting hydrogenase A subunit J
+K14102	2	2	86	86	86	85	energy-converting hydrogenase A subunit K
+K14103	2	2	107	107	107	96	energy-converting hydrogenase A subunit L
+K14104	3	3	127	130	130	125	energy-converting hydrogenase A subunit M
+K14105	4	4	149	151	151	152	energy-converting hydrogenase A subunit N
+K14106	4	4	361	362	371	373	energy-converting hydrogenase A subunit O
+K14107	4	4	198	202	346	342	energy-converting hydrogenase A subunit P
+K14108	2	2	454	454	454	450	energy-converting hydrogenase A subunit Q
+K14109	3	3	332	341	341	344	energy-converting hydrogenase A subunit R
+K14110	2	2	103	103	103	103	energy-converting hydrogenase B subunit A
+K14111	2	2	86	86	86	88	energy-converting hydrogenase B subunit B
+K14112	2	2	90	90	90	161	energy-converting hydrogenase B subunit C
+K14113	2	2	77	77	77	79	energy-converting hydrogenase B subunit D
+K14114	2	2	121	121	121	121	energy-converting hydrogenase B subunit E
+K14115	2	2	497	497	497	494	energy-converting hydrogenase B subunit F
+K14116	2	2	111	111	111	111	energy-converting hydrogenase B subunit G
+K14117	2	2	92	92	92	93	energy-converting hydrogenase B subunit H
+K14118	2	2	160	160	160	222	energy-converting hydrogenase B subunit I
+K14119	2	2	81	81	81	85	energy-converting hydrogenase B subunit J
+K14120	2	2	453	453	453	448	energy-converting hydrogenase B subunit K
+K14121	2	2	161	161	161	163	energy-converting hydrogenase B subunit L
+K14122	2	2	148	148	148	148	energy-converting hydrogenase B subunit M
+K14123	2	2	381	381	381	374	energy-converting hydrogenase B subunit N
+K14124	2	2	329	329	329	329	energy-converting hydrogenase B subunit O
+K14125	2	2	87	87	87	90	energy-converting hydrogenase B subunit P
+K14126	15	9	449	474	488	471	F420-non-reducing hydrogenase large subunit [EC:1.12.99.- 1.8.98.5]
+K14127	57	22	140	152	786	246	F420-non-reducing hydrogenase iron-sulfur subunit [EC:1.12.99.- 1.8.98.5 1.8.98.6]
+K14128	17	11	303	309	486	540	F420-non-reducing hydrogenase small subunit [EC:1.12.99.- 1.8.98.5]
+K14138	6	6	709	737	737	714	acetyl-CoA synthase [EC:2.3.1.169]
+K14244	0	0	-	-	-	612	amidotransferase [EC:6.3.5.-]
+K15022	5	4	653	672	691	678	formate dehydrogenase (NADP+) beta subunit [EC:1.17.1.10]
+K15228	8	6	173	178	186	174	methylamine dehydrogenase light chain [EC:1.4.9.1]
+K15229	8	6	368	391	403	381	methylamine dehydrogenase heavy chain [EC:1.4.9.1]
+K15371	33	33	1003	1573	1636	1648	glutamate dehydrogenase [EC:1.4.1.2]
+K15633	61	60	506	515	546	673	2,3-bisphosphoglycerate-independent phosphoglycerate mutase [EC:5.4.2.12]
+K15634	27	26	205	216	364	298	2,3-bisphosphoglycerate-dependent phosphoglycerate mutase [EC:5.4.2.11]
+K15635	36	28	383	406	424	466	2,3-bisphosphoglycerate-independent phosphoglycerate mutase [EC:5.4.2.12]
+K15640	2	2	190	190	190	202	uncharacterized phosphatase
+K15781	2	2	493	493	493	597	putative phosphoserine phosphatase / 1-acylglycerol-3-phosphate O-acyltransferase [EC:3.1.3.3 2.3.1.51]
+K15832	1	1	255	255	255	262	formate hydrogenlyase subunit 7
+K15864	18	15	545	562	689	555	nitrite reductase (NO-forming) / hydroxylamine reductase [EC:1.7.2.1 1.7.99.1]
+K15876	15	14	151	158	210	201	cytochrome c nitrite reductase small subunit
+K15879	0	0	-	-	-	441	cytochrome b-561
+K15977	164	79	131	144	183	274	putative oxidoreductase
+K16157	3	3	526	527	527	526	methane monooxygenase component A alpha chain [EC:1.14.13.25]
+K16158	3	3	394	395	395	392	methane monooxygenase component A beta chain [EC:1.14.13.25]
+K16159	3	3	168	169	169	171	methane monooxygenase component A gamma chain [EC:1.14.13.25]
+K16160	3	3	138	138	138	140	methane monooxygenase regulatory protein B
+K16161	3	3	343	344	344	345	methane monooxygenase component C [EC:1.14.13.25]
+K16162	3	3	111	115	115	89	methane monooxygenase component D
+K16176	1	1	460	460	460	456	methylamine---corrinoid protein Co-methyltransferase [EC:2.1.1.248]
+K16177	2	1	217	217	217	217	monomethylamine corrinoid protein
+K16178	0	0	-	-	-	467	dimethylamine---corrinoid protein Co-methyltransferase [EC:2.1.1.249]
+K16179	3	1	213	213	213	219	dimethylamine corrinoid protein
+K16254	11	6	277	301	303	289	mxaJ protein
+K16255	6	6	158	188	191	191	cytochrome c-L
+K16256	6	6	291	300	303	326	mxaA protein
+K16257	6	6	331	332	334	329	mxaC protein
+K16258	7	7	186	197	212	193	mxaK protein
+K16259	6	6	325	329	334	378	mxaL protein
+K16260	6	6	174	174	176	178	mxaD protein
+K16294	0	0	-	-	-	313	polysulfide reductase chain C
+K16370	10	10	307	312	320	447	6-phosphofructokinase 2 [EC:2.7.1.11]
+K16954	0	0	-	-	-	356	methylthiol:coenzyme M methyltransferase [EC:2.1.1.251]
+K16955	0	0	-	-	-	275	methylated-thiol--corrinoid protein
+K17067	3	3	402	421	421	425	formaldehyde dismutase / methanol dehydrogenase [EC:1.2.98.1 1.1.99.37]
+K17070	0	0	-	-	-	288	dichloromethane dehalogenase [EC:4.5.1.3]
+K17071	0	0	-	-	-	265	transcriptional repressor of dcmA and dcmR
+K17760	10	7	699	708	718	790	quinohemoprotein ethanol dehydrogenase [EC:1.1.9.1]
+K18008	4	4	310	312	313	318	[NiFe] hydrogenase small subunit [EC:1.12.2.1]
+K18016	2	2	393	393	393	413	membrane-bound hydrogenase subunit alpha [EC:1.12.7.2]
+K18017	1	1	193	193	193	173	membrane-bound hydrogenase subunit beta [EC:1.12.7.2]
+K18023	2	2	143	143	143	158	membrane-bound hydrogenase subunit mbhJ [EC:1.12.7.2]
+K18244	2	2	376	376	376	416	acyl-CoA dehydrogenase [EC:1.3.99.-]
+K18277	6	5	445	447	455	454	trimethylamine monooxygenase [EC:1.14.13.148]
+K18369	7	7	345	346	347	547	alcohol dehydrogenase [EC:1.1.1.-]
+K18589	1	1	125	125	125	157	dihydrofolate reductase (trimethoprim resistance protein) [EC:1.5.1.3]
+K18590	0	0	-	-	-	159	dihydrofolate reductase (trimethoprim resistance protein) [EC:1.5.1.3]
+K18591	0	0	-	-	-	162	dihydrofolate reductase (trimethoprim resistance protein) [EC:1.5.1.3]
+K19643	0	0	-	-	-	187	dihydrofolate reductase (trimethoprim resistance protein) [EC:1.5.1.3]
+K19644	0	0	-	-	-	189	dihydrofolate reductase (trimethoprim resistance protein) [EC:1.5.1.3]
+K20035	102	42	577	596	606	656	3-(methylsulfanyl)propanoyl-CoA dehydrogenase [EC:1.3.99.41]
+K20712	2	2	471	471	471	471	3-(hydroxyamino)phenol mutase [EC:5.4.4.3]
+K20932	0	0	-	-	-	377	hydrazine synthase subunit [EC:1.7.2.7]
+K20933	0	0	-	-	-	341	hydrazine synthase subunit [EC:1.7.2.7]
+K20934	0	0	-	-	-	810	hydrazine synthase subunit [EC:1.7.2.7]
+K20935	0	0	-	-	-	580	hydrazine dehydrogenase [EC:1.7.2.8]
+K20936	0	0	-	-	-	692	1-butanol dehydrogenase (cytochrome c) [EC:1.1.2.9]
+K21071	60	51	351	377	420	532	ATP-dependent phosphofructokinase / diphosphate-dependent phosphofructokinase [EC:2.7.1.11 2.7.1.90]
+K21308	8	8	231	243	247	274	sulfite dehydrogenase (quinone) subunit SoeB
+K21834	1	1	653	653	653	634	N,N-dimethylglycine/sarcosine dehydrogenase ferredoxin subunit
+K22015	2	2	714	714	714	715	formate dehydrogenase (hydrogenase) / hydrogen-dependent carbon dioxide reductase [EC:1.17.98.4 1.17.98.5]
+K22081	13	12	295	302	306	298	methylamine---glutamate N-methyltransferase subunit A [EC:2.1.1.21]
+K22082	14	13	227	229	247	236	methylamine---glutamate N-methyltransferase subunit B [EC:2.1.1.21]
+K22083	26	22	443	499	509	491	methylamine---glutamate N-methyltransferase subunit C [EC:2.1.1.21]
+K22084	4	4	416	416	417	416	methylglutamate dehydrogenase subunit A [EC:1.5.99.5]
+K22085	4	4	83	96	97	97	methylglutamate dehydrogenase subunit B [EC:1.5.99.5]
+K22087	4	4	167	184	184	241	methylglutamate dehydrogenase subunit D [EC:1.5.99.5]
+K22160	1	1	158	158	158	158	F420H2 dehydrogenase subunit C [EC:1.5.98.3]
+K22161	3	3	374	562	562	374	F420H2 dehydrogenase subunit D [EC:1.5.98.3]
+K22162	1	1	346	346	346	342	F420H2 dehydrogenase subunit F [EC:1.5.7.2 1.5.98.3]
+K22163	4	4	345	347	350	346	F420H2 dehydrogenase subunit H [EC:1.5.98.3]
+K22164	3	3	136	180	180	137	F420H2 dehydrogenase subunit I [EC:1.5.98.3]
+K22165	4	4	96	99	137	98	F420H2 dehydrogenase subunit J [EC:1.5.98.3]
+K22167	4	4	652	652	652	669	F420H2 dehydrogenase subunit L [EC:1.5.98.3]
+K22169	4	4	489	490	490	481	F420H2 dehydrogenase subunit N [EC:1.5.98.3]
+K22170	2	1	78	78	78	120	F420H2 dehydrogenase subunit O [EC:1.5.98.3]
+K22171	0	0	-	-	-	126	F420H2:quinone oxidoreductase subunit A [EC:1.1.98.4]
+K22173	0	0	-	-	-	415	F420H2:quinone oxidoreductase subunit D [EC:1.1.98.4]
+K22174	0	0	-	-	-	376	F420H2:quinone oxidoreductase subunit F [EC:1.1.98.4]
+K22175	0	0	-	-	-	366	F420H2:quinone oxidoreductase subunit H [EC:1.1.98.4]
+K22177	0	0	-	-	-	153	F420H2:quinone oxidoreductase subunit J [EC:1.1.98.4]
+K22178	0	0	-	-	-	102	F420H2:quinone oxidoreductase subunit K [EC:1.1.98.4]
+K22179	0	0	-	-	-	640	F420H2:quinone oxidoreductase subunit L [EC:1.1.98.4]
+K22180	0	0	-	-	-	483	F420H2:quinone oxidoreductase subunit M [EC:1.1.98.4]
+K22181	0	0	-	-	-	410	F420H2:quinone oxidoreductase subunit N [EC:1.1.98.4]
+K22305	3	3	213	213	213	245	phosphoserine phosphatase [EC:3.1.3.3]
+K22306	5	5	206	237	237	262	glucosyl-3-phosphoglycerate phosphatase [EC:3.1.3.85]
+K22341	0	0	-	-	-	892	formate dehydrogenase (NAD+, ferredoxin) subunit [EC:1.17.1.11]
+K22473	0	0	-	-	-	734	alcohol dehydrogenase (quinone), dehydrogenase subunit [EC:1.1.5.5]
+K22480	5	4	775	786	786	771	heterodisulfide reductase subunit A1 [EC:1.8.7.3]
+K22481	5	4	300	314	316	316	heterodisulfide reductase subunit B1 [EC:1.8.7.3]
+K22482	5	4	188	205	213	220	heterodisulfide reductase subunit C1 [EC:1.8.7.3]
+K22515	5	5	565	573	587	557	formate dehydrogenase beta subunit [EC:1.17.1.9]
+K22516	17	10	678	688	901	683	formate dehydrogenase (coenzyme F420) alpha subunit [EC:1.17.98.3 1.8.98.6]
+K22579	15	11	852	877	905	1710	rifampicin phosphotransferase [EC:2.7.9.6]
+K22899	2	1	275	275	275	275	vanadium nitrogenase iron protein
+K23548	21	18	313	331	336	324	uptake hydrogenase small subunit [EC:1.12.99.6]
+K23948	9	8	323	325	332	540	NADH:quinone reductase (non-electrogenic) [EC:1.6.5.9]
+K23995	18	9	590	608	632	707	lanthanide-dependent methanol dehydrogenase [EC:1.1.2.10]
+K24327	0	0	-	-	-	617	glutamine-dependent amidotransferase [EC:6.3.5.-]
+K24619	4	4	155	359	364	120	amicyanin
+K25220	4	2	473	474	475	478	glycine betaine---corrinoid protein Co-methyltransferase [EC:2.1.1.376]
+K26138	28	26	102	111	126	152	nitrite reductase [NAD(P)H] small subunit [EC:1.7.1.4]
+K26139	28	26	806	817	831	825	nitrite reductase [NAD(P)H] large subunit [EC:1.7.1.4]
+K27148	0	0	-	-	-	796	nitric oxide dismutase
+K28504	25	13	216	274	274	270	ammonia monooxygenase subunit A [EC:1.14.99.39]
+K28726	0	0	-	-	-	405	pyruvate synthase (flavodoxin) subunit A [EC:1.2.8.1]
+K28728	0	0	-	-	-	185	pyruvate synthase (flavodoxin) subunit C [EC:1.2.8.1]
+K28842	33	30	217	221	228	219	histidinol-phosphatase [EC:3.1.3.15]

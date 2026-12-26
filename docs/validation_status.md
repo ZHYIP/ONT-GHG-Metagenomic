@@ -252,7 +252,12 @@ assigned from its own genome.
 5. **No length rule for genes outside the length table (measured 2026-12-25).** A copy must cover half of the gene's usual length, but only the genes in
    `assets/ghg_gene_lengths.tsv` have one: the seven target genes and their variants. For every other gene (acs, pfkA, narH and so on) a hit on a short fragment in
    the database counts in full. In the panel of section 11, MSA-1002 and D6322, 5.0 %, 10.0 % and 14.4 % of the counted copies of these genes cover less
-   than half of the median length of the gene's database entries. Their counts are therefore too high to an unknown degree. The seven target genes are not affected.
+   than half of the median length of the gene's database entries. The seven target genes are not affected.
+   *Tested 2026-12-26 by rules fixed beforehand (`validation/gene_lengths`), not yet in the pipeline:* the same rule with a length for 314 more labels removes 4 to 14 % of the judged copies of these genes in four samples with known
+   genomes. 97 to 99.5 % of the removed copies are wrong or partial, and 40 of 27,054 right copies are lost.
+6. **Many counted copies of genes outside the seven are not confirmed as the gene (measured 2026-12-26).** In the same four samples KOfam does not confirm 34.5 % of the judged copies of these genes as the label's own family, and 28.8 %
+   with the length rule. They may be related enzymes, or true ones for which KOfam is too strict. Most lie on a gene that fits the family but stays below its threshold. 20 labels hold three quarters of them (pta, acdA, gpmB, nmo, mdh, serA and others); 112 of 180 common labels are right in 90 % or more of their
+   copies. `validation/gene_lengths/counts.tsv` has every label. Do not interpret one of these genes without a look there.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 
