@@ -353,3 +353,20 @@ def test_committed_studies_follow_the_rules():
         p = drawn[r.study]
         assert (r.doi, r.accession, r.environment, r.database) == (p["doi"], p["accession"], p["environment"], p["database"])
         assert r.url.endswith(f"/{r.run}_1.fastq.gz")
+
+
+def test_committed_result_follows_from_its_tables():
+    d = Path(cl.__file__).resolve().parent / "outcome"
+    s, i, c = [pd.read_csv(d / f"{n}.tsv", sep="\t") for n in ("studies", "indices", "check")]
+    shift = (i["N2O_reduction_index_corrected"] - i["N2O_reduction_index_original"]).abs().groupby(i["study"]).median()
+    c = c[c["level"] == "entry"].set_index(["gene", "group"])["confirmed"]
+    text, med, idx = cl.decide(s, shift.tolist(), {g: (c[g, "removed"], c[g, "kept"]) for g in cl.MAIN})
+    assert text == "large for nirS"
+    assert {g: round(v, 2) for g, v in med.items()} == {"nirS": 1.69, "nirK": 0.37, "nosZ": 0.82} and round(idx, 2) == 0.19
+    assert len(i) == 60 and len(pd.read_csv(d / "searches.tsv", sep="\t")) == 78
+    # S08 nirS by hand: 20 kept + 35 doubtful = 55 of 574 reads; log2(55 / 574) = -3.38
+    x = s[(s["study"] == "S08") & (s["database"] == "ncyc") & (s["gene"] == "nirS")].iloc[0]
+    assert (x["original"], x["corrected"]) == (574, 55) and round(x["log2_change"], 2) == -3.38
+    # the check table is the summary of the judged reads
+    t = lc.summary(pd.read_csv(d / "judged.tsv", sep="\t")).set_index(["level", "gene", "group"])["target"]
+    assert (t["entry", "nirS", "removed"], t["entry", "nirK", "kept"], t["entry", "nosZ", "removed"]) == (3, 286, 212)
