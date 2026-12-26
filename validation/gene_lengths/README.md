@@ -6,9 +6,15 @@ their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, p
 
 ## Rules, fixed before any copy was judged
 
-**The usual length** (`build_lengths.py`, uses no read): 20 random database entries per label are searched with the 11,801 models of KOfam's own prokaryote list. A label belongs to every model that fits at least 10 % of its
-entries best, and its usual length is that of the *shortest* of these models. A label whose entries mostly hit no model gets no length and stays as it is. The median length of the entries
-themselves is no yardstick: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240).
+**The usual length** (`build_lengths.py`, uses no read), in two steps:
+
+- *Which family is it?* 20 random database entries per label are searched with the 11,801 models of KOfam's own prokaryote list. A label belongs to every model that fits at least 10 % of its entries best.
+- *How long is the family?* The median length of its proteins (KofamScan's thresholds) in 118 complete genomes: the four environment panels of `validation/panels`, with NCBI's annotation, without
+  every species that occurs in a test sample.
+
+The usual length of a label is that of its *shortest* family. A label gets no length and stays as it is when most of its entries hit no model, or when one of its families has fewer than 5 proteins
+in these genomes. Two easier yardsticks are wrong. The median length of the entries: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240). The number of
+positions of the KOfam model: 504 for narI, whose proteins have about 230.
 
 **Samples.** Judged first: `kofam_truth_v1` (simulated, 30 genomes), MSA-1002 and D6322 (real), with the hits of `validation/strands`. **Held back: D6331** (real, hits of
 `run_benchmark_d6331.sh`). It is judged once, after the length table is final.
@@ -35,5 +41,7 @@ Otherwise the failed point is named. The pipeline is not changed by this test; t
 `validation/strands`, 91 of 111 extra copies were acs or ackA, 90 of them from two entries of 61 and 55 amino acids, and 89 lay where Pyrodigal finds no gene. On D6331, 37 of 61 extra copies were acs from the same 61
 amino acid entry. No copy that the pipeline counts was judged right or wrong before.
 
-**Changed once, before the first search had finished:** the first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of the
-same KEGG symbol for 302 of the 304 labels that have one (not for NR and gs_K00264).
+**Changed twice, before any copy was judged.** (1) The first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of
+the same KEGG symbol for 302 of the 304 labels that have one (not for NR and gs_K00264). (2) The usual length was the number of model positions. A look at the finished table, against the hand-set lengths and
+the database entries, showed that many models have far more positions than the protein has amino acids (norB 747, set by hand 450; narI, narH, ureA, rnfA about twice). Half of such a length
+would have removed every real narI. The length now comes from complete proteins.

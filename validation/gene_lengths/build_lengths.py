@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
 """
-Usual length of every gene label of NCycDB/MCycDB, taken from the KOfam model that the label's own entries fit best. Uses no read and no score.
+Usual length of every gene label of NCycDB/MCycDB: the KOfam families that the label's own entries fit best, and how long the complete proteins of these families are. Uses no read.
 
-  build_lengths.py sample  <ghg_markers.faa> <id2gene.map> <out.faa>                 20 random entries per label (seed 1), headers <n>|<label>|<id>
-  build_lengths.py search  <profiles.tar.gz> <in.faa> <out.tbl> [<list of KOs>]      hmmsearch of all (or the listed) KOfam models, 4 processes, nothing unpacked to disk
-  build_lengths.py assign  <sample.tbl> <ko_list> <in.faa> <outdir>                  gene_ko.tsv, all_gene_lengths.tsv, kos.txt
+  build_lengths.py sample  <ghg_markers.faa> <id2gene.map> <out.faa>           20 random entries per label (seed 1), headers <n>|<label>|<id>
+  build_lengths.py search  <profiles.tar.gz> <in.faa> <out.tbl> [<KO list>]    hmmsearch of all (or the listed) KOfam models, 4 processes, nothing unpacked to disk
+  build_lengths.py assign  <sample.tbl> <ko_list> <sample.faa> <outdir>        gene_ko.tsv (families of each label), kos.txt
+  build_lengths.py genomes <out.faa> <refs.coords.tsv of a test sample> ...    NCBI's annotated proteins of the genomes in panels/env_*_v1.tsv, without the species of the test samples
+  build_lengths.py lengths <complete.tbl> <ko_list> <complete.faa> <outdir>    family_lengths.tsv, all_gene_lengths.tsv
 
-A label belongs to every model that scores best for at least 10 % of its sampled entries that hit any model (E <= 1e-5). Its usual length is that of the SHORTEST of these models,
-so a label that mixes a long and a short family keeps the copies of the short one. A label gets no length when fewer than half of its entries hit any model.
+A label belongs to every family whose model scores best for at least 10 % of its sampled entries that hit any model (E <= 1e-5). The length of a family is the median length of its proteins
+(KofamScan's own thresholds) in the complete genomes. The usual length of a label is that of its SHORTEST family, so a label that mixes a long and a short family keeps the copies of the short one.
+A label gets no length when fewer than half of its entries hit any model, or when one of its families has fewer than 5 proteins in these genomes.
 """
 import csv
 import random
+import re
 import subprocess
 import sys
 import tarfile
+import time
+import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 from queue import Queue
+from statistics import median
 from threading import Thread
 
-N, SHARE, MIN_HIT, E = 20, 0.10, 0.5, 1e-5
+N, SHARE, MIN_HIT, E, MIN_PROTEINS = 20, 0.10, 0.5, 1e-5, 5
+PANELS = Path(__file__).resolve().parents[1] / "panels"
+EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&rettype=fasta_cds_aa&retmode=text&id="
 
 
 def fasta_ids(path):
@@ -99,9 +108,17 @@ def families(entries, best):
     return n / len(entries), {m: c / n for m, c in k.most_common()}
 
 
-def usual_length(hit_share, fam, mlen):
-    kept = [m for m, share in fam.items() if share >= SHARE]
-    return (kept, min(mlen[m] for m in kept)) if kept and hit_share >= MIN_HIT else (kept, None)
+def significant(full, domain, row):
+    """KofamScan's own rule: the score named by score_type reaches the model's threshold; a model without a threshold confirms nothing."""
+    try:
+        return (domain if row["score_type"] == "domain" else full) >= float(row["threshold"])
+    except ValueError:
+        return False
+
+
+def usual_length(hit_share, kept, family_length):
+    """kept: families of a label; family_length: {family: aa}, only families with enough proteins."""
+    return min(family_length[k] for k in kept) if kept and hit_share >= MIN_HIT and all(k in family_length for k in kept) else None
 
 
 def assign(tbl, ko_list, faa, outdir):
@@ -111,22 +128,108 @@ def assign(tbl, ko_list, faa, outdir):
             best[prot], top[prot] = k, full
     for i in fasta_ids(faa):
         label[i.split("|")[1]].append(i)
-    mlen = {k: int(r["mlen"]) for k, r in ko.items() if r["mlen"].isdigit()}
     kos = set()
-    with open(f"{outdir}/gene_ko.tsv", "w") as o, open(f"{outdir}/all_gene_lengths.tsv", "w") as t:
-        o.write("gene\tentries\thit_share\tko\tko_share\tmlen\tdefinition\n")
-        t.write("gene\taa_length\n")
+    with open(f"{outdir}/gene_ko.tsv", "w") as o:
+        o.write("gene\tentries\thit_share\tko\tko_share\tdefinition\n")
         for gene in sorted(label):
             share, fam = families(label[gene], best)
-            kept, length = usual_length(share, fam, mlen)
+            kept = [k for k, x in fam.items() if x >= SHARE]
             for k in kept or ["-"]:
-                o.write(f"{gene}\t{len(label[gene])}\t{share:.2f}\t{k}\t{fam.get(k, 0):.2f}\t{mlen.get(k, '-')}\t{ko.get(k, {}).get('definition', '-')}\n")
+                o.write(f"{gene}\t{len(label[gene])}\t{share:.2f}\t{k}\t{fam.get(k, 0):.2f}\t{ko.get(k, {}).get('definition', '-')}\n")
             kos |= set(kept)
-            if length:
-                t.write(f"{gene}\t{length}\n")
     Path(outdir, "kos.txt").write_text("\n".join(sorted(kos)) + "\n")
-    print(f"{len(label)} labels, {len(kos)} models")
+    print(f"{len(label)} labels, {len(kos)} families")
+
+
+def species(genome):
+    return " ".join(re.split(r"[_ ]", genome)[:2]).lower()
+
+
+def complete_only(fasta_text, genome):
+    """NCBI fasta_cds_aa -> records '>genome|n' of whole proteins: no pseudogene, no CDS that runs off its record."""
+    out, n = [], 0
+    for rec in fasta_text.split(">")[1:]:
+        head, _, seq = rec.partition("\n")
+        n += 1
+        if "[pseudo=true]" not in head and "[partial=" not in head and not re.search(r"\[location=[^\]]*[<>]", head) and seq.strip():
+            out.append(f">{genome}|{n}\n{seq.strip()}\n")
+    return out
+
+
+def genomes(out, *coords):
+    test, rows = set(), {}
+    for c in coords:
+        test |= {species(r["genome"]) for r in csv.DictReader(open(c), delimiter="\t")}
+    for p in sorted(PANELS.glob("env_*_v1.tsv")):
+        if p.stem not in ("env_candidates_v1", "env_taxa_v1"):
+            rows |= {r["genome"]: r["accessions"] for r in csv.DictReader((x for x in open(p) if x[0] != "#"), delimiter="\t")}
+    rows = {g: a for g, a in rows.items() if species(g) not in test}
+    cache = Path(f"{out}.d")
+    cache.mkdir(exist_ok=True)
+
+    def fetch(todo):
+        for g in todo:
+            if (cache / g).exists():
+                continue
+            for k in range(6):
+                try:
+                    text = urllib.request.urlopen(EFETCH + ",".join(re.split(r"[,; ]+", rows[g])), timeout=120).read().decode()
+                    if text.count(">") > 100 and text.endswith("\n"):
+                        (cache / g).write_text("".join(complete_only(text, g)))
+                        break
+                except OSError:
+                    pass
+                time.sleep(3 * (k + 1))
+            else:
+                print("not fetched:", g)
+            time.sleep(0.5)
+    names = sorted(rows)
+    jobs = [Thread(target=fetch, args=(names[i::3],)) for i in range(3)]          # 3 at a time stay below NCBI's 3 requests a second
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join()
+    missing = [g for g in names if not (cache / g).exists()]
+    if missing:
+        sys.exit(f"{len(missing)} genomes missing: {missing}")
+    with open(out, "w") as o:
+        for g in names:
+            o.write((cache / g).read_text())
+    print(f"{len(names)} genomes")
+
+
+def lengths(tbl, ko_list, faa, outdir):
+    ko, aa, of = ko_table(ko_list), {}, defaultdict(dict)
+    for line in open(faa):
+        if line[0] == ">":
+            i = line[1:].split()[0]
+            aa[i] = 0
+        else:
+            aa[i] += len(line.strip())
+    for prot, k, full, domain in hits(tbl):
+        if significant(full, domain, ko[k]):
+            of[k][prot] = aa[prot]
+    fam, rows = {}, defaultdict(list)
+    for r in csv.DictReader(open(f"{outdir}/gene_ko.tsv"), delimiter="\t"):
+        rows[r["gene"]].append(r)
+    with open(f"{outdir}/family_lengths.tsv", "w") as o:
+        o.write("ko\tproteins\tgenomes\tp10\tmedian\tp90\tmodel_positions\tdefinition\n")
+        for k in open(f"{outdir}/kos.txt").read().split():
+            x = sorted(of[k].values())
+            if len(x) >= MIN_PROTEINS:
+                fam[k] = round(median(x))
+            q = [x[int(f * (len(x) - 1))] for f in (0.1, 0.9)] if x else ["-", "-"]
+            o.write(f"{k}\t{len(x)}\t{len({p.split('|')[0] for p in of[k]})}\t{q[0]}\t{round(median(x)) if x else '-'}\t{q[1]}\t{ko[k]['mlen']}\t{ko[k]['definition']}\n")
+    n = 0
+    with open(f"{outdir}/all_gene_lengths.tsv", "w") as t:
+        t.write("gene\taa_length\n")
+        for g in sorted(rows):
+            length = usual_length(float(rows[g][0]["hit_share"]), [r["ko"] for r in rows[g] if r["ko"] != "-"], fam)
+            if length:
+                n += 1
+                t.write(f"{g}\t{length}\n")
+    print(f"{len(fam)} families with a length, {n} of {len(rows)} labels with a length")
 
 
 if __name__ == "__main__":
-    {"sample": sample, "search": search, "assign": assign}[sys.argv[1]](*sys.argv[2:])
+    {"sample": sample, "search": search, "assign": assign, "genomes": genomes, "lengths": lengths}[sys.argv[1]](*sys.argv[2:])
