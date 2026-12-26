@@ -1,0 +1,10 @@
+genome	gene	counted	true	log2_error
+Cereibacter_sphaeroides	norB	358.0000	358	0.0000
+Cutibacterium_acnes	nirK	7.0000	9	-0.3410
+Cutibacterium_acnes	norB	7.0000	7	0.0000
+Neisseria_meningitidis	nirK	3.0000	3	0.0000
+Neisseria_meningitidis	norB	2.0000	2	0.0000
+Pseudomonas_paraeruginosa	nirS	35.0000	35	0.0000
+Pseudomonas_paraeruginosa	norB	40.0000	40	0.0000
+Pseudomonas_paraeruginosa	nosZ	35.0000	36	-0.0401
+Bacillus_pacificus	nirK	0.0000	38	-6.2668

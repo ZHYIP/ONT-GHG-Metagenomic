@@ -6,7 +6,8 @@ Rules: `../README.md`, pushed 2026-12-26 05:29 UTC, before a read file was fetch
 | --- | --- | --- | --- |
 | MOCK_001, HiFi | seven | 2026-12-26 09:30 UTC | points A and C hold here |
 | MOCK_001, HiFi | sulfur | 2026-12-26 13:26 UTC | **point B fails**: 3 of 10 genes meet their marks; point C fails for this set |
-| MSA-1003, HiFi | seven, sulfur | not yet; opened after the first community | |
+| MSA-1003, HiFi | seven | 2026-12-26 17:52 UTC | nirS, norB, nosZ meet their marks, **nirK does not**: point A holds without nirK |
+| MSA-1003, HiFi | sulfur | not yet | |
 | MOCK_001, Nanopore R9 | seven, sulfur | not yet; no verdict by the rules | |
 
 ## MOCK_001, HiFi, the seven genes
@@ -31,6 +32,29 @@ pmoA does not occur in this community.
 - **Guild calls, a look without a mark:** 551 of 557 mcrA copies are named methanogen and 6 stay unresolved; every carrier here is a methanogen. nosZ: 226 clade II and 7 clade I, as published for the genera.
   104 of the 226 come from *Persephonella marina* and *Pyrobaculum calidifontis*, whose own strains are among the reference entries; only the other 129 names are an independent look.
 - One run stopped after the read calls were written, at the guild step, through a fault in the stand-in for DIAMOND that cuts the search into blocks. The full run was repeated; calls and scores are the same byte for byte.
+
+## MSA-1003, HiFi, the seven genes
+
+588,608 reads after the filter, 5.00 Gb, median identity 0.9995. Opened after both gene sets of the first community were scored and pushed.
+
+| Gene | Right calls | False calls | True copies at 3x or more | Found | Precision (exact 95 % CI) | Recall (exact 95 % CI) | Needed | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| nirK | 10 | 0 | 50 | 10 | 1.000 (0.692-1.000) | 0.200 (0.100-0.337) | 0.90, 0.85 | **fail** |
+| nirS | 35 | 0 | 35 | 35 | 1.000 (0.900-1.000) | 1.000 (0.900-1.000) | 0.95, 0.90 | pass |
+| norB | 407 | 0 | 407 | 407 | 1.000 (0.991-1.000) | 1.000 (0.991-1.000) | 0.90, 0.85 | pass |
+| nosZ | 35 | 0 | 36 | 35 | 1.000 (0.900-1.000) | 0.972 (0.855-0.999) | 0.95, 0.80 | pass |
+
+mcrA, pmoA and amoA do not occur in this community.
+
+- **By the rules, point A holds without nirK.** One of the four genes judged here misses; more than a quarter would have been too many. Over both communities the claim for HiFi reads is made for mcrA, amoA, nirS, norB and nosZ.
+  mcrA and amoA rest on the first community alone.
+- **The missed nirK copies:** 38 of the 40 are one gene of *Bacillus pacificus*. It was missed in both Nanopore mocks as well, and the doubt about it was written down then: KOfam calls it nirK (score 223, threshold 188),
+  but its closest SwissProt proteins are multicopper oxidases (`../../mocks/atcc_msa1002_1003/scored_msa1002/RESULT.md`). The truth was fixed, so they count as missed. Without that gene 10 of 12 are found, still under the mark.
+- **The other two** are one *Cutibacterium acnes* gene, 917 amino acids with the NirK part at 676 to 915. One read ends before that part. The other holds all of it and is a real loss: on such a fused entry the pipeline asks
+  for 857 aligned amino acids, because DIAMOND does not report where in the entry a hit lies, and this read has 655. The one missed nosZ is a read that covers 53 % of its gene.
+- **No false call of any of the seven genes.** The Nanopore run of this community had 26 false nirS calls on one database entry; version 0.6.1 corrected that entry.
+- Abundance has no verdict here: median error 0.000, slope 0.854, Spearman 0.639. Both low values come from that one *Bacillus* gene; without it slope is 1.007 and Spearman 0.988 (8 pairs).
+- All 35 nosZ copies are named clade I, as expected for *Pseudomonas*.
 
 ## MOCK_001, HiFi, the sulfur genes
 
