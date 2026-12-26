@@ -78,10 +78,11 @@
                 "ont_platform": {
                     "type": "string",
                     "default": "OXFORD_NANOPORE_HQ",
-                    "description": "Read type written to the nf-core/mag samplesheet: _HQ for R10.4.1 with sup basecalling, the other for R9.",
+                    "description": "Read type: OXFORD_NANOPORE_HQ for R10.4.1 with sup basecalling, OXFORD_NANOPORE for R9, PACBIO_HIFI for PacBio HiFi reads. Sets the platform in the nf-core samplesheets and the host mapping preset.",
                     "enum": [
                         "OXFORD_NANOPORE_HQ",
-                        "OXFORD_NANOPORE"
+                        "OXFORD_NANOPORE",
+                        "PACBIO_HIFI"
                     ]
                 }
             }

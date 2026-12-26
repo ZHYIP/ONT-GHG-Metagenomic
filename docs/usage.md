@@ -112,6 +112,19 @@ The read-level DIAMOND search runs twice, once per strand; together that takes a
 
 NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS) and some real NirK, NirS and NorB in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`), keeps fused ones with a condition (`min_aa:<N>`) and gives decoys that are proven to be the gene its label (`<gene>`, or `<gene>;min_aa:<N>` when fused). The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names, the nine active-site residues of NirK, one published nirS clade that SwissProt lacks (denitrifying Campylobacterota) and each entry's nearest DB neighbours. **`nirS_unresolved`** is a row of its own in the read-level tables: 69 cytochrome d1 proteins that the databases call nirS, but that nothing proves or refutes (NirN and NirF share the fold and are no nitrite reductase). They are not in nirS and not in `N2O_reduction_index`. If that row is large next to nirS, say so when you report nirS. A fused entry is a real gene joined to other domains, such as a 659-aa NirK with cytochrome domains or a 1,064-aa NosZ-NosD; a read that matches only the other domains must not count, so hits to it need at least N aligned aa, enough to hold half of the gene. If you use another DB release, rebuild it (about 25 minutes on 4 CPUs, 16 GB of memory); IDs absent from your DB are ignored.
 
+### Another gene set
+
+The counting does not know which genes it counts. Another database in the form of NCycDB (a protein FASTA, and a table with entry id and gene label; entries without a label are look-alikes) works with five parameters:
+
+| Parameter | What to give |
+| --- | --- |
+| `--ghg_fasta`, `--ghg_id2gene` | The database and its labels |
+| `--ghg_gene_lengths` | Usual protein length per label (`gene`, `aa_length`). `validation/gene_lengths/build_lengths.py` makes it for any database. A label without a length is only held against the matched entry, so a fragment in the database can count as a gene |
+| `--ghg_aliases` | Labels to count as one (`from`, `to`), or a file with that header only |
+| `--ghg_relabel` | Entries to rename or leave out (`id`, `action`), or a file with that header only. The table in `assets/` belongs to NCycDB + MCycDB |
+
+An index of `ghg_reads_indices.tsv` stays empty when the database lacks its genes, and the guild table when it lacks mcrA and nosZ. The accuracy stated for the seven genes says nothing about others: test yours with reads of known genomes. [validation/generality](../validation/generality/README.md) does this for the sulfur cycle (SCycDB) and holds the four files.
+
 ### Linking genes to environment data
 
 Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once. A hypothesis whose variable you did not measure (for example no qPCR) is reported as `not_measured`; if none of the hypothesis variables is a metadata column, the run stops (wrong file or a typo).
@@ -135,6 +148,7 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 - **Parameter names:** mag params come from the 5.x docs. Unknown names only warn, so check `nextflow run nf-core/mag -r 5.5.0 --help --show_hidden` before the first real run.
 - **Compute:** GTDB-Tk needs roughly 64 GB RAM and ~110 GB disk; run stages 3–4 on HPC if your workstation is smaller.
 - **ONT chemistry:** `OXFORD_NANOPORE_HQ` assumes R10.4.1 with sup basecalling. For R9.4.1 set `--ont_platform OXFORD_NANOPORE`.
+- **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.
 - **Read length:** keep `min_len` at ~1 kb or more. Shorter reads cannot cover half of a 1.7 kb mcrA and lower detection.
 
 ## Tools to cite

@@ -232,7 +232,7 @@ def main():
 
     counts_df.to_csv(f"{a.out_prefix}_counts.tsv", sep="\t")
     per_gb.to_csv(f"{a.out_prefix}_per_Gb.tsv", sep="\t")
-    indices(per_gb_exact, undefined=gb.isna()).round(4).to_csv(f"{a.out_prefix}_indices.tsv", sep="\t")
+    indices(per_gb_exact, gb.isna(), {aliases.get(g, g) for g in set(id2gene.values())}).round(4).to_csv(f"{a.out_prefix}_indices.tsv", sep="\t")
     pd.DataFrame(summary).to_csv(f"{a.out_prefix}_summary.tsv", sep="\t", index=False)
     if calls is not None:
         pd.DataFrame(calls, columns=["sample", "read_id", "qstart", "qend", "gene",

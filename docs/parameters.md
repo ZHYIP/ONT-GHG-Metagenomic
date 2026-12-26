@@ -21,7 +21,7 @@ Made from `nextflow_schema.json` by `scripts/parameters_md.py`; do not edit by h
 | `--min_q` | integer | `10` | Lowest mean read quality kept (chopper). |
 | `--min_len` | integer | `1000` | Shortest read kept, in bases (chopper). Below about 1 kb a read cannot span half of a 1.7 kb gene. |
 | `--headcrop` | integer | `0` | Bases cut from the start of every read (chopper). |
-| `--ont_platform` | string | `OXFORD_NANOPORE_HQ` | Read type written to the nf-core/mag samplesheet: _HQ for R10.4.1 with sup basecalling, the other for R9. One of: `OXFORD_NANOPORE_HQ`, `OXFORD_NANOPORE`. |
+| `--ont_platform` | string | `OXFORD_NANOPORE_HQ` | Read type: OXFORD_NANOPORE_HQ for R10.4.1 with sup basecalling, OXFORD_NANOPORE for R9, PACBIO_HIFI for PacBio HiFi reads. Sets the platform in the nf-core samplesheets and the host mapping preset. One of: `OXFORD_NANOPORE_HQ`, `OXFORD_NANOPORE`, `PACBIO_HIFI`. |
 
 ## Marker genes in reads
 
