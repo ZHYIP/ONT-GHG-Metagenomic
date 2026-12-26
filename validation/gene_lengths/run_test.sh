@@ -16,7 +16,8 @@ case "$PART" in
 lengths)
   ln -sf "$(realpath "$2")" "$W/ko_list"; cut -f1,2 "$GHG_ID2GENE" > "$W/labels.tsv"
   python3 "$B" sample "$3" "$GHG_ID2GENE" "$W/sample.faa"
-  [[ -s "$W/sample.tbl" ]] || python3 "$B" search "$1" "$W/sample.faa" "$W/sample.tbl"
+  [[ -s "$W/prokaryote.txt" ]] || { tar -xzOf "$1" profiles/prokaryote.hal | sed 's/\.hmm$//' > "$W/p.tmp"; mv "$W/p.tmp" "$W/prokaryote.txt"; }
+  [[ -s "$W/sample.tbl" ]] || python3 "$B" search "$1" "$W/sample.faa" "$W/sample.tbl" "$W/prokaryote.txt"
   python3 "$B" assign "$W/sample.tbl" "$W/ko_list" "$W/sample.faa" "$W" ;;
 prep)
   mkdir -p "$W/$1"; cd "$W/$1"; ln -sf "$(realpath "$2")" "$1.ghg_hits.tsv"; ln -sf "$(realpath "$3")" "$1.foldback.tsv"; ln -sf "$(realpath "$4")" reads.paf

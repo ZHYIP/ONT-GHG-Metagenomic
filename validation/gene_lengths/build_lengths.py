@@ -2,7 +2,7 @@
 """
 Usual length of every gene label of NCycDB/MCycDB, taken from the KOfam model that the label's own entries fit best. Uses no read and no score.
 
-  build_lengths.py sample  <ghg_markers.faa> <id2gene.map> <out.faa>                 40 random entries per label (seed 1), headers <n>|<label>|<id>
+  build_lengths.py sample  <ghg_markers.faa> <id2gene.map> <out.faa>                 20 random entries per label (seed 1), headers <n>|<label>|<id>
   build_lengths.py search  <profiles.tar.gz> <in.faa> <out.tbl> [<list of KOs>]      hmmsearch of all (or the listed) KOfam models, 4 processes, nothing unpacked to disk
   build_lengths.py assign  <sample.tbl> <ko_list> <in.faa> <outdir>                  gene_ko.tsv, all_gene_lengths.tsv, kos.txt
 
@@ -16,8 +16,10 @@ import sys
 import tarfile
 from collections import Counter, defaultdict
 from pathlib import Path
+from queue import Queue
+from threading import Thread
 
-N, SHARE, MIN_HIT, E = 40, 0.10, 0.5, 1e-5
+N, SHARE, MIN_HIT, E = 20, 0.10, 0.5, 1e-5
 
 
 def fasta_ids(path):
@@ -52,16 +54,24 @@ def search(archive, faa, out, kos=None):
     want = {k.strip() for k in open(kos)} if kos else None
     parts = [Path(f"{out}.{i}") for i in range(4)]
     jobs = [subprocess.Popen(["hmmsearch", "--cpu", "0", "-E", str(E), "--tblout", p, "-o", "/dev/null", "-", faa], stdin=subprocess.PIPE) for p in parts]
-    n, load = 0, [0] * 4
+    models, n = Queue(maxsize=32), 0
+
+    def feed(job):                      # each process takes the next model when it is done with the last one
+        while (x := models.get()) is not None:
+            job.stdin.write(x)
+        job.stdin.close()
+    feeders = [Thread(target=feed, args=(j,), daemon=True) for j in jobs]
+    for f in feeders:
+        f.start()
     with tarfile.open(archive, "r|gz") as t:
         for m in t:
             if m.isfile() and m.name.endswith(".hmm") and (want is None or Path(m.name).stem in want):
-                i = load.index(min(load))
-                load[i] += m.size
-                jobs[i].stdin.write(t.extractfile(m).read())
+                models.put(t.extractfile(m).read())
                 n += 1
-    for j in jobs:
-        j.stdin.close()
+    for _ in feeders:
+        models.put(None)
+    for f in feeders:
+        f.join()
     if any(j.wait() for j in jobs):
         sys.exit("hmmsearch failed")
     with open(out, "w") as o:
@@ -97,7 +107,7 @@ def usual_length(hit_share, fam, mlen):
 def assign(tbl, ko_list, faa, outdir):
     ko, best, top, label = ko_table(ko_list), {}, {}, defaultdict(list)
     for prot, k, full, _ in hits(tbl):
-        if full > top.get(prot, 0):
+        if (full, best.get(prot, "")) > (top.get(prot, 0), k):          # ties: the lower KO number, whatever the order of the lines
             best[prot], top[prot] = k, full
     for i in fasta_ids(faa):
         label[i.split("|")[1]].append(i)

@@ -6,7 +6,7 @@ their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, p
 
 ## Rules, fixed before any copy was judged
 
-**The usual length** (`build_lengths.py`, uses no read): 40 random database entries per label are searched with all KOfam models. A label belongs to every model that fits at least 10 % of its
+**The usual length** (`build_lengths.py`, uses no read): 20 random database entries per label are searched with the 11,801 models of KOfam's own prokaryote list. A label belongs to every model that fits at least 10 % of its
 entries best, and its usual length is that of the *shortest* of these models. A label whose entries mostly hit no model gets no length and stays as it is. The median length of the entries
 themselves is no yardstick: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240).
 
@@ -34,3 +34,6 @@ Otherwise the failed point is named. The pipeline is not changed by this test; t
 **Known before the run.** 5.0 %, 10.0 % and 14.4 % of the counted copies of these genes in the three samples cover less than half of the *median entry length*. That is the reason for this test. In the test of
 `validation/strands`, 91 of 111 extra copies were acs or ackA, 90 of them from two entries of 61 and 55 amino acids, and 89 lay where Pyrodigal finds no gene. On D6331, 37 of 61 extra copies were acs from the same 61
 amino acid entry. No copy that the pipeline counts was judged right or wrong before.
+
+**Changed once, before the first search had finished:** the first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of the
+same KEGG symbol for 302 of the 304 labels that have one (not for NR and gs_K00264).
