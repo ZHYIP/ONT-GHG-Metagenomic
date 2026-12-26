@@ -82,3 +82,15 @@ Found while looking at whether the run is possible (2026-12-26):
 3. **mag asks for 12 CPUs and stops on a smaller machine.** `run_pipeline.sh` has no setting for the limits of the nf-core pipelines. They are set in
    `$NXF_HOME/config`, which Nextflow reads for every run; the documentation does not say so.
 4. All 25 names and values in `config/mag_params.yaml` are in the parameter schema of mag 5.5.0, and mag starts with them.
+
+## 6. Added during the run (2026-12-26)
+
+After `validate`, `preprocess` and `taxprofiler`, before `mag` and `ghg`. By Kraken2, 88% of the reads of `env` belong to one species, *Staphylococcus
+haemolyticus*. It is filed as sediment but looks like a culture. It stays in the run, but it does not show what the pipeline
+does with a real community. So a third sample, `env2`, is added:
+
+- The candidates of `candidates.tsv` are gone through in the order of `key`, from the second one on, at most 8 Gb as before.
+- The first 20,000 reads of at least 1,000 bases are classified with the same Kraken2 database. The first run in which no species holds more than 20% of
+  these reads and fewer than 90% of them are human is taken.
+- At most ten are looked at. If none fits, there is no `env2`, and that is said.
+- `env2` is group 3 and goes through all stages like the others. Check J holds for it; E and K too.
