@@ -136,6 +136,27 @@ dsrA, dsrB, fccB and phsA do not occur in this community, and none was called.
 - Abundance has no verdict here: median error 0.189, slope 1.173, Spearman 0.719 (10 pairs).
 - **Length table:** without it the same hits give 10,359 false calls and the same 615 right ones, so it removes 84 % of the false calls and no right one (`msa1003_hifi/sulfur_no_lengths`).
 
+## All 207 sulfur labels, both communities (no verdict by the rules)
+
+Every counted copy of every label held against the genomes, as in `validation/gene_lengths`. A copy is confirmed when a gene of one of the label's own KOfam families lies there and the read covers at least half of it. 167 labels have a copy
+that can be judged. Tables: `all_labels/counts.tsv`, `all_labels/wrong_explained.tsv`.
+
+| | Judged copies | Confirmed | Not confirmed |
+| --- | --- | --- | --- |
+| MOCK_001, HiFi | 68,728 | 32,539 (47 %) | 36,189 |
+| MSA-1003, HiFi | 82,905 | 31,078 (37 %) | 51,827 |
+| Both | 151,633 | 63,617 (42 %) | 88,016 |
+| Both, without the length table | 490,891 | 64,521 (13 %) | 426,370 |
+
+- **More than half of the counted copies are not confirmed as the gene that the label names.** For the labels of NCycDB and MCycDB outside the seven genes it was 29 % (`../../gene_lengths/README.md`).
+- **Not confirmed is not always wrong.** 51 % of the unconfirmed copies lie on a gene that fits the label's own family but stays under its threshold: a related enzyme, or a true one that KOfam is too strict for. This test cannot tell.
+  42 % lie on a gene that fits none of the families searched, 4 % on a gene of another family, 3 % where the genome has no gene.
+- **It depends on the label.** Of the 148 labels with 20 or more judged copies, 53 have 90 % or more confirmed and 56 less than half. The labels with the most unconfirmed copies stand for large families with many relatives:
+  betB (aldehyde dehydrogenases), glpE (rhodanese domains), cysC, mdh, ssuB and ssuC (transporters).
+- **The length table removes 338,354 unconfirmed copies and 904 confirmed ones** (99.7 % of what it removes is unconfirmed). By the marks of the length test it would hold on MOCK_001 (0.7 % of the confirmed copies lost) but not on MSA-1003
+  (2.1 %, limit 1 %). sulP, sreA and aprB carry 748 of the 904; no length was changed for that.
+- Truth, lengths and the families of a label all come from KOfam, so a label that is wrong for most of its entries counts as right here.
+
 ## What this says
 
 - The reads and the way of counting are not the cause. On the same reads the curated genes pass, all but nirK in the second community, and most sulfur errors come from what the database holds and how it is labelled:

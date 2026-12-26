@@ -1,0 +1,17 @@
+sample	copies	what_is_there	n
+mock001_hifi	removed	no gene	6316
+mock001_hifi	removed	gene of none of the families searched	64332
+mock001_hifi	removed	gene of another family	81
+mock001_hifi	removed	gene that fits the label's family below its threshold	3533
+mock001_hifi	kept	no gene	333
+mock001_hifi	kept	gene of none of the families searched	14102
+mock001_hifi	kept	gene of another family	872
+mock001_hifi	kept	gene that fits the label's family below its threshold	20892
+msa1003_hifi	removed	no gene	40179
+msa1003_hifi	removed	gene of none of the families searched	214990
+msa1003_hifi	removed	gene of another family	1287
+msa1003_hifi	removed	gene that fits the label's family below its threshold	6870
+msa1003_hifi	kept	no gene	2030
+msa1003_hifi	kept	gene of none of the families searched	22982
+msa1003_hifi	kept	gene of another family	2749
+msa1003_hifi	kept	gene that fits the label's family below its threshold	23876
