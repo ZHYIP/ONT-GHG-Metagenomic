@@ -1,0 +1,14 @@
+contig	start	end	gene	genome	protein	ko	score	threshold	aa_len
+Acinetobacter_baumannii__NZ_CM147317.1	1864375	1866030	sqr	Acinetobacter_baumannii	Acinetobacter_baumannii|1743	K17218	569.2	238.63	551
+Bacillus_pacificus__AE017194.1	1519671	1520807	sat	Bacillus_pacificus	Bacillus_pacificus|1455	K00958	528.1	267.57	378
+Clostridium_beijerinckii__NZ_CP006777.1	950802	951596	asrB	Clostridium_beijerinckii	Clostridium_beijerinckii|805	K16951	415.6	248.5	264
+Clostridium_beijerinckii__NZ_CP006777.1	4822729	4823046	aprB	Clostridium_beijerinckii	Clostridium_beijerinckii|4317	K00395	122.2	81.83	105
+Clostridium_beijerinckii__NZ_CP006777.1	4823030	4824736	aprA	Clostridium_beijerinckii	Clostridium_beijerinckii|4318	K00394	830.9	406.9	568
+Deinococcus_radiodurans__NC_001264.1	16557	17720	sat	Deinococcus_radiodurans	Deinococcus_radiodurans|2885	K00958	506.5	267.57	387
+Pseudomonas_paraeruginosa__NZ_NIQD01000002.1	381232	382419	sqr	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|959	K17218	379.0	238.63	395
+Pseudomonas_paraeruginosa__NZ_NIQD01000005.1	19884	21554	sqr	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|1994	K17218	583.8	238.63	556
+Pseudomonas_paraeruginosa__NZ_NIQD01000017.1	26303	27538	sqr	Pseudomonas_paraeruginosa	Pseudomonas_paraeruginosa|5408	K17218	555.6	238.63	411
+Cereibacter_sphaeroides__NC_009049.1	247151	248857	sat	Cereibacter_sphaeroides	Cereibacter_sphaeroides|338	K00958	754.8	267.57	568
+Cereibacter_sphaeroides__NC_009050.1	311643	312923	sqr	Cereibacter_sphaeroides	Cereibacter_sphaeroides|3379	K17218	366.8	238.63	426
+Staphylococcus_aureus__NZ_CP136528.1	95522	96211	sqr	Staphylococcus_aureus	Staphylococcus_aureus|85	K17218	287.1	238.63	229
+Staphylococcus_epidermidis__NC_004461.1	2226032	2227210	sat	Staphylococcus_epidermidis	Staphylococcus_epidermidis|2060	K00958	560.9	267.57	392

@@ -1,0 +1,286 @@
+gene	entries	hit_share	ko	ko_share	definition
+acuI	20	1.00	K19745	1.00	acrylyl-CoA reductase (NADPH) [EC:1.3.1.-]
+acuK	20	0.95	K28071	0.95	CoA hydratase
+acuN	20	1.00	K28070	0.90	CoA transferase
+aprA	20	1.00	K00394	0.85	adenylylsulfate reductase, subunit A [EC:1.8.99.2]
+aprB	21	1.00	K00395	0.90	adenylylsulfate reductase, subunit B [EC:1.8.99.2]
+asrA	20	1.00	K16950	1.00	anaerobic sulfite reductase subunit A
+asrB	20	1.00	K16951	1.00	anaerobic sulfite reductase subunit B
+asrC	20	1.00	K00385	0.95	anaerobic sulfite reductase subunit C
+betA	20	1.00	K00108	1.00	choline dehydrogenase [EC:1.1.99.1]
+betB	20	1.00	K00130	0.60	betaine-aldehyde dehydrogenase [EC:1.2.1.8]
+betB	20	1.00	K00146	0.10	phenylacetaldehyde dehydrogenase [EC:1.2.1.39]
+betB	20	1.00	K00128	0.10	aldehyde dehydrogenase (NAD+) [EC:1.2.1.3]
+betC	20	1.00	K01133	0.95	choline-sulfatase [EC:3.1.6.6]
+comA	20	1.00	K08097	1.00	phosphosulfolactate synthase [EC:4.4.1.19]
+comB	20	1.00	K05979	1.00	2-phosphosulfolactate phosphatase [EC:3.1.3.71]
+comC	20	0.95	K05884	0.89	L-2-hydroxycarboxylate dehydrogenase (NAD+) [EC:1.1.1.337]
+comD	21	0.95	K06034	0.90	sulfopyruvate decarboxylase subunit alpha [EC:4.1.1.79]
+comD	21	0.95	K09459	0.10	phosphonopyruvate decarboxylase [EC:4.1.1.82]
+comE	20	0.95	K13039	0.79	sulfopyruvate decarboxylase subunit beta [EC:4.1.1.79]
+comE	20	0.95	K09459	0.16	phosphonopyruvate decarboxylase [EC:4.1.1.82]
+cuyA	20	0.95	K17950	0.74	L-cysteate sulfo-lyase [EC:4.4.1.25]
+cuyA	20	0.95	K01505	0.16	1-aminocyclopropane-1-carboxylate deaminase [EC:3.5.99.7]
+cuyZ	6	1.00	K19239	1.00	predicted membrane protein
+cysA	20	1.00	K02045	0.75	sulfate/thiosulfate transport system ATP-binding protein [EC:7.3.2.3]
+cysA	20	1.00	K02052	0.20	putative spermidine/putrescine transport system ATP-binding protein
+cysC	20	0.85	K00860	0.76	adenylylsulfate kinase [EC:2.7.1.25]
+cysC	20	0.85	K00955	0.12	bifunctional enzyme CysN/CysC [EC:2.7.7.4 2.7.1.25]
+cysD	20	0.90	K00957	1.00	sulfate adenylyltransferase subunit 2 [EC:2.7.7.4]
+cysE	20	1.00	K00640	1.00	serine O-acetyltransferase [EC:2.3.1.30]
+cysH	20	1.00	K00390	1.00	phosphoadenosine phosphosulfate reductase [EC:1.8.4.8 1.8.4.10]
+cysI	20	0.95	K00381	0.95	sulfite reductase (NADPH) hemoprotein beta-component [EC:1.8.1.2]
+cysJ	21	1.00	K00380	0.86	sulfite reductase (NADPH) flavoprotein alpha-component [EC:1.8.1.2]
+cysJ	21	1.00	K06205	0.14	MioC protein
+cysK	21	1.00	K01738	0.90	cysteine synthase [EC:2.5.1.47]
+cysM	20	0.90	K12339	0.83	S-sulfo-L-cysteine synthase (O-acetyl-L-serine-dependent) [EC:2.5.1.144]
+cysN	20	1.00	K00956	0.90	sulfate adenylyltransferase subunit 1 [EC:2.7.7.4]
+cysN	20	1.00	K00955	0.10	bifunctional enzyme CysN/CysC [EC:2.7.7.4 2.7.1.25]
+cysN_cysC	20	1.00	K00955	1.00	bifunctional enzyme CysN/CysC [EC:2.7.7.4 2.7.1.25]
+cysO	9	0.78	K10150	1.00	cysteine synthase / O-phosphoserine sulfhydrylase / cystathionine beta-synthase [EC:2.5.1.47 2.5.1.65 4.2.1.22]
+cysP	20	1.00	K02048	1.00	sulfate/thiosulfate transport system substrate-binding protein
+cysQ	20	0.90	K01082	0.94	3'(2'), 5'-bisphosphate nucleotidase [EC:3.1.3.7]
+cysU	20	0.80	K02046	1.00	sulfate/thiosulfate transport system permease protein
+cysW	20	0.90	K02047	0.94	sulfate/thiosulfate transport system permease protein
+cysZ	20	0.95	K06203	1.00	CysZ protein
+dddA	20	0.95	K28060	0.95	3-hydroxypropionate dehydrogenase
+dddC	20	0.95	K00140	1.00	malonate-semialdehyde dehydrogenase (acetylating) / methylmalonate-semialdehyde dehydrogenase [EC:1.2.1.18 1.2.1.27]
+dddD	20	1.00	K28073	0.95	DMSP lyase
+dddK	12	0.75	K28068	0.89	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddK	12	0.75	K12160	0.11	small ubiquitin-related modifier
+dddL	20	0.85	K16953	1.00	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddP	21	1.00	K28067	0.76	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddP	21	1.00	K01262	0.19	Xaa-Pro aminopeptidase [EC:3.4.11.9]
+dddQ	20	1.00	K16953	1.00	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddT	20	1.00	K02168	0.90	choline/glycine/proline betaine transport protein
+dddW	20	0.95	K28068	1.00	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddY	18	1.00	K28069	0.83	dimethylpropiothetin dethiomethylase [EC:4.4.1.3]
+dddY	18	1.00	K06414	0.17	stage V sporulation protein M
+ddhA	20	0.65	K16964	0.85	dimethylsulfide dehydrogenase subunit alpha [EC:1.8.2.4]
+ddhA	20	0.65	K08348	0.15	formate dehydrogenase-N, alpha subunit [EC:1.17.5.3]
+ddhB	17	1.00	K24714	0.71	steroid C-25 hydroxylase beta subunit [EC:1.17.99.10]
+ddhB	17	1.00	K16965	0.29	dimethylsulfide dehydrogenase subunit beta
+ddhC	7	1.00	K16966	1.00	dimethylsulfide dehydrogenase subunit gamma
+dmdA	20	1.00	K17486	1.00	dimethylsulfoniopropionate demethylase [EC:2.1.1.269]
+dmdB	21	0.95	K20034	1.00	3-(methylthio)propionyl---CoA ligase [EC:6.2.1.44]
+dmdC	20	1.00	K20035	1.00	3-(methylsulfanyl)propanoyl-CoA dehydrogenase [EC:1.3.99.41]
+dmdD	21	1.00	K20036	0.67	(methylthio)acryloyl-CoA hydratase [EC:4.2.1.155]
+dmoA	20	0.95	K20938	1.00	long-chain alkane monooxygenase [EC:1.14.14.28]
+dmsA	20	0.95	K07309	0.47	Tat-targeted selenate reductase subunit YnfE [EC:1.97.1.9]
+dmsA	20	0.95	K07310	0.42	Tat-targeted selenate reductase subunit YnfF [EC:1.97.1.9]
+dmsA	20	0.95	K07306	0.11	anaerobic dimethyl sulfoxide reductase subunit A [EC:1.8.5.3]
+dmsB	20	1.00	K07307	0.45	anaerobic dimethyl sulfoxide reductase subunit B
+dmsB	20	1.00	K07311	0.40	Tat-targeted selenate reductase subunit YnfG
+dmsB	20	1.00	K00124	0.10	formate dehydrogenase iron-sulfur subunit
+dmsC	20	0.90	K07308	0.61	anaerobic dimethyl sulfoxide reductase subunit C
+dmsC	20	0.90	K07312	0.39	Tat-targeted selenate reductase subunit YnfH
+doxA	15	1.00	K16936	1.00	thiosulfate dehydrogenase (quinone) small subunit [EC:1.8.5.2]
+doxD	16	1.00	K16937	0.94	thiosulfate dehydrogenase (quinone) large subunit [EC:1.8.5.2]
+dsrA	20	1.00	K11180	0.95	dissimilatory sulfite reductase alpha subunit [EC:1.8.1.22]
+dsrB	20	1.00	K11181	1.00	dissimilatory sulfite reductase beta subunit [EC:1.8.1.22]
+dsrC	20	1.00	K23077	1.00	dissimilatory sulfite reductase related protein
+dsrD	20	0.05	K03116	1.00	sec-independent protein translocase protein TatA
+dsrE	20	1.00	K07235	1.00	tRNA 2-thiouridine synthesizing protein D [EC:2.8.1.-]
+dsrF	20	0.95	K07236	1.00	tRNA 2-thiouridine synthesizing protein C
+dsrH	20	0.95	K07237	1.00	tRNA 2-thiouridine synthesizing protein B
+dsrJ	20	1.00	K27189	1.00	[DsrC]-trisulfide reductase subunit J
+dsrK	20	1.00	K27188	1.00	[DsrC]-trisulfide reductase subunit K [EC:1.8.5.10]
+dsrL	32	1.00	K27196	1.00	dissimilatory sulfite reductase flavoprotein subunit
+dsrM	20	1.00	K27187	1.00	[DsrC]-trisulfide reductase subunit M [EC:1.8.5.10]
+dsrN	21	1.00	K02224	0.90	cobyrinic acid a,c-diamide synthase [EC:6.3.5.9 6.3.5.11]
+dsrO	21	1.00	K27190	0.57	[DsrC]-trisulfide reductase subunit O
+dsrO	21	1.00	K04014	0.29	protein NrfC
+dsrP	20	0.80	K27191	0.94	[DsrC]-trisulfide reductase subunit P
+dsrT	20	0.00	-	0.00	-
+dsyB	20	0.85	K24666	0.65	2-hydroxy-4-(methylsulfanyl)butanoate S-methyltransferase [EC:2.1.1.373]
+fccA	20	0.90	K17230	1.00	cytochrome subunit of sulfide dehydrogenase
+fccB	20	1.00	K17229	1.00	sulfide dehydrogenase [flavocytochrome c] flavoprotein chain [EC:1.8.2.3]
+fsr	20	0.95	K21816	1.00	sulfite reductase (coenzyme F420) [EC:1.8.98.3]
+gdh	20	1.00	K00262	0.95	glutamate dehydrogenase (NADP+) [EC:1.4.1.4]
+glpE	23	0.96	K03972	0.45	thiosulfate sulfurtransferase [EC:2.8.1.1]
+glpE	23	0.96	K02439	0.32	thiosulfate sulfurtransferase [EC:2.8.1.1]
+glpE	23	0.96	K21147	0.14	sulfur-carrier protein adenylyltransferase/sulfurtransferase [EC:2.7.7.80 2.7.7.- 2.8.1.11 2.8.1.-]
+hdrA1	21	1.00	K03388	0.48	heterodisulfide reductase subunit A2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrA1	21	1.00	K22480	0.29	heterodisulfide reductase subunit A1 [EC:1.8.7.3]
+hdrA2	22	1.00	K03388	0.77	heterodisulfide reductase subunit A2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrA2	22	1.00	K14127	0.14	F420-non-reducing hydrogenase iron-sulfur subunit [EC:1.12.99.- 1.8.98.5 1.8.98.6]
+hdrB1	20	1.00	K22481	0.50	heterodisulfide reductase subunit B1 [EC:1.8.7.3]
+hdrB1	20	1.00	K03389	0.50	heterodisulfide reductase subunit B2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrB2	20	1.00	K03389	1.00	heterodisulfide reductase subunit B2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrC1	20	1.00	K03390	0.60	heterodisulfide reductase subunit C2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrC1	20	1.00	K22482	0.40	heterodisulfide reductase subunit C1 [EC:1.8.7.3]
+hdrC2	20	0.95	K03390	1.00	heterodisulfide reductase subunit C2 [EC:1.8.7.3 1.8.98.4 1.8.98.5 1.8.98.6]
+hdrD	20	1.00	K08264	0.65	heterodisulfide reductase subunit D [EC:1.8.98.1]
+hdrD	20	1.00	K21834	0.35	N,N-dimethylglycine/sarcosine dehydrogenase ferredoxin subunit
+hdrE	23	0.87	K08265	0.95	heterodisulfide reductase subunit E [EC:1.8.98.1]
+hpsK	20	1.00	K11688	1.00	TRAP-type transport system periplasmic protein
+hpsL	20	1.00	K11689	1.00	TRAP-type transport system small permease protein
+hpsM	20	0.95	K21393	0.89	TRAP-type transport system permease protein
+hpsN	20	1.00	K15509	0.60	sulfopropanediol 3-dehydrogenase [EC:1.1.1.308]
+hpsN	20	1.00	K00013	0.40	histidinol dehydrogenase [EC:1.1.1.23]
+hpsO	20	1.00	K28642	0.55	(S)-2,3-Dihydroxypropane-1-sulfonate 2-dehydrogenase [EC:1.1.1.-]
+hpsO	20	1.00	K00059	0.20	3-oxoacyl-[acyl-carrier protein] reductase [EC:1.1.1.100]
+hpsP	21	1.00	K28643	0.81	(R)-2,3-Dihydroxypropane-1-sulfonate 2-dehydrogenase [EC:1.1.1.-]
+hydA	20	0.95	K17993	1.00	sulfhydrogenase subunit alpha [EC:1.12.1.3 1.12.1.5]
+hydB	21	1.00	K17996	1.00	sulfhydrogenase subunit beta (sulfur reductase) [EC:1.12.98.4]
+hydD	20	0.95	K17994	0.95	sulfhydrogenase subunit delta [EC:1.12.1.3 1.12.1.5]
+hydG	20	1.00	K17995	0.90	sulfhydrogenase subunit gamma (sulfur reductase) [EC:1.12.98.4]
+hydG	20	1.00	K02823	0.10	dihydroorotate dehydrogenase electron transfer subunit
+iseJ	6	1.00	K00108	1.00	choline dehydrogenase [EC:1.1.99.1]
+iseK	20	1.00	K11688	1.00	TRAP-type transport system periplasmic protein
+iseL	20	0.95	K11689	1.00	TRAP-type transport system small permease protein
+iseM	20	1.00	K11690	0.75	TRAP-type transport system large permease protein
+iseM	20	1.00	K21393	0.20	TRAP-type transport system permease protein
+isfD	20	1.00	K16066	0.90	3-hydroxy acid dehydrogenase / malonic semialdehyde reductase [EC:1.1.1.381 1.1.1.-]
+mccA	15	0.87	K10535	0.69	hydroxylamine dehydrogenase [EC:1.7.2.6]
+mccA	15	0.87	K00378	0.31	hydroxylamine oxidase [EC:1.7.2.9]
+mccB	20	0.85	K17217	0.59	cystathionine gamma-lyase / homocysteine desulfhydrase [EC:4.4.1.1 4.4.1.2]
+mccB	20	0.85	K01758	0.29	cystathionine gamma-lyase [EC:4.4.1.1]
+mddA	20	1.00	K21310	1.00	methanethiol S-methyltransferase [EC:2.1.1.334]
+mdh	20	0.95	K00024	1.00	malate dehydrogenase [EC:1.1.1.37]
+metA	20	0.95	K00651	1.00	homoserine O-succinyltransferase/O-acetyltransferase [EC:2.3.1.46 2.3.1.31]
+metB	20	1.00	K01758	0.95	cystathionine gamma-lyase [EC:4.4.1.1]
+metC	20	1.00	K01760	0.65	cysteine-S-conjugate beta-lyase [EC:4.4.1.13]
+metC	20	1.00	K01758	0.30	cystathionine gamma-lyase [EC:4.4.1.1]
+metX	20	1.00	K00641	1.00	homoserine O-acetyltransferase/O-succinyltransferase [EC:2.3.1.31 2.3.1.46]
+metY	20	1.00	K01740	1.00	O-acetylhomoserine (thiol)-lyase [EC:2.5.1.49]
+metZ	20	0.95	K10764	1.00	O-succinylhomoserine sulfhydrylase [EC:2.5.1.-]
+msmA	20	0.95	K16968	0.47	methanesulfonate monooxygenase subunit alpha [EC:1.14.13.111]
+msmA	20	0.95	K22443	0.37	carnitine monooxygenase subunit [EC:1.14.13.239]
+msmB	12	0.92	K16969	1.00	methanesulfonate monooxygenase subunit beta [EC:1.14.13.111]
+mtoX	20	1.00	K17285	1.00	methanethiol oxidase [EC:1.8.3.4]
+mtsA	13	1.00	K16954	1.00	methylthiol:coenzyme M methyltransferase [EC:2.1.1.251]
+mtsB	20	0.90	K16955	0.67	methylated-thiol--corrinoid protein
+mtsB	20	0.90	K16179	0.17	dimethylamine corrinoid protein
+mtsB	20	0.90	K14084	0.11	trimethylamine corrinoid protein
+nrnA	20	1.00	K06881	1.00	bifunctional oligoribonuclease and PAP phosphatase NrnA [EC:3.1.3.7 3.1.13.3]
+otr	20	0.75	K15876	0.53	cytochrome c nitrite reductase small subunit
+otr	20	0.75	K28380	0.20	multiheme cytochrome MtrA/D
+otr	20	0.75	K10535	0.13	hydroxylamine dehydrogenase [EC:1.7.2.6]
+phsA	20	1.00	K08352	1.00	thiosulfate reductase / polysulfide reductase chain A [EC:1.8.5.5]
+phsB	20	1.00	K08353	0.40	thiosulfate reductase electron transport protein
+phsB	20	1.00	K08358	0.35	tetrathionate reductase subunit B
+phsB	20	1.00	K04014	0.20	protein NrfC
+phsC	20	1.00	K08354	1.00	thiosulfate reductase cytochrome b subunit
+prpE	21	1.00	K01908	0.52	propionyl-CoA synthetase [EC:6.2.1.17]
+prpE	21	1.00	K01895	0.33	acetyl-CoA synthetase [EC:6.2.1.1]
+psrA	20	0.95	K08352	0.53	thiosulfate reductase / polysulfide reductase chain A [EC:1.8.5.5]
+psrA	20	0.95	K07306	0.47	anaerobic dimethyl sulfoxide reductase subunit A [EC:1.8.5.3]
+psrB	20	1.00	K16293	0.55	polysulfide reductase chain B
+psrB	20	1.00	K04014	0.45	protein NrfC
+psrC	20	0.95	K16294	0.79	polysulfide reductase chain C
+psrC	20	0.95	K04015	0.21	protein NrfD
+pta	20	0.95	K13788	0.58	phosphate acetyltransferase [EC:2.3.1.8]
+pta	20	0.95	K04020	0.26	phosphotransacetylase
+pta	20	0.95	K00634	0.11	phosphate butyryltransferase [EC:2.3.1.19]
+qmoA	20	1.00	K16885	1.00	quinone-modifying oxidoreductase, subunit QmoA
+qmoB	21	0.95	K16886	0.95	quinone-modifying oxidoreductase, subunit QmoB
+qmoC	20	0.85	K16887	1.00	quinone-modifying oxidoreductase, subunit QmoC
+rdlA	20	0.90	K03972	0.78	thiosulfate sulfurtransferase [EC:2.8.1.1]
+rdlA	20	0.90	K02439	0.17	thiosulfate sulfurtransferase [EC:2.8.1.1]
+rdsr	20	1.00	K11181	0.95	dissimilatory sulfite reductase beta subunit [EC:1.8.1.22]
+sat	20	1.00	K00958	0.95	sulfate adenylyltransferase [EC:2.7.7.4]
+sbp	20	0.95	K23163	0.89	sulfate/thiosulfate transport system substrate-binding protein
+sbp	20	0.95	K02048	0.11	sulfate/thiosulfate transport system substrate-binding protein
+sfnG	20	1.00	K17228	1.00	dimethylsulfone monooxygenase [EC:1.14.14.35]
+sgpA	20	0.00	-	0.00	-
+sgpB	20	0.00	-	0.00	-
+sgpC	20	0.05	K04088	1.00	modulator of FtsH protease HflK
+shyA	20	1.00	K17993	1.00	sulfhydrogenase subunit alpha [EC:1.12.1.3 1.12.1.5]
+shyB	20	1.00	K17996	1.00	sulfhydrogenase subunit beta (sulfur reductase) [EC:1.12.98.4]
+shyC	20	1.00	K16951	0.50	anaerobic sulfite reductase subunit B
+shyC	20	1.00	K17995	0.30	sulfhydrogenase subunit gamma (sulfur reductase) [EC:1.12.98.4]
+shyC	20	1.00	K02823	0.20	dihydroorotate dehydrogenase electron transfer subunit
+shyD	20	1.00	K17994	1.00	sulfhydrogenase subunit delta [EC:1.12.1.3 1.12.1.5]
+sir	20	0.95	K00392	0.95	sulfite reductase (ferredoxin) [EC:1.8.7.1]
+slcC	20	1.00	K00058	0.70	D-3-phosphoglycerate dehydrogenase / 2-oxoglutarate reductase [EC:1.1.1.95 1.1.1.399]
+slcC	20	1.00	K12972	0.15	glyoxylate/hydroxypyruvate reductase [EC:1.1.1.79 1.1.1.81]
+slcC	20	1.00	K17064	0.10	D-2-hydroxyacid dehydrogenase (NADP+) [EC:1.1.1.272]
+slcD	20	1.00	K29125	0.85	L-lactate dehydrogenase (quinone) [EC:1.1.5.15]
+soeA	21	1.00	K21307	1.00	sulfite dehydrogenase (quinone) subunit SoeA [EC:1.8.5.6]
+soeB	20	1.00	K21308	1.00	sulfite dehydrogenase (quinone) subunit SoeB
+soeC	20	1.00	K21309	1.00	sulfite dehydrogenase (quinone) subunit SoeC
+sor	20	1.00	K16952	1.00	sulfur oxygenase/reductase [EC:1.13.11.55]
+sorA	20	0.95	K05301	1.00	sulfite dehydrogenase (cytochrome) subunit A [EC:1.8.2.1]
+sorB	20	1.00	K00386	1.00	sulfite dehydrogenase (cytochrome) subunit B [EC:1.8.2.1]
+soxA	20	0.95	K17222	1.00	L-cysteine S-thiosulfotransferase [EC:2.8.5.2]
+soxB	20	0.95	K17224	0.95	S-sulfosulfanyl-L-cysteine sulfohydrolase [EC:3.1.6.20]
+soxC	20	0.90	K17225	0.89	sulfane dehydrogenase subunit SoxC
+soxD	22	1.00	K22622	1.00	S-disulfanyl-L-cysteine oxidoreductase SoxD [EC:1.8.2.6]
+soxL	20	0.60	K01013	0.58	thiosulfate:glutathione sulfurtransferase [EC:2.8.1.-]
+soxL	20	0.60	K01011	0.42	thiosulfate/3-mercaptopyruvate sulfurtransferase [EC:2.8.1.1 2.8.1.2]
+soxX	20	0.80	K17223	1.00	L-cysteine S-thiosulfotransferase [EC:2.8.5.2]
+soxY	20	0.90	K17226	1.00	sulfur-oxidizing protein SoxY
+soxZ	20	1.00	K17227	0.90	sulfur-oxidizing protein SoxZ
+soxZ	20	1.00	K17226	0.10	sulfur-oxidizing protein SoxY
+sqdB	20	1.00	K06118	0.95	UDP-sulfoquinovose synthase [EC:3.13.1.1]
+sqdD	20	1.00	K00750	1.00	glycogenin [EC:2.4.1.186]
+sqdX	20	1.00	K06119	0.60	sulfoquinovosyltransferase [EC:2.4.1.-]
+sqdX	20	1.00	K19002	0.15	1,2-diacylglycerol 3-alpha-glucosyltransferase [EC:2.4.1.337]
+sqdX	20	1.00	K12583	0.15	phosphatidylinositol alpha 1,6-mannosyltransferase [EC:2.4.1.-]
+sqr	20	1.00	K17218	1.00	sulfide:quinone oxidoreductase [EC:1.8.5.4]
+sreA	13	1.00	K21307	0.85	sulfite dehydrogenase (quinone) subunit SoeA [EC:1.8.5.6]
+sreA	13	1.00	K20276	0.15	large repetitive protein
+sreB	20	1.00	K17220	0.50	sulfur reductase FeS subunit
+sreB	20	1.00	K21308	0.25	sulfite dehydrogenase (quinone) subunit SoeB
+sreB	20	1.00	K08358	0.25	tetrathionate reductase subunit B
+sreC	11	0.82	K21309	1.00	sulfite dehydrogenase (quinone) subunit SoeC
+sseA	20	1.00	K01011	1.00	thiosulfate/3-mercaptopyruvate sulfurtransferase [EC:2.8.1.1 2.8.1.2]
+ssuA	20	1.00	K15553	0.95	sulfonate transport system substrate-binding protein
+ssuB	20	1.00	K15555	0.55	sulfonate transport system ATP-binding protein [EC:7.6.2.14]
+ssuB	20	1.00	K02049	0.35	NitT/TauT family transport system ATP-binding protein
+ssuC	20	0.85	K15554	1.00	sulfonate transport system permease protein
+ssuD	20	0.95	K04091	1.00	alkanesulfonate monooxygenase [EC:1.14.14.5 1.14.14.34]
+ssuE	20	0.95	K00299	0.95	FMN reductase [EC:1.5.1.38]
+sudA	21	1.00	K00266	0.62	glutamate synthase (NADPH) small chain [EC:1.4.1.13]
+sudA	21	1.00	K17722	0.14	dihydropyrimidine dehydrogenase (NAD+) subunit PreT [EC:1.3.1.1]
+sudB	21	1.00	K20203	0.90	sulfide dehydrogenase subunit beta [EC:1.8.1.19]
+sulP	20	0.55	K03321	1.00	sulfate permease, SulP family
+suyA	20	1.00	K16845	0.45	(2R)-sulfolactate sulfo-lyase subunit alpha [EC:4.4.1.24]
+suyA	20	1.00	K01685	0.25	altronate hydrolase [EC:4.2.1.7]
+suyA	20	1.00	K16849	0.10	altronate dehydratase small subunit [EC:4.2.1.7]
+suyA	20	1.00	K26399	0.10	arabinonate dehydratase [EC:4.2.1.5]
+suyA	20	1.00	K01708	0.10	galactarate dehydratase [EC:4.2.1.42]
+suyB	20	1.00	K16846	0.90	(2R)-sulfolactate sulfo-lyase subunit beta [EC:4.4.1.24]
+suyB	20	1.00	K16850	0.10	altronate dehydratase large subunit [EC:4.2.1.7]
+tauA	20	0.95	K15551	1.00	taurine transport system substrate-binding protein
+tauB	21	1.00	K10831	0.48	taurine transport system ATP-binding protein [EC:7.6.2.7]
+tauB	21	1.00	K02049	0.48	NitT/TauT family transport system ATP-binding protein
+tauC	20	0.95	K15552	1.00	taurine transport system permease protein
+tauD	20	0.80	K03119	0.94	taurine dioxygenase [EC:1.14.11.17]
+tauE	20	1.00	K07090	0.95	uncharacterized protein
+tauX	20	1.00	K07255	0.95	taurine dehydrogenase small subunit [EC:1.4.2.-]
+tauY	20	0.95	K07256	1.00	taurine dehydrogenase large subunit [EC:1.4.2.-]
+tauZ	20	0.90	K19239	1.00	predicted membrane protein
+tbuB	20	1.00	K15762	0.85	toluene monooxygenase system ferredoxin subunit
+tbuB	20	1.00	K05710	0.10	3-phenylpropionate/trans-cinnamate dioxygenase ferredoxin component
+tbuC	22	0.95	K15765	1.00	toluene monooxygenase electron transfer component [EC:1.18.1.3]
+tetH	20	0.85	K27925	1.00	tetrathionate hydrolase [EC:3.12.1.2]
+tmm	20	1.00	K18277	1.00	trimethylamine monooxygenase [EC:1.14.13.148]
+tmoC	20	1.00	K05710	0.50	3-phenylpropionate/trans-cinnamate dioxygenase ferredoxin component
+tmoC	20	1.00	K15762	0.40	toluene monooxygenase system ferredoxin subunit
+tmoF	6	1.00	K15765	0.50	toluene monooxygenase electron transfer component [EC:1.18.1.3]
+tmoF	6	1.00	K16246	0.33	phenol/toluene 2-monooxygenase (NADH) P5/A5 [EC:1.14.13.244 1.14.13.243]
+tmoF	6	1.00	K11107	0.17	ferredoxin
+toa	20	1.00	K15372	1.00	taurine---2-oxoglutarate transaminase [EC:2.6.1.55]
+touC	6	1.00	K15762	1.00	toluene monooxygenase system ferredoxin subunit
+touF	8	1.00	K15765	1.00	toluene monooxygenase electron transfer component [EC:1.18.1.3]
+tpa	20	0.95	K03851	0.37	taurine-pyruvate aminotransferase [EC:2.6.1.77]
+tpa	20	0.95	K12256	0.37	putrescine---pyruvate transaminase [EC:2.6.1.113]
+tpa	20	0.95	K14286	0.11	ethanolamine-phosphate phospho-lyase [EC:4.2.3.2]
+tpa	20	0.95	K15785	0.11	L-2,4-diaminobutyrate transaminase [EC:2.6.1.76]
+tsdA	21	1.00	K19713	0.81	thiosulfate dehydrogenase [EC:1.8.2.2]
+tsdA	21	1.00	K06150	0.19	gluconate 2-dehydrogenase (acceptor) , cytochrome c subunit [EC:1.1.99.3]
+tsdB	20	1.00	K17230	0.90	cytochrome subunit of sulfide dehydrogenase
+ttrA	20	0.95	K08357	1.00	tetrathionate reductase subunit A
+ttrB	21	1.00	K08358	0.52	tetrathionate reductase subunit B
+ttrB	21	1.00	K00184	0.19	dimethyl sulfoxide reductase iron-sulfur subunit
+ttrB	21	1.00	K21308	0.14	sulfite dehydrogenase (quinone) subunit SoeB
+ttrC	20	0.85	K08359	1.00	tetrathionate reductase subunit C
+tusA	20	1.00	K04085	1.00	tRNA 2-thiouridine synthesizing protein A [EC:2.8.1.-]
+tusB	20	0.80	K07237	0.94	tRNA 2-thiouridine synthesizing protein B
+tusC	20	1.00	K07236	1.00	tRNA 2-thiouridine synthesizing protein C
+tusD	20	1.00	K07235	0.95	tRNA 2-thiouridine synthesizing protein D [EC:2.8.1.-]
+tusE	20	1.00	K11179	1.00	tRNA 2-thiouridine synthesizing protein E [EC:2.8.1.-]
+xsc	20	0.90	K03852	1.00	sulfoacetaldehyde acetyltransferase [EC:2.3.3.15]
+yihQ	20	1.00	K15922	1.00	sulfoquinovosidase [EC:3.2.1.199]

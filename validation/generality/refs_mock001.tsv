@@ -1,0 +1,72 @@
+species	refseq_listed	assembly	strain	contigs	length	file	md5
+Acidilobus saccharovorans 345-15	-	GCA_000144915.1	DSM:16705; 345-15	1	1496453	Acidilobus_saccharovorans_345-15.fasta	fe407ef9641724f9b2d4e0f717f4e527
+Acidobacterium capsulatum ATCC 51196	-	GCA_000022565.1	ATCC:51196; ATCC 51196	1	4127356	Acidobacterium_capsulatum_ATCC_51196.fasta	99dfa8c45de3cbf69bce0f736d0864d2
+Aciduliprofundum boonei T469	-	GCA_000025665.1	T469	1	1486778	Aciduliprofundum_boonei_T469.fasta	6e4891d2fed73f7d5ceefa1be1602264
+Akkermansia muciniphila ATCC BAA-835	-	GCA_000020225.1	ATCC:BAA-835; ATCC BAA-835	1	2664102	Akkermansia_muciniphila_ATCC_BAA-835.fasta	0e616713f779de8318fb03ffbb88dc37
+Archaeoglobus fulgidus DSM 4304	-	GCA_000008665.1	DSM 4304	1	2178400	Archaeoglobus_fulgidus_DSM_4304.fasta	e2a70e46d5ba4cf06e3c367e69c65884
+Bacteroides thetaiotaomicron VPI-5482	-	GCA_000011065.1	VPI-5482	2	6293399	Bacteroides_thetaiotaomicron_VPI-5482.fasta	45fb0de9a037a280773adc6dd40baa2d
+Bordetella pertussis RB50	-	GCA_000195675.1	RB50	1	5339179	Bordetella_pertussis_RB50.fasta	4fad3c2ad5f9793bd876443c8ea4ec74
+Caldicellulosiruptor bescii DSM 6725	-	GCA_000022325.1	DSM 6725	3	2931662	Caldicellulosiruptor_bescii_DSM_6725.fasta	e275ad33bb94166a79568d3dd63417e1
+Caldicellulosiruptor saccharolyticus DSM 8903	-	GCA_000016545.1	DSM 8903	1	2970275	Caldicellulosiruptor_saccharolyticus_DSM_8903.fasta	aea0de458c94e2a3e7b43f42ea494fbf
+Chlorobaculum tepidum TLS	-	GCA_000006985.1	TLS	1	2154946	Chlorobaculum_tepidum_TLS.fasta	b87aaf4e694adb25d713ddcdb1fcb328
+Chlorobium limicola DSM 245	-	GCA_000020465.1	DSM 245	1	2763181	Chlorobium_limicola_DSM_245.fasta	6599649cd12f97c69244de4930b6f470
+Chlorobium phaeobacteroides DSM 266	-	GCA_000015125.1	DSM 266	1	3133902	Chlorobium_phaeobacteroides_DSM_266.fasta	923fa61fb5f4c7d089fbf56e22c453b7
+Chlorobium phaeovibrioides DSM 265	-	GCA_000016085.1	DSM 265	1	1966858	Chlorobium_phaeovibrioides_DSM_265.fasta	bb43d23b2b848dbfc9a2c1c72343837e
+Chloroflexus aurantiacus J-10-fl	-	GCA_000018865.1	J-10-fl	1	5258541	Chloroflexus_aurantiacus_J-10-fl.fasta	cedb2c64b7fd0dec81befea28ce71bd9
+Deinococcus radiodurans R1	-	GCA_000008565.1	R1	4	3284156	Deinococcus_radiodurans_R1.fasta	a5253afc551b75f3842e0dd2b46aaa73
+Desulfitobacterium dehalogenans ATCC 51507	-	GCA_000243155.3	ATCC:51507; ATCC 51507	1	4321753	Desulfitobacterium_dehalogenans_ATCC_51507.fasta	84f26195102b9da0b4bd7c6396971cff
+Desulfobulbus oralis sp ONRL	-	GCA_002952055.1	HOT041/ORNL	1	2774417	Desulfobulbus_oralis_sp_ONRL.fasta	aa64e0aede6f5e866eba0a0bdc00ccdc
+Desulfovibrio mercurii ND 132	-	GCA_000189295.2	ND132	1	3858580	Desulfovibrio_mercurii_ND_132.fasta	9ef515e3a6ae13d04e017490d6763e21
+Desulfovibrio piger ATCC 29098	-	GCA_000156375.1	ATCC:29098; ATCC 29098	47	2867216	Desulfovibrio_piger_ATCC_29098.fasta	833eaf463072d530a72b1ee023527590
+Dictyoglomus turgidum DSM 6724	-	GCA_000021645.1	DSM 6724	1	1855560	Dictyoglomus_turgidum_DSM_6724.fasta	a18c5c859d14f6d33c1a1e7e4863f6d8
+Enterococcus faecalis OG1RF	-	GCA_000172575.2	ATCC:47077; OG1RF	1	2739625	Enterococcus_faecalis_OG1RF.fasta	d8281ae92ecd91a0a17657a2fda4c64b
+Fusobacterium nucleatum subsp nucleatum ATCC 25586	-	GCA_003019295.1	ATCC:25586; ATCC 25586	1	2180101	Fusobacterium_nucleatum_subsp_nucleatum_ATCC_25586.fasta	9fbe515bff462cd2b987bf71588e3876
+Gemmatimonas aurantiaca T-27	-	GCA_000010305.1	NBRC:100505; T-27	1	4636964	Gemmatimonas_aurantiaca_T-27.fasta	136d60ba9ec5859ebcef20b139f2ec48
+Geobacter bemidjiensis Bem	-	GCA_000020725.1	ATCC:BAA-1014; DSM:16622; Bem	1	4615150	Geobacter_bemidjiensis_Bem.fasta	a844427b9feca1225ea85e9f61274fa6
+Geobacter sulfurreducens PCA	-	GCA_000007985.2	PCA	1	3814128	Geobacter_sulfurreducens_PCA.fasta	dcf6c12ce8cb97d7cfe151280ba645f4
+Halobacterium salinarum NRC-1	-	GCA_000006805.1	ATCC:700922; NRC-1; ATCC 700922	3	2571010	Halobacterium_salinarum_NRC-1.fasta	3c1e5df065cab2f8a97ad0063fd43ee5
+Haloferax volcanii DS2	-	GCA_000025685.1	DS2	5	4012900	Haloferax_volcanii_DS2.fasta	60b82856082a190a3c60ddce3f918906
+Herpetosiphon aurantiacus DSM 785	-	GCA_000018565.1	ATCC:23779	3	6785430	Herpetosiphon_aurantiacus_DSM_785.fasta	af7143043af3ab34f0bef4f50493c4da
+Hydrogenobaculum sp Y04AAS1	-	GCA_000020785.1	Y04AAS1	1	1559514	Hydrogenobaculum_sp_Y04AAS1.fasta	d0520cbb78a9be47023ceed0fce55df8
+Ignicoccus hospitalis KIN4 I	-	GCA_000017945.1	KIN4/I	1	1297538	Ignicoccus_hospitalis_KIN4_I.fasta	a83d75953d4cc83d3bbff7e05c23eb83
+Ignicoccus islandicus DSM 13165	-	GCA_001481685.1	DSM:13165; DSM 13165	1	1394664	Ignicoccus_islandicus_DSM_13165.fasta	52d1475e7512db21ea45568f364956d7
+Leptothrix cholodnii SP-6	-	GCA_000019785.1	SP-6	1	4909403	Leptothrix_cholodnii_SP-6.fasta	3dbf4123ca15e101975b583b2c6a5e6f
+Methanobrevibacter oralis DSM 7256	-	GCA_001639275.1	DSM:7256; DSM 7256	136	2140433	Methanobrevibacter_oralis_DSM_7256.fasta	ce631d9a98292c22ba7561aa959d16af
+Methanocaldococcus jannaschii DSM 2661	-	GCA_000091665.1	DSM 2661	3	1739927	Methanocaldococcus_jannaschii_DSM_2661.fasta	d790f11d6e6a1dd16822fe9e0ff6532a
+Methanococcus maripaludis C5	-	GCA_000016125.1	C5	2	1789046	Methanococcus_maripaludis_C5.fasta	ea613df6bf839b0c6b1fb2565f660303
+Methanococcus maripaludis S2	-	GCA_000011585.1	S2	1	1661137	Methanococcus_maripaludis_S2.fasta	f4df769422ae136bc6d0dd0a1c6202b9
+Methanomassiliicoccus luminyensis B10	-	GCA_000308215.1	B10	26	2620233	Methanomassiliicoccus_luminyensis_B10.fasta	21ebbf906895b74b1fdc750288f9e0f4
+Methanomethylovorans hollandica DSM 15978	-	GCA_000328665.1	DSM:15978; DSM 15978	2	2714013	Methanomethylovorans_hollandica_DSM_15978.fasta	01233050cf00165f81fb553a70ef99fc
+Methanopyrus kandleri AV19	-	GCA_000007185.1	AV19	1	1694969	Methanopyrus_kandleri_AV19.fasta	faa4a6fbd6a9241d1c20a54388af633a
+Methanosarcina acetivorans C2A	-	GCA_000007345.1	C2A	1	5751492	Methanosarcina_acetivorans_C2A.fasta	d6e1a8b4a8e4f4c244bfd6000cf50e14
+Methanothermus fervidus DSM 2088	-	GCA_000166095.1	DSM 2088	1	1243342	Methanothermus_fervidus_DSM_2088.fasta	f7a19c2190f13fbd22fa242936c1a42f
+Micromonospora arenicola CNS-205	-	GCA_000018265.1	CNS-205	1	5786361	Micromonospora_arenicola_CNS-205.fasta	06ca6f83c2fef1ad0632589ed84190f6
+Micromonospora tropica CNB-440	-	GCA_000016425.1	CNB-440	1	5183331	Micromonospora_tropica_CNB-440.fasta	e54eb0e44f5a0ac2408b5db962d9ea74
+Nanoarchaeum equitans Kin4-M	-	GCA_000008085.1	Kin4-M	1	490885	Nanoarchaeum_equitans_Kin4-M.fasta	5acd1d163324a9ae1a63206a8dc37121
+Nitratidesulfovibrio vulgaris Hildenborough	-	GCA_000195755.1	NCIMB:8303; Hildenborough	2	3773159	Nitratidesulfovibrio_vulgaris_Hildenborough.fasta	5db612671b8d5853cac8263565f95123
+Nitrosomonas europaea ATCC 19718	-	GCA_000009145.1	ATCC 19718	1	2812094	Nitrosomonas_europaea_ATCC_19718.fasta	69be210d5f764aa85c060adb946475cc
+Paraburkholderia xenovorans LB400	-	GCA_000013645.1	LB400	3	9731138	Paraburkholderia_xenovorans_LB400.fasta	cc70386e9c4702048271f7ecc6ee9c72
+Persephonella marina EX-H1	-	GCA_000021565.1	EX-H1	2	1983966	Persephonella_marina_EX-H1.fasta	5551a756ecfc8f7f500c53d244472285
+Phocaeicola vulgatus ATCC 8482	-	GCA_000012825.1	ATCC 8482	1	5163189	Phocaeicola_vulgatus_ATCC_8482.fasta	6ec44691a00e406e6a832ab0fe4d4f2d
+Porphyromonas gingivalis ATCC 33277	-	GCA_000010505.1	ATCC 33277	1	2354886	Porphyromonas_gingivalis_ATCC_33277.fasta	a36e033cb205c38da0716cbe096cf5d9
+Pseudomonas fluorescens SBW25	-	GCA_000009225.1	SBW25	1	6722539	Pseudomonas_fluorescens_SBW25.fasta	4c3b8a8499a30119263520d8aa602613
+Pseudomonas putida KT2440	-	GCA_000007565.2	KT2440	1	6181873	Pseudomonas_putida_KT2440.fasta	82c61f148fc2597fa23af57f3a3d668a
+Pyrobaculum aerophilum IM2	-	GCA_000007225.1	IM2	1	2222430	Pyrobaculum_aerophilum_IM2.fasta	2bfa89444f597f9e1ab6464057c7d5d8
+Pyrobaculum arsenaticum DSM 13514	-	GCA_000016385.1	DSM 13514	1	2121076	Pyrobaculum_arsenaticum_DSM_13514.fasta	f95876c751ea24c35b53320c445502e9
+Pyrobaculum calidifontis JCM 11548	-	GCA_000015805.1	JCM 11548	1	2009313	Pyrobaculum_calidifontis_JCM_11548.fasta	324fe7542e0ba19011a3174c6439d07b
+Pyrococcus furiosus DSM 3638	-	GCA_000007305.1	DSM 3638	1	1908256	Pyrococcus_furiosus_DSM_3638.fasta	2735f74cb2e39f498360e079514f8427
+Pyrococcus horikoshii OT3	-	GCA_000011105.1	OT3	1	1738505	Pyrococcus_horikoshii_OT3.fasta	4e3b558e531899ec0a08e0e7d7630a14
+Rhodopirellula baltica SH 1	-	GCA_000196115.1	1	1	7145576	Rhodopirellula_baltica_SH_1.fasta	6b86d0cc1a222bc95f681b2341661ef0
+Ruegeria pomeroyi DSS-3	-	GCA_000011965.2	DSS-3	2	4601048	Ruegeria_pomeroyi_DSS-3.fasta	58055c3b4a7cafde0c68524dd2d35557
+Ruminiclostridium thermocellum ATCC 27405	-	GCA_000015865.1	ATCC:27405; ATCC 27405	1	3843301	Ruminiclostridium_thermocellum_ATCC_27405.fasta	2c871991c7e8459794de90c2f9b57af8
+Shewanella baltica OS185	-	GCA_000017325.1	OS185	2	5312910	Shewanella_baltica_OS185.fasta	3dafcb274dc0e0bb6fc1d527dfb86e41
+Shewanella baltica OS223	-	GCA_000021665.1	OS223	4	5358884	Shewanella_baltica_OS223.fasta	9d4c1868d3ec4d912aa9ec118df6f6f2
+Shewanella loihica PV-4	-	GCA_000016065.1	PV-4	1	4602594	Shewanella_loihica_PV-4.fasta	cdde649748ad2c8dfb14a707dce09a0b
+Sulfurihydrogenibium sp YO3AOP1	-	GCA_000020325.1	YO3AOP1	1	1838442	Sulfurihydrogenibium_sp_YO3AOP1.fasta	11fdf5a116f4b501feca01305085111d
+Sulfurisphaera tokodaii str 7	-	GCA_000011205.1	7	1	2694756	Sulfurisphaera_tokodaii_str_7.fasta	e583f90f6c785cfae24a4c0e991422b1
+Thermoanaerobacter pseudethanolicus ATCC 33223	-	GCA_000019085.1	ATCC 33223; 39E	1	2362816	Thermoanaerobacter_pseudethanolicus_ATCC_33223.fasta	d66b0eff2b99b42e331667d8b9946425
+Thermotoga neapolitana DSM 4359	-	GCA_000018945.1	DSM 4359	1	1884562	Thermotoga_neapolitana_DSM_4359.fasta	44973dd3b72e561fb0df798d7b4f6134
+Thermotoga petrophila RKU-1	-	GCA_000016785.1	RKU-1	1	1823511	Thermotoga_petrophila_RKU-1.fasta	ddccfea36c86aec0271f13cbd64f98bc
+Treponema denticola ATCC 35405	-	GCA_000008185.1	ATCC 35405	1	2843201	Treponema_denticola_ATCC_35405.fasta	791d7473a13302355df48c9853096d92
+Trichormus sp PCC 7120	-	GCA_000009705.1	PCC 7120	7	7211789	Trichormus_sp_PCC_7120.fasta	c54ec2d0d980437a59bef33bfd182be5
+Wolinella succinogenes DSM 1740	-	GCA_000196135.1	DSMZ 1740	1	2110355	Wolinella_succinogenes_DSM_1740.fasta	f28777b53337cb6554f61deb1f1d465f

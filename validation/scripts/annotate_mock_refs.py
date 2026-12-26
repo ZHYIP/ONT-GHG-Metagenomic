@@ -14,6 +14,7 @@ Steps (run where KofamScan and its profiles are installed):
   1. annotate_mock_refs.py proteins --genomes refs/*.fasta --out refs.faa --coords refs.coords.tsv
   2. exec_annotation -p <profiles> -k <ko_list> --cpu 8 -f detail-tsv -o refs.kofam.tsv refs.faa
   3. annotate_mock_refs.py genes --coords refs.coords.tsv --kofam refs.kofam.tsv --out genes.tsv
+     another gene set: --ko-gene <TSV with header ko, gene>, and those KOs in the profiles directory of step 2
 
 Output genes.tsv: contig, start, end, gene, genome, protein, ko, score, threshold, aa_len
 (1-based inclusive), the --genes input of make_read_truth.py. Contig names are written as
@@ -81,8 +82,8 @@ def significant_hits(kofam_tsv, kos=KO_GENE):
     return best
 
 
-def genes(coords_tsv, kofam_tsv, out):
-    hits = significant_hits(kofam_tsv)
+def genes(coords_tsv, kofam_tsv, out, ko_gene=KO_GENE):
+    hits = significant_hits(kofam_tsv, ko_gene)
     n = 0
     with open(out, "w") as o:
         o.write("contig\tstart\tend\tgene\tgenome\tprotein\tko\tscore\tthreshold\taa_len\n")
@@ -90,7 +91,7 @@ def genes(coords_tsv, kofam_tsv, out):
             pid, genome, contig, start, end, _strand, aa = line.rstrip("\n").split("\t")
             if pid in hits:
                 ko, s, thr = hits[pid]
-                o.write(f"{contig}\t{start}\t{end}\t{KO_GENE[ko]}\t{genome}\t{pid}\t{ko}\t{s}\t{thr}\t{aa}\n")
+                o.write(f"{contig}\t{start}\t{end}\t{ko_gene[ko]}\t{genome}\t{pid}\t{ko}\t{s}\t{thr}\t{aa}\n")
                 n += 1
     return n
 
@@ -106,11 +107,13 @@ def main():
     g.add_argument("--coords", required=True)
     g.add_argument("--kofam", required=True)
     g.add_argument("--out", required=True)
+    g.add_argument("--ko-gene")
     a = ap.parse_args()
     if a.cmd == "proteins":
         proteins(a.genomes, a.out, a.coords)
     else:
-        print(f"{genes(a.coords, a.kofam, a.out)} target gene copies written to {a.out}")
+        ko_gene = dict(line.split()[:2] for line in list(open(a.ko_gene))[1:]) if a.ko_gene else KO_GENE
+        print(f"{genes(a.coords, a.kofam, a.out, ko_gene)} target gene copies written to {a.out}")
 
 
 if __name__ == "__main__":

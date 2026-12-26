@@ -23,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+ENA_XML = "https://www.ebi.ac.uk/ena/browser/api/xml/"
 
 
 def get(url, tries=3):
@@ -61,6 +62,8 @@ def assembly(acc):
 def sequences(uid, acc, total):
     """[(accession, sequence)] of the whole assembly, sorted, checked against the assembly's own length."""
     ids = linked(uid, "assembly", "nuccore", "assembly_nuccore_refseq" if acc.startswith("GCF_") else "assembly_nuccore_insdc")
+    if not ids and acc.startswith("GCA_"):      # NCBI links some assemblies to no sequence (GCA_000016085.1); ENA lists their replicons
+        ids = re.findall(r'<CHROMOSOME accession="([^"]+)"', get(ENA_XML + acc).decode())
     seqs = {}
     for i in range(0, len(ids), 100):
         name = None

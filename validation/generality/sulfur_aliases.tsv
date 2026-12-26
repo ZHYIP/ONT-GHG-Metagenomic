@@ -1,0 +1,5 @@
+# SCycDB label -> reported gene: labels of which more than half of the sampled entries fit the family of a marker gene best (sulfur_gene_ko.tsv).
+# rdsr = the dsrB of sulfur oxidisers (0.95 of 20 entries, no other family of the ten); psrA: KEGG has one family for phsA and psrA (0.53).
+from	to
+rdsr	dsrB
+psrA	phsA

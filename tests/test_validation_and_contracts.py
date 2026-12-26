@@ -268,3 +268,28 @@ def test_benchmarks_search_with_the_pipelines_command():
                            r".*? --quiet cat hits/s\.tmp >> hits/a\.tmp done rm hits/s\.tmp; mv hits/a\.tmp ", text).group(1)
         assert search == wanted, script
         assert script == "run_guild_panel.sh" or f"F=({columns})" in text, script
+
+
+def test_a_share_of_a_remote_fastq_is_random_complete_and_checked(tmp_path, monkeypatch, capsys):
+    # sample_remote_fastq.py: a gzip file of two members, served in small ranges; the reads kept are those whose id hashes below the share
+    import gzip
+    import hashlib
+    import zlib
+    monkeypatch.syspath_prepend(str(ROOT / "validation" / "scripts"))
+    import sample_remote_fastq as srf
+    reads = [f"@r{i} x\n{'ACGT' * (i % 7 + 1)}\n+\n{'IIII' * (i % 7 + 1)}\n" for i in range(400)]
+    data = gzip.compress("".join(reads[:150]).encode()) + gzip.compress("".join(reads[150:]).encode())
+    monkeypatch.setattr(srf, "RANGE", 97)
+    monkeypatch.setattr(srf, "fetch", lambda url, a, b: data[a:b + 1])
+    out, md5 = tmp_path / "o.fastq.gz", hashlib.md5(data).hexdigest()
+    for share in (1, 0.25):
+        monkeypatch.setattr("sys.argv", ["x", "u", str(len(data)), md5, str(share), str(out)])
+        srf.main()
+        want = [r for r in reads if zlib.crc32(r[1:].split()[0].encode()) < share * 2 ** 32]
+        assert gzip.open(out, "rt").read() == "".join(want) and f"400 reads in the file, {len(want)} kept" in capsys.readouterr().out
+    assert 60 < len(want) < 140
+    out.unlink()
+    monkeypatch.setattr("sys.argv", ["x", "u", str(len(data)), "0" * 32, "1", str(out)])
+    with pytest.raises(SystemExit, match="expected 0000"):
+        srf.main()
+    assert list(tmp_path.iterdir()) == []
