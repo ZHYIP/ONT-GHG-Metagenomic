@@ -127,6 +127,12 @@ def copies(reads_per_gb, gene_aa, read_bp):
     return reads_per_gb.loc[genes].mul(read_bp / (3 * gene_aa[genes]), axis=0)
 
 
+def whole_gene_lengths(path):
+    """Gene -> aa. Of assets/ghg_gene_lengths.tsv only the rows set by hand: the others are lower bounds for counting long reads."""
+    t = pd.read_csv(path, sep="\t", comment="#", index_col="gene")
+    return (t[t["source"] == "hand"] if "source" in t else t)["aa_length"]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
@@ -140,8 +146,7 @@ def main():
     p.add_argument("--read-bp", type=float, default=150)
     a = ap.parse_args()
     if a.what == "copies":
-        gene_aa = pd.read_csv(a.gene_lengths, sep="\t", comment="#", index_col="gene")["aa_length"]
-        copies(pd.read_csv(a.reads, sep="\t", index_col=0), gene_aa, a.read_bp).to_csv(a.out, sep="\t")
+        copies(pd.read_csv(a.reads, sep="\t", index_col=0), whole_gene_lengths(a.gene_lengths), a.read_bp).to_csv(a.out, sep="\t")
         return
     load, sheet = {"wetland": (wetland, "Fig1b-d"), "antarctic": (antarctic, "Fig. 1")}[a.what]
     meta, runs = load(read_sheet(a.table, sheet), pd.read_csv(a.runs, sep="\t", dtype=str))

@@ -1,8 +1,8 @@
 # Do the other genes need a length rule?
 
-The pipeline counts a gene copy only when the hit covers at least half of the gene's usual length. `assets/ghg_gene_lengths.tsv` holds that length for the seven target genes and
-their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, pfkA, narH and so on) a hit on a short fragment in the database counts as a full copy
-(`docs/validation_status.md`, section 10, item 5). This test asks whether the same rule, with a length for every gene, removes wrong copies and keeps the right ones.
+The pipeline counts a gene copy only when the hit covers at least half of the gene's usual length. Until this test, `assets/ghg_gene_lengths.tsv` held that length for the seven target genes and
+their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, pfkA, narH and so on) a hit on a short fragment in the database counted as a full copy
+(`docs/validation_status.md`, section 10, item 5). This test asks whether the same rule, with a length for every gene, removes wrong copies and keeps the right ones. It does, and the pipeline now uses it.
 
 ## Rules, fixed before any copy was judged
 
@@ -78,4 +78,5 @@ others). Of the 180 labels with 20 or more judged copies, 112 have 90 % or more 
 **Limits.** Four samples of known genomes, 63 species, most of them well studied. Truth and lengths both come from KOfam. 1,794 counted copies on reads without a unique place were not judged. A label's families come from its database entries, so a
 label that is wrong for most of its entries counts as right here (narW holds narI-like proteins, fdoG formate dehydrogenase N).
 
-**The pipeline still counts without this rule.** To adopt it, the rows of `lengths.tsv` go into `assets/ghg_gene_lengths.tsv`; no code changes.
+**Adopted 2026-12-26 (R52).** The rows of `lengths.tsv` are now in `assets/ghg_gene_lengths.tsv`, apart from the labels that already had a length set by hand. With that table the pipeline's script makes the same calls
+as the arm tested here, on all 253,422 read regions of the four samples. `run_test.sh` takes only the lengths set by hand for the arm "now", so the test can still be repeated.

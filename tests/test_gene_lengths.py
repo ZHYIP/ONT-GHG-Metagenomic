@@ -1,5 +1,6 @@
 """validation/gene_lengths: usual lengths per label, and the judge of every counted copy (README.md there)."""
 import csv
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -91,3 +92,29 @@ def test_the_recorded_verdict_follows_from_the_tables():
     total = sum((arms["now"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
     rule = sum((arms["rule"] for s in (*table.values(), held_back) for arms in s.values()), Counter())
     assert (total["right"], total["right"] - rule["right"], sum(total.values()) - sum(rule.values())) == (27054, 40, 3368)
+
+
+def length_table(path):
+    return {r["gene"]: r for r in csv.DictReader((x for x in open(path) if x[0] != "#"), delimiter="\t")}
+
+
+def test_the_pipeline_ships_the_table_that_was_tested():
+    shipped, tested = length_table(ROOT / "assets" / "ghg_gene_lengths.tsv"), length_table(ROOT / "validation" / "gene_lengths" / "lengths.tsv")
+    hand = {g: int(r["aa_length"]) for g, r in shipped.items() if r["source"] == "hand"}
+    assert hand == {"mcrA": 550, "pmoA": 250, "amoA": 245, "amoA_A": 215, "amoA_B": 270, "nirK": 360, "nirS": 560, "nirS_unresolved": 560, "norB": 450, "nosZ": 620}
+    others = {g: (r["aa_length"], r["source"]) for g, r in shipped.items() if g not in hand}
+    assert others == {g: (r["aa_length"], r["from"]) for g, r in tested.items() if g not in hand} and len(others) == 314
+    assert not {"frmB", "hcp"} & set(shipped)                       # they lost more than 5 % of their right copies in the test
+
+
+def test_a_short_piece_of_any_listed_gene_is_not_a_copy(tmp_path):
+    # half of narH (485 aa) is 242.5 aa, half of nirS (560 aa) is 280 aa; frmB has no length, so its piece still counts
+    hits = [("r1", "narH", 242), ("r2", "narH", 243), ("r3", "nirS", 279), ("r4", "nirS", 280), ("r5", "frmB", 80)]
+    (tmp_path / "S1.ghg_hits.tsv").write_text("".join(f"{r}\tdb_{g}\t90.0\t{aa}\t101\t{100 + 3 * aa}\t1\t0\t1e-50\t200\t{aa}\n" for r, g, aa in hits))
+    (tmp_path / "id2gene.map").write_text("".join(f"db_{g}\t{g}\n" for g in ("narH", "nirS", "frmB")))
+    (tmp_path / "stats.tsv").write_text("sample\tnum_seqs\tsum_len\nS1\t5\t1000000000\n")
+    subprocess.run([sys.executable, ROOT / "bin" / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--read-stats", "stats.tsv",
+                    "--gene-lengths", ROOT / "assets" / "ghg_gene_lengths.tsv", "--per-read-out", "calls.tsv", "--out-prefix", "o"], cwd=tmp_path, check=True)
+    calls = {r["read_id"]: (r["counted"], r["note"]) for r in csv.DictReader(open(tmp_path / "calls.tsv"), delimiter="\t")}
+    assert calls == {"r1": ("0", "partial"), "r2": ("1", ""), "r3": ("0", "partial"), "r4": ("1", ""), "r5": ("1", "")}
+    assert (tmp_path / "o_counts.tsv").read_text().splitlines()[1:] == ["frmB\t1", "narH\t1", "nirS\t1"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Length rule for the genes outside assets/ghg_gene_lengths.tsv. Rules: README.md. Needs the machine of setup_machine.sh (source its activate.sh first).
+# Length rule for the genes outside the seven target genes. Rules: README.md. Needs the machine of setup_machine.sh (source its activate.sh first).
 # usage: run_test.sh <workdir> families <profiles.tar.gz> <ko_list> <ghg_markers.faa>
 #        run_test.sh <workdir> prep <sample> <hits.tsv> <foldback.tsv> <reads.paf> <refs.coords.tsv> <refs.faa>
 #        run_test.sh <workdir> truth <profiles.tar.gz>          after prep of all samples: genes of the samples' genomes
@@ -32,7 +32,9 @@ lengths)
   python3 "$B" lengths "$W/complete.tbl" "$W/ko_list" "$W/complete.faa" "$2" "$GHG_ID2GENE" "$W" ;;
 score)
   O="$1"; shift
-  { cat "$A/ghg_gene_lengths.tsv"; awk -F'\t' 'NR==FNR{have[$1]; next} FNR>1 && !($1 in have){print $1 "\t" $2}' "$A/ghg_gene_lengths.tsv" "$O/lengths.tsv"; } > "$W/final_gene_lengths.tsv"
-  for s in "$@"; do count "$s" now "$A/ghg_gene_lengths.tsv" & count "$s" rule "$W/final_gene_lengths.tsv" & wait; done
+  # arm now: the lengths set by hand alone, as the pipeline counted before it adopted the rule
+  { printf 'gene\taa_length\n'; awk -F'\t' '$3 == "hand"{print $1 "\t" $2}' "$A/ghg_gene_lengths.tsv"; } > "$W/hand_gene_lengths.tsv"
+  { cat "$W/hand_gene_lengths.tsv"; awk -F'\t' 'NR==FNR{have[$1]; next} FNR>1 && !($1 in have){print $1 "\t" $2}' "$W/hand_gene_lengths.tsv" "$O/lengths.tsv"; } > "$W/final_gene_lengths.tsv"
+  for s in "$@"; do count "$s" now "$W/hand_gene_lengths.tsv" & count "$s" rule "$W/final_gene_lengths.tsv" & wait; done
   python3 "$H/judge_copies.py" "$W" "$O" "$@" ;;
 esac

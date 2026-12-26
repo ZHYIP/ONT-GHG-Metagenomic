@@ -99,3 +99,11 @@ def test_short_reads_to_copies():
     got = external_metadata.copies(pd.DataFrame({"s1": [21.0, 4.0]}, index=["nirX", "no_length"]),
                                    pd.Series({"nirX": 350}), 150)
     assert got.to_dict() == {"s1": {"nirX": 3.0}}
+
+
+def test_copies_use_only_whole_gene_lengths(tmp_path):
+    # rows of assets/ghg_gene_lengths.tsv that do not come from hand are lower bounds for counting long reads, not lengths of the whole gene
+    shipped = external_metadata.whole_gene_lengths(ROOT / "assets" / "ghg_gene_lengths.tsv")
+    assert shipped["nirS"] == 560 and sorted(shipped.index) == ["amoA", "amoA_A", "amoA_B", "mcrA", "nirK", "nirS", "nirS_unresolved", "norB", "nosZ", "pmoA"]
+    (tmp_path / "own.tsv").write_text("gene\taa_length\nabc\t100\n")                 # a table of one's own without the column
+    assert external_metadata.whole_gene_lengths(tmp_path / "own.tsv").to_dict() == {"abc": 100}
