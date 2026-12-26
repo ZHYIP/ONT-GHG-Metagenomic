@@ -7,7 +7,7 @@ Rules: `../README.md`, pushed 2026-12-26 05:29 UTC, before a read file was fetch
 | MOCK_001, HiFi | seven | 2026-12-26 09:30 UTC | points A and C hold here |
 | MOCK_001, HiFi | sulfur | 2026-12-26 13:26 UTC | **point B fails**: 3 of 10 genes meet their marks; point C fails for this set |
 | MSA-1003, HiFi | seven | 2026-12-26 17:52 UTC | nirS, norB, nosZ meet their marks, **nirK does not**: point A holds without nirK |
-| MSA-1003, HiFi | sulfur | not yet | |
+| MSA-1003, HiFi | sulfur | 2026-12-26 22:33 UTC | point B fails here too: sat and sqr are the two genes that can be judged, and neither meets its marks |
 | MOCK_001, Nanopore R9 | seven, sulfur | not yet; no verdict by the rules | |
 
 ## MOCK_001, HiFi, the seven genes
@@ -83,7 +83,7 @@ Same reads, SCycDB as published, lengths by the automatic rule, no other curatio
 | Share | Copies | What happened |
 | --- | --- | --- |
 | 64 % | 574 | The database has no entry within 50 % identity of that gene, the limit of the search: sqr 358, phsA 148, aprA 57, aprB 10, asrB 1. Of the 50 sqr genes in the genomes, 10 have an entry of that label that close; of the 19 phsA, 4 |
-| 20 % | 182 | The best entry carries another label: 162 asrB copies are called `shyC`, 20 sat copies `cysC` |
+| 20 % | 182 | The best entry carries another label: 162 asrB copies are called `shyC`, 20 sat copies `cysC` (three fused proteins that hold both, so the label is half right) |
 | 14 % | 123 | The length rule: 120 of them are one short aprB of *Caldicellulosiruptor saccharolyticus* (105 amino acids, the usual length is 141), hit over less than half of the usual length |
 | 2 % | 15 | An unlabelled entry took the place. In 14 of the 15 the same protein is in the database twice, once as aprA or aprB and once without a label, and the tie went to the unlabelled one |
 
@@ -109,12 +109,41 @@ Same reads, SCycDB as published, lengths by the automatic rule, no other curatio
 - 1,675 of its 2,751 false calls (61 %) are hits under 50 % identity or over less than half of the entry, which this pipeline does not count.
 - The comparison shows what the way of counting adds when the database is the same. It does not say how that script does on short reads.
 
-**What this says**
+## MSA-1003, HiFi, the sulfur genes
 
-- The reads and the way of counting are not the cause. On the same reads the seven curated genes pass, and most sulfur errors come from what the database holds and how it is labelled:
-  771 of the 894 missed copies and 417 of the 693 false calls. Another 232 false calls lie just under the threshold of the truth. The method's own part is the length rule (the 120 copies of one short aprB).
+The same reads as for the seven genes above; database, lengths and settings as for the first community. The claim for this gene set had failed there already; this is the second community, scored as planned.
+
+| Gene | Right calls | False calls | True copies at 3x or more | Found | Precision (exact 95 % CI), needs 0.90 | Recall (exact 95 % CI), needs 0.80 | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sat | 202 | 422 | 531 | 201 | 0.324 (0.287-0.362) | 0.379 (0.337-0.421) | **fail** |
+| sqr | 402 | 0 | 510 | 402 | 1.000 (0.991-1.000) | 0.788 (0.750-0.823) | **fail** |
+| aprA | 4 | 2 | 4 | 4 | 0.667 (0.223-0.957) | 1.000 (0.398-1.000) | none, 4 true copies |
+| aprB | 0 | 0 | 5 | 0 | - | 0.000 (0.000-0.522) | none, 5 true copies |
+| asrB | 7 | 186 | 7 | 7 | 0.036 (0.015-0.073) | 1.000 (0.590-1.000) | none, 7 true copies |
+| soxB | 0 | 999 | 0 | 0 | 0.000 (0.000-0.004) | - | none, no true copy |
+
+dsrA, dsrB, fccB and phsA do not occur in this community, and none was called.
+
+**Why (looked at after the score)**
+
+- **1,607 of the 1,609 false calls are another protein, whose database entry has the wrong label.** Eleven proteins cause them: 5'-nucleotidases (soxB, 630 calls), an RNA polymerase sigma factor (soxB, 364), 5-deoxy-glucuronate isomerase (soxB, 5),
+  a protein closest to galactonate dehydratase (sat, 412), adenylylsulfate kinase (sat, 8), an acyltransferase of lipid A (sat, 2) and a subunit of dihydroorotate dehydrogenase (asrB, 186). Four of these families caused false calls in the first
+  community as well: nucleotidase, sigma factor, isomerase and dihydroorotate dehydrogenase. The other two calls are aprA at 0.79 of its threshold.
+- **All 443 missed copies come from the database.** 330 are the sat of *Cereibacter sphaeroides*. It is a fused protein, sat in positions 9 to 387 and adenylylsulfate kinase (cysC) after it, and the database calls the entry `cysC`. That is half right:
+  one label per entry cannot name both. 108 are sqr of three genera; the nearest entry of that label is at most 30 % identical. 5 are aprB, whose nearest entry (55 % identical) has no label.
+- **A right total can hide two wrong answers.** *Cereibacter* has 330 true sat copies and 412 are counted, an error of 0.32 in log2, just inside the limit of 0.32. Yet every one of the 412 is the wrong protein and every one of the 330 is missed.
+  Agreement of totals, with a truth or with qPCR, does not show that the right gene was counted.
+- Abundance has no verdict here: median error 0.189, slope 1.173, Spearman 0.719 (10 pairs).
+- **Length table:** without it the same hits give 10,359 false calls and the same 615 right ones, so it removes 84 % of the false calls and no right one (`msa1003_hifi/sulfur_no_lengths`).
+
+## What this says
+
+- The reads and the way of counting are not the cause. On the same reads the curated genes pass, all but nirK in the second community, and most sulfur errors come from what the database holds and how it is labelled:
+  771 of the 894 missed copies and 417 of the 693 false calls in the first community, all 443 and 1,607 of 1,609 in the second. In the first, another 232 false calls lie just under the threshold of the truth, and the length rule,
+  the method's own part, costs the 120 copies of one short aprB.
 - **A database cannot be used as published.** The seven genes needed 0.6.1's corrections as well (`docs/validation_status.md`, sections 12 and 16). For a new gene set, the labels and the missing families have to be checked first.
 - **The length rule carries over in part.** Without the length table the same hits give 4,433 false calls and 2,045 right ones; with it 693 and 1,921 (`mock001_hifi/sulfur_no_lengths`). It removes 84 % of the false calls and 6 % of
   the right ones. sat fails without it and passes with it; aprB recall falls from 0.93 to 0.46 with it.
 - **Open for the pipeline:** in an exact tie the unlabelled copy of a protein can win, because ties are broken by the entry's name. The shipped database has such pairs too, most for norB (105 of 1,864 different sequences).
   Not changed here; the rules allow no change during this test.
+- **One label per entry cannot name a fused protein.** 350 sat copies of the two communities were missed because their entry carries only the name of the second part. The one nirK copy of *Cutibacterium* that is a real loss lies in a fused protein too.

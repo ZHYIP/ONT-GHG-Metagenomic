@@ -1,0 +1,117 @@
+gene	tp	fp	fn	precision	precision_ci	recall	recall_ci	f1	precision_min	recall_min	verdict
+acuI	0	1767	0	0.0000	0.000-0.000		nan-nan				no_criterion
+aprA	4	2	0	0.6667	0.333-1.000	1.0000	1.000-1.000	0.8000	0.9000	0.8000	fail
+aprB	0	0	5		nan-nan	0.0000	0.000-0.000		0.9000	0.8000	fail
+asrA	0	10	0	0.0000	0.000-0.000		nan-nan				no_criterion
+asrB	7	186	0	0.0363	0.010-0.062	1.0000	1.000-1.000	0.0700	0.9000	0.8000	fail
+asrC	0	417	0	0.0000	0.000-0.000		nan-nan				no_criterion
+betA	0	1038	0	0.0000	0.000-0.000		nan-nan				no_criterion
+betB	0	4623	0	0.0000	0.000-0.000		nan-nan				no_criterion
+betC	0	411	0	0.0000	0.000-0.000		nan-nan				no_criterion
+comB	0	29	0	0.0000	0.000-0.000		nan-nan				no_criterion
+comC	0	53	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cuyA	0	227	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysA	0	1219	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysC	0	2290	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysD	0	384	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysE	0	2543	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysH	0	887	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysI	0	402	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysJ	0	2103	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysK	0	2401	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysM	0	156	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysN	0	91	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysN_cysC	0	247	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysP	0	604	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysQ	0	1058	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysU	0	442	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysW	0	213	0	0.0000	0.000-0.000		nan-nan				no_criterion
+cysZ	0	334	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dddL	0	378	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dddP	0	7	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dddT	0	643	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ddhA	0	42	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmdB	0	154	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmdC	0	1936	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmdD	0	451	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmoA	0	3	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmsA	0	2787	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmsB	0	2336	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dmsC	0	1911	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dsrA	0	0	0		nan-nan		nan-nan		0.9000	0.8000	no_data
+dsrB	0	0	0		nan-nan		nan-nan		0.9000	0.8000	no_data
+dsrF	0	31	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dsrN	0	404	0	0.0000	0.000-0.000		nan-nan				no_criterion
+dsyB	0	277	0	0.0000	0.000-0.000		nan-nan				no_criterion
+fccB	0	0	0		nan-nan		nan-nan		0.9000	0.8000	no_data
+gdh	0	806	0	0.0000	0.000-0.000		nan-nan				no_criterion
+glpE	0	4075	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hdrA1	0	589	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hdrD	0	3	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hdrE	0	8	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hpsN	0	256	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hpsO	0	362	0	0.0000	0.000-0.000		nan-nan				no_criterion
+hpsP	0	3	0	0.0000	0.000-0.000		nan-nan				no_criterion
+iseM	0	2	0	0.0000	0.000-0.000		nan-nan				no_criterion
+isfD	0	1086	0	0.0000	0.000-0.000		nan-nan				no_criterion
+mccB	0	207	0	0.0000	0.000-0.000		nan-nan				no_criterion
+mdh	0	2574	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metA	0	931	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metB	0	795	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metC	0	1828	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metX	0	72	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metY	0	672	0	0.0000	0.000-0.000		nan-nan				no_criterion
+metZ	0	788	0	0.0000	0.000-0.000		nan-nan				no_criterion
+msmA	0	167	0	0.0000	0.000-0.000		nan-nan				no_criterion
+mtsB	0	27	0	0.0000	0.000-0.000		nan-nan				no_criterion
+nrnA	0	435	0	0.0000	0.000-0.000		nan-nan				no_criterion
+phsA	0	0	0		nan-nan		nan-nan		0.9000	0.8000	no_data
+phsB	0	265	0	0.0000	0.000-0.000		nan-nan				no_criterion
+phsC	0	268	0	0.0000	0.000-0.000		nan-nan				no_criterion
+prpE	0	1054	0	0.0000	0.000-0.000		nan-nan				no_criterion
+psrC	0	299	0	0.0000	0.000-0.000		nan-nan				no_criterion
+pta	0	1654	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sat	201	420	330	0.3237	0.287-0.359	0.3785	0.337-0.419	0.3490	0.9000	0.8000	fail
+sbp	0	355	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sfnG	0	2	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sgpB	0	23	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sgpC	0	11	0	0.0000	0.000-0.000		nan-nan				no_criterion
+shyC	0	11	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sir	0	31	0	0.0000	0.000-0.000		nan-nan				no_criterion
+slcC	0	1047	0	0.0000	0.000-0.000		nan-nan				no_criterion
+slcD	0	333	0	0.0000	0.000-0.000		nan-nan				no_criterion
+soxB	0	998	0	0.0000	0.000-0.000		nan-nan		0.9000	0.8000	fail
+soxX	0	855	0	0.0000	0.000-0.000		nan-nan				no_criterion
+soxZ	0	370	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sqdB	0	1483	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sqdD	0	339	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sqdX	0	84	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sqr	402	0	108	1.0000	1.000-1.000	0.7882	0.753-0.822	0.8816	0.9000	0.8000	fail
+sseA	0	680	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ssuA	0	292	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ssuB	0	2066	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ssuC	0	880	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ssuD	0	1635	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ssuE	0	971	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sudA	0	817	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sudB	0	283	0	0.0000	0.000-0.000		nan-nan				no_criterion
+sulP	0	50	0	0.0000	0.000-0.000		nan-nan				no_criterion
+suyA	0	419	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tauA	0	346	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tauB	0	1420	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tauC	0	267	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tauD	0	1265	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tauY	0	345	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tmoC	0	4	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tmoF	0	260	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tpa	0	2399	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tsdA	0	1015	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tsdB	0	244	0	0.0000	0.000-0.000		nan-nan				no_criterion
+ttrB	0	574	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tusA	0	1570	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tusB	0	1704	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tusC	0	11	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tusD	0	647	0	0.0000	0.000-0.000		nan-nan				no_criterion
+tusE	0	368	0	0.0000	0.000-0.000		nan-nan				no_criterion
+xsc	0	383	0	0.0000	0.000-0.000		nan-nan				no_criterion
+yihQ	0	255	0	0.0000	0.000-0.000		nan-nan				no_criterion
