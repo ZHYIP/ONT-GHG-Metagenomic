@@ -78,8 +78,9 @@ run)
   else
     DB=(--ghg_dmnd "$W/sulfur.dmnd" --ghg_id2gene "$(realpath "$W/sulfur.id2gene.map")" --ghg_gene_lengths "$H/sulfur_gene_lengths.tsv" --ghg_aliases "$H/sulfur_aliases.tsv" --ghg_relabel "$H/no_relabel.tsv"); CRIT="$H/sulfur_criteria.yaml"
   fi
-  [[ -s "$SET/ghg/ghg_reads_calls.tsv.gz" ]] || "${NF[@]}" --stage ghg --input results/samplesheets/mag_samplesheet.csv --read_stats results/preprocess/read_retention.tsv \
-    "${DB[@]}" --ghg_diamond_block 0.5 --outdir "$W/$1/$SET"
+  [[ -e "$SET/complete" ]] || {          # the calls exist before the pipeline's last steps have run, so they do not show that it ended well
+    "${NF[@]}" --stage ghg --input results/samplesheets/mag_samplesheet.csv --read_stats results/preprocess/read_retention.tsv "${DB[@]}" --ghg_diamond_block 0.5 --outdir "$W/$1/$SET"
+    touch "$SET/complete"; }
   "$0" "$W" score "$1" "$SET" "$SET/ghg/ghg_reads_calls.tsv.gz" "$SET/score" "$CRIT"
   if [[ "$SET" == sulfur ]]; then         # the same hits without the length table: what the lengths do
     [[ -s sulfur/no_lengths.calls.tsv.gz ]] || python3 "$R/bin/ghg_read_counts.py" --hits sulfur/ghg/diamond_hits/*.ghg_hits.tsv --id2gene "$W/sulfur.id2gene.map" --read-stats results/preprocess/read_retention.tsv \
