@@ -94,3 +94,8 @@ does with a real community. So a third sample, `env2`, is added:
   these reads and fewer than 90% of them are human is taken.
 - At most ten are looked at. If none fits, there is no `env2`, and that is said.
 - `env2` is group 3 and goes through all stages like the others. Check J holds for it; E and K too.
+
+Taken: **ERR17153529** (freshwater metagenome, 5,193,579,090 bases), the first one looked at. Of its 20,000 reads the largest species has 15.9%
+(*Pseudomonas* sp. REST10), 5.1% are unclassified and 0.01% are human. By that it is a small mixed community, not a rich natural one.
+
+`score_run.py` does checks E and G to K. It was pushed while mag was running, before any bin, CheckM2 table or gene table of this run existed.
