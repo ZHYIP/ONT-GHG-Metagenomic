@@ -3,7 +3,7 @@
 # usage: run_test.sh <workdir> families <profiles.tar.gz> <ko_list> <ghg_markers.faa>
 #        run_test.sh <workdir> prep <sample> <hits.tsv> <foldback.tsv> <reads.paf> <refs.coords.tsv> <refs.faa>
 #        run_test.sh <workdir> truth <profiles.tar.gz>          after prep of all samples: genes of the samples' genomes
-#        run_test.sh <workdir> lengths <profiles.tar.gz>        after prep of all samples: usual lengths from complete genomes of other species
+#        run_test.sh <workdir> lengths <profiles.tar.gz> <ghg_markers.faa>     after prep of all samples: usual lengths from complete genomes of other species
 #        run_test.sh <workdir> score <outdir> <sample> ...      counts without and with final_gene_lengths.tsv, then compares
 # Hits are those of validation/strands (arm strands) and of run_benchmark_d6331.sh: the pipeline's search, each strand by itself.
 set -euo pipefail
@@ -29,10 +29,10 @@ truth)
 lengths)
   [[ -s "$W/complete.faa" ]] || python3 "$B" genomes "$W/complete.faa" "$W"/*/refs.coords.tsv
   [[ -s "$W/complete.tbl" ]] || python3 "$B" search "$1" "$W/complete.faa" "$W/complete.tbl" "$W/kos.txt"
-  python3 "$B" lengths "$W/complete.tbl" "$W/ko_list" "$W/complete.faa" "$W" ;;
+  python3 "$B" lengths "$W/complete.tbl" "$W/ko_list" "$W/complete.faa" "$2" "$GHG_ID2GENE" "$W" ;;
 score)
   O="$1"; shift
-  { cat "$A/ghg_gene_lengths.tsv"; awk -F'\t' 'NR==FNR{have[$1]; next} FNR>1 && !($1 in have)' "$A/ghg_gene_lengths.tsv" "$O/lengths.tsv"; } > "$W/final_gene_lengths.tsv"
+  { cat "$A/ghg_gene_lengths.tsv"; awk -F'\t' 'NR==FNR{have[$1]; next} FNR>1 && !($1 in have){print $1 "\t" $2}' "$A/ghg_gene_lengths.tsv" "$O/lengths.tsv"; } > "$W/final_gene_lengths.tsv"
   for s in "$@"; do count "$s" now "$A/ghg_gene_lengths.tsv" & count "$s" rule "$W/final_gene_lengths.tsv" & wait; done
   python3 "$H/judge_copies.py" "$W" "$O" "$@" ;;
 esac

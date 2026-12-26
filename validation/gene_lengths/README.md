@@ -9,11 +9,13 @@ their variants only. For the 300 or so other labels of NCycDB and MCycDB (acs, p
 **The usual length** (`build_lengths.py`, uses no read), in two steps:
 
 - *Which family is it?* 20 random database entries per label are searched with the 11,801 models of KOfam's own prokaryote list. A label belongs to every model that fits at least 10 % of its entries best.
-- *How long is the family?* The median length of its proteins (KofamScan's thresholds) in 118 complete genomes: the four environment panels of `validation/panels`, with NCBI's annotation, without
-  every species that occurs in a test sample.
+- *How long is the family?* The length that 9 of 10 of its proteins reach (10th percentile, KofamScan's thresholds) in 117 complete genomes: the four environment panels of `validation/panels`, with NCBI's annotation, without
+  every species that occurs in a test sample and without the one genome that NCBI has not annotated.
 
-The usual length of a label is that of its *shortest* family. A label gets no length and stays as it is when most of its entries hit no model, or when one of its families has fewer than 5 proteins
-in these genomes. Two easier yardsticks are wrong. The median length of the entries: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240). The number of
+The usual length of a label is that of its *shortest* family. When most of its entries hit no model, or one of its families has fewer than 5 proteins in these genomes, the label gets the length that
+9 of 10 of its database entries reach. That is a weak rule but a safe one: where both can be measured (195 labels) it is at most 1.07 times the median complete protein. No
+length is above the one that 1 of 10 of the label's entries reaches, in case the family is the wrong one (vhuU, 50 amino acids, fits a family of 450). The table is
+`lengths.tsv`, the families are in `gene_ko.tsv` and `family_lengths.tsv`. Two easier yardsticks are wrong. The median length of the entries: most narG entries are fragments (median 219 amino acids, the whole protein has about 1,240). The number of
 positions of the KOfam model: 504 for narI, whose proteins have about 230.
 
 **Samples.** Judged first: `kofam_truth_v1` (simulated, 30 genomes), MSA-1002 and D6322 (real), with the hits of `validation/strands`. **Held back: D6331** (real, hits of
@@ -41,7 +43,10 @@ Otherwise the failed point is named. The pipeline is not changed by this test; t
 `validation/strands`, 91 of 111 extra copies were acs or ackA, 90 of them from two entries of 61 and 55 amino acids, and 89 lay where Pyrodigal finds no gene. On D6331, 37 of 61 extra copies were acs from the same 61
 amino acid entry. No copy that the pipeline counts was judged right or wrong before.
 
-**Changed twice, before any copy was judged.** (1) The first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of
+**Changed three times, before any copy was judged.** (1) The first version of these rules said 40 entries and all 28,558 models. That search would have taken two hours. The prokaryote list holds a family of
 the same KEGG symbol for 302 of the 304 labels that have one (not for NR and gs_K00264). (2) The usual length was the number of model positions. A look at the finished table, against the hand-set lengths and
 the database entries, showed that many models have far more positions than the protein has amino acids (norB 747, set by hand 450; narI, narH, ureA, rnfA about twice). Half of such a length
 would have removed every real narI. The length now comes from complete proteins.
+(3) It was then the median, and labels of rare families got no length. The table showed families with a short and a long form (amoB of archaea has about 190 amino acids, the median is 416; hxlA is alike), and that
+the 136 labels without a length hold about a third of the counted copies. Hence 9 of 10 proteins, and the database entries where the genomes have too few. These looks used the tables of lengths and the
+number of counted copies per label. The table was then committed, before the first copy was judged.

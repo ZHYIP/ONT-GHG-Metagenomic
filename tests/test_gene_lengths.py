@@ -26,15 +26,19 @@ def test_only_whole_proteins_of_a_genome_are_measured():
     assert bl.complete_only(text, "G") == [">G|1\nMKK\nLL\n", ">G|5\nMV\n"]
 
 
-def test_lengths_come_from_the_median_protein_of_each_family(tmp_path):
-    (tmp_path / "gene_ko.tsv").write_text("gene\tentries\thit_share\tko\tko_share\tdefinition\nx\t20\t1.00\tK1\t0.80\t-\nx\t20\t1.00\tK2\t0.20\t-\ny\t20\t1.00\tK1\t1.00\t-\nz\t20\t0.00\t-\t0.00\t-\n")
+def test_lengths_come_from_complete_proteins_or_else_from_the_entries(tmp_path):
+    (tmp_path / "gene_ko.tsv").write_text("gene\tentries\thit_share\tko\tko_share\tdefinition\nx\t20\t1.00\tK1\t0.80\t-\nx\t20\t1.00\tK2\t0.20\t-\ny\t20\t1.00\tK1\t1.00\t-\nw\t20\t1.00\tK1\t1.00\t-\nz\t20\t0.00\t-\t0.00\t-\n")
     (tmp_path / "kos.txt").write_text("K1\nK2\n")
     (tmp_path / "ko_list").write_text("knum\tthreshold\tscore_type\tmlen\tdefinition\nK1\t50\tfull\t999\t-\nK2\t50\tfull\t999\t-\n")
     size = {"K1": (100, 200, 210, 220, 900), "K2": (90, 90, 90, 90)}
     (tmp_path / "p.faa").write_text("".join(f">G|{k}{i}\n{'M' * n}\n" for k, x in size.items() for i, n in enumerate(x)))
     (tmp_path / "t.tbl").write_text("".join(f"G|{k}{i} - {k} - 0 60 0 0 60 0 0 0 0 0 0 0 0 0 -\n" for k, x in size.items() for i in range(len(x))))
-    bl.lengths(tmp_path / "t.tbl", tmp_path / "ko_list", tmp_path / "p.faa", tmp_path)
-    assert (tmp_path / "all_gene_lengths.tsv").read_text() == "gene\taa_length\ny\t210\n"          # K2 has 4 proteins, so x gets no length
+    entries = {"x": range(300, 311), "y": [150] * 11, "w": [50] * 9 + [900], "z": [70] * 4}
+    (tmp_path / "db.faa").write_text("".join(f">{g}{i}\n{'M' * n}\n" for g, x in entries.items() for i, n in enumerate(x)))
+    (tmp_path / "map").write_text("".join(f"{g}{i}\t{g}\n" for g, x in entries.items() for i in range(len(x))) + "no_sequence\tx\n")
+    bl.lengths(tmp_path / "t.tbl", tmp_path / "ko_list", tmp_path / "p.faa", tmp_path / "db.faa", tmp_path / "map", tmp_path)
+    # y: shortest of the 5 complete proteins; x: K2 has only 4, so 9 of 10 of its 11 entries; w: nearly all entries are far shorter; z: no model and too few entries
+    assert (tmp_path / "all_gene_lengths.tsv").read_text() == "gene\taa_length\tfrom\nw\t50\tcap\nx\t301\tentries\ny\t100\tgenomes\n"
 
 
 def test_region_of_a_read_is_put_on_the_genome():

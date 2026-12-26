@@ -6,11 +6,12 @@ Usual length of every gene label of NCycDB/MCycDB: the KOfam families that the l
   build_lengths.py search  <profiles.tar.gz> <in.faa> <out.tbl> [<KO list>]    hmmsearch of all (or the listed) KOfam models, 4 processes, nothing unpacked to disk
   build_lengths.py assign  <sample.tbl> <ko_list> <sample.faa> <outdir>        gene_ko.tsv (families of each label), kos.txt
   build_lengths.py genomes <out.faa> <refs.coords.tsv of a test sample> ...    NCBI's annotated proteins of the genomes in panels/env_*_v1.tsv, without the species of the test samples
-  build_lengths.py lengths <complete.tbl> <ko_list> <complete.faa> <outdir>    family_lengths.tsv, all_gene_lengths.tsv
+  build_lengths.py lengths <complete.tbl> <ko_list> <complete.faa> <ghg_markers.faa> <id2gene.map> <outdir>    family_lengths.tsv, all_gene_lengths.tsv
 
-A label belongs to every family whose model scores best for at least 10 % of its sampled entries that hit any model (E <= 1e-5). The length of a family is the median length of its proteins
-(KofamScan's own thresholds) in the complete genomes. The usual length of a label is that of its SHORTEST family, so a label that mixes a long and a short family keeps the copies of the short one.
-A label gets no length when fewer than half of its entries hit any model, or when one of its families has fewer than 5 proteins in these genomes.
+A label belongs to every family whose model scores best for at least 10 % of its sampled entries that hit any model (E <= 1e-5). The length of a family is the one that 9 of 10 of its
+proteins reach (10th percentile; KofamScan's own thresholds) in the complete genomes. The usual length of a label is that of its SHORTEST family, so a label that mixes a long and a short family keeps
+the copies of the short one. When fewer than half of its entries hit any model, or one of its families has fewer than 5 proteins in these genomes, the label gets the length that 9 of 10 of its database
+entries reach. A label with fewer than 5 entries gets none. No length is above the one that 1 of 10 database entries of the label reaches (90th percentile), in case the family is the wrong one.
 """
 import csv
 import random
@@ -23,10 +24,10 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 from queue import Queue
-from statistics import median
 from threading import Thread
 
 N, SHARE, MIN_HIT, E, MIN_PROTEINS = 20, 0.10, 0.5, 1e-5, 5
+NO_ANNOTATION = {"Methanoperedens_sp_BLZ2"}          # NCBI holds no proteins of OZ412453.1, OZ412454.1 (seen 2026-12-26)
 PANELS = Path(__file__).resolve().parents[1] / "panels"
 EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&rettype=fasta_cds_aa&retmode=text&id="
 
@@ -116,6 +117,11 @@ def significant(full, domain, row):
         return False
 
 
+def tenth(x, f=0.1):
+    """The length that 9 of 10 reach (10th percentile; f = 0.9: that 1 of 10 reaches), rounded down to one of the lengths."""
+    return sorted(x)[int(f * (len(x) - 1))]
+
+
 def usual_length(hit_share, kept, family_length):
     """kept: families of a label; family_length: {family: aa}, only families with enough proteins."""
     return min(family_length[k] for k in kept) if kept and hit_share >= MIN_HIT and all(k in family_length for k in kept) else None
@@ -163,7 +169,7 @@ def genomes(out, *coords):
     for p in sorted(PANELS.glob("env_*_v1.tsv")):
         if p.stem not in ("env_candidates_v1", "env_taxa_v1"):
             rows |= {r["genome"]: r["accessions"] for r in csv.DictReader((x for x in open(p) if x[0] != "#"), delimiter="\t")}
-    rows = {g: a for g, a in rows.items() if species(g) not in test}
+    rows = {g: a for g, a in rows.items() if species(g) not in test and g not in NO_ANNOTATION}
     cache = Path(f"{out}.d")
     cache.mkdir(exist_ok=True)
 
@@ -198,17 +204,27 @@ def genomes(out, *coords):
     print(f"{len(names)} genomes")
 
 
-def lengths(tbl, ko_list, faa, outdir):
-    ko, aa, of = ko_table(ko_list), {}, defaultdict(dict)
+def protein_lengths(faa):
+    aa, i = {}, ""
     for line in open(faa):
         if line[0] == ">":
-            i = line[1:].split()[0]
+            i = (line[1:].split() or [""])[0]
             aa[i] = 0
         else:
             aa[i] += len(line.strip())
+    return aa
+
+
+def lengths(tbl, ko_list, faa, markers, id2gene, outdir):
+    ko, aa, of = ko_table(ko_list), protein_lengths(faa), defaultdict(dict)
     for prot, k, full, domain in hits(tbl):
         if significant(full, domain, ko[k]):
             of[k][prot] = aa[prot]
+    db, entries = protein_lengths(markers), defaultdict(dict)
+    for line in open(id2gene):
+        i, gene = line.rstrip("\n").split("\t")[:2]
+        if i in db:
+            entries[gene][i] = db[i]
     fam, rows = {}, defaultdict(list)
     for r in csv.DictReader(open(f"{outdir}/gene_ko.tsv"), delimiter="\t"):
         rows[r["gene"]].append(r)
@@ -217,18 +233,23 @@ def lengths(tbl, ko_list, faa, outdir):
         for k in open(f"{outdir}/kos.txt").read().split():
             x = sorted(of[k].values())
             if len(x) >= MIN_PROTEINS:
-                fam[k] = round(median(x))
-            q = [x[int(f * (len(x) - 1))] for f in (0.1, 0.9)] if x else ["-", "-"]
-            o.write(f"{k}\t{len(x)}\t{len({p.split('|')[0] for p in of[k]})}\t{q[0]}\t{round(median(x)) if x else '-'}\t{q[1]}\t{ko[k]['mlen']}\t{ko[k]['definition']}\n")
-    n = 0
+                fam[k] = tenth(x)
+            q = [x[int(f * (len(x) - 1))] for f in (0.1, 0.5, 0.9)] if x else ["-"] * 3
+            o.write(f"{k}\t{len(x)}\t{len({p.split('|')[0] for p in of[k]})}\t{q[0]}\t{q[1]}\t{q[2]}\t{ko[k]['mlen']}\t{ko[k]['definition']}\n")
+    n = Counter()
     with open(f"{outdir}/all_gene_lengths.tsv", "w") as t:
-        t.write("gene\taa_length\n")
+        t.write("gene\taa_length\tfrom\n")
         for g in sorted(rows):
             length = usual_length(float(rows[g][0]["hit_share"]), [r["ko"] for r in rows[g] if r["ko"] != "-"], fam)
+            source = "genomes" if length else "entries"
+            if length and entries[g] and length > (cap := tenth(entries[g].values(), 0.9)):
+                length, source = cap, "cap"
+            if not length and len(entries[g]) >= MIN_PROTEINS:
+                length = tenth(entries[g].values())
             if length:
-                n += 1
-                t.write(f"{g}\t{length}\n")
-    print(f"{len(fam)} families with a length, {n} of {len(rows)} labels with a length")
+                n[source] += 1
+                t.write(f"{g}\t{length}\t{source}\n")
+    print(f"{len(fam)} families with a length; of {len(rows)} labels {n['genomes']} have a length from genomes, {n['cap']} the cap, {n['entries']} from database entries")
 
 
 if __name__ == "__main__":
