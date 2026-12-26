@@ -38,7 +38,7 @@ outputs:
     no_inf: true
   ghg/ghg_reads_calls.tsv.gz:
     producer: GHG_READ_TABLE
-    built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's canonical length (assets/ghg_gene_lengths.tsv) and, inside a palindromic segment from ghg/foldback (a fold-back read is one molecule read there and back), per gene at most max(+ strand, - strand) regions count; inverted copies outside such a segment all count; note = partial | foldback for uncounted target regions
+    built_from: collapsed read regions; counted = 1 only if the aligned read span covers >= ghg_min_gene_frac of the gene's usual length (assets/ghg_gene_lengths.tsv, target genes and the other genes of the databases; a label not listed there is only held against the matched entry, DIAMOND --subject-cover) and, inside a palindromic segment from ghg/foldback (a fold-back read is one molecule read there and back), per gene at most max(+ strand, - strand) regions count; inverted copies outside such a segment all count; note = partial | foldback for uncounted target regions
     columns: [sample, read_id, qstart, qend, gene, sseqid, pident, bitscore, counted, note]
     values:
       counted: ["0", "1"]

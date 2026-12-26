@@ -249,10 +249,14 @@ assigned from its own genome.
    - *When both strands fit equally well, thread timing decided.* The mini data had such a tie. On real scale no difference was seen: every read with a
      target gene and 3,000 other reads with hits, from the panel of section 11 (3,430 reads, 97,730 hits) and from real D6331 reads (3,100 reads,
      71,838 hits), were each searched three times with 4 threads against the full database, and the hits were the same each time.
-5. **No length rule for genes outside the length table (measured 2026-12-25).** A copy must cover half of the gene's usual length, but only the genes in
-   `assets/ghg_gene_lengths.tsv` have one: the seven target genes and their variants. For every other gene (acs, pfkA, narH and so on) a hit on a short fragment in
-   the database counts in full. In the panel of section 11, MSA-1002 and D6322, 5.0 %, 10.0 % and 14.4 % of the counted copies of these genes cover less
-   than half of the median length of the gene's database entries. Their counts are therefore too high to an unknown degree. The seven target genes are not affected.
+5. **No length rule for genes outside the seven (measured 2026-12-25, fixed 2026-12-26, R52).** A copy must cover half of the gene's usual length, but only the seven target genes and their variants
+   had one. For every other gene (acs, pfkA, narH and so on) a hit on a short fragment in the database counted in full. `assets/ghg_gene_lengths.tsv` now has a length for 314 more labels.
+   By rules fixed beforehand (`validation/gene_lengths`) it removes 4 to 14 % of the judged copies of these genes in four samples with known genomes. 97 to 99.5 % of the removed copies are wrong
+   or partial, and 40 of 27,054 right copies are lost. No call of the seven genes changes, so every score on this page stays as it is. frmB and hcp have no length because they lost too many right copies,
+   and 6 rare labels (dcmR, dfrA10, dfrA19, fqoA, fqoJ, hdh) have none because too few proteins are known.
+6. **Many counted copies of genes outside the seven are not confirmed as the gene (measured 2026-12-26).** In the same four samples KOfam does not confirm 28.8 % of the judged copies of these genes as the label's own family (34.5 %
+   before the length rule). They may be related enzymes, or true ones for which KOfam is too strict. Most lie on a gene that fits the family but stays below its threshold. 20 labels hold three quarters of them (pta, acdA, gpmB, nmo, mdh, serA and others); 112 of 180 common labels are right in 90 % or more of their
+   copies. `validation/gene_lengths/counts.tsv` has every label. Do not interpret one of these genes without a look there.
 
 ## 11. Benchmark against the published profilers (simulated panel, KOfam truth)
 
@@ -432,3 +436,23 @@ simulated. Scored once. Result and tables: [validation/guilds/scored_anme/RESULT
 - **Real reads, a look without a mark:** all 76 counted nosZ copies of the mocks MSA-1002 and MSA-1003 are named clade I, which is right; the genus has no reference
   ([validation/guilds/real_mocks/RESULT.md](../validation/guilds/real_mocks/RESULT.md)).
 - Not tested: ANME-3, real reads of any mcrA carrier, clade II on real reads, haloarchaeal nosZ.
+
+## 16. Label errors in published-style counts (2026-12-25)
+
+Do the label errors of NCycDB change real counts? Six public samples of each of ten published studies (60 runs, 5 million reads each) were counted twice from the same hits, with the original
+and with the corrected labels. NCBI's domain models judged a sample of the reads. Rules fixed before any search. Result and tables:
+[validation/reanalysis/outcome/RESULT.md](../validation/reanalysis/outcome/RESULT.md).
+
+| Gene | Median \|log2 change\| (limit 0.32) | Range over the studies | Removed reads that are the gene (limit 20 %) | Kept reads that are the gene (limit 80 %) | By the rules |
+| --- | --- | --- | --- | --- | --- |
+| nirS | 1.69 | -3.38 to -0.79 | 0.8 % | 100 % | large change |
+| nirK | 0.37 | -0.78 to -0.12 | 18.5 % | 71.5 % | not supported |
+| nosZ | 0.82 | -1.36 to -0.11 | 53.0 % | 97.8 % | not supported |
+
+- **nirS: the median study keeps 31 % of its reads.** The careful number is smaller: 0.38 when only labels that the check contradicts are removed. The other 58 % of the removed reads hit entries
+  that nothing supports as nirS, which is not proof that they are something else. Quote both numbers.
+- **nosZ failed for a reason in the check:** it judges whole entries, and all 212 confirmed reads hit two fused entries, outside their NosZ part. The rule was fixed, so nosZ stays "not supported".
+- **nirK failed on the kept reads:** two entries, `408404934` and `328950069`, hold 7,607 of the 35,718 kept reads and fit a laccase model best. The correction table does not list them, so nirK counts
+  may still be too high. This is open.
+- **A strict cut-off does not repair nirS:** at 80 % identity or more its median change is still 0.36. nirK and nosZ fall to 0.12 and 0.13.
+- **Not shown:** that a published conclusion changes. No published figure was recomputed. CH4_balance_index could not be tested, because mcrA has too few reads in every study.

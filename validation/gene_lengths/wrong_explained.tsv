@@ -1,0 +1,33 @@
+sample	copies	what_is_there	n
+kofam_truth_v1	removed	no gene	50
+kofam_truth_v1	removed	gene of none of the families searched	126
+kofam_truth_v1	removed	gene of another family	38
+kofam_truth_v1	removed	gene that fits the label's family below its threshold	199
+kofam_truth_v1	kept	no gene	98
+kofam_truth_v1	kept	gene of none of the families searched	794
+kofam_truth_v1	kept	gene of another family	202
+kofam_truth_v1	kept	gene that fits the label's family below its threshold	1947
+msa1002	removed	no gene	138
+msa1002	removed	gene of none of the families searched	162
+msa1002	removed	gene of another family	8
+msa1002	removed	gene that fits the label's family below its threshold	118
+msa1002	kept	no gene	80
+msa1002	kept	gene of none of the families searched	498
+msa1002	kept	gene of another family	68
+msa1002	kept	gene that fits the label's family below its threshold	1251
+d6322	removed	no gene	553
+d6322	removed	gene of none of the families searched	269
+d6322	removed	gene of another family	13
+d6322	removed	gene that fits the label's family below its threshold	65
+d6322	kept	no gene	82
+d6322	kept	gene of none of the families searched	713
+d6322	kept	gene of another family	135
+d6322	kept	gene that fits the label's family below its threshold	1482
+D6331	removed	no gene	383
+D6331	removed	gene of none of the families searched	257
+D6331	removed	gene of another family	2
+D6331	removed	gene that fits the label's family below its threshold	224
+D6331	kept	no gene	28
+D6331	kept	gene of none of the families searched	863
+D6331	kept	gene of another family	187
+D6331	kept	gene that fits the label's family below its threshold	2138

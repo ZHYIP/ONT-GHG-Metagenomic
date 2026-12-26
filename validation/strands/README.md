@@ -63,8 +63,8 @@ nirK the databases hardly hold. False calls on all reads of this sample: 4 in bo
 - **Natural pairs**: in `kofam_truth_v1` two reads hold two copies of a gene in opposite orientation, and both searches find all four copies. The mocks have none.
 - **Fold-back reads**: more are recognised, 67 -> 68, 49 -> 65 and 368 -> 584, because hits on both strands now show. The feared double count of the seven genes did not happen.
 - **Genes outside the seven** (no truth here): 9, 15 and 87 counted copies more, 4, 4 and 23 fewer. Of the 111 more, 91 are acs or ackA. 90 of these come from two database entries of 61 and
-  55 amino acids, and 89 lie where Pyrodigal finds no gene. They are most likely false. The pipeline's search counts such short entries too: the length rule covers only the genes in
-  `assets/ghg_gene_lengths.tsv` (`docs/validation_status.md`, section 10, item 5).
+  55 amino acids, and 89 lie where Pyrodigal finds no gene. They are most likely false. The pipeline's search counts such short entries too: the length rule covered only the seven
+  genes when this was measured. It has covered the others since 2026-12-26 (R52), so a rerun counts fewer of them.
 
 **Corrected after the first scoring.** The scorer took both copies of 11 of the 71 made pairs for the same orientation, because neither strand has a stop codon on the way. By construction all 71 are
 inverted. It now also looks at the last and the first codon. First scoring for point A: 684 and 758 of 790 copies, 74 of 106 missed copies found, the same verdict. Nothing else changed.

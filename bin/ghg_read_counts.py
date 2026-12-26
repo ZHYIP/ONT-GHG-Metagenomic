@@ -8,7 +8,7 @@ copy). Regions whose best hit is a non-target homolog (IDs absent from id2gene,
 as in the NCycDB/MCycDB design) are discarded rather than counted as a target.
 
 Counting unit: a region counts as a gene copy only if its aligned read span covers
->= --min-gene-frac of the gene's canonical protein length (--gene-lengths). DIAMOND
+>= --min-gene-frac of the gene's usual protein length (--gene-lengths). DIAMOND
 --subject-cover alone is relative to the matched entry, and most NCycDB/MCycDB entries
 are amplicon fragments, so it lets reads holding a small part of a gene through.
 Fold-back reads: one molecule read there and back carries each gene copy once on each strand
@@ -170,9 +170,9 @@ def main():
     ap.add_argument("--read-stats", required=True,
                     help="read_retention.tsv (stage host_removed is used) or a per-sample stats table")
     ap.add_argument("--max-overlap", type=float, default=0.5)
-    ap.add_argument("--gene-lengths", help="TSV gene, aa_length: canonical protein length per DB gene label")
+    ap.add_argument("--gene-lengths", help="TSV gene, aa_length: usual protein length per DB gene label; a label not listed is not checked")
     ap.add_argument("--min-gene-frac", type=float, default=0.5,
-                    help="aligned read span must cover this fraction of the canonical length")
+                    help="aligned read span must cover this fraction of the usual length")
     ap.add_argument("--aliases", help="TSV from, to: rename DB gene labels in the outputs")
     ap.add_argument("--relabel", help="TSV id, action[, reason]: DB curation (non_target | drop | min_aa:<N> | <gene> | <gene>;min_aa:<N>)")
     ap.add_argument("--out-prefix", default="ghg_reads")

@@ -45,7 +45,7 @@ Otherwise it is not recommended and the failed point is named. The pipeline is n
 - **The three copies found**, all in the simulated sample, each on a read with two copies of the gene of which the default search reported one: two reads of
   *Dechloromonas aromatica* with nosZ twice, one of *Methylomirabilis oxygeniifera* with norB twice. So the loss is not special to one organism. No call of the seven genes
   went away, and in the two mocks none changed.
-- **Genes outside the seven**: counts of other genes rise by a few percent (for example acdB, torZ, nirB). Only ureB in MSA-1002 falls, from 30 to 29.
+- **Genes outside the seven**: counts of other genes rise by a few percent (for example acdB, torZ, nirB). Only ureB in MSA-1002 falls, from 30 to 29. Measured before the length rule covered these genes (R52).
   They have no truth here, so whether the extra calls are right was not checked.
 - **Fold-back reads**: the same number is recognised in both arms, and the same number of regions left uncounted (0, 8 and 37).
 - **Time**: one run per arm, so differences of some percent say nothing.
