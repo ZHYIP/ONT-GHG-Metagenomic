@@ -20,6 +20,10 @@ sample() {   # name -> run, bytes, md5, share of the reads, platform, minimap2 p
 strains() { [[ "$1" == mock001 ]] && echo "$H/strains_mock001.tsv" || echo "$R/validation/mocks/atcc_msa1002_1003/strains.tsv"; }
 refs_tsv() { [[ "$1" == mock001 ]] && echo "$H/refs_mock001.tsv" || echo "$R/validation/mocks/atcc_msa1002_1003/refs_msa1003.tsv"; }
 column() { awk -F'\t' -v c="$1" 'NR==1{for(i=1;i<=NF;i++) if($i==c) k=i; next}{print $k}' "$2"; }
+in_blocks() {   # DIAMOND on blocks of reads, each kept when done: a stopped run goes on there (validation/scripts/diamond_in_blocks.py, as for the mocks)
+  [[ -z "${REAL_DIAMOND:-}" ]] || return 0
+  REAL_DIAMOND="$(command -v diamond)"; mkdir -p "$W/split"; ln -sf "$V/diamond_in_blocks.py" "$W/split/diamond"
+  export REAL_DIAMOND DIAMOND_BLOCKS="$W/blocks" PATH="$W/split:$PATH"; }
 same() { cmp "$1" "$2" || { echo "$1 differs from the committed table" >&2; exit 1; }; }
 
 case "$PART" in
@@ -60,6 +64,7 @@ reads)
   read -r U BYTES MD5 SHARE _ < <(sample "$1"); mkdir -p "$W/$1"
   [[ -s "$W/$1/reads.fastq.gz" ]] || python3 "$V/sample_remote_fastq.py" "https://ftp.sra.ebi.ac.uk/vol1/fastq/$U" "$BYTES" "$MD5" "$SHARE" "$W/$1/reads.fastq.gz" ;;
 run)
+  in_blocks
   read -r _ _ _ _ PLATFORM PRESET C < <(sample "$1"); SET="$2"; cd "$W/$1"; NF=(nextflow run "$R/main.nf" -work-dir "$W/$1/work")
   [[ -z "${NF_RESOURCES:-}" ]] || NF+=(-c "$(realpath "$NF_RESOURCES")")
   if [[ ! -s results/preprocess/read_retention.tsv ]]; then
@@ -82,8 +87,8 @@ run)
     "$0" "$W" score "$1" sulfur sulfur/no_lengths.calls.tsv.gz sulfur/score_no_lengths "$CRIT"
   fi ;;
 profiler)
-  cd "$W/$1"; mkdir -p sulfur
-  [[ -s sulfur/k1.tsv ]] || { diamond blastx -k 1 -e 1e-4 -p "$CPUS" -b 0.5 -q "results/preprocess/clean_reads/$1.clean.fastq.gz" -d "$W/sulfur.dmnd" -o sulfur/k1.tmp --quiet --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen; mv sulfur/k1.tmp sulfur/k1.tsv; }
+  in_blocks; cd "$W/$1"; mkdir -p sulfur
+  [[ -s sulfur/k1.tsv ]] || { diamond blastx -k 1 -e 1e-4 -p "$CPUS" -b 0.5 -q "results/preprocess/clean_reads/$1.clean.fastq.gz" -d "$W/sulfur.dmnd" -o sulfur/k1.tmp --outfmt 6 qseqid sseqid pident length qstart qend sstart send evalue bitscore slen 2> sulfur/k1.log; mv sulfur/k1.tmp sulfur/k1.tsv; }
   python3 "$H/profiler_calls.py" "$1" sulfur/k1.tsv "$W/sulfur.id2gene.map" "$H/sulfur_aliases.tsv" sulfur/profiler.calls.tsv.gz
   "$0" "$W" score "$1" sulfur sulfur/profiler.calls.tsv.gz sulfur/score_profiler "$H/sulfur_criteria.yaml" ;;
 labels)

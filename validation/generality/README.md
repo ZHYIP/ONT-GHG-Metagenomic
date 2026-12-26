@@ -49,3 +49,5 @@ protein has about 366.
 **Run.** `run_test.sh`, parts `prep`, `reads`, `run`, `profiler`, `labels`.
 
 **After the rules were pushed, before the first real read was scored:** the script was tried once on 908 artificial reads cut from the MOCK_001 genomes, to find crashes. `explain_calls.py` (point 4) was written then.
+That trial showed one true dsrA that the truth does not have: *Desulfovibrio piger* is a draft genome with 80 gaps, and one of them lies in a dsrA. Calls there count as false; the rules stay.
+The searches run in blocks of reads (`validation/scripts/diamond_in_blocks.py`), as for the earlier mocks, because one search takes longer than a job may run here.
