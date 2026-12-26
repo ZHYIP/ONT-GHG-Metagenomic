@@ -74,8 +74,8 @@ Same reads, SCycDB as published, lengths by the automatic rule, no other curatio
 
 **What this says**
 
-- The reads and the way of counting are not the cause. On the same reads the seven curated genes pass, and nearly all sulfur errors are explained by what the database holds or how it is labelled. The exceptions are
-  the short aprB (the length rule) and the 14 ties.
+- The reads and the way of counting are not the cause. On the same reads the seven curated genes pass, and most sulfur errors come from what the database holds and how it is labelled:
+  771 of the 894 missed copies and 417 of the 693 false calls. Another 232 false calls lie just under the threshold of the truth. The method's own part is the length rule (the 120 copies of one short aprB).
 - **A database cannot be used as published.** The seven genes needed 0.6.1's corrections as well (`docs/validation_status.md`, sections 12 and 16). For a new gene set, the labels and the missing families have to be checked first.
 - **The length rule carries over in part.** Without the length table the same hits give 4,433 false calls and 2,045 right ones; with it 693 and 1,921 (`mock001_hifi/sulfur_no_lengths`). It removes 84 % of the false calls and 6 % of
   the right ones. sat fails without it and passes with it; aprB recall falls from 0.93 to 0.46 with it.
