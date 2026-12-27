@@ -8,7 +8,8 @@ Rules: `../README.md`, pushed 2026-12-26 05:29 UTC, before a read file was fetch
 | MOCK_001, HiFi | sulfur | 2026-12-26 13:26 UTC | **point B fails**: 3 of 10 genes meet their marks; point C fails for this set |
 | MSA-1003, HiFi | seven | 2026-12-26 17:52 UTC | nirS, norB, nosZ meet their marks, **nirK does not**: point A holds without nirK |
 | MSA-1003, HiFi | sulfur | 2026-12-26 22:33 UTC | point B fails here too: sat and sqr are the two genes that can be judged, and neither meets its marks |
-| MOCK_001, Nanopore R9 | seven, sulfur | not yet; no verdict by the rules | |
+| MOCK_001, Nanopore R9 | seven | 2026-12-27 01:20 UTC | none, by the rules; all six genes that occur would meet their marks |
+| MOCK_001, Nanopore R9 | sulfur | not yet | none, by the rules |
 
 ## MOCK_001, HiFi, the seven genes
 
@@ -146,6 +147,26 @@ dsrA, dsrB, fccB and phsA do not occur in this community, and none was called.
 
 - None of the three brings sat or sqr to its marks. Of the 552 copies that SCycDB's own way misses, 477 lie on a read that was counted for another gene and 75 on a read without a labelled hit.
 - 2,573 of its 6,912 false calls (37 %) are hits under 50 % identity or over less than half of the entry, which this pipeline does not count.
+
+## MOCK_001, Nanopore R9, the seven genes (no verdict by the rules)
+
+485,802 reads after the filter, 2.43 Gb, median identity 0.914 (the HiFi reads have 0.9996). Shipped database and settings. The rules give these reads no verdict, because the pipeline claims R10.4.1; the marks are shown for comparison.
+
+| Gene | Right calls | False calls | True copies at 3x or more | Found | Precision (exact 95 % CI) | Recall (exact 95 % CI) | Marks | Met |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mcrA | 325 | 1 | 326 | 324 | 0.997 (0.983-1.000) | 0.994 (0.978-0.999) | 0.98, 0.90 | yes |
+| amoA | 68 | 1 | 69 | 68 | 0.986 (0.922-1.000) | 0.986 (0.922-1.000) | 0.95, 0.85 | yes |
+| nirK | 100 | 0 | 103 | 99 | 1.000 (0.964-1.000) | 0.961 (0.904-0.989) | 0.90, 0.85 | yes |
+| nirS | 52 | 0 | 51 | 51 | 1.000 (0.932-1.000) | 1.000 (0.930-1.000) | 0.95, 0.90 | yes |
+| norB | 96 | 0 | 94 | 94 | 1.000 (0.962-1.000) | 1.000 (0.962-1.000) | 0.90, 0.85 | yes |
+| nosZ | 86 | 0 | 79 | 79 | 1.000 (0.958-1.000) | 1.000 (0.954-1.000) | 0.95, 0.80 | yes |
+
+- **No other gene was counted as one of the seven.** Both false calls lie on the right gene, of which the read covers just under half: 47 % of an amoA of *Nitrosomonas europaea* and 49.9 % of an mcrA of *Methanobrevibacter oralis*.
+- **Read errors cost the genes that are far from the database.** Three of the seven missed copies are all the copies of one nirK of *Trichormus*, which the read covers in full. Its nearest entry is 50.0 % identical, and the search asks for 50 %.
+  The HiFi reads reach that and 7 of 9 copies are found; with 9 % of errors no hit is left. The other four missed copies are reads that cover 51 to 57 % of the gene.
+- Abundance: median error 0.000 in log2 over 24 pairs, slope 1.066, Spearman 0.993. On the HiFi reads of the same community: 0.000, 1.007, 0.994.
+- Three amoA calls are not scored. Their reads lie in one of two nearly identical amoA regions of *Nitrosomonas europaea*, so the aligner cannot place them (MAPQ under 20).
+- Guild calls, a look without a mark: 324 of 326 mcrA copies are named methanogen and 2 stay unresolved; nosZ is 84 clade II and 2 clade I.
 
 ## All 207 sulfur labels, both communities (no verdict by the rules)
 
