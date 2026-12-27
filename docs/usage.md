@@ -123,7 +123,7 @@ The counting does not know which genes it counts. Another database in the form o
 | `--ghg_aliases` | Labels to count as one (`from`, `to`), or a file with that header only |
 | `--ghg_relabel` | Entries to rename or leave out (`id`, `action`), or a file with that header only. The table in `assets/` belongs to NCycDB + MCycDB |
 
-An index of `ghg_reads_indices.tsv` stays empty when the database lacks its genes, and the guild table when it lacks mcrA and nosZ. The accuracy stated for the seven genes says nothing about others: test yours with reads of known genomes. [validation/generality](../validation/generality/README.md) does this for the sulfur cycle (SCycDB) and holds the four files.
+An index of `ghg_reads_indices.tsv` stays empty when the database lacks its genes, and the guild table when it lacks mcrA and nosZ. **The accuracy stated for the seven genes says nothing about others.** [validation/generality](../validation/generality/README.md) tested the sulfur cycle (SCycDB, as published) on real reads of known genomes and holds the four files. 7 of 10 marker genes failed there, because entries carry the wrong label or a family is missing, and more than half of the counted copies of all its labels could not be confirmed. The length table removed 84 % of the false calls, but it cannot repair a label. So before you use another database, test your genes with reads of known genomes, and rename or leave out the wrong entries with `--ghg_relabel`.
 
 ### Linking genes to environment data
 
@@ -148,7 +148,7 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 - **Parameter names:** mag params come from the 5.x docs. Unknown names only warn, so check `nextflow run nf-core/mag -r 5.5.0 --help --show_hidden` before the first real run.
 - **Compute:** GTDB-Tk needs roughly 64 GB RAM and ~110 GB disk; run stages 3–4 on HPC if your workstation is smaller.
 - **ONT chemistry:** `OXFORD_NANOPORE_HQ` assumes R10.4.1 with sup basecalling. For R9.4.1 set `--ont_platform OXFORD_NANOPORE`.
-- **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.
+- **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. On two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails; pmoA was not in them ([result](../validation/generality/scored/RESULT.md)). Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.
 - **Read length:** keep `min_len` at ~1 kb or more. Shorter reads cannot cover half of a 1.7 kb mcrA and lower detection.
 
 ## Tools to cite
