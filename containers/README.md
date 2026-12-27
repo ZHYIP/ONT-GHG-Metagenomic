@@ -13,8 +13,11 @@
 | `quay.io/biocontainers/kofamscan:1.3.0--hdfd78af_2` | KOFAMSCAN | `sha256:afc460a9bdbc6dcd00ee37e40f2b6d4f35ac87e2d8e6b93a3353d6e5fa658c66` | A, B |
 | `ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0` | QC_FILTER, HOST_REMOVAL, READ_RETENTION, FOLDBACK_READS, GHG_READ_TABLE, ENV_LINK, DEREPLICATE_MAGS, PRODIGAL, COVERM, MAG_GHG_TABLE, GHG_REPORT | none yet | built from [Dockerfile](Dockerfile), **not published yet** |
 
-**None of these images was pulled when the lines were written** (2026-12-23): quay.io was not reachable from the machine used.
-The evidence is second-hand: **A** the digest that the [shpc-registry](https://github.com/singularityhub/shpc-registry) bot
+**Tested with Docker on 2026-12-27** ([run](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/runs/52095701833), commit 2032fc0): the five public images were pulled and had the digests of
+this table, the tools image was built from the Dockerfile, and `-profile test,docker` ran all 20 processes with the known answers.
+**Singularity and Apptainer have not been run.**
+
+The lines were written before that (2026-12-23), when quay.io was not reachable from the machine used, from second-hand evidence: **A** the digest that the [shpc-registry](https://github.com/singularityhub/shpc-registry) bot
 recorded from quay.io (commit 0335e57, 2026-12-23), **B** the same tag in a module of
 [nf-core/modules](https://github.com/nf-core/modules), whose tests pull it, **C** the tag in the build list of
 [multi-package-containers](https://github.com/BioContainers/multi-package-containers) (commit 5d42f62). The build strings are
@@ -36,7 +39,7 @@ Until the image is published, build it once under the same name. Docker then fin
 docker build -t ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0 containers
 ```
 
-It downloads about 380 MB (conda says 347 MB of packages, plus the 36 MB base image). For Singularity or Apptainer before
+It downloads about 380 MB (conda says 347 MB of packages, plus the 36 MB base image); Docker then lists it with 2.75 GB. For Singularity or Apptainer before
 publication: `docker save ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0 -o tools.tar`, copy `tools.tar` to the cluster, and
 `apptainer build ghcr.io-zhyip-ont-ghg-meta-tools-1.0.0.img docker-archive://tools.tar` in the folder named by
 `NXF_APPTAINER_CACHEDIR` (`NXF_SINGULARITY_CACHEDIR`), where Nextflow looks for it under that name.

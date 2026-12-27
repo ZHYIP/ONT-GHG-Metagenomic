@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each. On PacBio HiFi reads of two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails.** 50 of 56 requirements are tested with exact expected outputs, 5 partly, 1 untested ([audit](docs/audit.tsv)). All stages have run on three real samples, without GTDB-Tk ([full run](validation/full_run/RESULT.md)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each. On PacBio HiFi reads of two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails.** 51 of 56 requirements are tested with exact expected outputs, 4 partly, 1 untested ([audit](docs/audit.tsv)). All stages have run on three real samples, without GTDB-Tk ([full run](validation/full_run/RESULT.md)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run the `ghg` stage for any result from v0.6.1 or older: the counts have changed since ([changelog](CHANGELOG.md)).
 
 ## Workflow
 
@@ -41,8 +41,8 @@ It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://n
 The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs/images/workflow.svg) and [PDF](docs/images/workflow.pdf)). The same flow as text:
 
 ```text
- Raw ONT reads (R10.4.1 FASTQ, samplesheet.csv)        Preset per environment (soil, paddy,
-        │                                              sediment, water, wastewater, digester,
+ Raw long reads (Nanopore R10.4.1 or PacBio HiFi★,     Preset per environment (soil, paddy,
+        │        samplesheet.csv)                      sediment, water, wastewater, digester,
         │      ┌───────────────────────────────────────────┐   compost, manure)
         └─────▶│ 0 VALIDATE  [validate]                    │            ┆
                │   samplesheet + hosts, all errors at once │            ┆
@@ -59,9 +59,9 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
           ▼                          ▼                                       ▼
  ┌───────────────────┐  ┌──────────────────────────────┐  ┌─────────────────────────────────────────┐
  │ 2 nf-core/        │  │ 3 nf-core/mag 5.5.0  [mag]   │  │ 4a GHG genes: read level                │
- │   taxprofiler     │  │   metaMDBG assembly          │  │    [ghg]  [ghg-reads ★ new]             │
+ │   taxprofiler     │  │   metaMDBG assembly          │  │    [ghg]  [ghg-reads]                   │
  │   [taxprofiler]   │  │   MetaBAT2 + SemiBin2        │  │   MAKE_GHG_DB  NCycDB+MCycDB+decoys     │
- │   Kraken2, Krona  │  │   → DAS Tool                 │  │   DIAMOND_READS  blastx --long-reads    │
+ │   Kraken2, Krona  │  │   → DAS Tool                 │  │   DIAMOND_READS  blastx, each strand ★  │
  └───────────────────┘  │   CheckM2, GTDB-Tk           │  │        │ hits                           │
            │            └──────────────────────────────┘  │        ▼                                │
            │                           ▼                  │   FOLDBACK_READS                        │
@@ -73,9 +73,10 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
            │            │   lineage role (GTDB):       │  │   GHG_READ_TABLE                        │
            │            │   methanogen vs ANME,        │  │   copy = region ≥ 50% of gene           │
            │            │   methanotroph vs ammonia    │  │   copies per Gb of clean reads          │
-           │            │   oxidiser; methanogen       │  │   CH4 & N2O indices (pmoA+amoA) ★ new   │
-           │            │   needs d__Archaea           │  └─────────────────────────────────────────┘
-           │            └──────────────────────────────┘            │                   │ per Gb +
+           │            │   oxidiser; methanogen       │  │   CH4 & N2O indices (pmoA+amoA)         │
+           │            │   needs d__Archaea           │  │   guild per copy: mcrA, nosZ ★          │
+           │            └──────────────────────────────┘  └─────────────────────────────────────────┘
+           │                           │                            │                   │ per Gb +
            │                           │                            │                   │ indices
            │                           │                            │                   ▼
            │                           │                            │    ┌──────────────────────────┐
@@ -93,10 +94,12 @@ The figure is drawn by `docs/images/make_workflow_figure.py` (also as [SVG](docs
   taxprofiler/)          mag_ghg_genes.tsv,              ghg_reads_per_Gb.tsv,   env_associations.tsv:
                          mag_abundance.tsv,              ghg_reads_counts.tsv,   supported /
                          mag_ghg_sample_potential.tsv,   ghg_reads_calls.tsv.gz, contradicted /
-                         mag_mapping_summary.tsv★,       ghg_reads_indices.tsv★, below detection /
+                         mag_mapping_summary.tsv,        ghg_reads_indices.tsv,  below detection /
                          community potential %)          ghg/foldback/*.tsv,     not measured)
                                                          ghg_reads_guilds.tsv★,
-                                                         report.html★)
+                                                         report.html)
+
+ ★ new in 0.7
 ```
 
 | Stage | Command | Output |
