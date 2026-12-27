@@ -15,14 +15,14 @@ Outputs change, so results of 0.6.1 and older must not be compared with results 
 | Any gene | small changes: a second copy on the same read is no longer lost | R50, R51 |
 | pmoA-amoA in the MAG table | can rise with a KOfam release of 2026-11-30 or later | R19, R23 |
 
-Not run yet: the container profiles (R49), nf-core/mag with GTDB-Tk and nf-core/taxprofiler with the full Kraken2 database (P02), host removal and the two nf-core pipelines with real HiFi reads (R53). Which gene passes in which environment: table "Validation status" in the README.
+Not run yet: `-profile singularity` and `-profile apptainer` (R49; Docker passes), nf-core/mag with GTDB-Tk and nf-core/taxprofiler with the full Kraken2 database (P02), host removal and the two nf-core pipelines with real HiFi reads (R53). Which gene passes in which environment: table "Validation status" in the README.
 
 ### Added
 - `--ont_platform PACBIO_HIFI` (R53): PacBio HiFi reads. The host is indexed and mapped with minimap2's HiFi preset, and the samplesheets for nf-core/mag and nf-core/taxprofiler name the platform (`PACBIO_HIFI`, `PACBIO_SMRT`). Before, HiFi reads had to be declared as Nanopore reads.
 - **`ghg/ghg_reads_guilds.tsv` and `ghg_reads_guild_calls.tsv.gz`** (R47): the counted mcrA copies split into methanogens and anaerobic methane oxidisers (ANME), and the nosZ copies into clade I and II. A copy that fits two groups almost equally well stays `unresolved`. No existing output changes. Three small processes, 163 reference proteins in `assets/`, parameters `--ghg_guilds`, `--ghg_guild_margin`, `--ghg_guild_refs`, `--ghg_guild_fasta`. Only guilds that passed their validation are named.
 - `ghg_reads_counts.tsv`, `ghg_reads_per_Gb.tsv`: new row `nirS_unresolved`, cytochrome d1 proteins that the databases call nirS and that nothing proves or refutes (R32). It is in no index.
 - `-profile test` and `--stage all` (R48): preprocess and ghg in one run, and one command that runs every process on 400 kB of shipped data with known answers.
-- `-profile docker`, `singularity` and `apptainer` (R49): every process names a pinned container; one small image (`containers/`) serves the steps that no public image covers. The image is not published yet and no container has been run yet: the GitHub workflow "Containers" does both.
+- `-profile docker`, `singularity` and `apptainer` (R49): every process names a pinned container; one small image (`containers/`) serves the steps that no public image covers. With Docker all 20 processes give the known answers on the test data ([run of 2026-12-27](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/runs/52095701833)); Singularity and Apptainer have not been run. The small image is not published yet: build it once with one command (`containers/README.md`).
 - `scripts/build_curated_db.sh`: downloads NCycDB and MCycDB, checks every file, joins them and writes the corrected label map. `nextflow_schema.json` and `docs/parameters.md` describe every parameter; `docs/try_it.md` and an issue form are for outside testers; `docs/publishing.md` has the release steps (P11 to P13).
 - `pipeline_info/run_info_<stage>.txt`: versions, commit, command and duration of a run, for methods sections and bug reports.
 

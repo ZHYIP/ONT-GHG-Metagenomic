@@ -11,7 +11,7 @@ Docker, Singularity or Apptainer. Replace `docker` below by `singularity` or `ap
 | --- | --- | --- |
 | CPUs | 2 | 4 or more |
 | RAM | 6 GB | 16 GB (the search itself used 6.3 GB) |
-| Disk | tool images only | 4 times your FASTQ.gz, and 2 GB for the database |
+| Disk | 4 GB for the tool images | 4 times your FASTQ.gz, and 2 GB for the database |
 | Time | minutes, plus the download of the images | about 2 h 15 min on 4 CPUs for the search, plus filtering |
 
 The search numbers are measured (4.88 Gb of clean reads, [validation_status.md](validation_status.md) section 4). The disk is an
