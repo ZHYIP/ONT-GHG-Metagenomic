@@ -136,6 +136,17 @@ dsrA, dsrB, fccB and phsA do not occur in this community, and none was called.
 - Abundance has no verdict here: median error 0.189, slope 1.173, Spearman 0.719 (10 pairs).
 - **Length table:** without it the same hits give 10,359 false calls and the same 615 right ones, so it removes 84 % of the false calls and no right one (`msa1003_hifi/sulfur_no_lengths`).
 
+**SCycDB's own way of counting, on the same reads** (as above; tables in `msa1003_hifi/sulfur_scycdb_way`)
+
+| | Right calls | False calls | True copies found, of 1,057 | Median error in log2 | Slope | Spearman |
+| --- | --- | --- | --- | --- | --- | --- |
+| This pipeline | 615 | 1,609 | 614 (58 %) | 0.189 | 1.173 | 0.719 |
+| The same hits without the length table | 615 | 10,359 | 614 (58 %) | 1.410 | 1.312 | 0.809 |
+| SCycDB's own way | 506 | 6,912 | 505 (48 %) | 1.634 | 1.060 | 0.591 |
+
+- None of the three brings sat or sqr to its marks. Of the 552 copies that SCycDB's own way misses, 477 lie on a read that was counted for another gene and 75 on a read without a labelled hit.
+- 2,573 of its 6,912 false calls (37 %) are hits under 50 % identity or over less than half of the entry, which this pipeline does not count.
+
 ## All 207 sulfur labels, both communities (no verdict by the rules)
 
 Every counted copy of every label held against the genomes, as in `validation/gene_lengths`. A copy is confirmed when a gene of one of the label's own KOfam families lies there and the read covers at least half of it. 167 labels have a copy
