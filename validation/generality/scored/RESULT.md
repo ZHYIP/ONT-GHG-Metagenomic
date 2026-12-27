@@ -9,7 +9,7 @@ Rules: `../README.md`, pushed 2026-12-26 05:29 UTC, before a read file was fetch
 | MSA-1003, HiFi | seven | 2026-12-26 17:52 UTC | nirS, norB, nosZ meet their marks, **nirK does not**: point A holds without nirK |
 | MSA-1003, HiFi | sulfur | 2026-12-26 22:33 UTC | point B fails here too: sat and sqr are the two genes that can be judged, and neither meets its marks |
 | MOCK_001, Nanopore R9 | seven | 2026-12-27 01:20 UTC | none, by the rules; all six genes that occur would meet their marks |
-| MOCK_001, Nanopore R9 | sulfur | not yet | none, by the rules |
+| MOCK_001, Nanopore R9 | sulfur | 2026-12-27 02:09 UTC | none, by the rules; 4 of 10 genes would meet their marks: the three of the HiFi reads and dsrA |
 
 ## MOCK_001, HiFi, the seven genes
 
@@ -168,6 +168,40 @@ dsrA, dsrB, fccB and phsA do not occur in this community, and none was called.
 - Three amoA calls are not scored. Their reads lie in one of two nearly identical amoA regions of *Nitrosomonas europaea*, so the aligner cannot place them (MAPQ under 20).
 - Guild calls, a look without a mark: 324 of 326 mcrA copies are named methanogen and 2 stay unresolved; nosZ is 84 clade II and 2 clade I.
 
+## MOCK_001, Nanopore R9, the sulfur genes (no verdict by the rules)
+
+The same R9 reads, SCycDB as published, lengths and settings as for the HiFi reads. SCycDB's own way of counting was not run on these reads.
+
+| Gene | Right calls | False calls | True copies at 3x or more | Found | Precision (exact 95 % CI), mark 0.90 | Recall (exact 95 % CI), mark 0.80 | Met | On HiFi |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dsrA | 102 | 11 | 100 | 99 | 0.903 (0.832-0.950) | 0.990 (0.946-1.000) | yes | no (precision 0.872) |
+| dsrB | 115 | 1 | 116 | 114 | 0.991 (0.953-1.000) | 0.983 (0.939-0.998) | yes | yes |
+| aprA | 47 | 7 | 133 | 47 | 0.870 (0.751-0.946) | 0.353 (0.273-0.441) | no | no |
+| aprB | 48 | 15 | 113 | 48 | 0.762 (0.638-0.860) | 0.425 (0.332-0.521) | no | no |
+| sat | 124 | 0 | 144 | 122 | 1.000 (0.971-1.000) | 0.847 (0.778-0.902) | yes | yes |
+| soxB | 73 | 78 | 73 | 73 | 0.483 (0.401-0.566) | 1.000 (0.951-1.000) | no | no |
+| sqr | 147 | 0 | 360 | 147 | 1.000 (0.975-1.000) | 0.408 (0.357-0.461) | no | no |
+| fccB | 100 | 0 | 100 | 100 | 1.000 (0.964-1.000) | 1.000 (0.964-1.000) | yes | yes |
+| asrB | 39 | 87 | 93 | 39 | 0.310 (0.230-0.398) | 0.419 (0.318-0.526) | no | no |
+| phsA | 23 | 0 | 68 | 20 | 1.000 (0.852-1.000) | 0.294 (0.190-0.417) | no | no |
+
+- **The picture is that of the HiFi reads, so the database decides here too.** All 199 false calls lie on proteins that caused false calls on the HiFi reads as well, so none of them points to read errors.
+- **The one large loss is aprA of *Caldicellulosiruptor saccharolyticus*:** 6 of 57 copies are found, 129 of 135 on HiFi. Its nearest entry is 55 % identical.
+- Abundance: median error 0.036 in log2 over 75 pairs, slope 0.859, Spearman 0.593 (HiFi: 0.021, 1.096, 0.664).
+- The length table takes the false calls from 385 to 199 and the right ones from 820 to 818 (`mock001_r9/sulfur_no_lengths`).
+
+**Read errors cost the genes that are far from the database** (looked at after the score, `../identity_limit.py`; tables `mock001_r9/*/identity_limit.tsv`). For every gene that the HiFi reads find at least once, both gene sets together:
+
+| Identity to the nearest entry, seen on HiFi reads | Genes | Found on HiFi (median read identity 0.9996) | Found on R9 (0.914) |
+| --- | --- | --- | --- |
+| 80 % or more | 97 | 3,081 of 3,085 | 1,494 of 1,508 (99 %) |
+| 70 to 80 % | 4 | 109 of 110 | 35 of 35 |
+| 60 to 70 % | 0 | - | - |
+| 50 to 60 % | 3 | 137 of 145 (94 %) | **6 of 61 (10 %)** |
+
+The search asks for 50 % identity between the read and the entry, and each error in the read lowers it. So the same community, read by two platforms, can differ in a gene for no biological reason. Three genes are few, and nearly all copies in
+that row are of one gene; the direction follows from how the search works, the size does not carry over. On R10.4.1 reads the effect must be smaller, because they have fewer errors. It was not measured there.
+
 ## All 207 sulfur labels, both communities (no verdict by the rules)
 
 Every counted copy of every label held against the genomes, as in `validation/gene_lengths`. A copy is confirmed when a gene of one of the label's own KOfam families lies there and the read covers at least half of it. 167 labels have a copy
@@ -199,4 +233,5 @@ that can be judged. Tables: `all_labels/counts.tsv`, `all_labels/wrong_explained
   the right ones. sat fails without it and passes with it; aprB recall falls from 0.93 to 0.46 with it.
 - **Open for the pipeline:** in an exact tie the unlabelled copy of a protein can win, because ties are broken by the entry's name. The shipped database has such pairs too, most for norB (105 of 1,864 different sequences).
   Not changed here; the rules allow no change during this test.
+- **Samples that are compared should come from the same chemistry.** Read errors push genes that are far from the database under the search limit (section "MOCK_001, Nanopore R9, the sulfur genes").
 - **One label per entry cannot name a fused protein.** 350 sat copies of the two communities were missed because their entry carries only the name of the second part. The one nirK copy of *Cutibacterium* that is a real loss lies in a fused protein too.

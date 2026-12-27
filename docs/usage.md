@@ -148,6 +148,7 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 - **Parameter names:** mag params come from the 5.x docs. Unknown names only warn, so check `nextflow run nf-core/mag -r 5.5.0 --help --show_hidden` before the first real run.
 - **Compute:** GTDB-Tk needs roughly 64 GB RAM and ~110 GB disk; run stages 3–4 on HPC if your workstation is smaller.
 - **ONT chemistry:** `OXFORD_NANOPORE_HQ` assumes R10.4.1 with sup basecalling. For R9.4.1 set `--ont_platform OXFORD_NANOPORE`.
+- **Compare samples of the same chemistry only.** The search asks for 50 % identity between a read and a database protein, and read errors lower it. On R9 reads of a known community, genes whose nearest protein is 50 to 60 % identical were nearly all lost, while PacBio HiFi reads found them; genes at 70 % or more were found by both ([result](../validation/generality/scored/RESULT.md)).
 - **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. On two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails; pmoA was not in them ([result](../validation/generality/scored/RESULT.md)). Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.
 - **Read length:** keep `min_len` at ~1 kb or more. Shorter reads cannot cover half of a 1.7 kb mcrA and lower detection.
 

@@ -79,3 +79,20 @@ def test_second_look_names_what_a_false_and_a_missed_call_is(tmp_path):
     assert dict(zip(false.entry, false.kind)) == {"e1": "second_call", "e2": "below_threshold", "e3": "other_family", "e4": "no_family", "e5": "no_gene", "e6": "short_piece"}
     assert false.set_index("entry").loc["e2", "own_score/threshold"] == "80.0/100"
     assert missed[["read_id", "gene", "kind", "entry"]].values.tolist() == [["r2", "dsrA", "partial", "e8"]]
+
+
+def test_identity_limit_finds_each_true_copy_once_and_by_place(tmp_path):
+    """Two dsrA genes, 1001-2000 (nearest entry 55 % identical) and 5001-6000 (90 %); a third at 9001-10000 is never hit on the accurate reads and has no identity."""
+    paf = "{}\t20000\t0\t20000\t+\tc\t100000\t0\t20000\t20000\t20000\t60\ttp:A:P\n"
+    calls = {"good": [("r1", 1001, 2000, 55, 1), ("r2", 1101, 1900, 57, 1), ("r1", 5001, 6000, 90, 1), ("r2", 5001, 6000, 90, 1), ("r2", 5001, 5900, 90, 1), ("r2", 15001, 16000, 99, 1)],
+             "noisy": [("r1", 1001, 2000, 50, 0), ("r1", 5001, 6000, 85, 1)]}
+    for s, x in calls.items():
+        for d in ("score", "ghg"):
+            (tmp_path / s / "sulfur" / d).mkdir(parents=True)
+        (tmp_path / s / "reads.paf").write_text(paf.format("r1") + paf.format("r2"))
+        (tmp_path / s / "sulfur" / "score" / "truth_all.tsv").write_text("read_id\tgene\tcontig\tgene_start\tgene_end\n" + "".join(
+            f"{r}\tdsrA\tc\t{a}\t{a + 999}\n" for r in ("r1", "r2") for a in (1001, 5001, 9001)))
+        pd.DataFrame(x, columns=["read_id", "qstart", "qend", "pident", "counted"]).assign(gene="dsrA").to_csv(tmp_path / s / "sulfur" / "ghg" / "ghg_reads_calls.tsv.gz", sep="\t", index=False)
+    p = subprocess.run([sys.executable, G / "identity_limit.py", "good", "noisy", "sulfur", "o.tsv"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    assert pd.read_csv(tmp_path / "o.tsv", sep="\t").values.tolist() == [[56.0, "c", 1001, 2000, "dsrA", 2, 2, 0, 2], [90.0, "c", 5001, 6000, "dsrA", 2, 2, 1, 2]]
+    assert p.stdout.splitlines()[0] == "50-60 % identity: 1 genes, found 2 of 2 on good, 0 of 2 on noisy"

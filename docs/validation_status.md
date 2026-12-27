@@ -456,3 +456,48 @@ and with the corrected labels. NCBI's domain models judged a sample of the reads
   may still be too high. This is open.
 - **A strict cut-off does not repair nirS:** at 80 % identity or more its median change is still 0.36. nirK and nosZ fall to 0.12 and 0.13.
 - **Not shown:** that a published conclusion changes. No published figure was recomputed. CH4_balance_index could not be tested, because mcrA has too few reads in every study.
+
+## 17. Another platform and another gene set (2026-12-27)
+
+Does the counting work beyond Nanopore reads, and beyond CH4 and N2O genes? It was run unchanged on PacBio HiFi reads of two real communities with known genomes (MOCK_001, 71 strains, 5.4 Gb; ATCC MSA-1003, 20 strains, 5.0 Gb),
+and with a published database of the sulfur cycle, SCycDB, taken as it is. 57 of the 71 strains occur in no earlier test. Truth, gene lengths, marks and rules were fixed before a read file was fetched.
+Result and tables: [validation/generality/scored/RESULT.md](../validation/generality/scored/RESULT.md).
+
+**PacBio HiFi, the seven genes** (copies found of true copies; false calls)
+
+| Gene | MOCK_001 | MSA-1003 | By the rules |
+| --- | --- | --- | --- |
+| mcrA | 554 of 554; 0 | not present | pass |
+| amoA | 116 of 116; 0 | not present | pass |
+| nirK | 245 of 247; 0 | **10 of 50**; 0 | **fail** |
+| nirS | 100 of 100; 0 | 35 of 35; 0 | pass |
+| norB | 177 of 177; 0 | 407 of 407; 0 | pass |
+| nosZ | 229 of 232; 4 | 35 of 36; 0 | pass |
+
+- **The claim for HiFi reads is made for mcrA, amoA, nirS, norB and nosZ, not for nirK.** mcrA and amoA rest on one community. pmoA occurs in neither and is untested.
+- 38 of the 40 missed nirK copies are the *Bacillus pacificus* gene that both Nanopore mocks missed as well; its truth label is doubtful (section 12).
+- Abundance on MOCK_001: median error 0.000 in log2, slope 1.007, Spearman 0.994; all three marks are met.
+
+**The sulfur cycle: SCycDB as published does not give usable counts.** 7 of the 10 judged marker genes fail on MOCK_001, and both genes that can be judged on MSA-1003 (sat, sqr). No claim is made for this gene set.
+
+- **The database is the main cause, not the reads or the counting.** On the same reads the curated genes pass. 417 of 693 false calls on MOCK_001 and 1,607 of 1,609 on MSA-1003 lie on another protein whose entry has the wrong label.
+  771 of 894 and all 443 missed copies have no close entry, or one with another label or none.
+- **All 207 labels:** 42 % of 151,633 judged copies are confirmed as the gene of the label. Half of the others fit the family but stay under its threshold, so they are not proven wrong.
+- **The length rule helps but does not repair labels.** It removes 84 % of the false calls in both communities. It also costs 120 copies of one short aprB, and by the marks of section 10, item 5, it would not hold for all sulfur labels on MSA-1003
+  (2.1 % of the confirmed copies lost, limit 1 %).
+- **Against SCycDB's own way of counting**, on the same reads and database: this pipeline makes 693 and 1,609 false calls, that way 2,751 and 6,912, and it finds 68 % and 58 % of the true copies against 42 % and 48 %.
+  That script was written for short reads and counts one gene per read, so this says nothing about short reads.
+- **A right total can hide two wrong answers.** In *Cereibacter sphaeroides* 412 sat copies are counted and 330 are true, which passes the abundance mark. All 412 are another protein, and all 330 are missed. Only a check of each call shows this,
+  so agreement with a total, such as qPCR, is not enough by itself.
+
+**Nanopore R9 reads of MOCK_001** (median identity 0.914; no verdict by the rules, because the pipeline claims R10.4.1). All six genes that occur of the seven would meet their marks, with 2 false calls in all. Of the sulfur genes four would, the three of
+the HiFi reads and dsrA.
+
+- **Read errors cost the genes that are far from the database.** Genes whose nearest entry is 70 % identical or more are found as well as on HiFi (1,529 of 1,543 copies). Of three genes at 50 to 60 % the R9 reads find 6 of 61 copies, the HiFi reads 137 of 145,
+  because each error lowers the identity and the search asks for 50 %. Compare samples of the same chemistry only. Not measured on R10.4.1 reads, where errors are fewer.
+
+**Open for the pipeline, not changed during this test**
+
+- An exact tie between a labelled and an unlabelled copy of the same protein is decided by the entry's name, so the unlabelled one can win. The shipped database has such pairs, most for norB.
+- One label per entry cannot name a fused protein: 350 sat copies were missed because their entry carries only the name of the second part.
+- Not tested: a sulfur set with corrected labels, antibiotic resistance genes, sulfur genes on R10.4.1 reads, genomes under 3x.
