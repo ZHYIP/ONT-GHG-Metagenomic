@@ -7,9 +7,10 @@ taken back.
 
 1. GitHub → Actions → "Containers" → Run workflow, "publish" not ticked. It builds the image, runs `-profile test,docker` and
    checks every answer. Fix what fails before you go on.
-2. Run it again with "publish" ticked.
-3. Your profile → Packages → `ont-ghg-meta-tools` → Package settings → Change visibility → Public. **Final**: a public package
-   cannot be made private again [1]. Until this step nobody else can pull the image.
+2. Run it again with "publish" ticked. **Final**: our first upload (2026-12-27) was public at once, and a public package cannot be
+   made private again [1]. Do this once per tag, because a second upload replaces the image that others already use.
+3. Open the package page without being logged in. If it is not there: your profile → Packages → `ont-ghg-meta-tools` → Package
+   settings → Change visibility → Public.
 4. Copy the digest from the log into the table in [containers/README.md](../containers/README.md).
 
 ## 2. Once: connect Zenodo

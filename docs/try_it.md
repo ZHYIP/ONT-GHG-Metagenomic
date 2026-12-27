@@ -4,8 +4,8 @@ For someone who has one nanopore metagenome and has never seen this repository. 
 oxide cycling in your reads. Nothing is uploaded: everything runs on your machine.
 
 You need Linux or Windows with WSL2, Java 17 or newer, Git, Python 3, [Nextflow](https://www.nextflow.io) 24.04 or newer, and
-Docker, Singularity or Apptainer. Replace `docker` below by `singularity` or `apptainer` if you use those (without Docker see
-[containers/README.md](../containers/README.md)). `conda` works too, but is slower to set up.
+Docker, Singularity or Apptainer. Replace `docker` below by `singularity` or `apptainer` if you use those; we have tested
+Docker only so far ([containers/README.md](../containers/README.md)). `conda` works too, but is slower to set up.
 
 | | Test data | One sample of about 5 Gb |
 | --- | --- | --- |
@@ -22,7 +22,6 @@ estimate: the pipeline keeps the filtered reads once and the clean reads twice, 
 ```bash
 git clone https://github.com/ZHYIP/ONT-GHG-Metagenomic
 cd ONT-GHG-Metagenomic
-docker build -t ghcr.io/zhyip/ont-ghg-meta-tools:1.0.0 containers    # only until this image is published
 nextflow run . -profile test,docker --outdir out_test
 cat out_test/ghg/ghg_reads_counts.tsv
 ```
