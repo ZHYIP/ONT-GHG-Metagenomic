@@ -9,11 +9,11 @@ outputs:
     finite: [reads_frac_raw, bases_frac_raw]
   samplesheets/mag_samplesheet.csv:
     producer: preprocess workflow
-    built_from: host_removed reads
+    built_from: host_removed reads; long_reads_platform = --ont_platform (OXFORD_NANOPORE_HQ, OXFORD_NANOPORE or PACBIO_HIFI)
     columns: [sample, group, long_reads, long_reads_platform]
   samplesheets/taxprofiler_samplesheet.csv:
     producer: preprocess workflow
-    built_from: host_removed reads
+    built_from: host_removed reads; instrument_platform = OXFORD_NANOPORE, or PACBIO_SMRT with --ont_platform PACBIO_HIFI
     columns: [sample, run_accession, instrument_platform, fastq_1, fastq_2, fasta]
   ghg/ghg_reads_counts.tsv:
     producer: GHG_READ_TABLE
@@ -28,7 +28,7 @@ outputs:
     no_inf: true
   ghg/ghg_reads_indices.tsv:
     producer: GHG_READ_TABLE
-    built_from: unrounded ghg_reads_per_Gb; bin/ghg_indices.py (the same formulas ENV_LINK tests); CuMMO_pmoA_amoA_per_Gb = pmoA + amoA (amoA_A, amoA_B merged), CH4_balance_index = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5)); empty for a sample with 0 host_removed bases
+    built_from: unrounded ghg_reads_per_Gb; bin/ghg_indices.py (the same formulas ENV_LINK tests); CuMMO_pmoA_amoA_per_Gb = pmoA + amoA (amoA_A, amoA_B merged), CH4_balance_index = log2((mcrA + 0.5) / (pmoA + amoA + 0.5)), N2O_reduction_index = log2((nosZ + 0.5) / (nirK + nirS + 0.5)); empty for a sample with 0 host_removed bases, and for every sample when the database has no entry for one side of the index (another gene set)
     columns: [sample, CuMMO_pmoA_amoA_per_Gb, CH4_balance_index, N2O_reduction_index]
     no_inf: true
   ghg/ghg_reads_summary.tsv:

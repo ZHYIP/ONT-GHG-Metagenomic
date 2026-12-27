@@ -20,6 +20,11 @@ def stripExt(String name) {
     return name.replaceAll(/\.gz$/, '').replaceAll(/\.(fa|fasta|fna)$/, '')
 }
 
+// False for assets/NO_FILE, which stands for an optional input that was not given. In a task, name holds the folder too (gtdb/NO_FILE).
+def isGiven(f) {
+    return f.name.tokenize('/').last() != 'NO_FILE'
+}
+
 // Every cell of a CSV table that is a file on this machine (relative paths: from base).
 def filesFound(table, base) {
     return table.splitCsv().flatten()
@@ -34,6 +39,11 @@ def filesFound(table, base) {
    STAGE 1: PREPROCESS
 ------------------------------------------------------------------------------------ */
 
+// minimap2 preset for the reads, also part of the index name: an index fits only the preset it was built with
+def readPreset() {
+    params.ont_platform == 'PACBIO_HIFI' ? 'map-hifi' : 'map-ont'
+}
+
 process BUILD_HOST_INDEX {
     tag "${host}"
     label 'high'
@@ -45,16 +55,16 @@ process BUILD_HOST_INDEX {
     tuple val(host), path(host_fasta)
 
     output:
-    tuple val(host), path("${host}.map-ont.mmi")
+    tuple val(host), path("${host}.${readPreset()}.mmi")
 
     script:
     """
-    minimap2 -x map-ont -t ${task.cpus} -d ${host}.map-ont.mmi ${host_fasta}
+    minimap2 -x ${readPreset()} -t ${task.cpus} -d ${host}.${readPreset()}.mmi ${host_fasta}
     """
 
     stub:
     """
-    touch ${host}.map-ont.mmi
+    touch ${host}.${readPreset()}.mmi
     """
 }
 
@@ -113,7 +123,7 @@ process HOST_REMOVAL {
     // host 'none' (soil, sediment, water...): reads pass through unchanged
     def remove = host == 'none'
         ? "cat ${reads} > ${sample}.clean.fastq.gz"
-        : "minimap2 -ax map-ont --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ ${task.cpus} -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
+        : "minimap2 -ax ${readPreset()} --secondary=no -t ${task.cpus} ${host_index} ${reads} | samtools fastq -@ ${task.cpus} -f 4 - | pigz -p ${task.cpus} > ${sample}.clean.fastq.gz"
     """
     ${remove}
 
@@ -605,7 +615,7 @@ process MAG_GHG_TABLE {
     path 'mag_*.tsv'
 
     script:
-    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> g.name != 'NO_FILE' }
+    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> isGiven(g) }
     def gtdb_arg = gtdbs ? "--gtdbtk ${gtdbs.join(' ')}" : ''
     """
     mag_ghg_table.py \\
@@ -639,9 +649,9 @@ process GHG_REPORT {
     path 'report.html'
 
     script:
-    def fb_list = (foldback instanceof List ? foldback : [foldback]).findAll { f -> f.name != 'NO_FILE' }
-    def mag_list = (mag_tables instanceof List ? mag_tables : [mag_tables]).findAll { f -> f.name != 'NO_FILE' }
-    def env_list = (env_assoc instanceof List ? env_assoc : [env_assoc]).findAll { f -> f.name != 'NO_FILE' }
+    def fb_list = (foldback instanceof List ? foldback : [foldback]).findAll { f -> isGiven(f) }
+    def mag_list = (mag_tables instanceof List ? mag_tables : [mag_tables]).findAll { f -> isGiven(f) }
+    def env_list = (env_assoc instanceof List ? env_assoc : [env_assoc]).findAll { f -> isGiven(f) }
     def fb_arg = fb_list ? "--foldback ${fb_list.join(' ')}" : ''
     def mag_arg = mag_list ? '--mag-dir mag_tables' : ''
     def env_arg = env_list ? "--env-assoc ${env_list[0]}" : ''
@@ -804,9 +814,10 @@ workflow {
                              storeDir: "${params.outdir}/samplesheets")
 
             // nf-core/taxprofiler samplesheet
+            def instrument = params.ont_platform == 'PACBIO_HIFI' ? 'PACBIO_SMRT' : 'OXFORD_NANOPORE'
             HOST_REMOVAL.out.reads
                 .map { sample, _group, _reads ->
-                    "${sample},run1,OXFORD_NANOPORE,${clean_dir}/${sample}.clean.fastq.gz,,\n" }
+                    "${sample},run1,${instrument},${clean_dir}/${sample}.clean.fastq.gz,,\n" }
                 .collectFile(name: 'taxprofiler_samplesheet.csv',
                              seed: 'sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta\n',
                              storeDir: "${params.outdir}/samplesheets")

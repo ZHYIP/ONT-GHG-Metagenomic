@@ -68,12 +68,10 @@ run_preprocess() {
 run_taxprofiler() {
     cd "${RUN_DIR}/taxprofiler"
     nextflow run nf-core/taxprofiler -r "${TAXPROFILER_VERSION}" -profile "${NFCORE_PROFILE}" -resume \
+        -params-file "${PIPE_DIR}/config/taxprofiler_params.yaml" \
         --input "${OUT}/samplesheets/taxprofiler_samplesheet.csv" \
         --databases "${PIPE_DIR}/config/taxprofiler_databases.csv" \
-        --outdir "${OUT}/taxprofiler" \
-        --run_kraken2 \
-        --run_krona \
-        --run_profile_standardisation
+        --outdir "${OUT}/taxprofiler"
 }
 
 run_mag() {

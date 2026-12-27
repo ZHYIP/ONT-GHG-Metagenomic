@@ -1,0 +1,7 @@
+sample	gene	guild	copies
+mock001_r9	mcrA	anme	0
+mock001_r9	mcrA	methanogen	324
+mock001_r9	mcrA	unresolved	2
+mock001_r9	nosZ	clade_I	2
+mock001_r9	nosZ	clade_II	84
+mock001_r9	nosZ	unresolved	0

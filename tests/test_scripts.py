@@ -125,7 +125,7 @@ def test_ghg_read_counts_writes_indices(tmp_path):
           "r1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n"
           "r2\tp2\t80\t300\t100\t1000\t1\t300\t1e-50\t600\t300\n")
     write(tmp_path / "B.ghg_hits.tsv", "")
-    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tamoA_A\n")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tamoA_A\np3\tnosZ\np4\tnirS\n")
     write(tmp_path / "alias.tsv", "from\tto\namoA_A\tamoA\n")
     write(tmp_path / "stats.tsv", "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t10\t2000000000\nB\tx\t0\t0\n")
     run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "B.ghg_hits.tsv", "--id2gene", "id2gene.map",
@@ -134,8 +134,27 @@ def test_ghg_read_counts_writes_indices(tmp_path):
     assert list(ix.columns) == ["CuMMO_pmoA_amoA_per_Gb", "CH4_balance_index", "N2O_reduction_index"]
     assert ix.loc["S1", "CuMMO_pmoA_amoA_per_Gb"] == 0.5
     assert ix.loc["S1", "CH4_balance_index"] == 0.0                   # log2((0.5 + 0.5) / (0.5 + 0.5))
-    assert ix.loc["S1", "N2O_reduction_index"] == 0.0                 # no nosZ, nirK, nirS
+    assert ix.loc["S1", "N2O_reduction_index"] == 0.0                 # the database has nosZ and nirS, the sample has none
     assert ix.loc["B"].isna().all() and "inf" not in (tmp_path / "out_indices.tsv").read_text()
+
+
+def test_an_index_whose_genes_the_database_lacks_is_empty(tmp_path):
+    # another gene set (R54): 0 would read as "balanced". One label on each side of an index is enough, nirK and nirS are one side
+    write(tmp_path / "S1.ghg_hits.tsv", "r1\tp1\t80\t500\t100\t1600\t1\t500\t1e-50\t900\t550\n")
+    write(tmp_path / "stats.tsv", "sample\tfile\tnum_seqs\tsum_len\nS1\tx\t10\t2000000000\n")
+    write(tmp_path / "alias.tsv", "from\tto\namoA_A\tamoA\n")
+    write(tmp_path / "relabel.tsv", "id\taction\np9\tnon_target\n")
+    for db, want in (("p1\tdsrA\np2\tsoxB\n", (None, None, None)),
+                     ("p1\tmcrA\np2\tnirK\n", (None, None, None)),
+                     ("p1\tmcrA\np2\tamoA_A\np3\tnosZ\n", (0.0, 1.0, None)),        # log2((0.5 + 0.5) / 0.5)
+                     ("p1\tnosZ\np2\tnirS\n", (None, None, 1.0)),
+                     ("p1\tnosZ\np9\tnirS\n", (None, None, None))):                   # its only nirS entry is curated away
+        write(tmp_path / "id2gene.map", db)
+        run(BIN / "ghg_read_counts.py", "--hits", "S1.ghg_hits.tsv", "--id2gene", "id2gene.map", "--aliases", "alias.tsv",
+            "--relabel", "relabel.tsv", "--read-stats", "stats.tsv", "--out-prefix", "out", cwd=tmp_path)
+        row = pd.read_csv(tmp_path / "out_indices.tsv", sep="\t").iloc[0]
+        got = tuple(None if pd.isna(row[c]) else row[c] for c in ("CuMMO_pmoA_amoA_per_Gb", "CH4_balance_index", "N2O_reduction_index"))
+        assert got == want, db
 
 
 # ---------------------------------------------------------------- bin/read_retention.py
@@ -586,6 +605,10 @@ def test_annotate_mock_refs_keeps_significant_target_kos(tmp_path):
     g = pd.read_csv(tmp_path / "g.tsv", sep="\t").set_index("protein")
     assert g.gene.to_dict() == {"G|1": "norB", "G|3": "nirK", "G|5": "amoA"}
     assert g.loc["G|1", ["contig", "start", "end"]].tolist() == ["G__c1", 100, 2346]
+    # another gene set (R54): its own KOs and names, two KOs may share a name; the seven genes are then no targets
+    write(tmp_path / "ko.tsv", "ko\tgene\nK02305\tcytC\nK00376\tcytC\nK15864\tcd1\n")
+    run(VAL / "annotate_mock_refs.py", "genes", "--coords", "c.tsv", "--kofam", "k.tsv", "--ko-gene", "ko.tsv", "--out", "g2.tsv", cwd=tmp_path)
+    assert pd.read_csv(tmp_path / "g2.tsv", sep="\t").set_index("protein").gene.to_dict() == {"G|2": "cytC", "G|3": "cd1"}
 
 
 def test_mock_report_split_score_summary(tmp_path):
@@ -629,6 +652,15 @@ def test_mock_report_split_score_summary(tmp_path):
     assert "1 regions left uncounted as fold-back; 0 of the reads lost a true copy" in md
     assert "1 counted nirK calls on its reads, 0 true nirK copies" in md and "1 of these calls hit" in md
     assert "align to no reference (not scored): nirK 1" in md and "R10-class" in md
+    # another gene set (R54): the report holds the genes of the criteria file it is given; below --min-copies there is no verdict
+    write(tmp_path / "own.yaml", "read_level:\n  nirS: {precision_min: 0.9, recall_min: 0.6}\n  soxB: {precision_min: 0.9, recall_min: 0.8}\n"
+          "abundance: {median_abs_log2_error_max: 0.32, loglog_slope_range: [0.9, 1.1], spearman_min: 0.95}\n")
+    for part, calls, truth in (("precision", "mapped", "all"), ("recall", "lod", "lod")):
+        run(VAL / "score_read_level.py", "--calls", f"sc/calls_{calls}.tsv", "--truth", f"sc/truth_{truth}.tsv", "--criteria", "own.yaml",
+            "--n-boot", "10", "--out", f"sc/score_{part}.tsv", cwd=tmp_path)
+    for least, want in ((3, "pass"), (4, "too few: 3 true copies")):
+        run(VAL / "mock_report.py", "summary", "--outdir", "sc", "--criteria", "own.yaml", "--min-copies", str(least), cwd=tmp_path)
+        assert pd.read_csv(tmp_path / "sc" / "summary.tsv", sep="\t").set_index("gene").verdict.to_dict() == {"nirS": want, "soxB": "no_data"}
 
 
 def test_list_unsupported_nirk(tmp_path):
@@ -851,7 +883,7 @@ def test_ghg_read_counts_leave_returned_bases_out_of_per_gb(tmp_path):
     hit = "{}\tm\t95\t500\t1\t1500\t1\t500\t1e-99\t900\t550\n"
     write(tmp_path / "S1.ghg_hits.tsv", "".join(hit.format(f"r{i}") for i in range(4)))
     write(tmp_path / "S2.ghg_hits.tsv", "".join(hit.format(f"r{i}") for i in range(3)))
-    write(tmp_path / "id2gene.map", "m\tmcrA\n")
+    write(tmp_path / "id2gene.map", "m\tmcrA\np\tpmoA\n")
     write(tmp_path / "stats.tsv", "sample\tnum_seqs\tsum_len\nS1\t10\t2000000000\nS2\t10\t1000000000\n")
     head = "sample\treads_tested\tbases_tested\tfoldback_reads\treturned_bases\treturned_share\n"
     write(tmp_path / "S1.returned_share.tsv", head + "S1\t10\t1000\t4\t200\t0.2\n")
@@ -1456,7 +1488,7 @@ def test_ghg_read_counts_all_zero_hits_clean_sample_indices_zero(tmp_path):
     # Blank B has 0 clean bases -> indices must be NaN (undefined).
     write(tmp_path / "S1.ghg_hits.tsv", "")
     write(tmp_path / "B.ghg_hits.tsv", "")
-    write(tmp_path / "id2gene.map", "p1\tmcrA\n")
+    write(tmp_path / "id2gene.map", "p1\tmcrA\np2\tpmoA\np3\tnosZ\np4\tnirK\n")      # genes on both sides of every index
     write(tmp_path / "stats.tsv",
           "sample\thost\tstage\treads\tbases\treads_frac_raw\tbases_frac_raw\n"
           "S1\tnone\thost_removed\t100\t1000000000\t1.0\t1.0\n"

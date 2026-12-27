@@ -1,0 +1,11 @@
+gene	tp	fp	precision	tp_lod	fn_lod	recall	precision_min	recall_min	verdict
+dsrA	0	0		0	0		0.9000	0.8000	no_data
+dsrB	0	0		0	0		0.9000	0.8000	no_data
+aprA	4	2	0.6667	4	0	1.0000	0.9000	0.8000	too few: 4 true copies
+aprB	0	0		0	5	0.0000	0.9000	0.8000	too few: 5 true copies
+sat	202	422	0.3237	201	330	0.3785	0.9000	0.8000	fail
+soxB	0	999	0.0000	0	0		0.9000	0.8000	no_true_copies: precision only (999 false calls)
+sqr	402	0	1.0000	402	108	0.7882	0.9000	0.8000	fail
+fccB	0	0		0	0		0.9000	0.8000	no_data
+asrB	7	186	0.0363	7	0	1.0000	0.9000	0.8000	too few: 7 true copies
+phsA	0	0		0	0		0.9000	0.8000	no_data

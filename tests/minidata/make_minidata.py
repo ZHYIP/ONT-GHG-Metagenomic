@@ -14,8 +14,9 @@ Contents (seeded, error-free reads but for the fold-back read, Q40)
                      ctgI (inverted pair of one protein: nosZ on +, 2 kb spacer, the same nosZ on -)
   ghg.faa            reference proteins mcrA_ref, mcrA2_ref, nirK_ref, decoy_ref, nirK_frag (first 100 aa of
                      nirK, like the amplicon fragments that dominate NCycDB), nirK_fused (all 800 aa of ctgE's gene),
-                     cd1_ref (ctgF's protein), mcrA3_ref, nosZ_ref (ctgH's proteins)
-  id2gene.map        mcrA_ref, mcrA2_ref, mcrA3_ref -> mcrA; nosZ_ref -> nosZ; nirK_ref, nirK_frag, nirK_fused -> nirK; cd1_ref -> nirS (decoy_ref
+                     cd1_ref (ctgF's protein), mcrA3_ref, nosZ_ref (ctgH's proteins), pmoA_ref (in no read: an index
+                     is empty when the database lacks its genes, R54)
+  id2gene.map        mcrA_ref, mcrA2_ref, mcrA3_ref -> mcrA; nosZ_ref -> nosZ; pmoA_ref -> pmoA; nirK_ref, nirK_frag, nirK_fused -> nirK; cd1_ref -> nirS (decoy_ref
                      deliberately unmapped)
   relabel.tsv        DB curation: nirK_fused counts only on hits of >= 650 aa (500 aa of domain + half of nirK);
                      cd1_ref is counted as nirS_unresolved
@@ -254,18 +255,20 @@ def main(out):
     seq = rand_dna(rng_i, 15_000)
     contigs["ctgI"] = seq[:4000] + back_translate(rng_i, nos) + seq[4900:6900] + rc(back_translate(rng_i, nos)) + seq[7800:]
     pair["ctgI"] = [(4000, "nosZ"), (6900, "nosZ")]
+    rng_p = random.Random(31)            # a pmoA that no read carries, own seed again
+    pmo = "M" + "".join(rng_p.choice(AA) for _ in range(GENE_AA - 1))
 
     (out / "host.fa").write_text(">host_chr1\n" + host + "\n")
     (out / "microbes.fa").write_text("".join(f">{c}\n{s}\n" for c, s in contigs.items()))
     (out / "ghg.faa").write_text(f">mcrA_ref\n{mcr}\n>mcrA2_ref\n{mcr2}\n>nirK_ref\n{nir}\n"
                                  f">decoy_ref\n{decoy}\n>nirK_frag\n{nir[:100]}\n>nirK_fused\n{fused}\n"
-                                 f">cd1_ref\n{cd1}\n>mcrA3_ref\n{mcr3}\n>nosZ_ref\n{nos}\n")
+                                 f">cd1_ref\n{cd1}\n>mcrA3_ref\n{mcr3}\n>nosZ_ref\n{nos}\n>pmoA_ref\n{pmo}\n")
     guild_refs = [("mcrA_ref", "mcrA", "methanogen", mcr), ("mcrA3_ref", "mcrA", "anme", mcr3),
                   ("nosZ_ref", "nosZ", "clade_I", nos), ("nosZ2_ref", "nosZ", "clade_II", nos2)]
     (out / "guild_refs.faa").write_text("".join(f">{r}\n{s}\n" for r, _, _, s in guild_refs))
     (out / "guild_refs.tsv").write_text("ref_id\tgene\tguild\n" + "".join(f"{r}\t{g}\t{x}\n" for r, g, x, _ in guild_refs))
     (out / "id2gene.map").write_text("mcrA_ref\tmcrA\nmcrA2_ref\tmcrA\nnirK_ref\tnirK\nnirK_frag\tnirK\n"
-                                     "nirK_fused\tnirK\ncd1_ref\tnirS\nmcrA3_ref\tmcrA\nnosZ_ref\tnosZ\n")
+                                     "nirK_fused\tnirK\ncd1_ref\tnirS\nmcrA3_ref\tmcrA\nnosZ_ref\tnosZ\npmoA_ref\tpmoA\n")
     (out / "relabel.tsv").write_text(f"id\taction\treason\nnirK_fused\tmin_aa:{500 + GENE_AA // 2}\tnirK: B oversize\n"
                                      "cd1_ref\tnirS_unresolved\tnirS: U unresolved\n")
     (out / "gene_lengths.tsv").write_text(f"gene\taa_length\nmcrA\t{GENE_AA}\nnirK\t{GENE_AA}\n"

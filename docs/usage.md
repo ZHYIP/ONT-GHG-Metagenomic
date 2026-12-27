@@ -5,7 +5,7 @@ Setup, databases, running each stage, and outputs. For the overview see the [mai
 ## 1. Install
 
 ```bash
-# Nextflow (needs Java 17+)
+# Nextflow 26.04 or newer (nf-core/mag 5.5.0 stops on an older one); needs Java 17+
 curl -s https://get.nextflow.io | bash && mv nextflow ~/bin/
 # Docker (Docker Desktop + WSL2 integration on Windows) or Singularity/Apptainer on HPC
 # Custom stages: -profile docker, singularity or apptainer (ready-made images, containers/README.md), or conda/mamba
@@ -50,8 +50,8 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ## 4. Run
 
 1. Samplesheet: `sample,group,fastq,host`, one gzipped FASTQ per sample (`cat` multiple runs first). `group` is the co-binning group (integers), usually one per site or system.
-2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
-3. Set `resourceLimits` in `nextflow.config` to your machine.
+2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv` (which taxprofiler tools run is in `config/taxprofiler_params.yaml`).
+3. Set `resourceLimits` in `nextflow.config` to your machine. nf-core/mag and nf-core/taxprofiler do not read that file, and mag stops on a machine with fewer than 12 CPUs. For them write the line `process.resourceLimits = [cpus: 4, memory: 14.GB, time: 72.h]`, with your numbers, in `~/.nextflow/config`.
 4. Run stage by stage or all at once:
 
 ```bash
@@ -112,6 +112,19 @@ The read-level DIAMOND search runs twice, once per strand; together that takes a
 
 NCycDB and MCycDB carry some wrong target labels (multicopper oxidases labelled nirK, NirF/NirN labelled nirS) and some real NirK, NirS and NorB in their unlabelled decoy sets. `--ghg_relabel` (default `assets/ghg_db_relabel.tsv`) turns wrong targets into decoys (`non_target`), removes doubtful ones (`drop`), keeps fused ones with a condition (`min_aa:<N>`) and gives decoys that are proven to be the gene its label (`<gene>`, or `<gene>;min_aa:<N>` when fused). The table is built from the NCyc_100 + MCycDB_2021 release by `validation/scripts/audit_ghg_db.py`, using curated SwissProt names, the nine active-site residues of NirK, one published nirS clade that SwissProt lacks (denitrifying Campylobacterota) and each entry's nearest DB neighbours. **`nirS_unresolved`** is a row of its own in the read-level tables: 69 cytochrome d1 proteins that the databases call nirS, but that nothing proves or refutes (NirN and NirF share the fold and are no nitrite reductase). They are not in nirS and not in `N2O_reduction_index`. If that row is large next to nirS, say so when you report nirS. A fused entry is a real gene joined to other domains, such as a 659-aa NirK with cytochrome domains or a 1,064-aa NosZ-NosD; a read that matches only the other domains must not count, so hits to it need at least N aligned aa, enough to hold half of the gene. If you use another DB release, rebuild it (about 25 minutes on 4 CPUs, 16 GB of memory); IDs absent from your DB are ignored.
 
+### Another gene set
+
+The counting does not know which genes it counts. Another database in the form of NCycDB (a protein FASTA, and a table with entry id and gene label; entries without a label are look-alikes) works with five parameters:
+
+| Parameter | What to give |
+| --- | --- |
+| `--ghg_fasta`, `--ghg_id2gene` | The database and its labels |
+| `--ghg_gene_lengths` | Usual protein length per label (`gene`, `aa_length`). `validation/gene_lengths/build_lengths.py` makes it for any database. A label without a length is only held against the matched entry, so a fragment in the database can count as a gene |
+| `--ghg_aliases` | Labels to count as one (`from`, `to`), or a file with that header only |
+| `--ghg_relabel` | Entries to rename or leave out (`id`, `action`), or a file with that header only. The table in `assets/` belongs to NCycDB + MCycDB |
+
+An index of `ghg_reads_indices.tsv` stays empty when the database lacks its genes, and the guild table when it lacks mcrA and nosZ. **The accuracy stated for the seven genes says nothing about others.** [validation/generality](../validation/generality/README.md) tested the sulfur cycle (SCycDB, as published) on real reads of known genomes and holds the four files. 7 of 10 marker genes failed there, because entries carry the wrong label or a family is missing, and more than half of the counted copies of all its labels could not be confirmed. The length table removed 84 % of the false calls, but it cannot repair a label. So before you use another database, test your genes with reads of known genomes, and rename or leave out the wrong entries with `--ghg_relabel`.
+
 ### Linking genes to environment data
 
 Give `--env_metadata env.csv` to the ghg stage. Columns: `sample`, `environment` (preset or your own label), optional `site` (samples from one site are resampled together), then any numeric variables: CH₄/N₂O flux, pH, temperature, moisture, NH₄⁺, NO₃⁻, and same-extract qPCR copies (`qpcr_mcrA`, `qpcr_nirS`, `qpcr_nirK`, `qpcr_nosZ`). Every gene-table sample needs a row; all problems are reported at once. A hypothesis whose variable you did not measure (for example no qPCR) is reported as `not_measured`; if none of the hypothesis variables is a metadata column, the run stops (wrong file or a typo).
@@ -133,8 +146,11 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 - **Normalisation:** read-level counts are per Gb of clean bases. For per-gram values use a spike-in (protocol in `validation/PROTOCOL.md`).
 - **Low-biomass samples (water, some sediments):** sequence an extraction blank alongside; contaminant reads can dominate.
 - **Parameter names:** mag params come from the 5.x docs. Unknown names only warn, so check `nextflow run nf-core/mag -r 5.5.0 --help --show_hidden` before the first real run.
-- **Compute:** GTDB-Tk needs roughly 64 GB RAM and ~110 GB disk; run stages 3–4 on HPC if your workstation is smaller.
+- **Compute:** GTDB-Tk needs ~110 GB disk, and nf-core/mag asks 140 GB RAM for it; run stages 3–4 on HPC if your workstation is smaller. Without GTDB-Tk (`skip_gtdbtk: true` in place of `gtdb_db` in `config/mag_params.yaml`) the rest runs: 12.7 Gb of clean reads took about 12 hours on 4 CPUs and 15 GB ([full run](../validation/full_run/RESULT.md)). The MAG table then has no taxonomy, no role and none of the flags that need them.
+- **mag with conda:** in December 2026 conda gave mag's NanoPlot a plotly (7.3.0) it cannot work with, and mag stopped. plotly 6.9.0 in that environment works. Docker and Singularity use fixed versions; they were not tested in the full run.
 - **ONT chemistry:** `OXFORD_NANOPORE_HQ` assumes R10.4.1 with sup basecalling. For R9.4.1 set `--ont_platform OXFORD_NANOPORE`.
+- **Compare samples of the same chemistry only.** The search asks for 50 % identity between a read and a database protein, and read errors lower it. On R9 reads of a known community, genes whose nearest protein is 50 to 60 % identical were nearly all lost, while PacBio HiFi reads found them; genes at 70 % or more were found by both ([result](../validation/generality/scored/RESULT.md)).
+- **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. On two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails; pmoA was not in them ([result](../validation/generality/scored/RESULT.md)). Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.
 - **Read length:** keep `min_len` at ~1 kb or more. Shorter reads cannot cover half of a 1.7 kb mcrA and lower detection.
 
 ## Tools to cite

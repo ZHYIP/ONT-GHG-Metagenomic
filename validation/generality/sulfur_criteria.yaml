@@ -1,0 +1,19 @@
+# Marks for the sulfur genes, fixed before any read was fetched (README.md). Same structure as validation/acceptance_criteria.yaml, which stays as it is.
+# Precision and recall: the lowest that any of the seven CH4/N2O genes has there. Abundance: the same as there.
+version: 1
+read_level:            # recall is scored on carriers above the LOD (3x) only
+  dsrA: {precision_min: 0.90, recall_min: 0.80}
+  dsrB: {precision_min: 0.90, recall_min: 0.80}
+  aprA: {precision_min: 0.90, recall_min: 0.80}
+  aprB: {precision_min: 0.90, recall_min: 0.80}
+  sat:  {precision_min: 0.90, recall_min: 0.80}
+  soxB: {precision_min: 0.90, recall_min: 0.80}
+  sqr:  {precision_min: 0.90, recall_min: 0.80}
+  fccB: {precision_min: 0.90, recall_min: 0.80}
+  asrB: {precision_min: 0.90, recall_min: 0.80}
+  phsA: {precision_min: 0.90, recall_min: 0.80}
+
+abundance:             # genes above LOD
+  median_abs_log2_error_max: 0.32       # within 25%
+  loglog_slope_range: [0.9, 1.1]
+  spearman_min: 0.95

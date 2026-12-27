@@ -1,0 +1,11 @@
+genome	gene	counted	true	log2_error
+Bacillus_pacificus	sat	25.0000	24.0000	0.0577
+Cereibacter_sphaeroides	sat	412.0000	330.0000	0.3197
+Cereibacter_sphaeroides	sqr	401.0000	402.0000	-0.0036
+Clostridium_beijerinckii	aprA	4.0000	4.0000	0.0000
+Clostridium_beijerinckii	asrB	7.0000	7.0000	0.0000
+Staphylococcus_epidermidis	sat	183.0000	177.0000	0.0480
+Acinetobacter_baumannii	sqr	0.0000	3.0000	-2.8074
+Clostridium_beijerinckii	aprB	0.0000	5.0000	-3.4594
+Pseudomonas_paraeruginosa	sqr	0.0000	93.0000	-7.5469
+Staphylococcus_aureus	sqr	0.0000	12.0000	-4.6439

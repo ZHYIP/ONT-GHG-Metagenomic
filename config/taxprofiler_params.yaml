@@ -1,0 +1,5 @@
+# nf-core/taxprofiler 1.2.6: which tools run. The databases are in taxprofiler_databases.csv.
+# Switches belong here, not on the command line: there Nextflow makes "--run_kraken2" the text "true", which taxprofiler refuses.
+run_kraken2: true
+run_krona: true
+run_profile_standardisation: true

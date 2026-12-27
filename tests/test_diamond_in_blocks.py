@@ -81,3 +81,19 @@ def test_a_single_block_is_the_whole_search_so_any_algorithm_is_fine(run):
 def test_other_commands_pass_through(run):
     p, calls = run("makedb", "--in", "x.faa", "--db", "x")
     assert p.returncode == 0 and calls == ["makedb --in x.faa --db x"]
+
+
+def test_a_fasta_query_is_one_plain_search(run):
+    """The pipeline's guild step: a small FASTA of read pieces, and a database named without its suffix."""
+    (run.dir / "pieces.fna").write_text(">s1\nACGT\n>s2\nACGTAC\n>s3\nAC\n")
+    args = ("blastx", "-q", "pieces.fna", "-d", "db", "-o", "out.tsv", "-k0")
+    p, calls = run(*args)
+    assert p.returncode == 0 and calls == [" ".join(args)]
+    assert not (run.dir / "blocks").exists()
+
+
+def test_a_database_may_be_named_without_its_suffix(run):
+    p, calls = run(*("db" if x == "db.dmnd" else x for x in SEARCH))
+    assert p.returncode == 0 and len(calls) == 2
+    p, calls = run(*SEARCH)                      # the same database under its full name: the same blocks
+    assert p.returncode == 0 and calls == []

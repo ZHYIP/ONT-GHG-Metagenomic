@@ -1,0 +1,72 @@
+species	refseq	assembly	status	contigs	length	expected_pct
+Acidilobus saccharovorans 345-15	-	GCA_000144915.1	Complete Genome	1	1496453	0.03416
+Acidobacterium capsulatum ATCC 51196	-	GCA_000022565.1	Complete Genome	1	4127356	0.1998
+Aciduliprofundum boonei T469	-	GCA_000025665.1	Complete Genome	1	1486778	0.03425
+Akkermansia muciniphila ATCC BAA-835	-	GCA_000020225.1	Complete Genome	1	2664102	0.9075
+Archaeoglobus fulgidus DSM 4304	-	GCA_000008665.1	Complete Genome	1	2178400	1.168
+Bacteroides thetaiotaomicron VPI-5482	-	GCA_000011065.1	Complete Genome	2	6293399	0.3235
+Bordetella pertussis RB50	-	GCA_000195675.1	Complete Genome	1	5339179	0.4767
+Caldicellulosiruptor bescii DSM 6725	-	GCA_000022325.1	Complete Genome	3	2931662	0.215
+Caldicellulosiruptor saccharolyticus DSM 8903	-	GCA_000016545.1	Complete Genome	1	2970275	0.8911
+Chlorobaculum tepidum TLS	-	GCA_000006985.1	Complete Genome	1	2154946	0.2433
+Chlorobium limicola DSM 245	-	GCA_000020465.1	Complete Genome	1	2763181	2.321
+Chlorobium phaeobacteroides DSM 266	-	GCA_000015125.1	Complete Genome	1	3133902	0.6903
+Chlorobium phaeovibrioides DSM 265	-	GCA_000016085.1	Complete Genome	1	1966858	1.294
+Chloroflexus aurantiacus J-10-fl	-	GCA_000018865.1	Complete Genome	1	5258541	0.2033
+Deinococcus radiodurans R1	-	GCA_000008565.1	Complete Genome	4	3284156	0.6198
+Desulfitobacterium dehalogenans ATCC 51507	-	GCA_000243155.3	Complete Genome	1	4321753	0.003535
+Desulfobulbus oralis sp ONRL	-	GCA_002952055.1	Complete Genome	1	2774417	7.35
+Desulfovibrio mercurii ND 132	-	GCA_000189295.2	Complete Genome	1	3858580	0.05288
+Desulfovibrio piger ATCC 29098	-	GCA_000156375.1	Scaffold	127	2867216	4.388
+Dictyoglomus turgidum DSM 6724	-	GCA_000021645.1	Complete Genome	1	1855560	0.6858
+Enterococcus faecalis OG1RF	-	GCA_000172575.2	Complete Genome	1	2739625	0.1523
+Fusobacterium nucleatum subsp nucleatum ATCC 25586	-	GCA_003019295.1	Complete Genome	1	2180101	2.809
+Gemmatimonas aurantiaca T-27	-	GCA_000010305.1	Complete Genome	1	4636964	2.415
+Geobacter bemidjiensis Bem	-	GCA_000020725.1	Complete Genome	1	4615150	0.003312
+Geobacter sulfurreducens PCA	-	GCA_000007985.2	Complete Genome	1	3814128	0.5872
+Halobacterium salinarum NRC-1	-	GCA_000006805.1	Complete Genome	3	2571010	2.532
+Haloferax volcanii DS2	-	GCA_000025685.1	Complete Genome	5	4012900	0.04827
+Herpetosiphon aurantiacus DSM 785	-	GCA_000018565.1	Complete Genome	3	6785430	1.65
+Hydrogenobaculum sp Y04AAS1	-	GCA_000020785.1	Complete Genome	1	1559514	1.632
+Ignicoccus hospitalis KIN4 I	-	GCA_000017945.1	Complete Genome	1	1297538	2.839
+Ignicoccus islandicus DSM 13165	-	GCA_001481685.1	Complete Genome	1	1394664	1.095
+Leptothrix cholodnii SP-6	-	GCA_000019785.1	Complete Genome	1	4909403	0.04976
+Methanobrevibacter oralis DSM 7256	-	GCA_001639275.1	Contig	136	2140433	0.7611
+Methanocaldococcus jannaschii DSM 2661	-	GCA_000091665.1	Complete Genome	3	1739927	5.646
+Methanococcus maripaludis C5	-	GCA_000016125.1	Complete Genome	2	1789046	1.154
+Methanococcus maripaludis S2	-	GCA_000011585.1	Complete Genome	1	1661137	0.4596
+Methanomassiliicoccus luminyensis B10	-	GCA_000308215.1	Contig	26	2620233	0.05828
+Methanomethylovorans hollandica DSM 15978	-	GCA_000328665.1	Complete Genome	2	2714013	0.04695
+Methanopyrus kandleri AV19	-	GCA_000007185.1	Complete Genome	1	1694969	0.2102
+Methanosarcina acetivorans C2A	-	GCA_000007345.1	Complete Genome	1	5751492	0.177
+Methanothermus fervidus DSM 2088	-	GCA_000166095.1	Complete Genome	1	1243342	7.183
+Micromonospora arenicola CNS-205	-	GCA_000018265.1	Complete Genome	1	5786361	0.3906
+Micromonospora tropica CNB-440	-	GCA_000016425.1	Complete Genome	1	5183331	0.491
+Nanoarchaeum equitans Kin4-M	-	GCA_000008085.1	Complete Genome	1	490885	0.9557
+Nitratidesulfovibrio vulgaris Hildenborough	-	GCA_000195755.1	Complete Genome	2	3773159	0.02715
+Nitrosomonas europaea ATCC 19718	-	GCA_000009145.1	Complete Genome	1	2812094	5.683
+Paraburkholderia xenovorans LB400	-	GCA_000013645.1	Complete Genome	3	9731138	0.5751
+Persephonella marina EX-H1	-	GCA_000021565.1	Complete Genome	2	1983966	2.806
+Phocaeicola vulgatus ATCC 8482	-	GCA_000012825.1	Complete Genome	1	5163189	0.4692
+Porphyromonas gingivalis ATCC 33277	-	GCA_000010505.1	Complete Genome	1	2354886	2.17
+Pseudomonas fluorescens SBW25	-	GCA_000009225.1	Chromosome	2	7147633	1.069
+Pseudomonas putida KT2440	-	GCA_000007565.2	Complete Genome	1	6181873	1.482
+Pyrobaculum aerophilum IM2	-	GCA_000007225.1	Complete Genome	1	2222430	0.229
+Pyrobaculum arsenaticum DSM 13514	-	GCA_000016385.1	Complete Genome	1	2121076	0.04799
+Pyrobaculum calidifontis JCM 11548	-	GCA_000015805.1	Complete Genome	1	2009313	2.545
+Pyrococcus furiosus DSM 3638	-	GCA_000007305.1	Complete Genome	1	1908256	0.4018
+Pyrococcus horikoshii OT3	-	GCA_000011105.1	Complete Genome	1	1738505	5.856
+Rhodopirellula baltica SH 1	-	GCA_000196115.1	Complete Genome	1	7145576	1.318
+Ruegeria pomeroyi DSS-3	-	GCA_000011965.2	Complete Genome	2	4601048	0.06653
+Ruminiclostridium thermocellum ATCC 27405	-	GCA_000015865.1	Complete Genome	1	3843301	0.2688
+Shewanella baltica OS185	-	GCA_000017325.1	Complete Genome	2	5312910	1.357
+Shewanella baltica OS223	-	GCA_000021665.1	Complete Genome	4	5358884	2.536
+Shewanella loihica PV-4	-	GCA_000016065.1	Complete Genome	1	4602594	0.5533
+Sulfurihydrogenibium sp YO3AOP1	-	GCA_000020325.1	Complete Genome	1	1838442	0.6922
+Sulfurisphaera tokodaii str 7	-	GCA_000011205.1	Complete Genome	1	2694756	0.07541
+Thermoanaerobacter pseudethanolicus ATCC 33223	-	GCA_000019085.1	Complete Genome	1	2362816	2.482
+Thermotoga neapolitana DSM 4359	-	GCA_000018945.1	Complete Genome	1	1884562	1.607
+Thermotoga petrophila RKU-1	-	GCA_000016785.1	Complete Genome	1	1823511	6.95
+Treponema denticola ATCC 35405	-	GCA_000008185.1	Complete Genome	1	2843201	1.267
+Trichormus sp PCC 7120	-	GCA_000009705.1	Complete Genome	7	7211789	1.371
+Wolinella succinogenes DSM 1740	-	GCA_000196135.1	Complete Genome	1	2110355	0.656

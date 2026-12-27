@@ -3,7 +3,7 @@
 
   mock_report.py split   --paf reads.paf --refs refs/*.fasta --truth truth.tsv --calls ghg_reads_calls.tsv.gz
                          [--min-cov 3] [--min-mapq 20] --outdir score/
-  mock_report.py summary --outdir score/ --criteria acceptance_criteria.yaml [--suspects nirk_unsupported.txt]
+  mock_report.py summary --outdir score/ --criteria acceptance_criteria.yaml [--suspects nirk_unsupported.txt] [--min-copies 0]
 
 split writes, from the reads' minimap2 alignments to the references (primary, MAPQ >= --min-mapq):
   genomes.tsv        per genome: length, mapped reads, observed coverage, median read identity, above_lod,
@@ -14,8 +14,10 @@ split writes, from the reads' minimap2 alignments to the references (primary, MA
   read_genome.tsv    read -> genome of its best primary alignment; truth_all.tsv  the full truth
 Then score_read_level.py runs twice: precision on calls_mapped vs truth.tsv, recall on calls_lod vs truth_lod.
 
-summary reads score_precision.tsv and score_recall.tsv and writes summary.tsv / summary.md:
-  per gene: precision (mapped reads), recall (carriers above LOD), verdict against the criteria;
+summary reads score_precision.tsv and score_recall.tsv and writes summary.tsv / summary.md. The genes are those of the criteria
+file's read_level, so another gene set needs only its own criteria file (validation/generality/sulfur_criteria.yaml):
+  per gene: precision (mapped reads), recall (carriers above LOD), verdict against the criteria ("too few" below --min-copies
+  true copies on carriers above LOD);
   chemistry: median identity of aligned reads (>= 0.975 = R10-class; the claim under test is R10.4.1);
   abundance: per carrier genome x gene above LOD, counted vs true copies (criteria 'abundance');
   fold-back rule (R37): uncounted 'foldback' regions, and whether each was a false or a true copy;
@@ -114,10 +116,11 @@ def md_table(df):
 def summary(a):
     out = Path(a.outdir)
     crit = yaml.safe_load(open(a.criteria))
+    genes = list(crit["read_level"])
     prec = pd.read_csv(out / "score_precision.tsv", sep="\t").set_index("gene")
     rec = pd.read_csv(out / "score_recall.tsv", sep="\t").set_index("gene")
     rows = []
-    for gene in GENES:
+    for gene in genes:
         c = crit["read_level"][gene]
         tp_p, fp = int(prec.loc[gene, "tp"]), int(prec.loc[gene, "fp"])
         tp_r, fn = int(rec.loc[gene, "tp"]), int(rec.loc[gene, "fn"])
@@ -127,6 +130,8 @@ def summary(a):
             verdict = "no_data"
         elif tp_r + fn == 0:
             verdict = "no_true_copies: precision only" + ("" if fp == 0 else f" ({fp} false calls)")
+        elif tp_r + fn < a.min_copies:
+            verdict = f"too few: {tp_r + fn} true copies"
         else:
             ok = (math.isnan(p) or p >= c["precision_min"]) and r >= c["recall_min"]
             verdict = "pass" if ok else "fail"
@@ -142,7 +147,7 @@ def summary(a):
     g = pd.read_csv(out / "genomes.tsv", sep="\t").set_index("genome")
 
     # abundance: carrier genome x gene above LOD, counted copies vs true copies
-    counted = calls[(calls["counted"] == "1") & calls["gene"].isin(GENES)]
+    counted = calls[(calls["counted"] == "1") & calls["gene"].isin(genes)]
     cnt = counted.assign(genome=counted["read_id"].map(rg)).groupby(["genome", "gene"]).size()
     tru = truth.assign(genome=truth["contig"].map(genome_of)).groupby(["genome", "gene"]).size()
     ab = pd.concat([cnt.rename("counted"), tru.rename("true")], axis=1).fillna(0)
@@ -181,7 +186,7 @@ def summary(a):
     dei[["read_id", "sseqid", "pident", "bitscore"]].to_csv(out / "deinococcus_nirk_calls.tsv", sep="\t", index=False)
 
     unm = pd.read_csv(out / "calls_unmapped.tsv", sep="\t", dtype=str, keep_default_na=False)
-    unm = unm[(unm["counted"] == "1") & unm["gene"].isin(GENES)].groupby("gene").size()
+    unm = unm[(unm["counted"] == "1") & unm["gene"].isin(genes)].groupby("gene").size()
     md = ["# Mock community summary", "",
           f"Chemistry: median identity of aligned reads {ident:.4f} "
           f"({'R10-class' if ident >= 0.975 else 'below R10-class: not evidence for the R10.4.1 claim'})", "",
@@ -208,6 +213,7 @@ def main():
     s.add_argument("--outdir", required=True)
     s.add_argument("--criteria", required=True)
     s.add_argument("--suspects")
+    s.add_argument("--min-copies", type=int, default=0)
     a = ap.parse_args()
     split(a) if a.cmd == "split" else summary(a)
 

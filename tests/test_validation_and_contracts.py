@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "bin" / "validate_samplesheet.py"
@@ -120,7 +121,6 @@ def test_audit_rows_point_at_existing_tests():
 def _check_contracts(tmp_path, files):
     sys.path.insert(0, str(ROOT / "tests"))
     import check_contracts
-    import yaml
     for rel, text in files.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         if rel.endswith(".gz"):
@@ -225,6 +225,18 @@ def test_run_pipeline_env_overrides_and_split_gtdbtk(tmp_path):
     assert (tmp_path / "runs" / "ghg").is_dir()          # launch dirs follow RUN_DIR, not the repo
 
 
+def test_run_pipeline_gives_taxprofiler_its_switches_as_true_or_false(tmp_path):
+    # nf-core/taxprofiler refuses "--run_kraken2": Nextflow hands a switch over as the text "true"
+    res, args = _run_pipeline(tmp_path, "taxprofiler")
+    assert res.returncode == 0, res.stdout + res.stderr
+    params = _arg(args, "-params-file")
+    assert params == str(ROOT / "config/taxprofiler_params.yaml")
+    assert yaml.safe_load(Path(params).read_text()) == {
+        "run_kraken2": True, "run_krona": True, "run_profile_standardisation": True}
+    assert not [a for a in args if a.startswith("--run_")]
+    assert _arg(args, "--databases") == str(ROOT / "config/taxprofiler_databases.csv")
+
+
 def test_run_pipeline_defaults_and_read_only_ghg(tmp_path):
     # no overrides: DIAMOND db built from the FASTA under DB; no --env_metadata; ghg-reads skips the MAG level
     res, args = _run_pipeline(tmp_path, "ghg-reads")
@@ -268,3 +280,58 @@ def test_benchmarks_search_with_the_pipelines_command():
                            r".*? --quiet cat hits/s\.tmp >> hits/a\.tmp done rm hits/s\.tmp; mv hits/a\.tmp ", text).group(1)
         assert search == wanted, script
         assert script == "run_guild_panel.sh" or f"F=({columns})" in text, script
+
+
+def test_a_share_of_a_remote_fastq_is_random_complete_and_checked(tmp_path, monkeypatch, capsys):
+    # sample_remote_fastq.py: a gzip file of two members, served in small ranges; the reads kept are those whose id hashes below the share
+    import gzip
+    import hashlib
+    import zlib
+    monkeypatch.syspath_prepend(str(ROOT / "validation" / "scripts"))
+    import sample_remote_fastq as srf
+    reads = [f"@r{i} x\n{'ACGT' * (i % 7 + 1)}\n+\n{'IIII' * (i % 7 + 1)}\n" for i in range(400)]
+    data = gzip.compress("".join(reads[:150]).encode()) + gzip.compress("".join(reads[150:]).encode())
+    monkeypatch.setattr(srf, "RANGE", 97)
+    monkeypatch.setattr(srf, "fetch", lambda url, a, b: data[a:b + 1])
+    out, md5 = tmp_path / "o.fastq.gz", hashlib.md5(data).hexdigest()
+    for share in (1, 0.25):
+        monkeypatch.setattr("sys.argv", ["x", "u", str(len(data)), md5, str(share), str(out)])
+        srf.main()
+        want = [r for r in reads if zlib.crc32(r[1:].split()[0].encode()) < share * 2 ** 32]
+        assert gzip.open(out, "rt").read() == "".join(want) and f"400 reads in the file, {len(want)} kept" in capsys.readouterr().out
+    assert 60 < len(want) < 140
+    out.unlink()
+    monkeypatch.setattr("sys.argv", ["x", "u", str(len(data)), "0" * 32, "1", str(out)])
+    with pytest.raises(SystemExit, match="expected 0000"):
+        srf.main()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_cut_download_goes_on_where_it_broke(monkeypatch):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    monkeypatch.syspath_prepend(str(ROOT / "validation" / "scripts"))
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    import sample_remote_fastq as srf
+    data, asked = bytes(range(256)) * 4, []
+
+    class Flaky(BaseHTTPRequestHandler):
+        def do_GET(self):            # promises the range, sends at most 300 bytes of it and hangs up; every third request fails
+            a, b = map(int, self.headers["Range"][6:].split("-"))
+            asked.append(a)
+            if self.path == "/gone" or len(asked) % 3 == 0:
+                return self.send_error(503)
+            self.send_response(206)
+            self.send_header("Content-Length", str(b - a + 1))
+            self.end_headers()
+            self.wfile.write(data[a:min(b + 1, a + 300)])
+
+        def log_message(self, *_):
+            pass
+    server = HTTPServer(("127.0.0.1", 0), Flaky)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}"
+    assert srf.fetch(url + "/x", 100, 999, wait=0) == data[100:1000] and asked == [100, 400, 700, 700]
+    with pytest.raises(SystemExit, match="bytes 0-9 failed"):
+        srf.fetch(url + "/gone", 0, 9, wait=0)
+    server.shutdown()

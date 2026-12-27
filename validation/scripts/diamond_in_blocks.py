@@ -9,12 +9,13 @@ Use   : put a folder first on PATH that holds this file under the name `diamond`
           export REAL_DIAMOND="$(command -v diamond)" DIAMOND_BLOCKS="$PWD/blocks" PATH="$PWD/split:$PATH"
         Started again with the same reads, database and options, it goes on at the first missing block.
 What  : `diamond blastx -q reads -d db -o out ...` runs with these same arguments on blocks of about 500 Mb (BLOCK_BASES),
-        and the outputs are joined in read order. Every other DIAMOND command is passed on unchanged.
+        and the outputs are joined in read order. Every other DIAMOND command, and a FASTA query, is passed on unchanged.
 Limits: almost the same result as one search, not always the same bytes. On 0.84 Gb of real reads, 1 of 57,993 reads had 6
         hits fewer and no gene count changed (validation/mocks/zymo_hmw_d6322/scored/RESULT.md). DIAMOND picks its algorithm
         by input size, so the run stops when one of several blocks did not use the double-indexed one of a large read set.
 The pipeline does not use this file. The public mocks in validation/mocks were searched with it.
 """
+import gzip
 import hashlib
 import os
 import subprocess
@@ -41,6 +42,11 @@ def reads(path):
         yield head, p.stdout.readline(), p.stdout.readline(), p.stdout.readline()
     if p.wait():
         sys.exit(f"diamond_in_blocks: cannot read {path}")
+
+
+def is_fastq(path):
+    with (gzip.open if path.endswith(".gz") else open)(path, "rb") as fh:
+        return fh.read(1) == b"@"
 
 
 def make_plan(path, query):
@@ -70,8 +76,11 @@ def main():
         os.execv(REAL, [REAL] + a)
     qi, oi, di = a.index("-q") + 1, a.index("-o") + 1, a.index("-d") + 1
     query, out = a[qi], a[oi]
+    if not is_fastq(query):              # not the read set, e.g. the FASTA pieces of the guild step: one plain search
+        os.execv(REAL, [REAL] + a)
+    db = a[di] if os.path.exists(a[di]) else a[di] + ".dmnd"             # DIAMOND takes the name with or without its suffix
     options = [x for i, x in enumerate(a) if i not in (qi, oi, di)]
-    key = hashlib.sha256("\t".join(options + [md5(query), md5(a[di])]).encode()).hexdigest()[:16]
+    key = hashlib.sha256("\t".join(options + [md5(query), md5(db)]).encode()).hexdigest()[:16]
     folder = os.path.join(STORE, key)
     os.makedirs(folder, exist_ok=True)
     plan = os.path.join(folder, "plan.tsv")
