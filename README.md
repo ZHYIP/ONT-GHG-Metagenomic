@@ -1,7 +1,7 @@
 # ont-ghg-meta
 
 [![CI](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/workflows/ci.yml/badge.svg)](https://github.com/ZHYIP/ONT-GHG-Metagenomic/actions/workflows/ci.yml)
-[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A524.04-23aa62)](https://www.nextflow.io/)
+[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A526.04-23aa62)](https://www.nextflow.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Long-read shotgun metagenomics (Oxford Nanopore R10.4.1, PacBio HiFi) for methane and nitrous-oxide cycling in environmental samples: soil, paddy fields, sediments, freshwater and marine water, wastewater, anaerobic digesters, compost and manure. A GHG module detects and quantifies CH₄/N₂O marker genes at read and genome level, and uses genome taxonomy to tell what a gene means in that environment (for example, mcrA in *Methanoperedens* oxidises methane rather than producing it).
@@ -32,7 +32,7 @@ The link between genes and flux is tested, not assumed.
 
 It wraps [nf-core/mag](https://nf-co.re/mag) and [nf-core/taxprofiler](https://nf-co.re/taxprofiler) and adds two custom stages: ONT preprocessing, and the GHG gene module.
 
-> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each. On PacBio HiFi reads of two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails.** 48 of 54 requirements are tested with exact expected outputs, 3 partly, 3 untested ([audit](docs/audit.tsv)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
+> **Status: engineering-tested; read level validated on simulated environments and four real mock communities; nirS and nirK fail on two of the mocks, nirK also in two of four rebuilt environment panels, and mcrA, amoA (paddy) and norB (sediment) in one each. On PacBio HiFi reads of two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails.** 50 of 56 requirements are tested with exact expected outputs, 5 partly, 1 untested ([audit](docs/audit.tsv)). All stages have run on three real samples, without GTDB-Tk ([full run](validation/full_run/RESULT.md)). Its biological accuracy is being tested under a pre-registered [validation study](validation/README.md); simulated results are in [docs/validation_status.md](docs/validation_status.md). Do not use its gene counts for publication claims until the gene you need shows **pass** in the table below, and re-run any result from v0.3.0 or v0.4.0: v0.3.0 over-counted nirK, nirS and nosZ, and v0.4.0 counted fold-back reads twice.
 
 ## Workflow
 

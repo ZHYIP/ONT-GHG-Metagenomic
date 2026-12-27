@@ -30,6 +30,17 @@ NF=(nextflow run "$ROOT/main.nf" -c "$T/mini.config")
 python3 "$ROOT/tests/check_contracts.py" "$T/results" --samples S1,S2     # all contracts, MAG level included
 python3 "$ROOT/tests/minidata/check_minidata.py" "$T/results" data/expected.json "$T/work" "$CPUS"
 
+# MAGs without GTDB-Tk and without metadata (R55): same genes and abundances, no taxonomy columns, a report
+"${NF[@]}" -resume --stage ghg --input results/samplesheets/mag_samplesheet.csv \
+    --read_stats results/preprocess/read_retention.tsv \
+    --ghg_fasta data/ghg.faa --ghg_id2gene data/id2gene.map --ghg_gene_lengths data/gene_lengths.tsv --ghg_relabel data/relabel.tsv \
+    --ghg_guild_refs data/guild_refs.tsv --ghg_guild_fasta data/guild_refs.faa \
+    --ghg_diamond_block 0.4 --ghg_diamond_chunks 1 \
+    --bins "data/mags/*.fa.gz" --checkm2_report data/checkm2.tsv \
+    --kofam_profiles data/kofam/profiles --kofam_ko_list data/kofam/ko_list --ghg_kos data/ghg_kos.tsv \
+    --outdir "$T/results_notax" -work-dir "$T/work"
+python3 "$ROOT/tests/minidata/check_no_taxonomy.py" "$T/results/ghg" "$T/results_notax/ghg"
+
 # PacBio HiFi (R53): the same reads are kept, the host is mapped with the HiFi preset, both nf-core sheets name the platform
 "${NF[@]}" --stage preprocess --input data/samplesheet.csv --hosts data/hosts.csv --ont_platform PACBIO_HIFI --outdir "$T/results_hifi" -work-dir "$T/work_hifi"
 cmp "$T/results/preprocess/read_retention.tsv" "$T/results_hifi/preprocess/read_retention.tsv"

@@ -20,6 +20,11 @@ def stripExt(String name) {
     return name.replaceAll(/\.gz$/, '').replaceAll(/\.(fa|fasta|fna)$/, '')
 }
 
+// False for assets/NO_FILE, which stands for an optional input that was not given. In a task, name holds the folder too (gtdb/NO_FILE).
+def isGiven(f) {
+    return f.name.tokenize('/').last() != 'NO_FILE'
+}
+
 // Every cell of a CSV table that is a file on this machine (relative paths: from base).
 def filesFound(table, base) {
     return table.splitCsv().flatten()
@@ -610,7 +615,7 @@ process MAG_GHG_TABLE {
     path 'mag_*.tsv'
 
     script:
-    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> g.name != 'NO_FILE' }
+    def gtdbs = (gtdb instanceof List ? gtdb : [gtdb]).findAll { g -> isGiven(g) }
     def gtdb_arg = gtdbs ? "--gtdbtk ${gtdbs.join(' ')}" : ''
     """
     mag_ghg_table.py \\
@@ -644,9 +649,9 @@ process GHG_REPORT {
     path 'report.html'
 
     script:
-    def fb_list = (foldback instanceof List ? foldback : [foldback]).findAll { f -> f.name != 'NO_FILE' }
-    def mag_list = (mag_tables instanceof List ? mag_tables : [mag_tables]).findAll { f -> f.name != 'NO_FILE' }
-    def env_list = (env_assoc instanceof List ? env_assoc : [env_assoc]).findAll { f -> f.name != 'NO_FILE' }
+    def fb_list = (foldback instanceof List ? foldback : [foldback]).findAll { f -> isGiven(f) }
+    def mag_list = (mag_tables instanceof List ? mag_tables : [mag_tables]).findAll { f -> isGiven(f) }
+    def env_list = (env_assoc instanceof List ? env_assoc : [env_assoc]).findAll { f -> isGiven(f) }
     def fb_arg = fb_list ? "--foldback ${fb_list.join(' ')}" : ''
     def mag_arg = mag_list ? '--mag-dir mag_tables' : ''
     def env_arg = env_list ? "--env-assoc ${env_list[0]}" : ''

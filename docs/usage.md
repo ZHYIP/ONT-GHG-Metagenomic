@@ -5,7 +5,7 @@ Setup, databases, running each stage, and outputs. For the overview see the [mai
 ## 1. Install
 
 ```bash
-# Nextflow (needs Java 17+)
+# Nextflow 26.04 or newer (nf-core/mag 5.5.0 stops on an older one); needs Java 17+
 curl -s https://get.nextflow.io | bash && mv nextflow ~/bin/
 # Docker (Docker Desktop + WSL2 integration on Windows) or Singularity/Apptainer on HPC
 # Custom stages: -profile docker, singularity or apptainer (ready-made images, containers/README.md), or conda/mamba
@@ -50,8 +50,8 @@ Edit or add rows in [config/presets.csv](../config/presets.csv); SemiBin2 accept
 ## 4. Run
 
 1. Samplesheet: `sample,group,fastq,host`, one gzipped FASTQ per sample (`cat` multiple runs first). `group` is the co-binning group (integers), usually one per site or system.
-2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv`.
-3. Set `resourceLimits` in `nextflow.config` to your machine.
+2. Set `PRESET` and paths at the top of `run_pipeline.sh`, or as environment variables so the tracked file stays unchanged (for example `PRESET=wastewater SAMPLESHEET=my.csv DB=/data/db OUT=/data/results ./run_pipeline.sh all`). Every setting there can be set this way, including `GHG_DMND` (a prebuilt DIAMOND database), `GHG_DIAMOND_BLOCK`, `ENV_METADATA`, `BINS_GLOB`, `CHECKM2_REPORT`, `GTDBTK_SUMMARY` and `RUN_DIR` (where Nextflow keeps `work/`). Then edit `config/hosts.csv`, `config/mag_params.yaml` and `config/taxprofiler_databases.csv` (which taxprofiler tools run is in `config/taxprofiler_params.yaml`).
+3. Set `resourceLimits` in `nextflow.config` to your machine. nf-core/mag and nf-core/taxprofiler do not read that file, and mag stops on a machine with fewer than 12 CPUs. For them write the line `process.resourceLimits = [cpus: 4, memory: 14.GB, time: 72.h]`, with your numbers, in `~/.nextflow/config`.
 4. Run stage by stage or all at once:
 
 ```bash
@@ -146,7 +146,8 @@ Pooled rows rank and permute within each environment, so a manure-vs-soil differ
 - **Normalisation:** read-level counts are per Gb of clean bases. For per-gram values use a spike-in (protocol in `validation/PROTOCOL.md`).
 - **Low-biomass samples (water, some sediments):** sequence an extraction blank alongside; contaminant reads can dominate.
 - **Parameter names:** mag params come from the 5.x docs. Unknown names only warn, so check `nextflow run nf-core/mag -r 5.5.0 --help --show_hidden` before the first real run.
-- **Compute:** GTDB-Tk needs roughly 64 GB RAM and ~110 GB disk; run stages 3–4 on HPC if your workstation is smaller.
+- **Compute:** GTDB-Tk needs ~110 GB disk, and nf-core/mag asks 140 GB RAM for it; run stages 3–4 on HPC if your workstation is smaller. Without GTDB-Tk (`skip_gtdbtk: true` in place of `gtdb_db` in `config/mag_params.yaml`) the rest runs: 12.7 Gb of clean reads took about 12 hours on 4 CPUs and 15 GB ([full run](../validation/full_run/RESULT.md)). The MAG table then has no taxonomy, no role and none of the flags that need them.
+- **mag with conda:** in December 2026 conda gave mag's NanoPlot a plotly (7.3.0) it cannot work with, and mag stopped. plotly 6.9.0 in that environment works. Docker and Singularity use fixed versions; they were not tested in the full run.
 - **ONT chemistry:** `OXFORD_NANOPORE_HQ` assumes R10.4.1 with sup basecalling. For R9.4.1 set `--ont_platform OXFORD_NANOPORE`.
 - **Compare samples of the same chemistry only.** The search asks for 50 % identity between a read and a database protein, and read errors lower it. On R9 reads of a known community, genes whose nearest protein is 50 to 60 % identical were nearly all lost, while PacBio HiFi reads found them; genes at 70 % or more were found by both ([result](../validation/generality/scored/RESULT.md)).
 - **PacBio HiFi reads:** set `--ont_platform PACBIO_HIFI`. On two real communities mcrA, amoA, nirS, norB and nosZ pass and nirK fails; pmoA was not in them ([result](../validation/generality/scored/RESULT.md)). Host reads are then mapped with minimap2's HiFi preset, and the two nf-core samplesheets name the platform. An `.mmi` index keeps the settings it was made with, so give the host as FASTA or as an index made with `-x map-hifi`.

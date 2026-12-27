@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "bin" / "validate_samplesheet.py"
@@ -120,7 +121,6 @@ def test_audit_rows_point_at_existing_tests():
 def _check_contracts(tmp_path, files):
     sys.path.insert(0, str(ROOT / "tests"))
     import check_contracts
-    import yaml
     for rel, text in files.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         if rel.endswith(".gz"):
@@ -223,6 +223,18 @@ def test_run_pipeline_env_overrides_and_split_gtdbtk(tmp_path):
     assert _arg(args, "--gtdbtk_summary") == f"{gt}/gtdbtk.bac120.summary.tsv,{gt}/gtdbtk.ar53.summary.tsv"
     assert _arg(args, "--kofam_ko_list") == str(tmp_path / "db/kofam/ko_list")
     assert (tmp_path / "runs" / "ghg").is_dir()          # launch dirs follow RUN_DIR, not the repo
+
+
+def test_run_pipeline_gives_taxprofiler_its_switches_as_true_or_false(tmp_path):
+    # nf-core/taxprofiler refuses "--run_kraken2": Nextflow hands a switch over as the text "true"
+    res, args = _run_pipeline(tmp_path, "taxprofiler")
+    assert res.returncode == 0, res.stdout + res.stderr
+    params = _arg(args, "-params-file")
+    assert params == str(ROOT / "config/taxprofiler_params.yaml")
+    assert yaml.safe_load(Path(params).read_text()) == {
+        "run_kraken2": True, "run_krona": True, "run_profile_standardisation": True}
+    assert not [a for a in args if a.startswith("--run_")]
+    assert _arg(args, "--databases") == str(ROOT / "config/taxprofiler_databases.csv")
 
 
 def test_run_pipeline_defaults_and_read_only_ghg(tmp_path):

@@ -87,4 +87,14 @@ One `env2` genome with 20% contamination was left out before the gene search. Al
 - No sample has pmoA or amoA, and only the mock has mcrA (8 copies). For methane this run shows little.
 - It took about 12 hours of computing on 4 CPUs and 15 GB for 12.7 Gb: assembly about 4 hours, gene search about 5.
 
-**P02 is therefore not closed.** Left: repair faults 1 and 3 with tests, then one run with GTDB-Tk and the full Kraken2 database on a large machine.
+**P02 is therefore not closed.** Left: one run with GTDB-Tk and the full Kraken2 database on a large machine.
+
+## Repairs (2026-12-27)
+
+The verdicts above stay as they are. Faults 1 and 3 are repaired after the run, each with a test that fails on the old code: the switches are in
+`config/taxprofiler_params.yaml`, and `main.nf` recognises `gtdb/NO_FILE` (audit R55 and R56).
+
+- `run_pipeline.sh taxprofiler` with Nextflow 26.10.9, settings checked but no tool started (`-preview`): refused before, accepted now.
+- The ghg stage of this run, resumed at `eeab83c` with only this repair and no taxonomy table: it finishes, with the same genes, abundances and read counts as
+  with the workaround. The taxonomy, role and lineage-flag columns are now left out instead of 0.
+- Fault 2 is not in this repository. `docs/usage.md` names it, the Nextflow version and the limits for the nf-core pipelines.
